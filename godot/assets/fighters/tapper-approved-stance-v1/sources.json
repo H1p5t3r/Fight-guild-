@@ -1,0 +1,248 @@
+[
+  {
+    "atlas": "tapper-approved-stance-v1/rolling-idle.png",
+    "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9",
+    "frames": [
+      {
+        "pose": 40,
+        "source": "idle.png",
+        "source_sha256": "c43e440f03e79d4a979d9acf2017f5a6c03e51db97a5e00541cd599d0cf3f7eb",
+        "source_offset": [
+          22,
+          46
+        ]
+      },
+      {
+        "pose": 41,
+        "source": "idle-intermediates.png",
+        "source_sha256": "662ab7797437ac8d7349db3b6d28c473a783211a548ff64b90700f98026941be",
+        "source_offset": [
+          20,
+          46
+        ]
+      },
+      {
+        "pose": 42,
+        "source": "idle.png",
+        "source_sha256": "c43e440f03e79d4a979d9acf2017f5a6c03e51db97a5e00541cd599d0cf3f7eb",
+        "source_offset": [
+          582,
+          91
+        ]
+      },
+      {
+        "pose": 43,
+        "source": "idle-intermediates.png",
+        "source_sha256": "662ab7797437ac8d7349db3b6d28c473a783211a548ff64b90700f98026941be",
+        "source_offset": [
+          581,
+          62
+        ]
+      },
+      {
+        "pose": 44,
+        "source": "idle.png",
+        "source_sha256": "c43e440f03e79d4a979d9acf2017f5a6c03e51db97a5e00541cd599d0cf3f7eb",
+        "source_offset": [
+          1128,
+          26
+        ]
+      },
+      {
+        "pose": 45,
+        "source": "idle-intermediates.png",
+        "source_sha256": "662ab7797437ac8d7349db3b6d28c473a783211a548ff64b90700f98026941be",
+        "source_offset": [
+          1119,
+          47
+        ]
+      },
+      {
+        "pose": 46,
+        "source": "idle.png",
+        "source_sha256": "c43e440f03e79d4a979d9acf2017f5a6c03e51db97a5e00541cd599d0cf3f7eb",
+        "source_offset": [
+          1673,
+          62
+        ]
+      },
+      {
+        "pose": 47,
+        "source": "idle-intermediates.png",
+        "source_sha256": "662ab7797437ac8d7349db3b6d28c473a783211a548ff64b90700f98026941be",
+        "source_offset": [
+          1669,
+          71
+        ]
+      }
+    ]
+  },
+  {
+    "atlas": "tapper-approved-stance-v1/35-st-p.png",
+    "sha256": "fa9745e22d460e4b6fac89b50c128956b7498f957ecc221765f29819c790d40a",
+    "frames": [
+      {
+        "pose": 48,
+        "source": "st-p.png",
+        "source_sha256": "dd6dc95caf0e556e35870dd5b5d803d031d0c403d1cca73ddd6985bb598634e2",
+        "source_offset": [
+          32,
+          93
+        ]
+      },
+      {
+        "pose": 49,
+        "source": "st-p-contact-alt.png",
+        "source_sha256": "e602c6ded1044843eb38d9dc7452714acef1ce8ccddb456004cdc8a8a03dd2c6",
+        "source_offset": [
+          27,
+          91
+        ]
+      },
+      {
+        "pose": 50,
+        "source": "st-p.png",
+        "source_sha256": "dd6dc95caf0e556e35870dd5b5d803d031d0c403d1cca73ddd6985bb598634e2",
+        "source_offset": [
+          1122,
+          61
+        ]
+      }
+    ]
+  },
+  {
+    "atlas": "tapper-approved-stance-v1/36-st-k.png",
+    "sha256": "669780d494d5db597bba8061972645db70559b693558772aa7a3b82456ba1b6b",
+    "frames": [
+      {
+        "pose": 51,
+        "source": "low-punch.png",
+        "source_sha256": "586b983881e25bebf76fc2a8089bb0468343f6d474b4f06fb749706b743faf2d",
+        "source_offset": [
+          23,
+          54
+        ]
+      },
+      {
+        "pose": 52,
+        "source": "low-punch.png",
+        "source_sha256": "586b983881e25bebf76fc2a8089bb0468343f6d474b4f06fb749706b743faf2d",
+        "source_offset": [
+          533,
+          124
+        ]
+      },
+      {
+        "pose": 53,
+        "source": "low-punch.png",
+        "source_sha256": "586b983881e25bebf76fc2a8089bb0468343f6d474b4f06fb749706b743faf2d",
+        "source_offset": [
+          1018,
+          210
+        ]
+      },
+      {
+        "pose": 54,
+        "source": "low-punch.png",
+        "source_sha256": "586b983881e25bebf76fc2a8089bb0468343f6d474b4f06fb749706b743faf2d",
+        "source_offset": [
+          1667,
+          103
+        ]
+      }
+    ]
+  },
+  {
+    "atlas": "tapper-approved-stance-v1/37-st-s.png",
+    "sha256": "9635643db049ec905c255aa9b643461945079a041b172bc6baf92078d8d29b34",
+    "frames": [
+      {
+        "pose": 55,
+        "source": "st-s.png",
+        "source_sha256": "a2d73874e51ac8ccfefbeae57f308e6740a06bb7bb74c80b5a00f630006fd2ab",
+        "source_offset": [
+          30,
+          29
+        ]
+      },
+      {
+        "pose": 56,
+        "source": "st-s.png",
+        "source_sha256": "a2d73874e51ac8ccfefbeae57f308e6740a06bb7bb74c80b5a00f630006fd2ab",
+        "source_offset": [
+          573,
+          33
+        ]
+      },
+      {
+        "pose": 57,
+        "source": "st-s.png",
+        "source_sha256": "a2d73874e51ac8ccfefbeae57f308e6740a06bb7bb74c80b5a00f630006fd2ab",
+        "source_offset": [
+          1117,
+          31
+        ]
+      },
+      {
+        "pose": 58,
+        "source": "st-s.png",
+        "source_sha256": "a2d73874e51ac8ccfefbeae57f308e6740a06bb7bb74c80b5a00f630006fd2ab",
+        "source_offset": [
+          1655,
+          30
+        ]
+      }
+    ]
+  },
+  {
+    "atlas": "tapper-approved-stance-v1/38-st-hs.png",
+    "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25",
+    "frames": [
+      {
+        "pose": 59,
+        "source": "st-hs.png",
+        "source_sha256": "83b26192dbf0de12b5f8cd994abdc91d6fc7d0f07cd30a5c73252177c9b21c9f",
+        "source_offset": [
+          19,
+          107
+        ]
+      },
+      {
+        "pose": 60,
+        "source": "st-hs.png",
+        "source_sha256": "83b26192dbf0de12b5f8cd994abdc91d6fc7d0f07cd30a5c73252177c9b21c9f",
+        "source_offset": [
+          441,
+          79
+        ]
+      },
+      {
+        "pose": 61,
+        "source": "st-hs-contact-alt.png",
+        "source_sha256": "3442e1bb973060452acce9baf5ce9d5ab6b5cb56ef1b25142b9a3897ae3df123",
+        "source_offset": [
+          74,
+          19
+        ]
+      },
+      {
+        "pose": 62,
+        "source": "st-hs-follow-alt.png",
+        "source_sha256": "a66252cd47a95729f7024a61828dcf5d4f347a2b1c00131194df4706ea889184",
+        "source_offset": [
+          159,
+          97
+        ]
+      },
+      {
+        "pose": 63,
+        "source": "st-hs.png",
+        "source_sha256": "83b26192dbf0de12b5f8cd994abdc91d6fc7d0f07cd30a5c73252177c9b21c9f",
+        "source_offset": [
+          1767,
+          107
+        ]
+      }
+    ]
+  }
+]

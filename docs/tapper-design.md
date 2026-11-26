@@ -7,7 +7,7 @@ Implemented 18 November 2026 in combat schema **18**. The current kit has **31 e
 - **5S** selects **c.S** within 95 world pixels of the opponent's root; otherwise it selects far Slash. Both definitions are editable.
 - Hold **S** after far Slash or **Hs** after Heavy Slash for the normal-kit guard hold. Press the opposite S/Hs button for Guard Attack. The hold protects against mids/highs, with chip and hitstop but no blockstun; lows and throws beat it. Guard Attack has one hit of mid/high armor on frames 1–9, still takes damage, and loses to lows/throws.
 - **5D** is provisionally a blockable mid collar grab → headbutt → rolling stance on hit. Blocking it does not grant stance. **4P+K / 6P+K** outside stance give a collar throw/headbutt, hard knockdown, and stance entry.
-- Rolling stance has **no block or Faultless Defense**. **P** is a short check, **K** a low, **S** a fast mid hook, **Hs** an overhead. They cross-cancel on hit/block; S also cancels into itself. Other stance normals do not self-cancel by default.
+- Rolling stance has **no block or Faultless Defense**. **P** is a short check, **K** a low punch, **S** a fast mid hook, **Hs** an overhead. They cross-cancel on hit/block; S also cancels into itself. Other stance normals do not self-cancel by default.
 - **2D in stance** exits immediately into an 11-frame exit action. It has no attack box and can cancel from a stance normal on contact. Outside stance, 2D remains the hard-knockdown sweep.
 - **236D in stance** is the user-confirmed running command throw: run → tackle capture → one strong punch → rolling stance. P+K does not substitute for it. Jumping, blockstun and normal post-stun throw immunity defeat its grab attempt; entering the run does not guarantee a throw. Guard break keeps its existing throw-vulnerability exception.
 - Grounded forward **66 / dash macro** uses a finite step dash: 16f at 9 px/f. Backstep is 14f at 8 px/f. Walk is 3 px/f forward and 2.5 backward. Air dash/backdash are provisionally enabled. Momentum carries into attacks.
@@ -45,7 +45,7 @@ Frames run at 60 Hz. Startup includes the first active frame; ordinary total is 
 | [S/Hs] | Held guard | 5 | While held | 16 | 0 | — |
 | [S/Hs]>attack | Guard attack | 10 | 3 | 14 | 84 | +0 |
 | st.P | Rolling check | 7 | 4 | 12 | 48 | -2 |
-| st.K | Low kick | 8 | 3 | 12 | 48 | -1 |
+| st.K | Low punch | 8 | 3 | 12 | 48 | -1 |
 | st.S | Hook | 5 | 3 | 6 | 48 | +3 |
 | st.Hs | Overhand | 18 | 4 | 21 | 85 | -8 |
 | st.2D | Stance exit | 5 | 1 | 6 | 0 | — |
@@ -98,3 +98,15 @@ editor restores that pose's original presentation.
 [Atlas provenance](../godot/assets/fighters/tapper-approved-v1/sources.json)
 records the reviewed source for each frame. At tip range, the drawn reach of
 some staff and kick poses falls short of the authored hitboxes.
+
+## Approved rolling stance animation
+
+The rolling idle has eight drawings over the original 28-tick loop. Native
+action age drives **st.P**, **st.K**, **st.S**, and **st.Hs**. The **st.K**
+punch aims at shin height with the existing K input, low hitbox, and 8/3/12
+timing. Its startup includes a separate chamber pose. **st.Hs** winds up
+above the head and follows through with the same fist. At the outer edge of
+the st.S hitbox, the knuckles read roughly 17 world pixels short.
+
+[Stance atlas provenance](../godot/assets/fighters/tapper-approved-stance-v1/sources.json)
+records the original drafts and new drawings used in the game.

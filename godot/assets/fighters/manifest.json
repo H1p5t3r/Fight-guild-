@@ -31228,6 +31228,630 @@
               944,
               1212
             ]
+          },
+          {
+            "name": "Weight over rear leg",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              4,
+              4,
+              478,
+              639
+            ],
+            "pivot": [
+              255.67346938775512,
+              636
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              477,
+              638
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Sink toward front knee",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              486,
+              4,
+              484,
+              639
+            ],
+            "pivot": [
+              257.1734693877551,
+              636
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              483,
+              638
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Roll forward and sink",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              4,
+              647,
+              460,
+              593
+            ],
+            "pivot": [
+              242.67346938775512,
+              590
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              459,
+              592
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Uncoil from low guard",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              468,
+              647,
+              470,
+              623
+            ],
+            "pivot": [
+              250.17346938775512,
+              620
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              469,
+              622
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Rise over front leg",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              4,
+              1274,
+              458,
+              659
+            ],
+            "pivot": [
+              241.67346938775512,
+              656
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              457,
+              658
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Turn back out of the rise",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              466,
+              1274,
+              480,
+              638
+            ],
+            "pivot": [
+              257.6734693877551,
+              635
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              479,
+              637
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Settle back into guard",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              4,
+              1937,
+              459,
+              623
+            ],
+            "pivot": [
+              241.17346938775512,
+              620
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              458,
+              622
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Recenter over rear hip",
+            "file": "tapper-approved-stance-v1/rolling-idle.png",
+            "region": [
+              467,
+              1937,
+              473,
+              615
+            ],
+            "pivot": [
+              256.1734693877551,
+              612
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              472,
+              614
+            ],
+            "source_size": [
+              974,
+              2564
+            ],
+            "sha256": "940f24ee0dbceca3fc3ab7cca5f132aed20bb7a71a418efaa58a75fa4b69d5c9"
+          },
+          {
+            "name": "Slip and compress",
+            "file": "tapper-approved-stance-v1/35-st-p.png",
+            "region": [
+              4,
+              4,
+              470,
+              585
+            ],
+            "pivot": [
+              248.67346938775512,
+              582
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              469,
+              584
+            ],
+            "source_size": [
+              1522,
+              1835
+            ],
+            "sha256": "fa9745e22d460e4b6fac89b50c128956b7498f957ecc221765f29819c790d40a"
+          },
+          {
+            "name": "Short rolling check",
+            "file": "tapper-approved-stance-v1/35-st-p.png",
+            "region": [
+              478,
+              4,
+              1040,
+              1206
+            ],
+            "pivot": [
+              498.5985006247397,
+              1203
+            ],
+            "body_height": 1211.9950020824658,
+            "bounds": [
+              1,
+              1,
+              1039,
+              1205
+            ],
+            "source_size": [
+              1522,
+              1835
+            ],
+            "sha256": "fa9745e22d460e4b6fac89b50c128956b7498f957ecc221765f29819c790d40a"
+          },
+          {
+            "name": "Fist retracts as ribs turn",
+            "file": "tapper-approved-stance-v1/35-st-p.png",
+            "region": [
+              4,
+              1214,
+              465,
+              617
+            ],
+            "pivot": [
+              242.67346938775512,
+              614
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              464,
+              616
+            ],
+            "source_size": [
+              1522,
+              1835
+            ],
+            "sha256": "fa9745e22d460e4b6fac89b50c128956b7498f957ecc221765f29819c790d40a"
+          },
+          {
+            "name": "Compress into rolling dip",
+            "file": "tapper-approved-stance-v1/36-st-k.png",
+            "region": [
+              4,
+              4,
+              416,
+              609
+            ],
+            "pivot": [
+              257.1734693877551,
+              606
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              414,
+              608
+            ],
+            "source_size": [
+              1073,
+              1180
+            ],
+            "sha256": "669780d494d5db597bba8061972645db70559b693558772aa7a3b82456ba1b6b"
+          },
+          {
+            "name": "Chamber the fist at the rear hip",
+            "file": "tapper-approved-stance-v1/36-st-k.png",
+            "region": [
+              424,
+              4,
+              442,
+              539
+            ],
+            "pivot": [
+              244.17346938775512,
+              536
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              440,
+              538
+            ],
+            "source_size": [
+              1073,
+              1180
+            ],
+            "sha256": "669780d494d5db597bba8061972645db70559b693558772aa7a3b82456ba1b6b"
+          },
+          {
+            "name": "Drive down into shin-height punch",
+            "file": "tapper-approved-stance-v1/36-st-k.png",
+            "region": [
+              4,
+              617,
+              616,
+              452
+            ],
+            "pivot": [
+              287.1428571428571,
+              449
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              2,
+              1,
+              615,
+              451
+            ],
+            "source_size": [
+              1073,
+              1180
+            ],
+            "sha256": "669780d494d5db597bba8061972645db70559b693558772aa7a3b82456ba1b6b"
+          },
+          {
+            "name": "Retract and rise",
+            "file": "tapper-approved-stance-v1/36-st-k.png",
+            "region": [
+              624,
+              617,
+              445,
+              559
+            ],
+            "pivot": [
+              242.67346938775512,
+              556
+            ],
+            "body_height": 612.2448979591837,
+            "bounds": [
+              1,
+              1,
+              444,
+              558
+            ],
+            "source_size": [
+              1073,
+              1180
+            ],
+            "sha256": "669780d494d5db597bba8061972645db70559b693558772aa7a3b82456ba1b6b"
+          },
+          {
+            "name": "Turn chest away, elbow wide",
+            "file": "tapper-approved-stance-v1/37-st-s.png",
+            "region": [
+              4,
+              4,
+              474,
+              649
+            ],
+            "pivot": [
+              244.93459915611814,
+              646
+            ],
+            "body_height": 632.9113924050633,
+            "bounds": [
+              1,
+              1,
+              473,
+              648
+            ],
+            "source_size": [
+              967,
+              1309
+            ],
+            "sha256": "9635643db049ec905c255aa9b643461945079a041b172bc6baf92078d8d29b34"
+          },
+          {
+            "name": "Ribs lead the compact hook",
+            "file": "tapper-approved-stance-v1/37-st-s.png",
+            "region": [
+              482,
+              4,
+              475,
+              644
+            ],
+            "pivot": [
+              246.43459915611814,
+              641
+            ],
+            "body_height": 632.9113924050633,
+            "bounds": [
+              1,
+              1,
+              474,
+              643
+            ],
+            "source_size": [
+              967,
+              1309
+            ],
+            "sha256": "9635643db049ec905c255aa9b643461945079a041b172bc6baf92078d8d29b34"
+          },
+          {
+            "name": "Carry hook across the chest",
+            "file": "tapper-approved-stance-v1/37-st-s.png",
+            "region": [
+              4,
+              657,
+              474,
+              647
+            ],
+            "pivot": [
+              243.43459915611814,
+              644
+            ],
+            "body_height": 632.9113924050633,
+            "bounds": [
+              1,
+              1,
+              473,
+              646
+            ],
+            "source_size": [
+              967,
+              1309
+            ],
+            "sha256": "9635643db049ec905c255aa9b643461945079a041b172bc6baf92078d8d29b34"
+          },
+          {
+            "name": "Recoil into fast re-entry",
+            "file": "tapper-approved-stance-v1/37-st-s.png",
+            "region": [
+              482,
+              657,
+              481,
+              648
+            ],
+            "pivot": [
+              248.93459915611814,
+              645
+            ],
+            "body_height": 632.9113924050633,
+            "bounds": [
+              1,
+              1,
+              480,
+              647
+            ],
+            "source_size": [
+              967,
+              1309
+            ],
+            "sha256": "9635643db049ec905c255aa9b643461945079a041b172bc6baf92078d8d29b34"
+          },
+          {
+            "name": "Sit into the rear hip",
+            "file": "tapper-approved-stance-v1/38-st-hs.png",
+            "region": [
+              4,
+              4,
+              364,
+              526
+            ],
+            "pivot": [
+              198.0148514851485,
+              523
+            ],
+            "body_height": 495.0495049504951,
+            "bounds": [
+              1,
+              2,
+              363,
+              525
+            ],
+            "source_size": [
+              2166,
+              2181
+            ],
+            "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25"
+          },
+          {
+            "name": "Wind fist high behind head",
+            "file": "tapper-approved-stance-v1/38-st-hs.png",
+            "region": [
+              372,
+              4,
+              375,
+              554
+            ],
+            "pivot": [
+              217.41749174917493,
+              551
+            ],
+            "body_height": 495.0495049504951,
+            "bounds": [
+              2,
+              1,
+              374,
+              553
+            ],
+            "source_size": [
+              2166,
+              2181
+            ],
+            "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25"
+          },
+          {
+            "name": "Drop body through overhead contact",
+            "file": "tapper-approved-stance-v1/38-st-hs.png",
+            "region": [
+              4,
+              562,
+              1228,
+              1085
+            ],
+            "pivot": [
+              558.1830413810612,
+              1082
+            ],
+            "body_height": 1180.5026656511807,
+            "bounds": [
+              1,
+              1,
+              1227,
+              1084
+            ],
+            "source_size": [
+              2166,
+              2181
+            ],
+            "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25"
+          },
+          {
+            "name": "Finish low and brake",
+            "file": "tapper-approved-stance-v1/38-st-hs.png",
+            "region": [
+              1236,
+              562,
+              926,
+              1040
+            ],
+            "pivot": [
+              506.17579479466934,
+              1037
+            ],
+            "body_height": 1065.2964030580274,
+            "bounds": [
+              1,
+              1,
+              925,
+              1038
+            ],
+            "source_size": [
+              2166,
+              2181
+            ],
+            "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25"
+          },
+          {
+            "name": "Rise back into rolling guard",
+            "file": "tapper-approved-stance-v1/38-st-hs.png",
+            "region": [
+              4,
+              1651,
+              375,
+              526
+            ],
+            "pivot": [
+              214.31683168316832,
+              523
+            ],
+            "body_height": 495.0495049504951,
+            "bounds": [
+              2,
+              2,
+              374,
+              525
+            ],
+            "source_size": [
+              2166,
+              2181
+            ],
+            "sha256": "fcc09ae95ce2136130b5bafbd4244778b68ad28508a7d7ef2c959dafa8fe4f25"
           }
         ]
       },
@@ -31493,8 +32117,143 @@
                 39
               ]
             ]
+          },
+          "35": {
+            "art_pose": 25,
+            "timing": [
+              7,
+              4,
+              12
+            ],
+            "keys": [
+              [
+                0,
+                48
+              ],
+              [
+                7,
+                49
+              ],
+              [
+                11,
+                50
+              ],
+              [
+                16,
+                40
+              ]
+            ]
+          },
+          "36": {
+            "art_pose": 26,
+            "timing": [
+              8,
+              3,
+              12
+            ],
+            "keys": [
+              [
+                0,
+                51
+              ],
+              [
+                5,
+                52
+              ],
+              [
+                8,
+                53
+              ],
+              [
+                11,
+                54
+              ],
+              [
+                17,
+                40
+              ]
+            ]
+          },
+          "37": {
+            "art_pose": 27,
+            "timing": [
+              5,
+              3,
+              6
+            ],
+            "keys": [
+              [
+                0,
+                55
+              ],
+              [
+                5,
+                56
+              ],
+              [
+                8,
+                57
+              ],
+              [
+                11,
+                58
+              ]
+            ]
+          },
+          "38": {
+            "art_pose": 28,
+            "timing": [
+              18,
+              4,
+              21
+            ],
+            "keys": [
+              [
+                0,
+                59
+              ],
+              [
+                10,
+                60
+              ],
+              [
+                18,
+                61
+              ],
+              [
+                22,
+                62
+              ],
+              [
+                33,
+                63
+              ]
+            ]
           }
         }
+      },
+      "stance_idle_presentation": {
+        "phase": "approved_attack_art",
+        "poses": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "frame_ticks": [
+          4,
+          3,
+          4,
+          3,
+          4,
+          3,
+          4,
+          3
+        ]
       },
       "reference": "art/characters/tapper.png",
       "active": {

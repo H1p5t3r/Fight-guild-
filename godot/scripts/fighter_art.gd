@@ -47,6 +47,8 @@ static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
 			float(age - startup - active) * int(clip.timing[2]) / maxi(1, recovery))
 	elif age >= startup:
 		authored_age = authored_startup + floori(float(age - startup) * authored_active / maxi(1, active))
+	else:
+		authored_age = floori(float(age) * authored_startup / maxi(1, startup))
 	var pose := int(clip.keys[0][1])
 	for key in clip.keys:
 		if int(key[0]) > authored_age:
@@ -56,6 +58,15 @@ static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
 
 static func idle_pose(character: int, ticks: int) -> int:
 	var durations: Array = sheet(character, "idle").get("frame_ticks", [20, 20, 20, 20])
+	return idle_key(durations, ticks)
+
+static func stance_idle_pose(character: int, ticks: int) -> Dictionary:
+	var idle: Dictionary = catalog().fighters[character].get("stance_idle_presentation", {})
+	if idle.is_empty():
+		return {}
+	return {"phase": idle.phase, "pose": idle.poses[idle_key(idle.frame_ticks, ticks)]}
+
+static func idle_key(durations: Array, ticks: int) -> int:
 	var total := 0
 	for duration in durations: total += int(duration)
 	var elapsed := maxi(0, ticks) % total

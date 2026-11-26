@@ -112,17 +112,21 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
 		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion) if travel else {}
+		var attack := {}
 		if travel and int(shot.phase) >= 0:
 			phase = FighterArt.PHASES[int(shot.phase)]
 			pose = int(shot.pose)
 		if not travel:
-			var attack := FighterArt.attack_pose(model, fighter)
-			if not attack.is_empty():
-				phase = str(attack.phase)
-				pose = int(attack.pose)
+			attack = FighterArt.attack_pose(model, fighter)
+			var presentation := attack
+			if presentation.is_empty() and phase == "stance" and int(fighter.move) < 0:
+				presentation = FighterArt.stance_idle_pose(character, int(fighter.idleTime))
+			if not presentation.is_empty():
+				phase = str(presentation.phase)
+				pose = int(presentation.pose)
 		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel else int(fighter.idleTime))
 		if not travel:
-			var movement_move := model.move(character, fighter.move) if character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
+			var movement_move := model.move(character, fighter.move) if attack.is_empty() and character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
 			CombatMovement.apply(sprite, fighter, model.movement(character), scale_x * camera_zoom, model.locomotion.at(int(view.frame), p), movement_move)
 			CombatReactions.apply(sprite, fighter, model.cues.reaction_at(int(view.frame), p), scale_x * camera_zoom)
 		sprite.position = shot.position if travel else screen_point(Vector2(fighter.x / 100.0 * scale_x, floor_y - fighter.y / 100.0 * scale_x))

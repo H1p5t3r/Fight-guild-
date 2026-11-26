@@ -79,8 +79,9 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 		# Register Tapper's existing grounded stance/load/active drawings to
 		# the same floor as the new travel and recovery art. Weapons do not
 		# participate in this correction; the support boot is the low point.
-		if int(fighter.character) == 3 and int(fighter.y) == 0 and int(fighter.stance) != 0 and int(fighter.stun) == 0 and int(fighter.reaction) == 0 and (int(fighter.posePhase) == 8 or int(fighter.move) in [35, 36, 37, 38]):
-			var source := FighterArt.sheet(3, FighterArt.PHASES[int(fighter.posePhase)])
+		var source_phase: String = FighterArt.PHASES[int(fighter.posePhase)]
+		if int(fighter.character) == 3 and int(fighter.y) == 0 and int(fighter.stance) != 0 and int(fighter.stun) == 0 and int(fighter.reaction) == 0 and (int(fighter.posePhase) == 8 or int(fighter.move) in [35, 36, 37, 38]) and sprite.get_meta("phase", "") == source_phase:
+			var source := FighterArt.sheet(3, source_phase)
 			var frame: Dictionary = source.frames[int(fighter.poseIndex)]
 			sprite.offset.y = -float(frame.bounds[3])
 		return false
