@@ -365,13 +365,19 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 			var fighter: Dictionary = game.model.state().players[0]
 			check(fighter.character == character and fighter.move == slots[b], "Missing basic button for " + CombatModel.CHARACTERS[character])
 			var visual: Sprite2D = game.arena.sprites[0]
-			# Timed clips can use ready/idle/attack-animation keys rather than
-			# the retired two-pose signature sheets. Verify core -> renderer sync.
-			check(fighter.age < game.model.move(character, slots[b]).startup and visual.get_meta("phase") == FighterArt.PHASES[int(fighter.posePhase)] and visual.get_meta("pose") == fighter.poseIndex, "Attack has no synchronized entry/windup pose")
+			# Confirm the rendered key follows the saved action age, including
+			# presentation-only clips that leave the core collision pose intact.
+			var presented := FighterArt.attack_pose(game.model, fighter)
+			var phase: String = presented.get("phase", FighterArt.PHASES[int(fighter.posePhase)])
+			var pose := int(presented.get("pose", fighter.poseIndex))
+			check(fighter.age < game.model.move(character, slots[b]).startup and visual.get_meta("phase") == phase and visual.get_meta("pose") == pose, "Attack has no synchronized entry/windup pose")
 			var anticipation: Texture2D = visual.texture
 			ticks(game.model.move(character, slots[b]).startup - 1)
 			fighter = game.model.state().players[0]
-			check(fighter.age >= game.model.move(character, slots[b]).startup and visual.get_meta("phase") == FighterArt.PHASES[int(fighter.posePhase)] and visual.get_meta("pose") == fighter.poseIndex and visual.texture != anticipation, "Attack did not change to its timed active image")
+			presented = FighterArt.attack_pose(game.model, fighter)
+			phase = presented.get("phase", FighterArt.PHASES[int(fighter.posePhase)])
+			pose = int(presented.get("pose", fighter.poseIndex))
+			check(fighter.age >= game.model.move(character, slots[b]).startup and visual.get_meta("phase") == phase and visual.get_meta("pose") == pose and visual.texture != anticipation, "Attack did not change to its timed active image")
 	game.menus.selection.choose_fighter(0, 0)
 	game.confirm_selection()
 	game.reset_round()

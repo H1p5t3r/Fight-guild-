@@ -30180,6 +30180,1322 @@
     {
       "id": "tapper",
       "name": "Tapper",
+      "approved_attack_art": {
+        "file": "tapper-approved-v1/00-5p.png",
+        "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+        "size": [
+          925,
+          1087
+        ],
+        "body_height": 467.94759825327515,
+        "frames": [
+          {
+            "name": "5P / Rear hip and fist load",
+            "file": "tapper-approved-v1/00-5p.png",
+            "region": [
+              4,
+              4,
+              406,
+              537
+            ],
+            "pivot": [
+              232.53886462882096,
+              534
+            ],
+            "body_height": 467.94759825327515,
+            "bounds": [
+              1,
+              1,
+              405,
+              536
+            ],
+            "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+            "source_size": [
+              925,
+              1087
+            ]
+          },
+          {
+            "name": "5P / Shoulder and front knee drive",
+            "file": "tapper-approved-v1/00-5p.png",
+            "region": [
+              414,
+              4,
+              507,
+              536
+            ],
+            "pivot": [
+              288.538864628821,
+              533
+            ],
+            "body_height": 467.94759825327515,
+            "bounds": [
+              1,
+              1,
+              506,
+              535
+            ],
+            "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+            "source_size": [
+              925,
+              1087
+            ]
+          },
+          {
+            "name": "5P / Fist retracts, ribs brake",
+            "file": "tapper-approved-v1/00-5p.png",
+            "region": [
+              4,
+              545,
+              421,
+              538
+            ],
+            "pivot": [
+              247.53886462882096,
+              535
+            ],
+            "body_height": 467.94759825327515,
+            "bounds": [
+              1,
+              1,
+              420,
+              537
+            ],
+            "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+            "source_size": [
+              925,
+              1087
+            ]
+          },
+          {
+            "name": "5P / Guard gathers",
+            "file": "tapper-approved-v1/00-5p.png",
+            "region": [
+              429,
+              545,
+              421,
+              538
+            ],
+            "pivot": [
+              247.53886462882096,
+              535
+            ],
+            "body_height": 467.94759825327515,
+            "bounds": [
+              1,
+              1,
+              420,
+              537
+            ],
+            "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+            "source_size": [
+              925,
+              1087
+            ]
+          },
+          {
+            "name": "5K / Rear sole takes weight",
+            "file": "tapper-approved-v1/01-5k.png",
+            "region": [
+              4,
+              4,
+              377,
+              534
+            ],
+            "pivot": [
+              237.44934497816593,
+              531
+            ],
+            "body_height": 485.39301310043663,
+            "bounds": [
+              1,
+              1,
+              375,
+              533
+            ],
+            "sha256": "58c08a273718340276801167282a5b1b9146febe80290dc1213b3da178b1cccb",
+            "source_size": [
+              854,
+              1081
+            ]
+          },
+          {
+            "name": "5K / Pelvis drives kick through",
+            "file": "tapper-approved-v1/01-5k.png",
+            "region": [
+              385,
+              4,
+              465,
+              533
+            ],
+            "pivot": [
+              248.44934497816593,
+              530
+            ],
+            "body_height": 485.39301310043663,
+            "bounds": [
+              2,
+              1,
+              464,
+              532
+            ],
+            "sha256": "58c08a273718340276801167282a5b1b9146febe80290dc1213b3da178b1cccb",
+            "source_size": [
+              854,
+              1081
+            ]
+          },
+          {
+            "name": "5K / Rechamber over rear foot",
+            "file": "tapper-approved-v1/01-5k.png",
+            "region": [
+              4,
+              542,
+              417,
+              535
+            ],
+            "pivot": [
+              250.44934497816593,
+              532
+            ],
+            "body_height": 485.39301310043663,
+            "bounds": [
+              1,
+              1,
+              416,
+              534
+            ],
+            "sha256": "58c08a273718340276801167282a5b1b9146febe80290dc1213b3da178b1cccb",
+            "source_size": [
+              854,
+              1081
+            ]
+          },
+          {
+            "name": "5K / Lead boot returns",
+            "file": "tapper-approved-v1/01-5k.png",
+            "region": [
+              425,
+              542,
+              418,
+              535
+            ],
+            "pivot": [
+              233.44934497816593,
+              532
+            ],
+            "body_height": 485.39301310043663,
+            "bounds": [
+              1,
+              1,
+              417,
+              534
+            ],
+            "sha256": "58c08a273718340276801167282a5b1b9146febe80290dc1213b3da178b1cccb",
+            "source_size": [
+              854,
+              1081
+            ]
+          },
+          {
+            "name": "c.S / Coil low across hip",
+            "file": "tapper-approved-v1/32-c-s.png",
+            "region": [
+              4,
+              4,
+              436,
+              424
+            ],
+            "pivot": [
+              226.19475982532748,
+              421
+            ],
+            "body_height": 496.6812227074236,
+            "bounds": [
+              1,
+              1,
+              435,
+              423
+            ],
+            "sha256": "9c30ffe8736f5a7db4daaba71aa14f85f02f09d8540170f2f8f75698ff3834a2",
+            "source_size": [
+              963,
+              977
+            ]
+          },
+          {
+            "name": "c.S / Short rising hook at chest",
+            "file": "tapper-approved-v1/32-c-s.png",
+            "region": [
+              444,
+              4,
+              515,
+              463
+            ],
+            "pivot": [
+              221.19475982532748,
+              460
+            ],
+            "body_height": 496.6812227074236,
+            "bounds": [
+              1,
+              1,
+              513,
+              462
+            ],
+            "sha256": "9c30ffe8736f5a7db4daaba71aa14f85f02f09d8540170f2f8f75698ff3834a2",
+            "source_size": [
+              963,
+              977
+            ]
+          },
+          {
+            "name": "c.S / Lift through then brake",
+            "file": "tapper-approved-v1/32-c-s.png",
+            "region": [
+              4,
+              471,
+              495,
+              502
+            ],
+            "pivot": [
+              217.19475982532748,
+              499
+            ],
+            "body_height": 496.6812227074236,
+            "bounds": [
+              1,
+              2,
+              494,
+              501
+            ],
+            "sha256": "9c30ffe8736f5a7db4daaba71aa14f85f02f09d8540170f2f8f75698ff3834a2",
+            "source_size": [
+              963,
+              977
+            ]
+          },
+          {
+            "name": "c.S / Staff settles close",
+            "file": "tapper-approved-v1/32-c-s.png",
+            "region": [
+              503,
+              471,
+              401,
+              490
+            ],
+            "pivot": [
+              207.19475982532748,
+              487
+            ],
+            "body_height": 496.6812227074236,
+            "bounds": [
+              1,
+              1,
+              400,
+              489
+            ],
+            "sha256": "9c30ffe8736f5a7db4daaba71aa14f85f02f09d8540170f2f8f75698ff3834a2",
+            "source_size": [
+              963,
+              977
+            ]
+          },
+          {
+            "name": "f.S / Turn away into staff load",
+            "file": "tapper-approved-v1/02-f-s.png",
+            "region": [
+              4,
+              4,
+              425,
+              480
+            ],
+            "pivot": [
+              238.2393013100437,
+              477
+            ],
+            "body_height": 504.89082969432314,
+            "bounds": [
+              1,
+              1,
+              424,
+              479
+            ],
+            "sha256": "5f24fdc8a7d651393d386cf5ed3b386a11a99f48439dfe7d4ce84f384c96ccf2",
+            "source_size": [
+              1134,
+              993
+            ]
+          },
+          {
+            "name": "f.S / Long horizontal sweep",
+            "file": "tapper-approved-v1/02-f-s.png",
+            "region": [
+              433,
+              4,
+              697,
+              454
+            ],
+            "pivot": [
+              351.2393013100437,
+              451
+            ],
+            "body_height": 504.89082969432314,
+            "bounds": [
+              2,
+              1,
+              696,
+              453
+            ],
+            "sha256": "5f24fdc8a7d651393d386cf5ed3b386a11a99f48439dfe7d4ce84f384c96ccf2",
+            "source_size": [
+              1134,
+              993
+            ]
+          },
+          {
+            "name": "f.S / Ribs finish turn, elbows absorb",
+            "file": "tapper-approved-v1/02-f-s.png",
+            "region": [
+              4,
+              488,
+              569,
+              466
+            ],
+            "pivot": [
+              242.2393013100437,
+              463
+            ],
+            "body_height": 504.89082969432314,
+            "bounds": [
+              1,
+              1,
+              568,
+              465
+            ],
+            "sha256": "5f24fdc8a7d651393d386cf5ed3b386a11a99f48439dfe7d4ce84f384c96ccf2",
+            "source_size": [
+              1134,
+              993
+            ]
+          },
+          {
+            "name": "f.S / Recover staff into guard",
+            "file": "tapper-approved-v1/02-f-s.png",
+            "region": [
+              577,
+              488,
+              415,
+              501
+            ],
+            "pivot": [
+              207.2393013100437,
+              498
+            ],
+            "body_height": 504.89082969432314,
+            "bounds": [
+              1,
+              1,
+              414,
+              500
+            ],
+            "sha256": "5f24fdc8a7d651393d386cf5ed3b386a11a99f48439dfe7d4ce84f384c96ccf2",
+            "source_size": [
+              1134,
+              993
+            ]
+          },
+          {
+            "name": "5Hs / Raise staff over rear hip",
+            "file": "tapper-approved-v1/03-5hs.png",
+            "region": [
+              4,
+              4,
+              426,
+              618
+            ],
+            "pivot": [
+              253.27772925764194,
+              615
+            ],
+            "body_height": 465.8951965065502,
+            "bounds": [
+              1,
+              1,
+              425,
+              617
+            ],
+            "sha256": "46ec4b715b35404dd4a37b993f38e8e06e55822f376336bb6a478f3a70d5b887",
+            "source_size": [
+              1098,
+              1051
+            ]
+          },
+          {
+            "name": "5Hs / Mid-height falling chop",
+            "file": "tapper-approved-v1/03-5hs.png",
+            "region": [
+              434,
+              4,
+              615,
+              431
+            ],
+            "pivot": [
+              230.27772925764194,
+              428
+            ],
+            "body_height": 465.8951965065502,
+            "bounds": [
+              2,
+              1,
+              614,
+              430
+            ],
+            "sha256": "46ec4b715b35404dd4a37b993f38e8e06e55822f376336bb6a478f3a70d5b887",
+            "source_size": [
+              1098,
+              1051
+            ]
+          },
+          {
+            "name": "5Hs / Drive down into late low box",
+            "file": "tapper-approved-v1/03-5hs.png",
+            "region": [
+              4,
+              626,
+              623,
+              354
+            ],
+            "pivot": [
+              241.27772925764194,
+              351
+            ],
+            "body_height": 465.8951965065502,
+            "bounds": [
+              2,
+              1,
+              622,
+              353
+            ],
+            "sha256": "46ec4b715b35404dd4a37b993f38e8e06e55822f376336bb6a478f3a70d5b887",
+            "source_size": [
+              1098,
+              1051
+            ]
+          },
+          {
+            "name": "5Hs / Lift out of compression",
+            "file": "tapper-approved-v1/03-5hs.png",
+            "region": [
+              631,
+              626,
+              463,
+              421
+            ],
+            "pivot": [
+              213.27772925764194,
+              418
+            ],
+            "body_height": 465.8951965065502,
+            "bounds": [
+              1,
+              1,
+              462,
+              420
+            ],
+            "sha256": "46ec4b715b35404dd4a37b993f38e8e06e55822f376336bb6a478f3a70d5b887",
+            "source_size": [
+              1098,
+              1051
+            ]
+          },
+          {
+            "name": "2P / Crouched rib load",
+            "file": "tapper-approved-v1/04-2p.png",
+            "region": [
+              4,
+              4,
+              410,
+              489
+            ],
+            "pivot": [
+              198.79975544497185,
+              486
+            ],
+            "body_height": 561.6673459861893,
+            "bounds": [
+              1,
+              2,
+              408,
+              488
+            ],
+            "sha256": "8b0f616761cd5da034e1f81c799ed1a50274bc7201aa2a20a1bb60ccd21ca54f",
+            "source_size": [
+              933,
+              992
+            ]
+          },
+          {
+            "name": "2P / Compact low punch",
+            "file": "tapper-approved-v1/04-2p.png",
+            "region": [
+              418,
+              4,
+              511,
+              491
+            ],
+            "pivot": [
+              261.9624873515763,
+              488
+            ],
+            "body_height": 563.9930906900659,
+            "bounds": [
+              1,
+              2,
+              510,
+              490
+            ],
+            "sha256": "8b0f616761cd5da034e1f81c799ed1a50274bc7201aa2a20a1bb60ccd21ca54f",
+            "source_size": [
+              933,
+              992
+            ]
+          },
+          {
+            "name": "2P / Retract into ribs",
+            "file": "tapper-approved-v1/04-2p.png",
+            "region": [
+              4,
+              499,
+              421,
+              488
+            ],
+            "pivot": [
+              214.79975544497185,
+              485
+            ],
+            "body_height": 561.6673459861893,
+            "bounds": [
+              1,
+              2,
+              419,
+              487
+            ],
+            "sha256": "8b0f616761cd5da034e1f81c799ed1a50274bc7201aa2a20a1bb60ccd21ca54f",
+            "source_size": [
+              933,
+              992
+            ]
+          },
+          {
+            "name": "2P / Recover crouch",
+            "file": "tapper-approved-v1/04-2p.png",
+            "region": [
+              429,
+              499,
+              412,
+              489
+            ],
+            "pivot": [
+              205.79975544497185,
+              486
+            ],
+            "body_height": 561.6673459861893,
+            "bounds": [
+              1,
+              2,
+              410,
+              488
+            ],
+            "sha256": "8b0f616761cd5da034e1f81c799ed1a50274bc7201aa2a20a1bb60ccd21ca54f",
+            "source_size": [
+              933,
+              992
+            ]
+          },
+          {
+            "name": "2K / Chamber low",
+            "file": "tapper-approved-v1/05-2k.png",
+            "region": [
+              4,
+              4,
+              435,
+              418
+            ],
+            "pivot": [
+              274.5270721305048,
+              415
+            ],
+            "body_height": 548.7554529750126,
+            "bounds": [
+              1,
+              1,
+              434,
+              417
+            ],
+            "sha256": "8839a237dca861ee332a41dfdb5346849a48c9c201a73458bf011b194286589d",
+            "source_size": [
+              1100,
+              899
+            ]
+          },
+          {
+            "name": "2K / Boot scrapes forward",
+            "file": "tapper-approved-v1/05-2k.png",
+            "region": [
+              443,
+              4,
+              653,
+              433
+            ],
+            "pivot": [
+              283.06160991592776,
+              430
+            ],
+            "body_height": 547.5305524103362,
+            "bounds": [
+              1,
+              1,
+              652,
+              432
+            ],
+            "sha256": "8839a237dca861ee332a41dfdb5346849a48c9c201a73458bf011b194286589d",
+            "source_size": [
+              1100,
+              899
+            ]
+          },
+          {
+            "name": "2K / Rechamber and brake",
+            "file": "tapper-approved-v1/05-2k.png",
+            "region": [
+              4,
+              441,
+              428,
+              454
+            ],
+            "pivot": [
+              285.5270721305048,
+              451
+            ],
+            "body_height": 548.7554529750126,
+            "bounds": [
+              1,
+              1,
+              427,
+              453
+            ],
+            "sha256": "8839a237dca861ee332a41dfdb5346849a48c9c201a73458bf011b194286589d",
+            "source_size": [
+              1100,
+              899
+            ]
+          },
+          {
+            "name": "2K / Return to crouch",
+            "file": "tapper-approved-v1/05-2k.png",
+            "region": [
+              436,
+              441,
+              430,
+              418
+            ],
+            "pivot": [
+              273.5270721305048,
+              415
+            ],
+            "body_height": 548.7554529750126,
+            "bounds": [
+              1,
+              1,
+              429,
+              417
+            ],
+            "sha256": "8839a237dca861ee332a41dfdb5346849a48c9c201a73458bf011b194286589d",
+            "source_size": [
+              1100,
+              899
+            ]
+          },
+          {
+            "name": "2S / Coil staff behind hip",
+            "file": "tapper-approved-v1/06-2s.png",
+            "region": [
+              4,
+              4,
+              412,
+              469
+            ],
+            "pivot": [
+              200.1514739609482,
+              466
+            ],
+            "body_height": 574.579238997366,
+            "bounds": [
+              1,
+              1,
+              411,
+              468
+            ],
+            "sha256": "501dc56b663b2c341096d9e7ac7fddbe6980b6f407760e8aaac7738585856ba8",
+            "source_size": [
+              1055,
+              885
+            ]
+          },
+          {
+            "name": "2S / Ankle-height sweep",
+            "file": "tapper-approved-v1/06-2s.png",
+            "region": [
+              420,
+              4,
+              631,
+              344
+            ],
+            "pivot": [
+              242.11203413160626,
+              341
+            ],
+            "body_height": 577.4665718566492,
+            "bounds": [
+              1,
+              1,
+              629,
+              342
+            ],
+            "sha256": "501dc56b663b2c341096d9e7ac7fddbe6980b6f407760e8aaac7738585856ba8",
+            "source_size": [
+              1055,
+              885
+            ]
+          },
+          {
+            "name": "2S / Turn through the arc",
+            "file": "tapper-approved-v1/06-2s.png",
+            "region": [
+              4,
+              477,
+              530,
+              394
+            ],
+            "pivot": [
+              310.15147396094824,
+              391
+            ],
+            "body_height": 574.579238997366,
+            "bounds": [
+              1,
+              1,
+              528,
+              393
+            ],
+            "sha256": "501dc56b663b2c341096d9e7ac7fddbe6980b6f407760e8aaac7738585856ba8",
+            "source_size": [
+              1055,
+              885
+            ]
+          },
+          {
+            "name": "2S / Gather the staff",
+            "file": "tapper-approved-v1/06-2s.png",
+            "region": [
+              538,
+              477,
+              386,
+              404
+            ],
+            "pivot": [
+              155.1514739609482,
+              401
+            ],
+            "body_height": 574.579238997366,
+            "bounds": [
+              2,
+              1,
+              385,
+              403
+            ],
+            "sha256": "501dc56b663b2c341096d9e7ac7fddbe6980b6f407760e8aaac7738585856ba8",
+            "source_size": [
+              1055,
+              885
+            ]
+          },
+          {
+            "name": "2Hs / Coil low",
+            "file": "tapper-approved-v1/07-2hs.png",
+            "region": [
+              4,
+              4,
+              444,
+              373
+            ],
+            "pivot": [
+              255.36530360710185,
+              370
+            ],
+            "body_height": 490.65193442471707,
+            "bounds": [
+              1,
+              1,
+              443,
+              372
+            ],
+            "sha256": "f2d996a9ecaface40e9c75c88b09f819554c46e0e0c076d0b68ccd33b420eea3",
+            "source_size": [
+              887,
+              1130
+            ]
+          },
+          {
+            "name": "2Hs / Rise into launcher",
+            "file": "tapper-approved-v1/07-2hs.png",
+            "region": [
+              452,
+              4,
+              395,
+              526
+            ],
+            "pivot": [
+              203.36530360710185,
+              523
+            ],
+            "body_height": 490.65193442471707,
+            "bounds": [
+              1,
+              1,
+              394,
+              525
+            ],
+            "sha256": "f2d996a9ecaface40e9c75c88b09f819554c46e0e0c076d0b68ccd33b420eea3",
+            "source_size": [
+              887,
+              1130
+            ]
+          },
+          {
+            "name": "2Hs / Follow into high active",
+            "file": "tapper-approved-v1/07-2hs.png",
+            "region": [
+              4,
+              534,
+              438,
+              537
+            ],
+            "pivot": [
+              219.46103041737712,
+              534
+            ],
+            "body_height": 493.1638043961747,
+            "bounds": [
+              2,
+              1,
+              437,
+              536
+            ],
+            "sha256": "f2d996a9ecaface40e9c75c88b09f819554c46e0e0c076d0b68ccd33b420eea3",
+            "source_size": [
+              887,
+              1130
+            ]
+          },
+          {
+            "name": "2Hs / Sink and withdraw",
+            "file": "tapper-approved-v1/07-2hs.png",
+            "region": [
+              446,
+              534,
+              437,
+              592
+            ],
+            "pivot": [
+              255.36530360710185,
+              589
+            ],
+            "body_height": 490.65193442471707,
+            "bounds": [
+              1,
+              1,
+              436,
+              591
+            ],
+            "sha256": "f2d996a9ecaface40e9c75c88b09f819554c46e0e0c076d0b68ccd33b420eea3",
+            "source_size": [
+              887,
+              1130
+            ]
+          },
+          {
+            "name": "6P / Slip behind shoulder",
+            "file": "tapper-approved-v1/08-6p.png",
+            "region": [
+              4,
+              4,
+              476,
+              600
+            ],
+            "pivot": [
+              267.47561470296,
+              597
+            ],
+            "body_height": 568.1232924917778,
+            "bounds": [
+              1,
+              1,
+              475,
+              599
+            ],
+            "sha256": "9baced5625c6e0a93adb74585784e7f1a8eeb1b9ec46bd23488a7440941a7901",
+            "source_size": [
+              944,
+              1212
+            ]
+          },
+          {
+            "name": "6P / Compact rising check",
+            "file": "tapper-approved-v1/08-6p.png",
+            "region": [
+              484,
+              4,
+              456,
+              600
+            ],
+            "pivot": [
+              246.47561470296003,
+              597
+            ],
+            "body_height": 568.1232924917778,
+            "bounds": [
+              1,
+              1,
+              455,
+              599
+            ],
+            "sha256": "9baced5625c6e0a93adb74585784e7f1a8eeb1b9ec46bd23488a7440941a7901",
+            "source_size": [
+              944,
+              1212
+            ]
+          },
+          {
+            "name": "6P / Brake from the shoulder",
+            "file": "tapper-approved-v1/08-6p.png",
+            "region": [
+              4,
+              608,
+              446,
+              600
+            ],
+            "pivot": [
+              237.47561470296003,
+              597
+            ],
+            "body_height": 568.1232924917778,
+            "bounds": [
+              1,
+              1,
+              445,
+              599
+            ],
+            "sha256": "9baced5625c6e0a93adb74585784e7f1a8eeb1b9ec46bd23488a7440941a7901",
+            "source_size": [
+              944,
+              1212
+            ]
+          },
+          {
+            "name": "6P / Recover guard",
+            "file": "tapper-approved-v1/08-6p.png",
+            "region": [
+              454,
+              608,
+              445,
+              591
+            ],
+            "pivot": [
+              236.81993184992473,
+              588
+            ],
+            "body_height": 567.1668559724313,
+            "bounds": [
+              1,
+              1,
+              444,
+              590
+            ],
+            "sha256": "9baced5625c6e0a93adb74585784e7f1a8eeb1b9ec46bd23488a7440941a7901",
+            "source_size": [
+              944,
+              1212
+            ]
+          }
+        ]
+      },
+      "attack_presentation": {
+        "phase": "approved_attack_art",
+        "clips": {
+          "0": {
+            "art_pose": 1,
+            "timing": [
+              5,
+              5,
+              6
+            ],
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                10,
+                2
+              ],
+              [
+                13,
+                3
+              ]
+            ]
+          },
+          "1": {
+            "art_pose": 2,
+            "timing": [
+              9,
+              4,
+              13
+            ],
+            "keys": [
+              [
+                0,
+                4
+              ],
+              [
+                9,
+                5
+              ],
+              [
+                13,
+                6
+              ],
+              [
+                19,
+                7
+              ]
+            ]
+          },
+          "32": {
+            "art_pose": 3,
+            "timing": [
+              7,
+              6,
+              10
+            ],
+            "keys": [
+              [
+                0,
+                8
+              ],
+              [
+                7,
+                9
+              ],
+              [
+                13,
+                10
+              ],
+              [
+                18,
+                11
+              ]
+            ]
+          },
+          "2": {
+            "art_pose": 4,
+            "timing": [
+              12,
+              6,
+              21
+            ],
+            "keys": [
+              [
+                0,
+                12
+              ],
+              [
+                12,
+                13
+              ],
+              [
+                18,
+                14
+              ],
+              [
+                28,
+                15
+              ]
+            ]
+          },
+          "3": {
+            "art_pose": 5,
+            "timing": [
+              15,
+              5,
+              22
+            ],
+            "keys": [
+              [
+                0,
+                16
+              ],
+              [
+                15,
+                17
+              ],
+              [
+                17,
+                18
+              ],
+              [
+                30,
+                19
+              ]
+            ]
+          },
+          "4": {
+            "art_pose": 6,
+            "timing": [
+              6,
+              4,
+              8
+            ],
+            "keys": [
+              [
+                0,
+                20
+              ],
+              [
+                6,
+                21
+              ],
+              [
+                10,
+                22
+              ],
+              [
+                14,
+                23
+              ]
+            ]
+          },
+          "5": {
+            "art_pose": 7,
+            "timing": [
+              7,
+              6,
+              11
+            ],
+            "keys": [
+              [
+                0,
+                24
+              ],
+              [
+                7,
+                25
+              ],
+              [
+                13,
+                26
+              ],
+              [
+                18,
+                27
+              ]
+            ]
+          },
+          "6": {
+            "art_pose": 8,
+            "timing": [
+              10,
+              3,
+              23
+            ],
+            "keys": [
+              [
+                0,
+                28
+              ],
+              [
+                10,
+                29
+              ],
+              [
+                13,
+                30
+              ],
+              [
+                24,
+                31
+              ]
+            ]
+          },
+          "7": {
+            "art_pose": 9,
+            "timing": [
+              12,
+              8,
+              29
+            ],
+            "keys": [
+              [
+                0,
+                32
+              ],
+              [
+                12,
+                33
+              ],
+              [
+                16,
+                34
+              ],
+              [
+                20,
+                35
+              ]
+            ]
+          },
+          "8": {
+            "art_pose": 11,
+            "timing": [
+              10,
+              5,
+              21
+            ],
+            "keys": [
+              [
+                0,
+                36
+              ],
+              [
+                10,
+                37
+              ],
+              [
+                15,
+                38
+              ],
+              [
+                25,
+                39
+              ]
+            ]
+          }
+        }
+      },
       "reference": "art/characters/tapper.png",
       "active": {
         "file": "tapper-v1/idle.png",

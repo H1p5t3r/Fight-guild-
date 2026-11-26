@@ -82,3 +82,19 @@ Existing browser drafts are retained. To try this kit when an older draft is alr
 The new [Tapper v1 atlas set](../godot/assets/fighters/tapper-v1/) has 64 directed windup/active drawings, one normal ready, four rolling-idle poses, eight walk poses and eight step poses. Collar capture/headbutt and running tackle/single punch use distinct drawings. The original generated PNGs are retained, with regions/pivots and body-only collision fits in metadata. Older block-reaction sprites remain in use. Transition smears are absent.
 
 This is the requested windup/active pass, not a finished animation set: impact, follow-through and dedicated recovery drawings are still future work. Playtest stance pressure, throw escape gaps, spacing, bounce routes and movement before treating the provisional balance or art fits as final.
+
+## Approved ground attack animation
+
+The native arena uses the reviewed four-key sequences for **5P, 5K, c.S,
+f.S, 5Hs, 2P, 2K, 2S, 2Hs and 6P**. The two Heavy Slashes change pose during
+active frames. At default timing, the lower 5Hs pose starts on frame 17 and
+the upper 2Hs pose starts on frame 16.
+
+The renderer reads the saved action age and retimes exposures within each
+phase when move timings are edited. The engine still supplies roots, hitboxes,
+hurtboxes, hitstop, and cancel windows. Choosing a different art pose in the
+editor restores that pose's original presentation.
+
+[Atlas provenance](../godot/assets/fighters/tapper-approved-v1/sources.json)
+records the reviewed source for each frame. At tip range, the drawn reach of
+some staff and kick poses falls short of the authored hitboxes.

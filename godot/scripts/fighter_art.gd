@@ -16,6 +16,44 @@ static func catalog() -> Dictionary:
 static func sheet(character: int, phase: String = "active") -> Dictionary:
 	return catalog().fighters[character][phase]
 
+static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
+	var slot := int(fighter.move)
+	if slot < 0 or int(fighter.reaction) != 0 or int(fighter.stun) > 0:
+		return {}
+	if int(fighter.grabTime) > 0 or int(fighter.variant) != 0 or int(fighter.faultless) != 0:
+		return {}
+	var character := int(fighter.character)
+	var presentation: Dictionary = catalog().fighters[character].get("attack_presentation", {})
+	if presentation.is_empty():
+		return {}
+	var clip: Dictionary = presentation.clips.get(str(slot), {})
+	if clip.is_empty():
+		return {}
+	var base := (character * CombatModel.MOVE_IDS.size() + slot) * CombatModel.FIELDS.size()
+	if model.config[base + CombatModel.FIELDS.find("artPose")] != int(clip.art_pose):
+		return {}
+
+	# Use the saved action clock. Rescale the exposures within each phase when
+	# timing is edited, so the first strike still appears on first active.
+	var startup := model.config[base + CombatModel.FIELDS.find("startup")]
+	var active := model.config[base + CombatModel.FIELDS.find("active")]
+	var recovery := model.config[base + CombatModel.FIELDS.find("recovery")]
+	var age := int(fighter.age)
+	var authored_startup := int(clip.timing[0])
+	var authored_active := int(clip.timing[1])
+	var authored_age := 0
+	if age >= startup + active:
+		authored_age = authored_startup + authored_active + floori(
+			float(age - startup - active) * int(clip.timing[2]) / maxi(1, recovery))
+	elif age >= startup:
+		authored_age = authored_startup + floori(float(age - startup) * authored_active / maxi(1, active))
+	var pose := int(clip.keys[0][1])
+	for key in clip.keys:
+		if int(key[0]) > authored_age:
+			break
+		pose = int(key[1])
+	return {"phase": presentation.phase, "pose": pose}
+
 static func idle_pose(character: int, ticks: int) -> int:
 	var durations: Array = sheet(character, "idle").get("frame_ticks", [20, 20, 20, 20])
 	var total := 0

@@ -115,6 +115,11 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		if travel and int(shot.phase) >= 0:
 			phase = FighterArt.PHASES[int(shot.phase)]
 			pose = int(shot.pose)
+		if not travel:
+			var attack := FighterArt.attack_pose(model, fighter)
+			if not attack.is_empty():
+				phase = str(attack.phase)
+				pose = int(attack.pose)
 		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel else int(fighter.idleTime))
 		if not travel:
 			var movement_move := model.move(character, fighter.move) if character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
