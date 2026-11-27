@@ -574,14 +574,14 @@ func record_exchange() -> void:
 	if connection.active or screen != "play" or activity not in ["training", "development"]: return
 	cancel_super_freeze_preview()
 	lab_window.hide()
-	lab.start_recording(model)
+	lab.start_recording(model, endless_training())
 	paused = false
 	pause_button.text = "Pause"
 
 func replay_exchange(dummy_only: bool) -> void:
 	if connection.active or screen != "play" or activity not in ["training", "development"]: return
 	cancel_super_freeze_preview()
-	if not lab.start_replay(model, dummy_only): return
+	if not lab.start_replay(model, dummy_only, endless_training()): return
 	lab_window.hide()
 	var state := model.state()
 	for p in 2:
@@ -800,6 +800,7 @@ func confirm_selection() -> void:
 func configure_activity() -> void:
 	var development := activity == "development"
 	var practice_mode := activity in ["training", "development"]
+	mode.visible = activity == "development"
 	play_header.visible = practice_mode
 	for edge in ["left", "right", "top", "bottom"]:
 		play_margins.add_theme_constant_override("margin_" + edge, 16 if practice_mode else 0)
@@ -815,7 +816,7 @@ func configure_activity() -> void:
 	activity_title.visible = false
 	activity_subtitle.visible = false
 	activity_title.text = "Build your next route." if activity == "training" else "Find the fight."
-	activity_subtitle.text = "Practice attacks, defense and timing. Reset as often as you need." if activity == "training" else "Play a route. Tune a move. Run it back."
+	activity_subtitle.text = "Health refills between exchanges. Reset restores starting positions." if activity == "training" else "Play a route. Tune a move. Run it back."
 	activity_badge.text = {"local":"LOCAL VERSUS", "online":"ONLINE VERSUS", "training":"TRAINING", "development":"DEVELOPMENT / COMBAT LAB"}[activity]
 	mode.select(0 if practice_mode else 1)
 	show_boxes = development
@@ -1357,13 +1358,13 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_released("ui_accept"): entry_accept_released = true
 		if event.is_action_pressed("ui_cancel"):
 			cancel_match_entry()
-		elif entry_accept_released and (event.is_action_pressed("ui_accept") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)):
+		elif entry_accept_released and (event.is_action_pressed("ui_accept") or FighterInputs.is_menu_start(event, fighter_inputs.is_mapped(event.device))):
 			match_entry.request_skip()
 		if event is InputEventKey or event is InputEventJoypadButton:
 			get_viewport().set_input_as_handled()
 			return
 	if not has_open_dialog() and not (event is InputEventKey and event.echo):
-		if (event is InputEventKey and event.pressed and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+		if (event is InputEventKey and event.pressed and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)) or FighterInputs.is_menu_start(event, fighter_inputs.is_mapped(event.device)):
 			if screen == "play": open_pause()
 			else: menu_back()
 			get_viewport().set_input_as_handled()
@@ -1471,10 +1472,13 @@ func dummy_reversal_input(fighter: Dictionary, away: int) -> int:
 	if fighter.stun == 1: bits |= (16 << int(selected.button))
 	return bits
 
+func endless_training() -> bool:
+	return activity == "training" or (activity == "development" and mode.selected == 0)
+
 func simulate_local() -> void:
 	var a := read_input(0)
 	var b := read_input(1)
-	if mode.selected == 0:
+	if endless_training():
 		var state := model.state()
 		var away := 2 if state.players[1].x > state.players[0].x else 1
 		if dummy.selected == 5:
@@ -1486,7 +1490,7 @@ func simulate_local() -> void:
 			b = [0, away, away | 4, RollbackSession.scripted_input(model.frame(), 1), away | 4 | 2048][dummy.selected]
 	var raw := lab.inputs(a, b) if activity in ["training", "development"] else Vector2i(a, b)
 	var before := model.state()
-	model.step(raw.x, raw.y)
+	model.step(raw.x, raw.y, endless_training())
 	if activity in ["training", "development"]: lab.observe(model, before, raw)
 	record_input(raw.x)
 
@@ -1536,6 +1540,7 @@ func _process(_delta: float) -> void:
 	arena.score = match_score.wins
 	arena.presentation_active = screen in ["entry", "results"]
 	arena.diagnostics = activity in ["training", "development"]
+	arena.endless_training = endless_training()
 	arena.feedback.reduced_motion = motion.reduced
 	if match_entry.phase != "loading": arena.refresh(model, state, show_boxes, paused or int(state.superFreezeTime) > 0)
 	if super_preview_player < 0:

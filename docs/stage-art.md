@@ -32,15 +32,13 @@ The ground plane is y=810 in the 1024px source image, leaving paving in front of
 
 ## Travel
 
-New configurations use **150 ticks / 2.5 seconds**. The existing editor still supports 30–300 ticks; old saved configurations keep their chosen duration. Ground, architecture and sky move at different speeds during travel, with the foreground moving fastest. Adjoining architecture/floor images overlap through the passage, including their feathered edges, so the transition cannot expose a vertical gap. A generated portal passes the camera, fragments follow the broken side, and the existing jump/hurt/crouch poses provide provisional flight and landing. The target area name appears during arrival. Dedicated character travel animation and sound are future work.
+New configurations use **96 ticks / 1.6 seconds**. The editor supports 30–300 ticks, and saved configurations retain their chosen duration. A fracture appears at the collision plane. Debris moves into the source arena as the hit fighter travels through the breach. A dust cut reveals the entire destination scene in one shot.
 
-The core captures both fighters' departure positions when the follow-up breaks the wall. Those positions, including height, and the stage index are snapshot state. The neutral reset happens with one third of the transition remaining, while the rendered flight continues smoothly to the target camera's exact position and scale. The flight briefly reduces character scale and limits its arc to available headroom to accommodate the larger silhouettes. All animation reads fixed-tick progress; pausing and rollback do not leave stale tweens or particles. Existing health, Momentum, timer, held-input and Positive Bonus rules remain in force.
-
-Reduced motion retains essential camera framing so the fighters stay equally large and visible in play. It removes the counter accent, travel pan, flight and rotating debris; wall breaks use a scene dissolve and fighter fades between the source and destination views. The loading screen prepares all adjoining scenery along with the selected fighters.
+The core captures both departure positions in the snapshot. The attacker holds position until the cut. The defender settles into the reset position at the destination. Reduced motion keeps the fracture and cut while omitting flight and moving debris. Both paths reproduce the same landing point and scale after rollback.
 
 ## Review
 
-`tests/stage_test.gd` checks both live-input wall routes, source/target stability through the reset, legacy duration preservation, overlap through travel and exact departure/landing continuity, including reduced motion. `tests/camera_test.gd` checks the standing silhouette ratio, corner and airborne visibility, floor/world landmark projection, architecture/floor registration at five arena sizes, a real jump, shared airborne framing, and restored-snapshot camera consistency. Native recovery tests cover all six directed connections at 30/90/150/151/300 ticks and snapshot replay. The packaged build verification loads every stage image.
+`tests/stage_test.gd` checks both live-input wall routes, source/target stability through the reset, legacy duration preservation, a steady attacker and exact departure/landing continuity, including reduced motion. `tests/camera_test.gd` checks the standing silhouette ratio, corner and airborne visibility, floor/world landmark projection, architecture/floor registration at five arena sizes, a real jump, shared airborne framing, and restored-snapshot camera consistency. Native recovery tests cover all six directed connections at 30/90/150/151/300 ticks and snapshot replay. The packaged build verification loads every stage image.
 
 To record the visual review with a display available:
 

@@ -5,7 +5,7 @@
 using namespace fight;
 static int checks=0,failures=0;
 #define CHECK(x) do { ++checks; if(!(x)) {std::fprintf(stderr,"Wall FAIL %d: %s\n",__LINE__,#x);++failures;} } while(0)
-static Simulation fresh() {Simulation s;legacy_fillet::defaults(s);s.reset(5,4,0,0);return s;}
+static Simulation fresh() {Simulation s;legacy_fillet::defaults(s);s.rules.wall_threshold=1000;s.reset(5,4,0,0);return s;}
 static void tick(Simulation& s,int n=1) {while(n-->0)s.step(0,0);}
 static int edge(Simulation& s,int p,int side) {
     auto b=s.box(p,PushBox);int half=(b.right-b.left)/2;
@@ -83,5 +83,14 @@ static void wallboxes() {
     CHECK(left.right==0&&right.left==100000&&left.bottom<0&&left.top>200000);
     CHECK(left.left< -100000&&right.right>200000&&right.bottom==left.bottom&&right.top==left.top);
 }
-int main(){impacts();non_impacts();travel_and_clocks();wallboxes();
+static void default_pressure() {
+    Simulation s;s.defaults();s.reset(5,4,0,0);
+    CHECK(s.rules.wall_threshold==2400&&s.rules.wall_break_frames==96);
+    for(int hit=1;hit<=6;++hit) {
+        incoming(s,1,1,480,s.world.wall_health[1]);tick(s);
+        CHECK(s.world.wall_health[1]==(hit<5?2400-480*hit:0));
+        CHECK((s.world.players[1].reaction==WallSplat)==(hit==6));
+    }
+}
+int main(){impacts();non_impacts();travel_and_clocks();wallboxes();default_pressure();
     std::printf("Collision-driven wall health / velocity / clocks: %d checks, %d failures\n",checks,failures);return failures?1:0;}

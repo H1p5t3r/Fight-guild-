@@ -1,6 +1,6 @@
 {
-	"fingerprint": "27-49e0664f-4063f988",
-	"fps": 60,
+	"fingerprint": "27-49e0664f-12c2f57b",
+	"fps": 60.0,
 	"kit": "2026-11-25-supers/FightGuild-Supers.json",
 	"source": "FightGuild-Combo-Routes-2026-11-25.json",
 	"trials": [
@@ -9,38 +9,38 @@
 			"contacts": [
 				{
 					"frame": 7,
-					"slot": 32
+					"slot": 32.0
 				},
 				{
-					"frame": 33,
-					"slot": 11
+					"frame": 36,
+					"slot": 11.0
 				},
 				{
-					"frame": 55,
-					"slot": 15
+					"frame": 62,
+					"slot": 15.0
 				},
 				{
-					"frame": 88,
-					"slot": 5
+					"frame": 97,
+					"slot": 5.0
 				},
 				{
-					"frame": 105,
-					"slot": 15
+					"frame": 116,
+					"slot": 15.0
 				},
 				{
-					"frame": 138,
-					"slot": 5
+					"frame": 151,
+					"slot": 5.0
 				},
 				{
-					"frame": 156,
-					"slot": 6
+					"frame": 171,
+					"slot": 6.0
 				}
 			],
 			"corner": false,
-			"damage": 191,
-			"duration": 156,
+			"damage": 191.0,
+			"duration": 171,
 			"hint": "Press at the line, not on impact. 6Hs launches; buffer 236S, then pick up with 2K.",
-			"hits": 7,
+			"hits": 7.0,
 			"id": "fillet-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -61,7 +61,7 @@
 					64
 				],
 				[
-					14,
+					17,
 					0
 				],
 				[
@@ -69,7 +69,7 @@
 					130
 				],
 				[
-					28,
+					32,
 					0
 				],
 				[
@@ -85,7 +85,7 @@
 					66
 				],
 				[
-					31,
+					33,
 					0
 				],
 				[
@@ -93,7 +93,7 @@
 					36
 				],
 				[
-					15,
+					17,
 					0
 				],
 				[
@@ -109,7 +109,7 @@
 					66
 				],
 				[
-					31,
+					33,
 					0
 				],
 				[
@@ -117,7 +117,7 @@
 					36
 				],
 				[
-					15,
+					17,
 					0
 				],
 				[
@@ -132,82 +132,82 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 32,
-					"step": 0
+					"slot": 32.0,
+					"step": 0.0
 				},
 				{
-					"frame": 16,
-					"slot": 11,
-					"step": 1
+					"frame": 19,
+					"slot": 11.0,
+					"step": 1.0
 				},
 				{
-					"frame": 47,
-					"slot": 15,
-					"step": 2
+					"frame": 54,
+					"slot": 15.0,
+					"step": 2.0
 				},
 				{
-					"frame": 83,
-					"slot": 5,
-					"step": 3
+					"frame": 92,
+					"slot": 5.0,
+					"step": 3.0
 				},
 				{
-					"frame": 97,
-					"slot": 15,
-					"step": 4
+					"frame": 108,
+					"slot": 15.0,
+					"step": 4.0
 				},
 				{
-					"frame": 133,
-					"slot": 5,
-					"step": 5
+					"frame": 146,
+					"slot": 5.0,
+					"step": 5.0
 				},
 				{
-					"frame": 145,
-					"slot": 6,
-					"step": 6
+					"frame": 160,
+					"slot": 6.0,
+					"step": 6.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 16.0,
+					"inputFrame": 19,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 16.0
+					"startFrame": 19
 				},
 				{
-					"inputFrame": 45.0,
+					"inputFrame": 52,
 					"notation": "236S",
 					"slot": 15.0,
-					"startFrame": 47.0
+					"startFrame": 54
 				},
 				{
-					"inputFrame": 79.0,
+					"inputFrame": 88,
 					"notation": "2K",
 					"slot": 5.0,
-					"startFrame": 83.0
+					"startFrame": 92
 				},
 				{
-					"inputFrame": 95.0,
+					"inputFrame": 106,
 					"notation": "236S",
 					"slot": 15.0,
-					"startFrame": 97.0
+					"startFrame": 108
 				},
 				{
-					"inputFrame": 129.0,
+					"inputFrame": 142,
 					"notation": "2K",
 					"slot": 5.0,
-					"startFrame": 133.0
+					"startFrame": 146
 				},
 				{
-					"inputFrame": 145.0,
+					"inputFrame": 160,
 					"notation": "2S",
 					"slot": 6.0,
-					"startFrame": 145.0
+					"startFrame": 160
 				}
 			],
 			"title": "MIDSCREEN ROUTE"
@@ -217,38 +217,34 @@
 			"contacts": [
 				{
 					"frame": 7,
-					"slot": 32
+					"slot": 32.0
 				},
 				{
-					"frame": 33,
-					"slot": 11
+					"frame": 36,
+					"slot": 11.0
 				},
 				{
-					"frame": 55,
-					"slot": 15
+					"frame": 62,
+					"slot": 15.0
 				},
 				{
-					"frame": 88,
-					"slot": 5
+					"frame": 97,
+					"slot": 5.0
 				},
 				{
-					"frame": 103,
-					"slot": 8
+					"frame": 114,
+					"slot": 8.0
 				},
 				{
-					"frame": 123,
-					"slot": 16
-				},
-				{
-					"frame": 184,
-					"slot": 11
+					"frame": 136,
+					"slot": 16.0
 				}
 			],
 			"corner": true,
-			"damage": 278,
-			"duration": 184,
+			"damage": 195,
+			"duration": 136,
 			"hint": "Press at the line, not on impact. 6Hs launches; buffer 236S, then pick up with 2K.",
-			"hits": 7,
+			"hits": 6,
 			"id": "fillet-corner",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -269,7 +265,7 @@
 					64
 				],
 				[
-					14,
+					17,
 					0
 				],
 				[
@@ -277,7 +273,7 @@
 					130
 				],
 				[
-					28,
+					32,
 					0
 				],
 				[
@@ -293,7 +289,7 @@
 					66
 				],
 				[
-					31,
+					33,
 					0
 				],
 				[
@@ -301,7 +297,7 @@
 					36
 				],
 				[
-					15,
+					17,
 					0
 				],
 				[
@@ -309,7 +305,7 @@
 					18
 				],
 				[
-					15,
+					17,
 					0
 				],
 				[
@@ -325,126 +321,107 @@
 					134
 				],
 				[
-					49,
-					0
-				],
-				[
-					1,
-					130
-				],
-				[
-					21,
+					10,
 					0
 				]
 			],
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 32,
-					"step": 0
+					"slot": 32.0,
+					"step": 0.0
 				},
 				{
-					"frame": 16,
-					"slot": 11,
-					"step": 1
+					"frame": 19,
+					"slot": 11.0,
+					"step": 1.0
 				},
 				{
-					"frame": 47,
-					"slot": 15,
-					"step": 2
+					"frame": 54,
+					"slot": 15.0,
+					"step": 2.0
 				},
 				{
-					"frame": 83,
-					"slot": 5,
-					"step": 3
+					"frame": 92,
+					"slot": 5.0,
+					"step": 3.0
 				},
 				{
-					"frame": 95,
-					"slot": 8,
-					"step": 4
+					"frame": 106,
+					"slot": 8.0,
+					"step": 4.0
 				},
 				{
-					"frame": 113,
-					"slot": 16,
-					"step": 5
-				},
-				{
-					"frame": 167,
-					"slot": 11,
-					"step": 6
+					"frame": 126,
+					"slot": 16.0,
+					"step": 5.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 16.0,
+					"inputFrame": 19,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 16.0
+					"startFrame": 19
 				},
 				{
-					"inputFrame": 45.0,
+					"inputFrame": 52,
 					"notation": "236S",
 					"slot": 15.0,
-					"startFrame": 47.0
+					"startFrame": 54
 				},
 				{
-					"inputFrame": 79.0,
+					"inputFrame": 88,
 					"notation": "2K",
 					"slot": 5.0,
-					"startFrame": 83.0
+					"startFrame": 92
 				},
 				{
-					"inputFrame": 95.0,
+					"inputFrame": 106,
 					"notation": "6P",
 					"slot": 8.0,
-					"startFrame": 95.0
+					"startFrame": 106
 				},
 				{
-					"inputFrame": 111.0,
+					"inputFrame": 124,
 					"notation": "623Hs",
 					"slot": 16.0,
-					"startFrame": 113.0
-				},
-				{
-					"inputFrame": 163.0,
-					"notation": "6Hs",
-					"slot": 11.0,
-					"startFrame": 167.0
+					"startFrame": 126
 				}
 			],
-			"title": "CORNER BREAK"
+			"title": "CORNER PRESSURE"
 		},
 		{
 			"character": 2.0,
 			"contacts": [
 				{
 					"frame": 28,
-					"slot": 44
+					"slot": 44.0
 				},
 				{
 					"frame": 80,
-					"slot": 32
+					"slot": 32.0
 				},
 				{
-					"frame": 108,
-					"slot": 7
+					"frame": 112,
+					"slot": 7.0
 				},
 				{
-					"frame": 152,
-					"slot": 16
+					"frame": 160,
+					"slot": 16.0
 				}
 			],
 			"corner": false,
-			"damage": 221,
-			"duration": 152,
+			"damage": 221.0,
+			"duration": 160,
 			"hint": "Hold D through the long note to charge the opener. Buffer each quarter-circle before its button.",
-			"hits": 4,
+			"hits": 4.0,
 			"id": "smoke-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -473,7 +450,7 @@
 					64
 				],
 				[
-					21,
+					25,
 					0
 				],
 				[
@@ -481,7 +458,7 @@
 					132
 				],
 				[
-					30,
+					34,
 					0
 				],
 				[
@@ -504,54 +481,54 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 13,
-					"step": 0
+					"slot": 13.0,
+					"step": 0.0
 				},
 				{
 					"frame": 28,
-					"slot": 44,
-					"step": 0
+					"slot": 44.0,
+					"step": 0.0
 				},
 				{
 					"frame": 73,
-					"slot": 32,
-					"step": 1
+					"slot": 32.0,
+					"step": 1.0
 				},
 				{
-					"frame": 91,
-					"slot": 7,
-					"step": 2
+					"frame": 95,
+					"slot": 7.0,
+					"step": 2.0
 				},
 				{
-					"frame": 124,
-					"slot": 16,
-					"step": 3
+					"frame": 132,
+					"slot": 16.0,
+					"step": 3.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "5[D]",
 					"slot": 44.0,
-					"startFrame": 28.0
+					"startFrame": 28
 				},
 				{
-					"inputFrame": 69.0,
+					"inputFrame": 69,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 73.0
+					"startFrame": 73
 				},
 				{
-					"inputFrame": 91.0,
+					"inputFrame": 95,
 					"notation": "2Hs",
 					"slot": 7.0,
-					"startFrame": 91.0
+					"startFrame": 95
 				},
 				{
-					"inputFrame": 122.0,
+					"inputFrame": 130,
 					"notation": "214Hs",
 					"slot": 16.0,
-					"startFrame": 124.0
+					"startFrame": 132
 				}
 			],
 			"title": "CHARGED DRIVE CONFIRM"
@@ -561,26 +538,26 @@
 			"contacts": [
 				{
 					"frame": 28,
-					"slot": 44
+					"slot": 44.0
 				},
 				{
 					"frame": 80,
-					"slot": 32
+					"slot": 32.0
 				},
 				{
-					"frame": 108,
-					"slot": 7
+					"frame": 112,
+					"slot": 7.0
 				},
 				{
-					"frame": 143,
-					"slot": 15
+					"frame": 151,
+					"slot": 15.0
 				}
 			],
 			"corner": true,
-			"damage": 204,
-			"duration": 143,
+			"damage": 204.0,
+			"duration": 151,
 			"hint": "Hold D through the long note to charge the opener. Buffer each quarter-circle before its button.",
-			"hits": 4,
+			"hits": 4.0,
 			"id": "smoke-corner",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -609,7 +586,7 @@
 					64
 				],
 				[
-					21,
+					25,
 					0
 				],
 				[
@@ -617,7 +594,7 @@
 					132
 				],
 				[
-					33,
+					37,
 					0
 				],
 				[
@@ -640,54 +617,54 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 13,
-					"step": 0
+					"slot": 13.0,
+					"step": 0.0
 				},
 				{
 					"frame": 28,
-					"slot": 44,
-					"step": 0
+					"slot": 44.0,
+					"step": 0.0
 				},
 				{
 					"frame": 73,
-					"slot": 32,
-					"step": 1
+					"slot": 32.0,
+					"step": 1.0
 				},
 				{
-					"frame": 91,
-					"slot": 7,
-					"step": 2
+					"frame": 95,
+					"slot": 7.0,
+					"step": 2.0
 				},
 				{
-					"frame": 127,
-					"slot": 15,
-					"step": 3
+					"frame": 135,
+					"slot": 15.0,
+					"step": 3.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "5[D]",
 					"slot": 44.0,
-					"startFrame": 28.0
+					"startFrame": 28
 				},
 				{
-					"inputFrame": 69.0,
+					"inputFrame": 69,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 73.0
+					"startFrame": 73
 				},
 				{
-					"inputFrame": 91.0,
+					"inputFrame": 95,
 					"notation": "2Hs",
 					"slot": 7.0,
-					"startFrame": 91.0
+					"startFrame": 95
 				},
 				{
-					"inputFrame": 125.0,
+					"inputFrame": 133,
 					"notation": "214S",
 					"slot": 15.0,
-					"startFrame": 127.0
+					"startFrame": 135
 				}
 			],
 			"title": "POISON SWORD FINISH"
@@ -697,22 +674,22 @@
 			"contacts": [
 				{
 					"frame": 13,
-					"slot": 10
+					"slot": 10.0
 				},
 				{
-					"frame": 50,
-					"slot": 32
+					"frame": 53,
+					"slot": 32.0
 				},
 				{
-					"frame": 73,
-					"slot": 10
+					"frame": 80,
+					"slot": 10.0
 				}
 			],
 			"corner": false,
-			"damage": 159,
-			"duration": 73,
+			"damage": 159.0,
+			"duration": 80,
 			"hint": "6S > c.S > 6S. Wait through recovery before linking the next Slash.",
-			"hits": 3,
+			"hits": 3.0,
 			"id": "shark-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -733,7 +710,7 @@
 					66
 				],
 				[
-					38,
+					41,
 					0
 				],
 				[
@@ -741,7 +718,7 @@
 					64
 				],
 				[
-					20,
+					24,
 					0
 				],
 				[
@@ -756,38 +733,38 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 10,
-					"step": 0
+					"slot": 10.0,
+					"step": 0.0
 				},
 				{
-					"frame": 44,
-					"slot": 32,
-					"step": 1
+					"frame": 47,
+					"slot": 32.0,
+					"step": 1.0
 				},
 				{
-					"frame": 61,
-					"slot": 10,
-					"step": 2
+					"frame": 68,
+					"slot": 10.0,
+					"step": 2.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "6S",
 					"slot": 10.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 40.0,
+					"inputFrame": 43,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 44.0
+					"startFrame": 47
 				},
 				{
-					"inputFrame": 61.0,
+					"inputFrame": 68,
 					"notation": "6S",
 					"slot": 10.0,
-					"startFrame": 61.0
+					"startFrame": 68
 				}
 			],
 			"title": "Shoulder snap links"
@@ -797,22 +774,22 @@
 			"contacts": [
 				{
 					"frame": 7,
-					"slot": 32
+					"slot": 32.0
 				},
 				{
-					"frame": 29,
-					"slot": 2
+					"frame": 33,
+					"slot": 2.0
 				},
 				{
-					"frame": 49,
-					"slot": 7
+					"frame": 56,
+					"slot": 7.0
 				}
 			],
 			"corner": false,
-			"damage": 215,
-			"duration": 49,
+			"damage": 215.0,
+			"duration": 56,
 			"hint": "A short starter: close Slash into far Slash, then crouching Heavy Slash.",
-			"hits": 3,
+			"hits": 3.0,
 			"id": "tapper-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -833,7 +810,7 @@
 					64
 				],
 				[
-					16,
+					20,
 					0
 				],
 				[
@@ -841,7 +818,7 @@
 					64
 				],
 				[
-					19,
+					22,
 					0
 				],
 				[
@@ -856,38 +833,38 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 32,
-					"step": 0
+					"slot": 32.0,
+					"step": 0.0
 				},
 				{
-					"frame": 18,
-					"slot": 2,
-					"step": 1
+					"frame": 22,
+					"slot": 2.0,
+					"step": 1.0
 				},
 				{
-					"frame": 38,
-					"slot": 7,
-					"step": 2
+					"frame": 45,
+					"slot": 7.0,
+					"step": 2.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "c.S",
 					"slot": 32.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 18.0,
+					"inputFrame": 22,
 					"notation": "f.S",
 					"slot": 2.0,
-					"startFrame": 18.0
+					"startFrame": 22
 				},
 				{
-					"inputFrame": 38.0,
+					"inputFrame": 45,
 					"notation": "2Hs",
 					"slot": 7.0,
-					"startFrame": 38.0
+					"startFrame": 45
 				}
 			],
 			"title": "FRONT STANCE CONFIRM"
@@ -897,34 +874,34 @@
 			"contacts": [
 				{
 					"frame": 18,
-					"slot": 38
+					"slot": 38.0
 				},
 				{
-					"frame": 31,
-					"slot": 37
+					"frame": 33,
+					"slot": 37.0
 				},
 				{
-					"frame": 44,
-					"slot": 37
+					"frame": 48,
+					"slot": 37.0
 				},
 				{
-					"frame": 57,
-					"slot": 37
+					"frame": 63,
+					"slot": 37.0
 				},
 				{
-					"frame": 72,
-					"slot": 35
+					"frame": 80,
+					"slot": 35.0
 				},
 				{
-					"frame": 88,
-					"slot": 36
+					"frame": 98,
+					"slot": 36.0
 				}
 			],
 			"corner": false,
-			"damage": 265,
-			"duration": 88,
+			"damage": 265.0,
+			"duration": 98,
 			"hint": "Starts in Dempsey stance, earned by a recorded 5D setup. Release S between the repeated hooks.",
-			"hits": 6,
+			"hits": 6.0,
 			"id": "tapper-stance",
 			"initial": {
 				"baseHealth": 935.0,
@@ -1703,7 +1680,7 @@
 					128
 				],
 				[
-					25,
+					27,
 					0
 				],
 				[
@@ -1711,7 +1688,7 @@
 					64
 				],
 				[
-					12,
+					14,
 					0
 				],
 				[
@@ -1719,7 +1696,7 @@
 					64
 				],
 				[
-					12,
+					14,
 					0
 				],
 				[
@@ -1727,7 +1704,7 @@
 					64
 				],
 				[
-					12,
+					14,
 					0
 				],
 				[
@@ -1735,7 +1712,7 @@
 					16
 				],
 				[
-					14,
+					16,
 					0
 				],
 				[
@@ -1750,71 +1727,71 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 38,
-					"step": 0
+					"slot": 38.0,
+					"step": 0.0
 				},
 				{
-					"frame": 27,
-					"slot": 37,
-					"step": 1
+					"frame": 29,
+					"slot": 37.0,
+					"step": 1.0
 				},
 				{
-					"frame": 40,
-					"slot": 37,
-					"step": 2
+					"frame": 44,
+					"slot": 37.0,
+					"step": 2.0
 				},
 				{
-					"frame": 53,
-					"slot": 37,
-					"step": 3
+					"frame": 59,
+					"slot": 37.0,
+					"step": 3.0
 				},
 				{
-					"frame": 66,
-					"slot": 35,
-					"step": 4
+					"frame": 74,
+					"slot": 35.0,
+					"step": 4.0
 				},
 				{
-					"frame": 81,
-					"slot": 36,
-					"step": 5
+					"frame": 91,
+					"slot": 36.0,
+					"step": 5.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "st.5Hs",
 					"slot": 38.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 27.0,
+					"inputFrame": 29,
 					"notation": "st.5S",
 					"slot": 37.0,
-					"startFrame": 27.0
+					"startFrame": 29
 				},
 				{
-					"inputFrame": 40.0,
+					"inputFrame": 44,
 					"notation": "st.5S",
 					"slot": 37.0,
-					"startFrame": 40.0
+					"startFrame": 44
 				},
 				{
-					"inputFrame": 53.0,
+					"inputFrame": 59,
 					"notation": "st.5S",
 					"slot": 37.0,
-					"startFrame": 53.0
+					"startFrame": 59
 				},
 				{
-					"inputFrame": 66.0,
+					"inputFrame": 74,
 					"notation": "st.5P",
 					"slot": 35.0,
-					"startFrame": 66.0
+					"startFrame": 74
 				},
 				{
-					"inputFrame": 81.0,
+					"inputFrame": 91,
 					"notation": "st.5K",
 					"slot": 36.0,
-					"startFrame": 81.0
+					"startFrame": 91
 				}
 			],
 			"title": "DEMPSEY STANCE ROUTE"
@@ -1824,26 +1801,26 @@
 			"contacts": [
 				{
 					"frame": 22,
-					"slot": 11
+					"slot": 11.0
 				},
 				{
-					"frame": 54,
-					"slot": 14
+					"frame": 58,
+					"slot": 14.0
 				},
 				{
-					"frame": 92,
-					"slot": 11
+					"frame": 100,
+					"slot": 11.0
 				},
 				{
-					"frame": 134,
-					"slot": 15
+					"frame": 146,
+					"slot": 15.0
 				}
 			],
 			"corner": false,
-			"damage": 279,
-			"duration": 134,
+			"damage": 279.0,
+			"duration": 146,
 			"hint": "Cancel the special into Drive, then 6Hs during the step. The second strike carries dash momentum.",
-			"hits": 4,
+			"hits": 4.0,
 			"id": "hammer-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -1864,7 +1841,7 @@
 					130
 				],
 				[
-					35,
+					39,
 					0
 				],
 				[
@@ -1880,7 +1857,7 @@
 					66
 				],
 				[
-					26,
+					30,
 					0
 				],
 				[
@@ -1896,7 +1873,7 @@
 					130
 				],
 				[
-					35,
+					39,
 					0
 				],
 				[
@@ -1919,60 +1896,60 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 11,
-					"step": 0
+					"slot": 11.0,
+					"step": 0.0
 				},
 				{
-					"frame": 39,
-					"slot": 14,
-					"step": 1
+					"frame": 43,
+					"slot": 14.0,
+					"step": 1.0
 				},
 				{
-					"frame": 66,
-					"slot": 13,
-					"step": 2
+					"frame": 74,
+					"slot": 13.0,
+					"step": 2.0
 				},
 				{
-					"frame": 71,
-					"slot": 11,
-					"step": 3
+					"frame": 79,
+					"slot": 11.0,
+					"step": 3.0
 				},
 				{
-					"frame": 109,
-					"slot": 15,
-					"step": 4
+					"frame": 121,
+					"slot": 15.0,
+					"step": 4.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 37.0,
+					"inputFrame": 41,
 					"notation": "236S",
 					"slot": 14.0,
-					"startFrame": 39.0
+					"startFrame": 43
 				},
 				{
-					"inputFrame": 66.0,
+					"inputFrame": 74,
 					"notation": "5D",
 					"slot": 13.0,
-					"startFrame": 66.0
+					"startFrame": 74
 				},
 				{
-					"inputFrame": 71.0,
+					"inputFrame": 79,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 71.0
+					"startFrame": 79
 				},
 				{
-					"inputFrame": 107.0,
+					"inputFrame": 119,
 					"notation": "214Hs",
 					"slot": 15.0,
-					"startFrame": 109.0
+					"startFrame": 121
 				}
 			],
 			"title": "DRIVE DASH EXTENSION"
@@ -1982,30 +1959,26 @@
 			"contacts": [
 				{
 					"frame": 22,
-					"slot": 11
+					"slot": 11.0
 				},
 				{
-					"frame": 54,
-					"slot": 14
+					"frame": 58,
+					"slot": 14.0
 				},
 				{
-					"frame": 92,
-					"slot": 11
+					"frame": 100,
+					"slot": 11.0
 				},
 				{
-					"frame": 134,
-					"slot": 15
-				},
-				{
-					"frame": 203,
-					"slot": 11
+					"frame": 146,
+					"slot": 15.0
 				}
 			],
 			"corner": true,
-			"damage": 394,
-			"duration": 203,
+			"damage": 279,
+			"duration": 146,
 			"hint": "Cancel the special into Drive, then 6Hs during the step. The second strike carries dash momentum.",
-			"hits": 5,
+			"hits": 4,
 			"id": "hammer-corner",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -2026,7 +1999,7 @@
 					130
 				],
 				[
-					35,
+					39,
 					0
 				],
 				[
@@ -2042,7 +2015,7 @@
 					66
 				],
 				[
-					26,
+					30,
 					0
 				],
 				[
@@ -2058,7 +2031,7 @@
 					130
 				],
 				[
-					35,
+					39,
 					0
 				],
 				[
@@ -2074,14 +2047,6 @@
 					129
 				],
 				[
-					68,
-					0
-				],
-				[
-					1,
-					130
-				],
-				[
 					25,
 					0
 				]
@@ -2089,92 +2054,81 @@
 			"starts": [
 				{
 					"frame": 1,
-					"slot": 11,
-					"step": 0
+					"slot": 11.0,
+					"step": 0.0
 				},
 				{
-					"frame": 39,
-					"slot": 14,
-					"step": 1
+					"frame": 43,
+					"slot": 14.0,
+					"step": 1.0
 				},
 				{
-					"frame": 66,
-					"slot": 13,
-					"step": 2
+					"frame": 74,
+					"slot": 13.0,
+					"step": 2.0
 				},
 				{
-					"frame": 71,
-					"slot": 11,
-					"step": 3
+					"frame": 79,
+					"slot": 11.0,
+					"step": 3.0
 				},
 				{
-					"frame": 109,
-					"slot": 15,
-					"step": 4
-				},
-				{
-					"frame": 182,
-					"slot": 11,
-					"step": 5
+					"frame": 121,
+					"slot": 15.0,
+					"step": 4.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 1.0,
+					"inputFrame": 1,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 1.0
+					"startFrame": 1
 				},
 				{
-					"inputFrame": 37.0,
+					"inputFrame": 41,
 					"notation": "236S",
 					"slot": 14.0,
-					"startFrame": 39.0
+					"startFrame": 43
 				},
 				{
-					"inputFrame": 66.0,
+					"inputFrame": 74,
 					"notation": "5D",
 					"slot": 13.0,
-					"startFrame": 66.0
+					"startFrame": 74
 				},
 				{
-					"inputFrame": 71.0,
+					"inputFrame": 79,
 					"notation": "6Hs",
 					"slot": 11.0,
-					"startFrame": 71.0
+					"startFrame": 79
 				},
 				{
-					"inputFrame": 107.0,
+					"inputFrame": 119,
 					"notation": "214Hs",
 					"slot": 15.0,
-					"startFrame": 109.0
-				},
-				{
-					"inputFrame": 178.0,
-					"notation": "6Hs",
-					"slot": 11.0,
-					"startFrame": 182.0
+					"startFrame": 121
 				}
 			],
-			"title": "CORNER BREAK"
+			"title": "CORNER DRIVE"
 		},
 		{
 			"character": 0.0,
 			"contacts": [
 				{
 					"frame": 49,
-					"slot": 3
+					"slot": 3.0
 				},
 				{
-					"frame": 85,
-					"slot": 28
+					"frame": 89,
+					"slot": 28.0
 				}
 			],
 			"corner": false,
-			"damage": 153,
-			"duration": 85,
+			"damage": 153.0,
+			"duration": 89,
 			"hint": "Hold back through 5Hs, then forward + Hs to cancel into the armored charge.",
-			"hits": 2,
+			"hits": 2.0,
 			"id": "anvil-midscreen",
 			"initial": {
 				"baseHealth": 1000.0,
@@ -2199,7 +2153,7 @@
 					129
 				],
 				[
-					31,
+					35,
 					1
 				],
 				[
@@ -2214,31 +2168,31 @@
 			"starts": [
 				{
 					"frame": 31,
-					"slot": 3,
-					"step": 0
+					"slot": 3.0,
+					"step": 0.0
 				},
 				{
-					"frame": 63,
-					"slot": 28,
-					"step": 1
+					"frame": 67,
+					"slot": 28.0,
+					"step": 1.0
 				}
 			],
 			"steps": [
 				{
-					"inputFrame": 31.0,
+					"inputFrame": 31,
 					"notation": "5Hs",
 					"slot": 3.0,
-					"startFrame": 31.0
+					"startFrame": 31
 				},
 				{
-					"inputFrame": 62.0,
+					"inputFrame": 66,
 					"notation": "[4]6Hs",
 					"slot": 28.0,
-					"startFrame": 63.0
+					"startFrame": 67
 				}
 			],
 			"title": "CHARGE CONFIRM"
 		}
 	],
-	"version": 1
+	"version": 1.0
 }

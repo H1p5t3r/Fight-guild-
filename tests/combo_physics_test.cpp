@@ -101,8 +101,8 @@ static void clocks_and_walls(){
         b.reaction=AirReel;b.stun=0;b.slow_time=4;b.slow_phase=0;
         s->world.players[0].x=50000;
         s->step(0,0);CHECK(b.slow_held&&b.vx==(side?300:-300));
-        CHECK(s->world.wall_health[side]==1000);
-        s->step(0,0);CHECK(b.x==edge&&b.vx==0&&s->world.wall_health[side]==700);
+        CHECK(s->world.wall_health[side]==s->rules.wall_threshold);
+        s->step(0,0);CHECK(b.x==edge&&b.vx==0&&s->world.wall_health[side]==s->rules.wall_threshold-300);
         // A subsequent hit at an already depleted wall splats on either side.
         b.slow_time=0;b.x=edge+(side?-300:300);b.vx=side?300:-300;
         s->world.wall_health[side]=0;s->step(0,0);

@@ -80,8 +80,8 @@ func run() -> void:
 	session.begin(false)
 	countdown(session)
 	var delayed := session.inputs.duplicate()
-	delayed[17] = 0
-	delayed.insert(38, 64)
+	delayed[int(session.notes[1].frame) - 1] = 0
+	delayed.insert(int(session.notes[2].frame), 64)
 	play(session, delayed)
 	check(session.state == "failed", "A dropped/changed combo passed")
 	# A legal one-frame-late link still clears, with a separate timing grade.
@@ -95,8 +95,9 @@ func run() -> void:
 	session.select(fillet)
 	session.begin(false)
 	countdown(session)
-	for tick in 15:
-		session.advance(64 if tick == 0 else 130 if tick == 12 else 0)
+	var second_note := int(session.notes[1].frame)
+	for frame in range(1, second_note):
+		session.advance(64 if frame == 1 else 130 if frame == second_note - 3 else 0)
 	check(session.actual_notes[-1].judge == "EARLY" and session.actual_notes[-1].delta == -3, "Early buffered input has the wrong signed error")
 	check(not session.actual_notes[-1].accepted, "Buffered input claimed a move before it started")
 	session.advance(0)
@@ -107,8 +108,9 @@ func run() -> void:
 	var motion_buffered := session.inputs.duplicate()
 	# A human can begin a motion before the recorded direction ticks, with the
 	# button still landing at the line; the chart must not demand 1f directions.
-	for i in range(39, 43): motion_buffered[i] = 4
-	for i in range(43, 46): motion_buffered[i] = 6
+	var special_index := int(session.notes[2].frame) - 1
+	for i in range(special_index - 7, special_index - 3): motion_buffered[i] = 4
+	for i in range(special_index - 3, special_index): motion_buffered[i] = 6
 	play(session, motion_buffered)
 	check(session.state == "success", "An earlier, slower quarter-circle motion was rejected")
 	var smoke: Dictionary = session.catalog.trials.filter(func(t): return t.id == "smoke-midscreen")[0]

@@ -131,6 +131,38 @@ func run() -> void:
 		send(pad(11, JOY_BUTTON_X, true))
 		check(game.read_input(0) == 16, "Remapped physical controller failed in live game")
 		send(pad(11, JOY_BUTTON_X, false))
+		var raw_device := {"id": 12, "name": "Generic leverless", "guid": "unmapped-pad", "mapped": false}
+		controls.refresh_devices([B, replug, raw_device])
+		game.show_controls()
+		await process_frame
+		for child in game.get_children():
+			if child.has_method("begin_binding"): dialog = child
+		dialog.begin_identifying()
+		send(pad(12, 23, true)); send(pad(12, 23, false))
+		check(controls.assigned[0] == 12, "Raw button did not identify the leverless device")
+		dialog.begin_remap("pad")
+		var lever := InputEventJoypadMotion.new()
+		lever.device = 12; lever.axis = JOY_AXIS_RIGHT_X; lever.axis_value = -0.95
+		send(lever)
+		check(dialog.listening_action == 1 and controls.profiles[0].pad[0] == FighterInputs.AXIS_BINDING + JOY_AXIS_RIGHT_X * 2,
+			"Signed raw axis did not capture as Left")
+		send(lever)
+		check(dialog.listening_action == 1, "A held axis advanced twice")
+		lever.axis_value = 0; send(lever)
+		lever.axis_value = 0.95; send(lever)
+		check(dialog.listening_action == 2, "The opposite side of a recentered axis did not capture")
+		lever.axis_value = 0; send(lever)
+		dialog.end_capture()
+		dialog.begin_binding("pad", 4)
+		send(pad(12, 23, true)); send(pad(12, 23, false))
+		check(dialog.listening.is_empty() and controls.profiles[0].pad[4] == FighterInputs.RAW_BUTTON + 23,
+			"The remapper rejected a button outside the standard controller layout")
+		dialog.confirmed.emit()
+		await process_frame
+		game._physics_process(1.0 / 60)
+		send(pad(12, 23, true))
+		check(controls.sample(0, {}) & 16 == 16, "Raw leverless button did not reach the fight sampler")
+		send(pad(12, 23, false))
 	if OS.get_cmdline_user_args().has("--screenshots"):
 		game.go_home()
 		controls.profiles = [FighterInputs.defaults(0), FighterInputs.defaults(1)]

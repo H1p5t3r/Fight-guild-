@@ -59,6 +59,25 @@ func run() -> void:
 	check(app.lab.playback == 1, "Replay control did not restore capture")
 	app.simulate_local()
 	check(app.lab.message.contains("identical"), "UI replay changed the combat result")
+	app.set_physics_process(false)
+	var lethal: Dictionary = app.model.data()
+	var character: int = app.model.state().players[0].character
+	lethal.characters[character].moves[0].damage = 1000
+	check(app.model.load_data(lethal).is_empty(), "Could not set up a lethal training hit")
+	app.model.reset()
+	app.model.core.preview_place(0, 44000, 0, 0)
+	app.model.core.preview_place(1, 51800, 0, 0)
+	app.model.core.preview_begin(0, 0)
+	var initial_clock: int = app.model.state().remaining
+	for tick in 90:
+		app.simulate_local()
+		if app.model.state().hitstop > 0: break
+	var contact: Dictionary = app.model.state()
+	check(contact.players[1].health == 1 and contact.winner < 0, "A lethal training hit stopped the round")
+	for tick in 120: app.simulate_local()
+	var recovered: Dictionary = app.model.state()
+	check(recovered.remaining == initial_clock and recovered.winner < 0 and recovered.players[1].health == 1000,
+		"Training clock ran or the dummy did not recover")
 	app.queue_free()
 	await process_frame
 	print("Training recording, timeline and replay: ", failures, " failures")

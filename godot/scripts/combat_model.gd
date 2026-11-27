@@ -57,7 +57,7 @@ func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false]) 
 	cues.reset()
 	locomotion.reset()
 
-func step(a: int, b: int) -> void:
+func step(a: int, b: int, training: bool = false) -> void:
 	var before := frame()
 	var frozen := core.read_value(-1, 2) > 0 or core.read_value(-1, 28) > 0
 	var movement_frozen := frozen or core.read_value(-1, 4) > 0
@@ -65,7 +65,7 @@ func step(a: int, b: int) -> void:
 	var previous_pair := [core.read_value(-1,22),core.read_value(-1,23)]
 	var previous_projectiles:=[]
 	for i in 16:previous_projectiles.append(core.read_value(-2-i,0))
-	core.step(a, b)
+	core.step(a, b, training)
 	locomotion.capture(before, movement_frozen, core, previous_x, [movement(core.read_value(0, 13)), movement(core.read_value(1, 13))])
 	if core.has_method("feedback_events"):
 		var held := []

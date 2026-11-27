@@ -17,7 +17,7 @@ protected:
         ClassDB::bind_method(D_METHOD("preview_place", "player", "x", "y", "momentum"), &FightCore::preview_place);
         ClassDB::bind_method(D_METHOD("preview_begin", "player", "move"), &FightCore::preview_begin);
         ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1"), &FightCore::reset);
-        ClassDB::bind_method(D_METHOD("step", "input0", "input1"), &FightCore::step);
+        ClassDB::bind_method(D_METHOD("step", "input0", "input1", "training"), &FightCore::step, DEFVAL(false));
         ClassDB::bind_method(D_METHOD("feedback_events"), &FightCore::feedback_events);
         ClassDB::bind_method(D_METHOD("read_value", "player", "field"), &FightCore::read_value);
         ClassDB::bind_method(D_METHOD("checksum"), &FightCore::checksum);
@@ -38,7 +38,18 @@ public:
     int preview_place(int p,int x,int y,int momentum) { return simulation.preview_place(p,x,y,momentum); }
     int preview_begin(int p,int move) { return simulation.preview_begin(p,move); }
     void reset(int a,int b,bool simple_a,bool simple_b) { simulation.reset(a,b,simple_a,simple_b); }
-    void step(int a,int b) { simulation.step(a,b); }
+    void step(int a,int b,bool training) {
+        simulation.step(a,b,training);
+        if(!training) return;
+        auto& world=simulation.world;
+        bool recover=!world.hitstop&&!world.pair.kind&&!world.super_time&&!world.wall_break_time;
+        for(const auto& f:world.players)
+            recover=recover&&f.move<0&&!f.stun&&!f.y&&f.reaction==fight::Free&&!f.pair_recovery;
+        for(auto& f:world.players) {
+            if(recover) f.health=1000;
+            else if(!f.health) f.health=1;
+        }
+    }
     PackedInt32Array feedback_events() const {
         PackedInt32Array result;
         for(int i=0;i<simulation.cue_count;++i)for(int f=0;f<fight::CUE_FIELDS;++f)

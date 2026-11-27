@@ -8,6 +8,7 @@ var round_label := ""
 var score := [0, 0]
 var presentation_active := false
 var diagnostics := true
+var endless_training := false
 var sprites: Array[Sprite2D] = []
 var weapons: Array[HookWeapon] = []
 var collision_layer: Control
@@ -63,7 +64,7 @@ func _ready() -> void:
 		if not view.is_empty():
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
-			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues))
+			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training))
 
 static func foreground_player(state: Dictionary) -> int:
 	var cinematic := SuperAnimation.foreground(state)

@@ -7,6 +7,7 @@ var trace: Array[Dictionary] = []
 var recording: Array[Vector2i] = []
 var initial := PackedByteArray()
 var fingerprint := ""
+var recorded_endless := false
 var recording_now := false
 var playback := 0 # 0: stopped, 1: both players, 2: player-two dummy only.
 var cursor := 0
@@ -20,10 +21,11 @@ func clear_trace() -> void:
 	gaps = [0, 0]
 	chains = [false, false]
 
-func start_recording(model: CombatModel) -> void:
+func start_recording(model: CombatModel, endless: bool = false) -> void:
 	stop()
 	initial = model.core.snapshot()
 	fingerprint = model.fingerprint()
+	recorded_endless = endless
 	recording.clear()
 	clear_trace()
 	recording_now = true
@@ -36,10 +38,11 @@ func stop() -> void:
 	playback = 0
 	cursor = 0
 
-func start_replay(model: CombatModel, dummy_only: bool = false) -> bool:
+func start_replay(model: CombatModel, dummy_only: bool = false, endless: bool = false) -> bool:
 	stop()
 	if recording.is_empty(): message = "Record an exchange first."; return false
 	if fingerprint != model.fingerprint(): message = "Move settings changed. Record a new exchange."; return false
+	if recorded_endless != endless: message = "The recording uses a different match mode."; return false
 	if not model.core.restore(initial): message = "The recording's starting state could not be restored."; return false
 	# Intentional playback is a fresh presentation pass, unlike network rollback.
 	model.cues.reset()

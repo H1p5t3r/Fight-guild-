@@ -77,7 +77,7 @@ func _draw() -> void:
 	var accent := palette.accent
 	var name: String = CombatModel.CHARACTERS[character].to_upper()
 	InkMenu.word(self, name, Vector2(w * 0.18, h * 0.29), int(h * 0.19), InkMenu.INK, -0.08, w * 0.78)
-	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.03, h * 0.76), Vector2(w * 0.92, h * 0.28), Vector2(w, h * 0.42), Vector2(w * 0.05, h * 0.87)]), InkMenu.PAPER)
+	InkMenu.fill(self, PackedVector2Array([Vector2(w * 0.03, h * 0.76), Vector2(w * 0.92, h * 0.28), Vector2(w, h * 0.42), Vector2(w * 0.05, h * 0.87)]), InkMenu.PAPER)
 	apply_idle(shadow, opponent if opponent >= 0 else character, h * 1.04 / 150.0, -1 if opponent >= 0 else 1)
 	shadow.position = Vector2(w * 0.76, h * 1.03)
 	shadow.modulate.a = 1.0
@@ -87,4 +87,4 @@ func _draw() -> void:
 	title.text = name
 	# A printed guild seal and pitch marks use the same angular geometry as the match UI.
 	for i in 3:
-		draw_colored_polygon(InkMenu.slash(Rect2(w * 0.03 + i * 23, h * 0.87, 15, 40), 8), accent.darkened(0.65))
+		InkMenu.fill(self, InkMenu.slash(Rect2(w * 0.03 + i * 23, h * 0.87, 15, 40), 8), accent.darkened(0.65))

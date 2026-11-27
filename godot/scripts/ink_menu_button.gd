@@ -46,12 +46,12 @@ func _draw() -> void:
 	var rect := Rect2(3 + shift, 3, size.x - 7 - shift, size.y - 7)
 	var lean := 9.0 if compact else 18.0
 	if focused:
-		draw_colored_polygon(InkMenu.slash(Rect2(rect.position + Vector2(-3, 4), rect.size + Vector2(1, 1)), lean), InkMenu.INK)
-		draw_colored_polygon(InkMenu.slash(rect, lean), InkMenu.PAPER)
+		InkMenu.fill(self, InkMenu.slash(Rect2(rect.position + Vector2(-3, 4), rect.size + Vector2(1, 1)), lean), InkMenu.INK)
+		InkMenu.fill(self, InkMenu.slash(rect, lean), InkMenu.PAPER)
 		if not compact:
-			draw_colored_polygon(PackedVector2Array([Vector2(1, size.y * 0.3), Vector2(20, size.y * 0.5), Vector2(0, size.y * 0.76), Vector2(6, size.y * 0.49)]), palette.accent)
+			InkMenu.fill(self, PackedVector2Array([Vector2(1, size.y * 0.3), Vector2(20, size.y * 0.5), Vector2(0, size.y * 0.76), Vector2(6, size.y * 0.49)]), palette.accent)
 	else:
-		draw_colored_polygon(InkMenu.slash(rect, lean), Color("251c22") if disabled else InkMenu.INK)
+		InkMenu.fill(self, InkMenu.slash(rect, lean), Color("251c22") if disabled else InkMenu.INK)
 	var ink := InkMenu.INK if focused else InkMenu.PAPER
 	if disabled: ink = Color("807478")
 	var font_size := get_theme_font_size("font_size")

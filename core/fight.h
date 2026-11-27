@@ -169,8 +169,8 @@ struct Rules {
     int move_gain=2, attack_gain=8, block_attack_gain=4, damage_gain=4, guard_gain=3;
     int special_gain=100, fd_drain=25, fd_block_cost=250, fd_damage_cost=0, fd_push_percent=300;
     int gravity_after=5, gravity_step=10, gravity_cap=200;
-    int wall_threshold=1000, wall_range=16000, wall_decay_delay=60, wall_decay=20;
-    int wall_splat_frames=60, wall_break_frames=150, wall_break_damage=50;
+    int wall_threshold=2400, wall_range=16000, wall_decay_delay=60, wall_decay=20;
+    int wall_splat_frames=60, wall_break_frames=96, wall_break_damage=50;
     int positive_frames=360, positive_gain_percent=150, positive_regen=5;
     int fd_air_drain=50, fd_level_cost=50, corner_push_transfer=1, wall_mid_cap=50, grounded_wall_prime=1;
     int block_carryover=1, throw_grace_frames=5, air_landing_frames=3, repeat_after=3, repeat_gravity_step=15;
@@ -204,7 +204,7 @@ public:
     Rules rules{};
     void defaults();
     void reset(int character0, int character1, int simple0, int simple1);
-    void step(int input0, int input1);
+    void step(int input0, int input1, bool training=false);
     bool motion_matches(const Fighter& f, int frame, int motion) const;
     unsigned checksum() const;
     int get(int player, int field) const;

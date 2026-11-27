@@ -1182,7 +1182,7 @@ void Simulation::finish_wall_break() {
     world.wall_health[0]=world.wall_health[1]=rules.wall_threshold;
 }
 
-void Simulation::step(int raw0,int raw1) {
+void Simulation::step(int raw0,int raw1,bool training) {
     cue_count=0;
     // Cinematic presentation follows real simulation ticks, including the impact freeze.
     if(world.impact_time>0&&!world.super_time) --world.impact_time;
@@ -1209,7 +1209,7 @@ void Simulation::step(int raw0,int raw1) {
         if(--world.wall_break_time==rules.wall_break_frames/3) finish_wall_break();
         if(world.wall_break_time==0) {
             const auto& a=world.players[0]; const auto& b=world.players[1];
-            if(world.remaining<=0||a.health==0||b.health==0)
+            if(!training&&(world.remaining<=0||a.health==0||b.health==0))
                 world.winner=a.health==b.health?2:a.health>b.health?0:1;
         }
         ++world.frame;
@@ -1223,8 +1223,8 @@ void Simulation::step(int raw0,int raw1) {
         if(locked_super)for(auto& f:world.players)f.history[world.frame%HISTORY].consumed=INPUT_MASK;
         else update_projectiles();
         tick_pair();
-        if(!locked_super)--world.remaining;
-        if((!locked_super||!world.pair.kind)&&!world.wall_break_time&&(world.remaining<=0||world.players[0].health==0||world.players[1].health==0)) {
+        if(!training&&!locked_super)--world.remaining;
+        if(!training&&(!locked_super||!world.pair.kind)&&!world.wall_break_time&&(world.remaining<=0||world.players[0].health==0||world.players[1].health==0)) {
             world.winner=world.players[0].health==world.players[1].health?2:world.players[0].health>world.players[1].health?0:1;
             clear_owned_status(0);clear_owned_status(1);world.pair={};
         }
@@ -1457,8 +1457,8 @@ void Simulation::step(int raw0,int raw1) {
         f.gait_distance+=abs(f.x-prior_x[p]);
         while(f.gait_distance>=stride){f.gait_distance-=stride;f.gait_phase=(f.gait_phase+1)%8;}
     }
-    if(world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture)--world.remaining;
-    if(world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture&&world.wall_break_time==0&&(world.remaining<=0||a.health==0||b.health==0))
+    if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture)--world.remaining;
+    if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture&&world.wall_break_time==0&&(world.remaining<=0||a.health==0||b.health==0))
         world.winner=a.health==b.health?2:a.health>b.health?0:1;
     if(world.winner>=0){clear_owned_status(0);clear_owned_status(1);}
     ++world.frame;

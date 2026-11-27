@@ -169,9 +169,9 @@ func verify_controls_dialog() -> void:
 	check(dialog != null and game.has_open_dialog(), "Controls guide did not open")
 	if dialog == null: return
 	dialog.tabs[1].pressed.emit()
-	check(dialog.bindings.get_child(0).text.begins_with("PLAYER 2"), "Controls tab did not switch bindings")
+	check(dialog.selected == 1 and dialog.binding_buttons.has("keys4"), "Controls tab did not switch bindings")
 	dialog.tabs[2].pressed.emit()
-	check(dialog.bindings.get_child(0).text.begins_with("GUIDE"), "Control guide missing")
+	check(dialog.selected == 2 and dialog.bindings.get_child(0) is Label, "Control guide missing")
 	await tree.process_frame
 	var scroll: ScrollContainer = dialog.find_child("ControlsBody", true, false)
 	var close: Button = dialog.find_child("CloseAction", true, false)

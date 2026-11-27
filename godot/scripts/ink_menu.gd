@@ -64,6 +64,30 @@ static func idle_phase(character: int) -> String:
 	var fighter: Dictionary = FighterArt.catalog().fighters[character]
 	return "idle" if fighter.has("idle") else "ready" if fighter.has("ready") else "windup"
 
+static func fill(canvas: CanvasItem, outline: PackedVector2Array, color: Color) -> void:
+	# Compatibility mode has no 2D MSAA. Feather the outside edge with
+	# vertex alpha so the angled plates stay clean at fractional scale.
+	var points := outline.duplicate()
+	if points[0] == points[-1]: points.remove_at(points.size() - 1)
+	var count := points.size()
+	var area := 0.0
+	for i in count: area += points[i].cross(points[(i + 1) % count])
+	if is_zero_approx(area) or color.a <= 0.0: return
+	var feather := 1.15 / maxf(0.75, canvas.get_global_transform_with_canvas().get_scale().x)
+	var sign := 1.0 if area > 0 else -1.0
+	var outer := PackedVector2Array()
+	for i in count:
+		var incoming := (points[i] - points[posmod(i - 1, count)]).normalized()
+		var outgoing := (points[(i + 1) % count] - points[i]).normalized()
+		var normal := Vector2(incoming.y + outgoing.y, -incoming.x - outgoing.x) * sign
+		outer.append(points[i] + normal.limit_length(2.0) * feather / maxf(0.55, 1.0 + incoming.dot(outgoing)))
+	canvas.draw_colored_polygon(points, color)
+	var fade := Color(color, 0.0)
+	var colors := PackedColorArray([color, color, fade, fade])
+	for i in count:
+		var j := (i + 1) % count
+		canvas.draw_polygon(PackedVector2Array([points[i], points[j], outer[j], outer[i]]), colors)
+
 static func slash(rect: Rect2, lean: float = 16.0) -> PackedVector2Array:
 	return PackedVector2Array([rect.position + Vector2(lean, 0), Vector2(rect.end.x, rect.position.y), rect.end - Vector2(lean, 0), Vector2(rect.position.x, rect.end.y)])
 

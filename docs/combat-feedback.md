@@ -13,6 +13,12 @@ The engine classifies the defender after both players have acted for the tick, b
 | Normal hit | Defender is idle, moving, already in hitstun or in a non-counterable startup/active phase | Combo-scaled damage; authored hitstun and hitstop |
 | Counter hit | Defender's current attack phase is counter-vulnerable | Normal damage; apply the attacking move's counter freeze, victim slowdown and optional extra stun |
 | Punish | Defender is in non-counterable attack recovery or landing recovery | Normal damage, hitstun and hitstop; punish feedback |
+
+The current playtest tuning adds two hitstop ticks at attack levels 0–1,
+three at level 2, and four at levels 3–4 to ordinary damaging strikes.
+Throws, supers, and explicit multi-hit overrides keep their authored stops.
+Confirmed hits also have a stronger attack sound and a more directional
+contact pulse. Reduced motion keeps the camera still during that pulse.
 | Block | Correct guard while able to block | Existing blockstun, chip, FD and guard-break rules |
 
 An interrupted attack is in recovery when its current tick is at least `startup + active`. Its last recovery tick is still punishable; the following actionable tick is not recovery. A follow-up against an already stunned defender is a normal combo hit, not another counter hit. Blocking never applies counter-hit bonuses. Startup/active trades can produce a counter hit for each player.

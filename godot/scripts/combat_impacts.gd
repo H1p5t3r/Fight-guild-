@@ -63,8 +63,8 @@ static func impulse(cues: Array, reduced: bool) -> Vector2:
 	for cue in cues:
 		var age := int(cue.get("screen_age", cue.age))
 		if int(cue.kind) not in [1, 3, 4, 5, 10, 11] or age >= 4: continue
-		var strength := 1.0 + float(cue.strength) * 0.7
-		var value: float = [-1.0, 0.50, -0.20, 0.06][age]
+		var strength := 1.2 + float(cue.strength) * 0.95
+		var value: float = [-1.0, -0.54, 0.18, 0.06][age]
 		var offset := Vector2(float(cue.facing) * strength * value, -absf(value) * strength * 0.25)
 		if offset.length_squared() > best.length_squared(): best = offset
 	return best # A trade cannot sum two shakes into a large camera jump.
@@ -106,7 +106,7 @@ static func draw(canvas: CanvasItem, cues: Array, project: Callable, scale: floa
 		if screen_age < 5 and int(cue.kind) in [1, 2, 3, 4, 6]:
 			# The small bright core snaps then clears during hitstop; the authored
 			# weapon burst still holds. Never flash the whole screen or a fighter.
-			var extent := 30.0 + float(cue.strength) * 5.0
+			var extent := 29.0 + float(cue.strength) * (5.0 if int(cue.kind) in [2, 6] else 7.0)
 			var alpha: float = [0.96, 0.86, 0.67, 0.43, 0.22][screen_age]
 			var key := 0 if screen_age < 2 else 1 if screen_age < 4 else 2
 			draw_sprite(canvas, accent("flash", key, extent, alpha), point, scale, int(cue.facing))

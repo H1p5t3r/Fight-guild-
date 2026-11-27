@@ -12,6 +12,8 @@ const ACTIONS := ["Left", "Right", "Down / crouch", "Up / jump", "P", "K", "S", 
 const KEYS := [[KEY_A, KEY_D, KEY_S, KEY_W, KEY_J, KEY_K, KEY_L, KEY_I, KEY_O, KEY_SPACE, -1, KEY_Q], [KEY_LEFT, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_5, KEY_KP_6, KEY_KP_0, -1, KEY_KP_ENTER]]
 const PAD := [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER, -1, 101]
 const PAD_NAMES := ["A / Cross", "B / Circle", "X / Square", "Y / Triangle", "Back / Select", "Guide", "Start / Options", "Left stick click", "Right stick click", "LB / L1", "RB / R1", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad"]
+const AXIS_BINDING := 200
+const RAW_BUTTON := 300
 
 var profiles: Array = [defaults(0), defaults(1)]
 var assigned := [-1, -1]
@@ -36,8 +38,25 @@ static func device_key(device: Dictionary) -> String:
 static func connected_devices() -> Array:
 	var result := []
 	for id in Input.get_connected_joypads():
-		result.append({"id": id, "name": Input.get_joy_name(id), "guid": Input.get_joy_guid(id)})
+		result.append({"id": id, "name": Input.get_joy_name(id), "guid": Input.get_joy_guid(id), "mapped": Input.is_joy_known(id)})
 	return result
+
+func is_mapped(id: int) -> bool:
+	for device in devices:
+		if int(device.id) == id: return device.get("mapped", true)
+	return true
+
+static func pad_binding(event: InputEvent, mapped: bool, threshold: float = 0.65) -> int:
+	if event is InputEventJoypadButton and event.pressed:
+		return int(event.button_index) if mapped else RAW_BUTTON + int(event.button_index)
+	if event is InputEventJoypadMotion and absf(event.axis_value) >= threshold:
+		if mapped and event.axis_value > 0.0 and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+			return 100 if event.axis == JOY_AXIS_TRIGGER_LEFT else 101
+		return AXIS_BINDING + int(event.axis) * 2 + int(event.axis_value > 0.0)
+	return -1
+
+static func is_menu_start(event: InputEvent, mapped: bool) -> bool:
+	return mapped and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
 
 func on_connection(_id: int, _connected: bool) -> void:
 	refresh_devices()
@@ -124,7 +143,10 @@ static func valid_binding(kind: String, code: Variant) -> bool:
 	if not (code is int or code is float) or not is_finite(float(code)) or code != int(code): return false
 	code = int(code)
 	if code == -1: return true
-	if kind == "pad": return code in [100, 101] or (code >= 0 and code < PAD_NAMES.size() and code not in [JOY_BUTTON_START, JOY_BUTTON_GUIDE])
+	if kind == "pad":
+		return code in [100, 101] or (code >= 0 and code < PAD_NAMES.size() and code not in [JOY_BUTTON_START, JOY_BUTTON_GUIDE]) \
+			or (code >= AXIS_BINDING and code < AXIS_BINDING + JOY_AXIS_MAX * 2) \
+			or (code >= RAW_BUTTON and code < RAW_BUTTON + JOY_BUTTON_MAX)
 	return code > 0 and code <= KEY_UNKNOWN and code not in [KEY_ESCAPE, KEY_BACKSPACE, KEY_UNKNOWN] and not OS.get_keycode_string(int(code)).is_empty()
 
 static func valid_profiles(value: Variant) -> bool:
@@ -152,12 +174,14 @@ static func valid_profiles(value: Variant) -> bool:
 
 func bind(player: int, kind: String, action: int, code: int) -> String:
 	if player not in [0, 1] or kind not in ["keys", "pad"] or action < 0 or action >= 12 or action == 10 or not valid_binding(kind, code):
-		return "That control is reserved or unsupported. Esc and Start always open the menu."
+		return "That control is reserved or unsupported."
 	if kind == "keys" and code >= 0 and code in profiles[1-player].keys:
 		return "%s is already assigned to Player %d. Clear that binding first." % [binding_name(kind, code), 2-player]
 	var mapping: Array = profiles[player][kind]
 	var previous: int = mapping[action]
 	var conflict := mapping.find(code) if code >= 0 else -1
+	if kind == "pad" and code >= RAW_BUTTON and conflict < 0:
+		conflict = mapping.find(code - RAW_BUTTON)
 	if conflict >= 0: mapping[conflict] = previous
 	mapping[action] = code
 	gates[player].clear()
@@ -215,11 +239,14 @@ static func binding_name(kind: String, code: int) -> String:
 	if kind == "keys": return OS.get_keycode_string(code)
 	if code == 100: return "LT / L2"
 	if code == 101: return "RT / R2"
+	if code >= RAW_BUTTON: return "Button %d" % (code - RAW_BUTTON + 1)
+	if code >= AXIS_BINDING: return "Axis %d %s" % [(code - AXIS_BINDING) / 2 + 1, "+" if code % 2 else "−"]
 	return PAD_NAMES[code] if code < PAD_NAMES.size() else "Button %d" % code
 
 func device_name(player: int) -> String:
 	for device in devices:
-		if device.id == assigned[player]: return "%s · #%d" % [device.name, device.id + 1]
+		if device.id == assigned[player]:
+			return "%s · #%d%s" % [device.name, device.id + 1, "" if device.get("mapped", true) else " · raw inputs"]
 	return "No controller" if profiles[player].device == "none" else "Waiting for controller"
 
 func gate(player: int, key: String, value: float, threshold: float) -> bool:
@@ -243,7 +270,18 @@ func translate(player: int, keys: Dictionary, buttons: Dictionary, axes: Diction
 			if keys.get(int(profile.keys[i]), false): raw |= 1 << i
 	for i in 12:
 		var code := int(profile.pad[i])
-		var active: bool = buttons.get(code, false) if code < 100 else gate(player, "trigger%d" % code, float(axes.get(JOY_AXIS_TRIGGER_LEFT if code == 100 else JOY_AXIS_TRIGGER_RIGHT, 0.0)), profile.trigger)
+		var active := false
+		if code >= RAW_BUTTON:
+			active = buttons.get(code - RAW_BUTTON, false)
+		elif code >= AXIS_BINDING:
+			var index := (code - AXIS_BINDING) / 2
+			var value := float(axes.get(index, 0.0)) * (1 if code % 2 else -1)
+			active = gate(player, "axis%d" % code, value, profile.deadzone)
+		elif code in [100, 101]:
+			var axis := JOY_AXIS_TRIGGER_LEFT if code == 100 else JOY_AXIS_TRIGGER_RIGHT
+			active = gate(player, "trigger%d" % code, float(axes.get(axis, 0.0)), profile.trigger)
+		elif code >= 0:
+			active = buttons.get(code, false)
 		if active: pad |= 1 << i
 	var stick := 0
 	for i in 4:
@@ -259,8 +297,12 @@ func sample(player: int, keys: Dictionary, clean: bool = true) -> int:
 	var buttons := {}
 	var axes := {}
 	if assigned[player] >= 0:
-		for code in range(PAD_NAMES.size()): buttons[code] = Input.is_joy_button_pressed(assigned[player], code)
-		for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]: axes[axis] = Input.get_joy_axis(assigned[player], axis)
+		for binding in profiles[player].pad:
+			var code := int(binding)
+			if code >= RAW_BUTTON: code -= RAW_BUTTON
+			elif code >= 100: continue
+			if code >= 0: buttons[code] = Input.is_joy_button_pressed(assigned[player], code)
+		for axis in JOY_AXIS_MAX: axes[axis] = Input.get_joy_axis(assigned[player], axis)
 	return translate(player, keys, buttons, axes, clean)
 
 func physical_keys() -> Dictionary:

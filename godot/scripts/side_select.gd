@@ -219,7 +219,7 @@ func handle_input(event: InputEvent) -> bool:
 			if code == controls.profiles[p].keys[0]: nudge("key%d" % p, -1); return true
 			if code == controls.profiles[p].keys[1]: nudge("key%d" % p, 1); return true
 	elif event is InputEventJoypadButton and event.pressed:
-		if event.button_index == JOY_BUTTON_START:
+		if FighterInputs.is_menu_start(event, controls.is_mapped(event.device)):
 			if ready_to_continue(): confirmed.emit()
 			return true
 		if event.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:

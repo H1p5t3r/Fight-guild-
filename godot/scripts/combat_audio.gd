@@ -103,6 +103,8 @@ static func layers(cue: Dictionary) -> Array:
 	var pitch := 0.97 + float(identity % 7) * 0.01
 	var priority := 1 if kind in [8, 9] else 4 if kind in [3, 5, 11] else 3
 	var gain := -11.5 + strength * 1.1
+	if kind in [1, 3, 4]: gain += 2.5
+	if kind == 11: gain += 2.0
 	if kind == 8: gain = -18.0 + strength * 0.65
 	if kind == 9: gain = -19.0 + strength
 	var result := [{"key": key, "gain": gain, "pitch": pitch, "priority": priority}]
@@ -110,7 +112,7 @@ static func layers(cue: Dictionary) -> Array:
 		var hit := cue.duplicate(); hit.kind = 1
 		result.append({"key": sound_for(hit), "gain": -9.0 + strength * 0.7, "pitch": pitch, "priority": 4})
 	elif (kind in [1, 4] and strength >= 3) or kind == 5:
-		result.append({"key": "heavy", "gain": -14.0 + strength * 0.5, "pitch": 1.0, "priority": priority})
+		result.append({"key": "heavy", "gain": -12.5 + strength * 0.5, "pitch": 0.94, "priority": priority})
 	for layer in result:
 		var count := 3 if str(layer.key).begins_with("hit_") else 2
 		var variant := identity % count

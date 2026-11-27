@@ -6,7 +6,7 @@
 using namespace fight;
 static int checks=0,failures=0;
 #define CHECK(x) do { ++checks; if(!(x)) { std::fprintf(stderr,"FAIL recovery line %d: %s\n",__LINE__,#x); ++failures; } } while(0)
-static void initialize(Simulation& s) { legacy_fillet::defaults(s); s.reset(5,4,0,0);
+static void initialize(Simulation& s) { legacy_fillet::defaults(s); s.rules.wall_threshold=1000; s.reset(5,4,0,0);
     s.world.players[0].x=45000; s.world.players[1].x=51000;
 }
 static void ticks(Simulation& s,int n,int a=0,int b=0) { for(int i=0;i<n;++i) s.step(a,b); }

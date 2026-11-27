@@ -23,8 +23,10 @@ func run() -> void:
 			var old_move: Dictionary = earlier.characters[c].moves[slot].duplicate(true)
 			old_move.simpleDirection = 0.0
 			old_move.simpleButton = 0.0
+			if old_move.enabled and int(old_move.category) in [0, 1, 2] and old_move.damage > 0 and old_move.hitstop > 0:
+				old_move.hitstop += [2, 2, 3, 4, 4][maxi(0, int(old_move.attackLevel))]
 			intact = intact and source.characters[c].moves[slot] == old_move
-		check(intact, "Changed another fighter's non-super moves")
+		check(intact, "Changed another fighter's non-super moves beyond hitstop")
 	check(model.move_name(0, 14) == "63214P" and model.move_name(0, 15) == "63214K", "Ground-grab notation")
 	check(model.move_name(0, 16).begins_with("63214Hs") and model.move_name(0, 28) == "[4]6Hs", "Super/rush notation")
 	var fingerprint := model.fingerprint()

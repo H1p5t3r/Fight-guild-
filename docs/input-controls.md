@@ -46,16 +46,18 @@ Choose **Player 1** or **Player 2**. The Guide tab explains motions and defense.
 | Stick deadzone | Activation threshold per axis, 10–90%; default 35%. Diagonals activate both axes. |
 | Trigger threshold | Activation threshold, 10–90%; default 50%. |
 | Controller directions | D-pad + stick, D-pad only, or Stick only. In combined mode, digital directions take precedence over the stick. |
-| Keyboard / Controller binding | Select a field, then press a physical key, a controller button, or LT/L2 or RT/R2 on the assigned pad. |
+| Identify controller | Press any button to assign a detected device to the active player. Devices without a standard mapping are labeled **raw inputs**. |
+| Map keyboard / Map controller | Bind the directions and actions in order. You can skip a row or stop and return to individual bindings. |
+| Keyboard / Controller binding | Select a field, then press a physical key or a button, trigger or direction on the assigned pad. |
 | Test inputs | Captures controls without activating menu navigation or combat. Shows numpad direction, actions and live stick values. Esc/Start exits this test. |
 | Reset this player | Restores that player's defaults. Keyboard keys already used by the other player stay unbound; the status line explains this. |
 
-Esc cancels a pending binding; Backspace clears it. A duplicate binding **within
+Esc cancels a pending binding. Use **Clear binding** or Backspace to unbind it. A duplicate binding **within
 one player and input type** swaps the two actions. A key already bound to the
 other player's layout is rejected with an explanation, even if that keyboard is
-disabled. Esc and Start/Options stay reserved for the match menu; Guide and
-unsupported pad buttons are not assignable. Menu navigation remains independent
-of combat remapping. Button names include both Xbox and PlayStation equivalents.
+disabled. Start/Options and Guide have their reserved behavior on mapped controllers.
+Raw controllers report numbered buttons and signed axes. Use **Map controller**
+to assign those inputs. A device must be detected by the operating system before it can be assigned.
 
 Analog controls release below **80% of their activation threshold** to avoid
 chattering around the edge. For example, the default stick engages beyond 0.35
