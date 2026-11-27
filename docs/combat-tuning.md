@@ -4,7 +4,7 @@ This implements the approved priorities from the [saved Dustloop review](researc
 
 ## Cancel windows
 
-Each move now has separate opening/closing frames for **normal/command**, **special/Drive**, **jump**, and **contextual follow-up** cancels. Bounds are inclusive and refer to the source frame just completed. A close frame of zero means through the end of the move. A valid cancel replaces the following tick. Hitstop freezes the source frame; input sampling and the existing input-buffer aging continue.
+Each move has separate opening and closing frames for **normal/command**, **special/Drive**, **jump**, and **contextual follow-up** cancels. Bounds are inclusive and refer to the source frame just completed. A close frame of zero means through the end of the move. A valid cancel replaces the following tick. Hitstop freezes the source frame while input sampling continues. An attack press during contact hitstop remains eligible for that move's attack cancels until the ordinary button buffer expires after the freeze.
 
 `cancelOn` selects eligible events: hit = 1, block = 2, whiff = 4; add the values for combinations. Ordinary whiff cancels also require the existing whiff-cancel setting. Contextual whiff follow-ups retain their separate post-active rule. Shark's stab still requires an unblocked hook hit. Timing never grants a route that the unified gatlings do not allow, and every attack retains its same-button command-normal route within its normal-cancel window.
 

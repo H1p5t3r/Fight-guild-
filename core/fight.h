@@ -4,14 +4,14 @@
 // No engine, allocator, clock, floating point, or platform dependencies.
 // World coordinates are hundredths of a pixel; one step is exactly 1/60 second.
 namespace fight {
-constexpr int VERSION = 27, CHARACTER_COUNT = 6, HISTORY = 64, MOVE_COUNT = 47, FIELD_COUNT = 148;
+constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
 constexpr int STAGE_COUNT = 3; // Charter Grounds, Tide Docks, Foundry Walk; a connected loop.
 constexpr int SWEEP = 22, BACK_THROW = 23, FORWARD_THROW = 24;
 constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_AIR=29,
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=8; // Shark's upward hook cannot hit grounded opponents.
+constexpr unsigned RULES_REVISION=9; // Attack cancels retain presses made during contact hitstop.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int SUPER_COST=6667, SUPER_FREEZE_TICKS=54;
@@ -27,6 +27,9 @@ enum HurtRegion { LegsHurt, TorsoArmsHurt, HeadHurt, ExtensionHurt };
 static_assert(ExtensionHurt+1==MAX_HURTBOXES, "Three body regions and one optional extension only");
 constexpr int MOMENTUM_MAX = 10000, INPUT_MASK = 4095;
 constexpr int MAX_STUN = 240, MAX_HITSTOP = 60, NOTICE_TICKS = 60, COMBO_HOLD = 60;
+constexpr int MAX_INPUT_BUFFER = 12, MAX_MOTION_WINDOW = 30, SUPER_MOTION_BONUS = 10;
+// Keep the motion leading into a press at the start of a long contact freeze.
+constexpr int HISTORY = MAX_HITSTOP + MAX_INPUT_BUFFER + MAX_MOTION_WINDOW + SUPER_MOTION_BONUS;
 constexpr int MAX_HIT_VELOCITY = 10000;
 // An authored 3000-unit wall bounce can be amplified by the allowed 600% cap.
 // Reaction velocities have a wider range than voluntary movement (4000).
@@ -132,6 +135,7 @@ struct Fighter {
     int variant, tether_source, tether_used, bleed_source, bleed_time, bleed_clock, grey_life;
     int stance, guard_button, armor_left, bounce_ground, bounce_wall, crumple_time, grab_time, grab_owner, idle_time;
     int capture_failed, contact_ticks, pair_recovery, pair_grace_pending, legacy_throw_gate_paid;
+    int cancel_freeze_start=-1, cancel_freeze_end=-1; // Raw input frames from this attack's latest contact freeze.
     int dash_speed, coast_pending, coast_mode, root_y;
     int display_move=-1, display_age, display_tick=-1;
     int gait_distance, gait_phase;

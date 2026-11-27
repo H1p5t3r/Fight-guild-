@@ -148,7 +148,7 @@ bool Simulation::motion_matches(const Fighter& f,int at,int motion) const {
     int sequence[6]={},count=0;
     for(int v=motion;v&&count<6;v/=10)sequence[count++]=v%10;
     int next=0,last=at;
-    const int window=min(HISTORY,count==6?rules.motion_window+10:rules.motion_window);
+    const int window=rules.motion_window+(count==6?SUPER_MOTION_BONUS:0);
     for(int n=at;n>=0&&at-n<window;--n) {
         const auto* h=sample(f,n);
         if(!h||last-n>rules.motion_gap)break;
@@ -322,6 +322,7 @@ void Simulation::begin(Fighter& f,int move) {
     f.variant=extended(f)?0:mechanic==1&&target.tether_source?1:mechanic==2&&target.bleed_source?2:0;
     f.tether_chase=0;
     f.capture_failed=target.y>0||target.prejump_time>0;f.contact_ticks=0;
+    f.cancel_freeze_start=f.cancel_freeze_end=-1;
     f.coast_pending=f.coast_mode=0;f.root_y=0;
     f.move=f.last_move=move;
     f.armor_left=moves[f.character][move].v[ArmorHits];f.carried_armor=transfer;
@@ -509,7 +510,15 @@ void Simulation::control(Fighter& f) {
         return;
     }
     if(f.dash>0&&f.dash_kind==Teleport) { tick_dash(f); return; }
-    for(int n=world.frame;n>=max(0,world.frame-rules.buffer+1);--n) {
+    const int ordinary_start=max(0,world.frame-rules.buffer+1);
+    // Freeze presses can only cancel the confirmed attack that was on screen.
+    // The normal buffer begins aging them when action resumes.
+    const bool retain_cancel=f.move>=0&&f.contact&&f.cancel_freeze_start>=0
+        &&world.frame-f.cancel_freeze_end<rules.buffer;
+    const int oldest=retain_cancel?max(world.frame-HISTORY+1,min(ordinary_start,f.cancel_freeze_start)):ordinary_start;
+    for(int n=world.frame;n>=oldest;--n) {
+        const bool ordinary=n>=ordinary_start;
+        if(!ordinary&&n>f.cancel_freeze_end) continue;
         Sample* h=sample(f,n);
         if(!h) continue;
         const int target=requested(f,*h);
@@ -541,6 +550,7 @@ void Simulation::control(Fighter& f) {
             for(auto& old:f.history) if(old.frame<n) old.consumed|=old.pressed;
             return;
         }
+        if(!ordinary) continue; // Only attack cancels use the longer window.
         bool macro=(h->pressed&Dash)&&!(h->consumed&Dash);
         bool backwards=(macro&&h->direction%3==1)||double_forward(f,*h,4);
         bool dash_request=macro||double_forward(f,*h)||backwards;
@@ -1216,7 +1226,19 @@ void Simulation::step(int raw0,int raw1,bool training) {
         return;
     }
     for(auto& f:world.players) update_faultless(f);
-    if(world.hitstop>0) { for(auto& f:world.players){pay_faultless(f);if(f.move<0&&f.display_move>=0)f.display_tick=world.frame;}--world.hitstop; ++world.frame; return; }
+    if(world.hitstop>0) {
+        for(auto& f:world.players) {
+            pay_faultless(f);
+            if(f.move<0&&f.display_move>=0) f.display_tick=world.frame;
+            if(!world.pair.kind&&f.move>=0&&f.contact&&f.reaction==Free&&!f.stun) {
+                if(f.cancel_freeze_start<0||f.cancel_freeze_end!=world.frame-1) f.cancel_freeze_start=world.frame;
+                f.cancel_freeze_end=world.frame;
+            }
+        }
+        --world.hitstop;
+        ++world.frame;
+        return;
+    }
     const bool locked_super=world.pair.kind==SuperCapture||world.pair.kind==AntiAirCapture;
     if(!locked_super)tick_statuses();
     if(world.pair.kind) {
@@ -2192,7 +2214,7 @@ int Simulation::rule_get(int f) const {
 }
 int Simulation::rule_set(int f,int v) {
     const int low[RULE_COUNT]={1,3,1,0,0,0,0,0,0,1,0,0,100, 0,0,100,1,0,0,0,1,30,0,0,100,0, 1,0,0,0,0,0,0,0,0,0, 0,0,0,0,100,0,0,0,0,0,0,0,0};
-    const int high[RULE_COUNT]={12,30,12,100,100,100,100,100,10000,1000,10000,100,1000,
+    const int high[RULE_COUNT]={MAX_INPUT_BUFFER,MAX_MOTION_WINDOW,12,100,100,100,100,100,10000,1000,10000,100,1000,
         100,100,400,10000,50000,600,1000,180,300,1000,1800,300,100, 1000,1000,1,100,1,1,30,120,100,100, 30,120,1,20,600,10,100,99,99,100,100,300,20};
     if(f<0||f>=RULE_COUNT||v<low[f]||v>high[f]) return 0;
     int* values[RULE_COUNT]={&rules.buffer,&rules.motion_window,&rules.motion_gap,
