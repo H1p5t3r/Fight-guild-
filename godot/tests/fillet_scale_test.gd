@@ -9,13 +9,48 @@ func silhouette_height(sprite: Sprite2D, phase: String, pose: int) -> float:
 	var bounds: Array = FighterArt.sheet(5, phase).frames[pose].bounds
 	return float(bounds[3] - bounds[1]) * absf(sprite.scale.y)
 
+func crown_ink(key: int) -> int:
+	var atlas := PoseTransitions.drawing(5, key)
+	var image := atlas.atlas.get_image()
+	if image.is_compressed(): image.decompress()
+	var drawing := image.get_region(Rect2i(atlas.region))
+	var first := -1
+	var pixels := 0
+	for y in drawing.get_height():
+		if first >= 0 and y - first > 80: break
+		for x in drawing.get_width():
+			var color := drawing.get_pixel(x,y)
+			if color.a8 <= 127: continue
+			if first < 0: first = y
+			if color.a8 > 160 and color.r8 < 110 and absi(color.r8-color.b8) < 25 and absi(color.r8-color.g8) < 25:
+				pixels += 1
+	return pixels
+
+func check_idle_scale() -> void:
+	var clips := PoseTransitions.catalog(5)
+	var standing := crown_ink(int(clips.idle.stand.keys[0][1]))
+	check(standing > 0, "Missing Fillet guard drawing")
+	# Her short dark hair is visible above both knives through the rise.
+	# Allow its silhouette to turn with the head while catching changes of scale.
+	var seen := {}
+	for loop in [clips.idle.crouch, clips.idle_break]:
+		for key in loop.keys:
+			var id := int(key[1])
+			if seen.has(id): continue
+			seen[id] = true
+			var ratio := float(crown_ink(id)) / maxi(standing,1)
+			check(ratio > 0.85 and ratio < 1.15, "Fillet's head scale changes on guard drawing %d" % id)
+
 func run() -> void:
+	check_idle_scale()
 	var sprite := Sprite2D.new()
 	var model := CombatModel.new()
 	var batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/current.json"))
 	check(model.load_file("res://data/workshop/" + str(batch.file)).is_empty(), "Latest move data failed to load")
 	FighterArt.apply(sprite, 5, "ready", 0, 1, 1)
 	var ready_height := silhouette_height(sprite, "ready", 0)
+	FighterArt.apply(sprite, 5, "active", 11, 1, 1)
+	check(silhouette_height(sprite,"active",11) < ready_height * 0.8, "Oversized native crouch fallback")
 	for facing in [-1, 1]:
 		for slot in [2, 7]: # A grounded strike and the two-hit launcher, both facings.
 			model.reset([4, 5])

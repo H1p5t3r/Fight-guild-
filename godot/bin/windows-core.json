@@ -3,12 +3,12 @@
   "libraries": {
     "template_debug": {
       "file": "godot/bin/libfight_core.windows.template_debug.x86_64.dll",
-      "sha256": "0178c2ddf75279d0bba78e3e224bdbe509fc35048f2c117aa8d80b3a2c8503e8",
+      "sha256": "1fdc91c04f6bdc646e4b3992a52ad73f13c7f63739dbf2839c09ccdd7b1bb8de",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "63c1381e68696764b060fdf3d60a892072191fec99df3196238560a87489a70f",
-        "core/fight.h": "5a898f496472be20f4a3565af14c5117a3535e9d22aba1f33df931a044d5e9e4",
+        "core/fight.cpp": "9dc2033102d4d57274d22c7c84eaaaa738836e38d89a778ff58c9867fa8dfd17",
+        "core/fight.h": "e6095c676500a4dc1b4718a158f7f3cc67376b3b3b2d0b59c3a27462558df85f",
         "core/combat_data.h": "a57afb408bcce51e4cb95353e25029b6b6c7e9ebcf4b31f6a4f02d6c0eda543f",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/extension_tables.inc": "92ca39d4d97398b9683e23f3125df78b912b694c0d29ad0cfd59593f32f5f696",
@@ -24,12 +24,12 @@
     },
     "template_release": {
       "file": "godot/bin/libfight_core.windows.template_release.x86_64.dll",
-      "sha256": "41c0bed542c071f6a4365b62fd530e55c1cdede653b6e22c2eb16ca32438e0f8",
+      "sha256": "cbdb631ad9b03fddf49d99eb5cdda426315e8683ca9384674874108f70975c19",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "63c1381e68696764b060fdf3d60a892072191fec99df3196238560a87489a70f",
-        "core/fight.h": "5a898f496472be20f4a3565af14c5117a3535e9d22aba1f33df931a044d5e9e4",
+        "core/fight.cpp": "9dc2033102d4d57274d22c7c84eaaaa738836e38d89a778ff58c9867fa8dfd17",
+        "core/fight.h": "e6095c676500a4dc1b4718a158f7f3cc67376b3b3b2d0b59c3a27462558df85f",
         "core/combat_data.h": "a57afb408bcce51e4cb95353e25029b6b6c7e9ebcf4b31f6a4f02d6c0eda543f",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/extension_tables.inc": "92ca39d4d97398b9683e23f3125df78b912b694c0d29ad0cfd59593f32f5f696",

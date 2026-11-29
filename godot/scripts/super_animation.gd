@@ -45,7 +45,10 @@ static func selection(model: CombatModel, state: Dictionary, owner: int) -> Dict
 				if age>=active+int(move.active):
 					result.pose=exposure(spec.recovery,(age-active-int(move.active))*100/maxi(1,int(move.recovery)))
 			return result
-		if age >= active and age < active + int(move.active):
+		if age < active and spec.has("windup"):
+			result.tick = age
+			result.pose = exposure(spec.windup,age*100/maxi(1,active))
+		elif age >= active and age < active + int(move.active):
 			result.stage = "active"; result.pose = 1; result.tick = age-active
 			# Optional active-frame exposures follow the authored hitbox timeline.
 			# Hitstop holds this same saved age, including separate blocked hits.

@@ -68,7 +68,8 @@ func _process(delta: float) -> void:
 func apply_idle(sprite: Sprite2D, index: int, scale_value: float, facing: int) -> void:
 	var phase := InkMenu.idle_phase(index)
 	var pose := FighterArt.idle_pose(index, int(ticks)) if phase == "idle" else 0
-	FighterArt.apply(sprite, index, phase, pose, scale_value, facing)
+	FighterArt.apply(sprite, index, phase, pose, scale_value, facing,int(ticks))
+	PoseTransitions.idle(sprite,index,"stand",int(ticks),scale_value,facing)
 
 func _draw() -> void:
 	if title == null: return

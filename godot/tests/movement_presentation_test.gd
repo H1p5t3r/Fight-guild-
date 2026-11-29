@@ -61,6 +61,9 @@ func run() -> void:
 					check(str(sprite.texture.atlas.resource_path).contains("movement-v1/"), "Arena did not install movement art")
 					if choice.beat == "dash pause": check(fighter.vx == 0 and fighter.vy == 0, "Pause art ignored arrested momentum")
 					if choice.beat == "landing": check(fighter.y == 0 and fighter.landingTime > 0, "Landing art invented a recovery lock")
+				elif int(sprite.get_meta("idle_cel",-1))>=0:
+					var idle_id := int(sprite.get_meta("idle_cel"))
+					check(fighter.move<0 and fighter.y==0 and sprite.texture==PoseTransitions.idle_textures["5/%d"%idle_id],"Dense idle replaced movement or used the wrong drawing")
 				else:
 					check(sprite.texture == FighterArt.texture(5, FighterArt.PHASES[fighter.posePhase], fighter.poseIndex), "Movement art replaced an attack/neutral pose")
 			check(airborne and landed, "Jump fixture did not land")

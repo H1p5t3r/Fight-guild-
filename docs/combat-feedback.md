@@ -190,3 +190,11 @@ Tests cover rollback correction, confirmation, muting, voice priority, sample
 availability, distinct defense art, independent flash/hold clocks, pause and
 reduced motion. PCM checks verify hashes, 48 kHz format, headroom and clean
 endpoints. Neither the browser editor nor gameplay rules are changed.
+
+## Contact ink
+
+Light, medium and heavy blows share a contact pivot and increase in coverage with native attack level. Punches compress around the fist, blades leave an oblique cut, and piercing strikes send splinters along the thrust. Ordinary guard catches the blow on one blue rim and throws sparks toward the attacker. Faultless Defense adds a second jade rim. A guard break scatters blue plates around a warm fracture.
+
+Each contact has four drawings. The first two display ticks establish the point of contact. The ink opens, disperses and clears while the fighter can still be held in hitstop. Rapid hits replace the preceding burst on the same defender. Wall impacts, armor and elemental contacts use their material-specific drawings.
+
+Edit the curves and colors in `scripts/bake-contact-ink.py` and run it with Python and Inkscape to rebuild `godot/assets/effects/contact-ink/contacts.png`. Reimport the atlas in Godot before exporting the game.

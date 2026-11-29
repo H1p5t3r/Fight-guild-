@@ -91,6 +91,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	var paths: Array[String] = ArenaStage.asset_paths()
 	var super_faces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SuperFreeze.PORTRAITS_PATH)).get("moves",{})
 	for character in characters:
+		paths.append_array(PoseTransitions.asset_paths(character))
 		for record in super_faces.values():
 			if int(record.get("character",-1))==character and record.has("file"):
 				paths.append(("res://assets/ui/super-freeze/"+str(record.file)).simplify_path())
@@ -104,6 +105,9 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 			paths.append(FighterArt.DIRECTORY + FighterArt.sheet(character, stage).file)
 			for frame in FighterArt.sheet(character, stage).frames:
 				if frame.has("file"): paths.append(FighterArt.DIRECTORY + frame.file)
+				if frame.has("effect"):
+					var fx: Dictionary = FighterArt.sheet(character, frame.effect.sheet)
+					paths.append(FighterArt.DIRECTORY + str(fx.frames[int(frame.effect.pose)].get("file", fx.file)))
 		if FighterArt.catalog().fighters[character].has("hook_weapon"):
 			paths.append(FighterArt.DIRECTORY + FighterArt.catalog().fighters[character].hook_weapon.file)
 		for projectile in FighterArt.catalog().fighters[character].get("projectile_variants",{}).values():

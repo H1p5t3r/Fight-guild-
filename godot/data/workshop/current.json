@@ -1,7 +1,7 @@
 {
-  "label": "Two-segment supers / full roster",
-  "file": "2026-11-25-supers/FightGuild-Supers.json",
-  "sha256": "4ade747e027fed52c1fa7f254e95a0b477743b5314563a4ece7790b1f2a0f331",
-  "sourceFile": "2026-11-25-anvil/FightGuild-Anvil.json",
-  "sourceSha256": "80273f78e45be2f35048be5ad5bf84b038acc87029e9bfe129b8bb9023e8b50e"
+  "label": "Run starts and air dashes / full roster",
+  "file": "2026-11-29-movement/FightGuild-Movement.json",
+  "sha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f",
+  "sourceFile": "2026-11-25-supers/FightGuild-Supers.json",
+  "sourceSha256": "4ade747e027fed52c1fa7f254e95a0b477743b5314563a4ece7790b1f2a0f331"
 }

@@ -2,7 +2,7 @@ extends SceneTree
 
 const STARTS := {
 	0: [0, 5, 10, 13], 1: [0, 9, 13, 19], 32: [0, 7, 13, 18],
-	2: [0, 12, 18, 28], 3: [0, 15, 17, 30], 4: [0, 6, 10, 14],
+	2: [0, 12, 18, 28], 3: [0, 13, 14, 15, 16, 17, 18, 19, 30], 4: [0, 6, 10, 14],
 	5: [0, 7, 13, 18], 6: [0, 10, 13, 24], 7: [0, 12, 16, 20],
 	35: [0, 7, 11, 16], 36: [0, 5, 8, 11, 17],
 	37: [0, 5, 8, 11], 38: [0, 10, 18, 22, 33],
@@ -62,7 +62,7 @@ func run() -> void:
 				check(sprite.offset.is_equal_approx(-Vector2(pivot[0], pivot[1])), "Movement replaced the authored pivot")
 				seen[expected] = true
 				model.step(0, 0)
-	check(seen.size() == 57, "One or more reviewed drawings were skipped")
+	check(seen.size() == 62, "One or more reviewed drawings were skipped")
 
 	# Use the ordinary K input to leave the rolling idle, then check hit and low block.
 	for guard in [0, 6]:
@@ -126,7 +126,10 @@ func run() -> void:
 		var actor: Dictionary = state.players[0]
 		var age := int(actor.age)
 		arena.refresh(model, state, true, false)
-		var index := 0 if age < 19 else 1 if age < 23 else 2
+		var index := 0
+		var rescaled_starts := [0, 17, 18, 19, 21, 23]
+		for key in rescaled_starts.size():
+			if age >= rescaled_starts[key]: index = key
 		check(int(arena.sprites[0].get_meta("pose")) == int(presentation.clips["3"].keys[index][1]),
 			"Edited timing misplaced the startup or active drawing")
 		model.step(0, 0)

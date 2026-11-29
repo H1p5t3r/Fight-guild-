@@ -86,9 +86,15 @@ void Simulation::gain_momentum(Fighter& f,int amount) {
     if(f.positive_time>0) amount=amount*rules.positive_gain_percent/100;
     f.momentum=min(MOMENTUM_MAX,f.momentum+amount);
 }
+// An immediate retreat travels during its five committed ticks. Positive
+// workshop pauses keep the original stationary-windup behavior.
+int Simulation::air_backdash_lock(const Fighter& f) const {
+    return f.dash && f.dash_air && f.dash_backwards && f.dash_kind==StepDash
+        && mobility[f.character].v[AirBackdashPauseFrames]==0 ? 5 : 0;
+}
 void Simulation::update_faultless(Fighter& f) {
     bool request=!world.pair.kind&&faultless_requested(f);
-    f.faultless=request&&!f.stance&&mobility[f.character].v[FdEnabled]&&f.momentum>0&&f.move<0&&f.reaction==Free&&!f.landing_time&&!f.pair_recovery&&!f.prejump_time&&!(f.dash&&f.dash_pause)&&!(extended(f)&&f.dash&&!f.dash_air&&f.dash_backwards&&f.dash_age<character_extensions[f.character].v[CBackdashLock])&&(f.stun==0||f.guarding);
+    f.faultless=request&&!f.stance&&mobility[f.character].v[FdEnabled]&&f.momentum>0&&f.move<0&&f.reaction==Free&&!f.landing_time&&!f.pair_recovery&&!f.prejump_time&&!(f.dash&&f.dash_pause)&&f.dash_age>=air_backdash_lock(f)&&!(extended(f)&&f.dash&&!f.dash_air&&f.dash_backwards&&f.dash_age<character_extensions[f.character].v[CBackdashLock])&&(f.stun==0||f.guarding);
     // Reserve the chord even with an empty meter: it falls back to ordinary guard.
     // It cannot become a buffered attack, dash or jump when the shield is released.
     if(request) f.history[world.frame%HISTORY].consumed|=P|K|S|Hs|D|Dash;
@@ -375,10 +381,11 @@ void Simulation::control(Fighter& f) {
         if(--f.pair_recovery==0) {f.throw_grace=f.pair_grace_pending;f.pair_grace_pending=0;}
         f.vx=f.running=f.dash=f.dash_pause=f.faultless=0;return;
     }
-    if(extended(f)&&(f.coast_pending||f.coast_mode)) {
-        int cap=voluntary_speed(f,character_extensions[f.character].v[CCoastCap],true);
+    if(f.coast_pending||(extended(f)&&f.coast_mode)) {
+        int cap=extended(f)?voluntary_speed(f,character_extensions[f.character].v[CCoastCap],true)
+            :mobility[f.character].v[f.dash_backwards?JumpBackSpeed:JumpForwardSpeed];
         f.vx=clamp(f.vx,-cap,cap);f.carry_vx=clamp(f.carry_vx,-cap,cap);
-        f.coast_pending=0;f.coast_mode=1;
+        f.coast_pending=0;f.coast_mode=extended(f)?1:0;
     }
     if(extended(f)&&f.dash&&!f.dash_air&&f.dash_backwards&&f.dash_age<character_extensions[f.character].v[CBackdashLock]) { tick_dash(f);return; }
 
@@ -471,7 +478,7 @@ void Simulation::control(Fighter& f) {
     bool reversal=f.reversal_ready!=0;
     f.reversal_ready=0;
     f.guarding=f.block_reaction=f.block_age=f.block_advantage=f.guard_break=0;
-    if(f.dash>0&&f.dash_pause>0) { tick_dash(f); return; }
+    if(f.dash>0&&(f.dash_pause>0||f.dash_age<air_backdash_lock(f))) { tick_dash(f); return; }
     // The burst starts after the entire pause. A buffered attack receives this
     // new velocity through its usual inertia rule, never the pre-dash velocity.
     if(f.dash>0&&f.dash_air&&f.dash_age==0&&f.dash_kind!=Teleport)
@@ -555,7 +562,9 @@ void Simulation::control(Fighter& f) {
         bool backwards=(macro&&h->direction%3==1)||double_forward(f,*h,4);
         bool dash_request=macro||double_forward(f,*h)||backwards;
         const auto& profile=mobility[f.character];
-        bool air_allowed=f.y==0||(profile.v[backwards?AirBackdashEnabled:AirDashEnabled]&&f.air_dash_used<profile.v[AirDashUses]);
+        // The first three rising jump displacements precede an instant air dash.
+        const int min_height=3*profile.v[JumpSpeed]-3*profile.v[Gravity];
+        bool air_allowed=f.y==0||((f.vy<=0||f.y>=min_height)&&profile.v[backwards?AirBackdashEnabled:AirDashEnabled]&&f.air_dash_used<profile.v[AirDashUses]);
         if((f.move<0||(f.y>0&&effective_move(f).v[JumpCancel]&&f.contact&&cancel_window(f,2)))&&!f.dash&&dash_request&&air_allowed) {
             f.move=-1; f.contact=f.hit_done=0;
             start_dash(f,backwards);
@@ -1032,7 +1041,7 @@ bool Simulation::overlaps(const Fighter& a,const Fighter& b) const {
     return false;
 }
 bool Simulation::blocks(const Fighter& attacker,const Fighter& defender,bool was_stunned,bool was_landing) const {
-    if((defender.dash&&defender.dash_air&&defender.dash_age==0)||(extended(defender)&&defender.dash&&!defender.dash_air&&defender.dash_backwards&&defender.dash_age<=character_extensions[defender.character].v[CBackdashLock])||defender.pair_recovery||defender.stance||defender.reaction!=Free||effective_move(attacker).v[Category]==Throw) return false;
+    if((defender.dash&&defender.dash_air&&defender.dash_age<=air_backdash_lock(defender))||(extended(defender)&&defender.dash&&!defender.dash_air&&defender.dash_backwards&&defender.dash_age<=character_extensions[defender.character].v[CBackdashLock])||defender.pair_recovery||defender.stance||defender.reaction!=Free||effective_move(attacker).v[Category]==Throw) return false;
     if(guard_point(defender,effective_move(attacker))) return true;
     if(defender.move>=0||defender.prejump_time||defender.landing_time||was_landing||((defender.stun||was_stunned)&&!defender.guarding)) return false;
     int away=attacker.x<defender.x?Right:Left;
@@ -1504,6 +1513,7 @@ void Simulation::start_dash(Fighter& f,bool backwards) {
     if(f.dash_air) {
         ++f.air_dash_used; f.air_action=1;
         f.vx=f.vy=f.carry_vx=f.carry_time=f.knockback_left=0;
+        if(!f.dash_pause&&f.dash_kind!=Teleport) f.vx=f.dash_direction*f.dash_speed;
         return;
     }
     if(f.dash_kind==HoverDash&&!f.dash_air) { f.y=1; f.vy=0; }
@@ -1530,7 +1540,7 @@ void Simulation::tick_dash(Fighter& f) {
         if(!f.dash_air) f.y=min(m.v[HoverHeight],f.y+m.v[HoverRiseSpeed]);
     } else if(f.dash_air) f.vy=0;
     --f.dash;
-    if(extended(f)&&f.dash_air&&!f.dash)f.coast_pending=1;
+    if(f.dash_air&&!f.dash) f.coast_pending=1;
 }
 void Simulation::spawn_projectile(Fighter& f) {
     if(f.move<0||f.projectile_spawned||f.stun||f.reaction!=Free) return;
@@ -1963,6 +1973,7 @@ int Simulation::get(int player,int field) const {
         case 108:return f.drive_used;case 109:return f.drive_neutral;
         case 110:return f.move>=0?f.drive_bonus:0;case 111:return f.drive_distance;
         case 112:return f.drive_speed;
+        case 116:return f.dash_direction;
         case 114:return f.carried_armor;
         case 115: {
             if(f.move<0||f.reaction!=Free||f.stun)return 0;
@@ -2341,7 +2352,7 @@ int Simulation::mobility_get(int c,int field) const {
     return c>=0&&c<CHARACTER_COUNT&&field>=0&&field<MOBILITY_FIELDS?mobility[c].v[field]:-1;
 }
 int Simulation::mobility_set(int c,int field,int value) {
-    const int low[MOBILITY_FIELDS]={0,1,1,1,1,1,1,1,0,0,1,1,100,0,0,1,0,-1,0,0,0,0,1,1,1,1,0,0,1,0,0,1,0,-1,-1,-1,-1,0,0,100,1,1};
+    const int low[MOBILITY_FIELDS]={0,1,1,1,1,1,1,1,0,0,1,1,100,0,0,1,0,-1,0,0,0,0,1,1,1,1,0,0,1,0,0,1,0,-1,-1,-1,-1,0,0,100,1,0};
     const int high[MOBILITY_FIELDS]={3,1000,2000,1000,2000,120,2000,120,500,3,1000,2000,3000,2000,2000,500,5,30,1,1,3,3,4000,4000,120,120,5,20000,2000,80000,80000,60,1,1000,1000,1000,10000,1,3,400,30,30};
     if(c<0||c>=CHARACTER_COUNT||field<0||field>=MOBILITY_FIELDS||value<low[field]||value>high[field]) return 0;
     mobility[c].v[field]=value;

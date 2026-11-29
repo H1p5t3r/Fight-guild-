@@ -110,6 +110,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		var fighter: Dictionary = view.players[p]
 		var sprite := sprites[p]
 		var character := int(fighter.character)
+		sprite.set_meta("super_role", "")
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
 		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion) if travel else {}
@@ -139,10 +140,21 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 			var origin := Vector2((fighter.x + fighter.facing * move.hitboxBack) / 100.0 * scale_x, floor_y - (fighter.y + move.bottom) / 100.0 * scale_x)
 			var back := Vector2(fighter.weaponBackX / 100.0 * scale_x, floor_y - fighter.weaponBackY / 100.0 * scale_x)
 			var tip := Vector2(fighter.weaponTipX / 100.0 * scale_x, floor_y - fighter.weaponTipY / 100.0 * scale_x)
-			weapons[p].present(screen_point(origin), screen_point(back), screen_point(tip), fighter.facing, scale_x * camera_zoom)
+			var hand := screen_point(origin)
+			if phase == "full_body_attacks" and pose>=0:
+				var frame: Dictionary = FighterArt.sheet(character,phase).frames[pose]
+				if frame.has("release_hand"):
+					var mark: Array = frame.release_hand
+					hand = sprite.position + (Vector2(mark[0],mark[1])+sprite.offset)*sprite.scale
+			weapons[p].present(hand, screen_point(back), screen_point(tip), fighter.facing, scale_x * camera_zoom)
 	if not travel: CombatGrabs.present(sprites, model, view, scale_x * camera_zoom)
 	if not travel: CombatSupers.present(sprites, view, scale_x * camera_zoom)
 	if not travel: SuperAnimation.present(sprites, model, view, scale_x * camera_zoom)
+	for p in 2:
+		var world_scale := scale_x * camera_zoom
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel,model.locomotion.at(int(view.frame),p))
+		AttackMotion.update(sprites[p], model, view, p, world_scale, travel)
+		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
 	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
@@ -158,8 +170,8 @@ func draw_impacts() -> void:
 	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
-	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
 	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
+	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
 	SuperAnimation.draw_front(impact_layer, sprites, view, sx * camera_zoom)
 
 func draw_projectiles() -> void:
@@ -209,6 +221,8 @@ func _draw() -> void:
 	SuperAnimation.draw_behind(self, sprites, view, sx * camera_zoom)
 	var project := func(point: Vector2) -> Vector2:
 		return screen_point(Vector2(point.x / 100.0 * sx, floor_y - point.y / 100.0 * sx))
+	for player in 2:
+		DashEffects.draw(self, model.locomotion.at(int(view.frame), player), project, sx * camera_zoom)
 	CombatImpacts.draw_releases(self, release_cues, project, sx * camera_zoom)
 	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
@@ -238,10 +252,15 @@ func _draw() -> void:
 			elif fighter.dashTicks: status = "AIR DASH PAUSE" if fighter.y > 0 and fighter.dashAge == 0 else "AIR DASH" if fighter.y > 0 else "STEP"
 			if fighter.counterSlowTime: status += " · ½ SPEED %df" % fighter.counterSlowTime
 			label(status, Vector2(clampf(px + 28, 12, size.x - 165), py - 10), 12, Color("f68b79") if fighter.guardBreak else MUTED)
-		if fighter.faultless or (fighter.guarding and not fighter.guardBreak):
-			var angle := 0.0 if fighter.facing == 1 else PI
-			var guard_color := Color("75dcbc") if fighter.faultless else Color("89c3e0")
-			draw_arc(Vector2(px, py - 70 * sx * camera_zoom), 58 * sx * camera_zoom, angle - 1.4, angle + 1.4, 24, guard_color, 5 if fighter.faultless else 2)
+		if fighter.faultless and not fighter.guarding:
+			# A quiet field communicates held FD before contact. On block the
+			# registered teal impact opens at the actual strike height instead.
+			var normal := 0.0 if fighter.facing==1 else PI
+			var center := Vector2(px,py-70*sx*camera_zoom)
+			var radius := 58.0*sx*camera_zoom
+			for side in [-1,1]:
+				var mid := normal+float(side)*.83
+				draw_arc(center,radius,mid-.38,mid+.38,20,Color("81dcbda8"),maxf(1.0,1.4*sx*camera_zoom),true)
 	if paused:
 		FightHud.centered(self, "PAUSED", Vector2(size.x * 0.5, 151), 17, GuildTheme.BRASS)
 	if diagnostics:

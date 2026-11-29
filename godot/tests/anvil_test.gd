@@ -15,7 +15,7 @@ func run() -> void:
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/" + batch.file))
 	var load_error := model.load_data(source)
 	check(load_error.is_empty(), "Current batch failed validation: " + load_error)
-	var earlier: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/" + batch.sourceFile))
+	var earlier: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/2026-11-25-anvil/FightGuild-Anvil.json"))
 	for c in range(1, 6):
 		var intact := true
 		for slot in CombatModel.MOVE_IDS.size():

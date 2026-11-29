@@ -17,7 +17,6 @@ func run() -> void:
 	for c in 6:
 		for key in source.characters[c].movement:
 			check(actual.characters[c].movement[key] == source.characters[c].movement[key], "Movement edit lost")
-		check(actual.characters[c].movement.airDashPauseFrames == 4 and actual.characters[c].movement.airBackdashPauseFrames == 4, "Uploaded batch did not gain default air pauses")
 		for m in CombatModel.MOVE_IDS.size():
 			var before: Dictionary = source.characters[c].moves[m]
 			var after: Dictionary = actual.characters[c].moves[m]

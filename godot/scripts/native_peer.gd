@@ -88,7 +88,7 @@ func _connected(id: int) -> void:
 	if opponent != 0:
 		return
 	opponent = id
-	send({"type": "hello", "protocol": 5, "fingerprint": model.fingerprint(), "character": local_character})
+	send({"type": "hello", "protocol": 6, "fingerprint": model.fingerprint(), "character": local_character})
 
 func send(message: Dictionary) -> void:
 	if peer != null and opponent != 0:
@@ -141,7 +141,7 @@ func handle_message(message: Dictionary) -> void:
 			return
 	match message.get("type", ""):
 		"hello":
-			if hello_received or phase != "connecting" or message.get("protocol") != 5 or message.get("fingerprint") != model.fingerprint():
+			if hello_received or phase != "connecting" or message.get("protocol") != 6 or message.get("fingerprint") != model.fingerprint():
 				fail("Build or move data differs. Import the same move set or restore defaults on both clients.")
 				return
 			if not CombatModel.valid_integer(message.get("character")) or int(message.character) not in range(CombatModel.CHARACTERS.size()):

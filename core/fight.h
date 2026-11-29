@@ -281,6 +281,7 @@ private:
     bool blocks(const Fighter& attacker, const Fighter& defender, bool was_stunned, bool was_landing) const;
     bool cancel_window(const Fighter& fighter, int group) const;
     void gain_momentum(Fighter& fighter, int amount);
+    int air_backdash_lock(const Fighter& fighter) const;
     void update_faultless(Fighter& fighter);
     Box push_box(const Fighter& fighter, int tick_offset=1) const;
     Box attack_box(const Fighter& fighter, const Fighter& target, int segment=0, int tick_offset=0) const;

@@ -149,7 +149,13 @@ static func present(sprites: Array[Sprite2D], model: CombatModel, state: Diction
 	var owner_frame := frame_for(int(attacker.character), key)
 	var victim_frame := frame_for(int(receiver.character), held)
 	if owner_frame.is_empty() or victim_frame.is_empty(): return
-	apply_frame(sprites[owner], owner_frame, world_scale, facing)
+	var throws: Dictionary = FighterArt.catalog().fighters[int(attacker.character)].get("throw_presentation", {})
+	if throws.has(str(info.slot)):
+		var pose := int(throws[str(info.slot)][key])
+		FighterArt.apply(sprites[owner], int(attacker.character), "full_body_attacks", pose, world_scale, facing)
+		owner_frame = FighterArt.sheet(int(attacker.character),"full_body_attacks").frames[pose]
+	else:
+		apply_frame(sprites[owner], owner_frame, world_scale, facing)
 	apply_frame(sprites[1 - owner], victim_frame, world_scale, -facing)
 	sprites[owner].set_meta("grab_role", "owner")
 	sprites[1 - owner].set_meta("grab_role", "receiver")

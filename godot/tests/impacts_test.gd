@@ -19,7 +19,13 @@ func run() -> void:
 	check(visible == [cue, trade, wall], "Rapid follow-up stacks an old hit or removes trade/wall feedback")
 	check(history.size() == 4 and old.age == 1, "Visual filtering changed the event history")
 	check(CombatImpacts.family(cue) == "cut", "Fillet knife lost its cut family")
-	cue.character = 4
+	cue.move = 45
+	check(CombatImpacts.family(cue) == "cut", "Fillet grab finisher lost its knife")
+	cue.character = 4; cue.move = 7; cue.flags = 2
+	var low_angle: float = CombatImpacts.drawing(cue).angle
+	cue.flags = 12
+	check(low_angle > 0 and CombatImpacts.drawing(cue).angle < 0, "Shark scoop contacts lost their distinct directions")
+	cue.move = 3; cue.flags = 0
 	check(CombatImpacts.family(cue) == "pierce", "Shark spear lost its pierce family")
 	cue.character = 1
 	check(CombatImpacts.family(cue) == "blunt", "Hammer lost its blunt family")
@@ -50,6 +56,20 @@ func run() -> void:
 	cue.age = 10
 	check(CombatImpacts.drawing(cue).is_empty(), "Impact lingers beyond ten action frames")
 	check(CombatImpacts.tint(1, [cue]) == Color.WHITE, "Stun keeps an unwanted body tint")
+	var block := {"kind":2,"character":3,"move":0,"facing":1,"actor":0,"strength":0,"age":0}
+	var stamp := CombatImpacts.drawing(block)
+	for t in [0,2,5,8]:
+		block.screen_age=t
+		var exposure := CombatImpacts.drawing(block)
+		check(exposure.key == [0,2,5,8].find(t), "Guard exposure out of sequence")
+		check(exposure.pivot == stamp.pivot and exposure.facing == stamp.facing, "Block ink left its contact anchor")
+	block.kind=6
+	check(CombatImpacts.drawing(block).region!=stamp.region,"FD borrowed the ordinary guard rim")
+	var heavy := cue.duplicate()
+	heavy.kind=1; heavy.character=1; heavy.move=3; heavy.age=0; heavy.strength=4
+	var light := heavy.duplicate()
+	light.strength=0
+	check(CombatImpacts.drawing(heavy).extent>1.7*float(CombatImpacts.drawing(light).extent),"Jab and heavy have similar coverage")
 	var model := LegacyFixture.create()
 	var data := model.data(); data.characters[5].moves[0].reach = 40000
 	check(model.load_data(data).is_empty(), "Impact fixture rejected")
@@ -69,7 +89,12 @@ func run() -> void:
 	var frozen_cues := model.cues.visible_at(model.frame())
 	check(frozen_cues[0].age == 0 and frozen_cues[0].screen_age == initial_flash_age + 4, "Contact drawing and brief flash do not have independent clocks")
 	check(CombatImpacts.impulse(frozen_cues, false) == Vector2.ZERO, "Camera impulse stays displaced through long hitstop")
-	check(CombatImpacts.drawing(frozen_cues[0]).key == 0, "Hitstop advanced the held impact drawing")
+	check(CombatImpacts.drawing(frozen_cues[0]).key > 0, "Contact never opened while the pose held in hitstop")
+	var held_cue: Dictionary = frozen_cues[0].duplicate()
+	held_cue.screen_age = 30
+	check(CombatImpacts.drawing(held_cue).is_empty(),"Expired ink obscures a long frozen pose")
+	held_cue.age = 1
+	check(CombatImpacts.drawing(held_cue).is_empty(),"Contact reappeared when hitstop ended")
 	var history_hash := model.state_hash()
 	arena.refresh(model, model.state(), false, true)
 	arena.refresh(model, model.state(), false, true)
