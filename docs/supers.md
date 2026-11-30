@@ -5,7 +5,7 @@ Every fighter has two grounded supers. Each costs **two Momentum segments**
 uses the saved **54-tick screen-rip freeze** and displays the move's name. Supers
 do not earn activation or contact meter for their owner.
 
-Watch the [completed twelve-super animation showcase](../exports/FightGuild-All-Supers-Animated-2026-11-26.mp4), recorded in native Godot at 60 FPS with sound. The [production guide](super-animation-production.md) links each full hit/block/miss review, source records and validation.
+Watch the [completed twelve-super animation showcase](../exports/FightGuild-All-Supers-Animated-V3-2026-11-26.mp4), recorded in native Godot at 60 FPS with sound. The [production guide](super-animation-v3.md) links each full hit/block/miss review, source records and validation.
 
 These are provisional balance values, captured from the current native build.
 Normal combo proration still applies; the video starts each demonstration fresh.
@@ -76,7 +76,7 @@ collision tables unchanged. All twelve cut-ins use the existing rip-and-knit
 [presentation system](super-freeze-presentation.md).
 
 The authoring batch is `godot/data/workshop/2026-11-25-supers/FightGuild-Supers.json`.
-The browser Move Workshop has not been rebuilt or published. The [production guide](super-animation-production.md) gives per-super art registration and capture commands. The original gameplay build can be reproduced with:
+The browser Move Workshop has not been rebuilt or published. The [production guide](super-animation-v3.md) gives per-super art registration and capture commands. The original gameplay build can be reproduced with:
 
 ```bash
 python scripts/author-supers.py

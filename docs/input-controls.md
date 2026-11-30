@@ -32,7 +32,7 @@ not imported UI artwork or an exact reproduction of a particular game version.
 The side screen uses the existing menu transition and Reduced motion preference.
 Device changes fade over 480 ms, or at most 90 ms with Reduced motion.
 
-![Native side selection at 720p, using simulated test controllers](../exports/FightGuild-Side-Select.png)
+![Native side selection at 720p, using simulated test controllers](../exports/screenshots/menus/FightGuild-Side-Select.png)
 
 ## Controls
 
@@ -64,7 +64,7 @@ chattering around the edge. For example, the default stick engages beyond 0.35
 and releases below 0.28. Both left+right and up+down neutralize before reaching
 combat; opposed held inputs still count as held for menu release protection.
 
-![Native remapping and controller settings at 720p](../exports/FightGuild-Controls.png)
+![Native remapping and controller settings at 720p](../exports/screenshots/menus/FightGuild-Controls.png)
 
 ## Saving and device changes
 

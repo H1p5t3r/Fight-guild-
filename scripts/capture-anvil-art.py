@@ -8,6 +8,8 @@ parser.add_argument('--size-sheet',action='store_true')
 parser.add_argument('--slot',type=int)
 args=parser.parse_args()
 root=Path(__file__).resolve().parents[1];out=root/('build/anvil-review-retake' if args.slot is not None else 'build/anvil-review');out.mkdir(parents=True,exist_ok=True)
+screenshots = root / 'exports/screenshots/combat'
+screenshots.mkdir(parents=True, exist_ok=True)
 env=os.environ.copy();native=Path(env.get('FIGHT_TOOLS','/workspace/.fight-guild-tools'))/'native-tools/usr'
 env['LD_LIBRARY_PATH']=str(native/'lib/x86_64-linux-gnu')+':'+env.get('LD_LIBRARY_PATH','')
 env['DISPLAY']=':96';env['LIBGL_ALWAYS_SOFTWARE']='1'
@@ -20,7 +22,7 @@ with (out/'display.log').open('w') as log:
             time.sleep(.1)
         cmd=['bash','scripts/godot.sh','--display-driver','x11','--audio-driver','Dummy','--rendering-method','gl_compatibility','--resolution','1280x720']
         if not args.stills and not args.size_sheet:cmd+=['--fixed-fps','60','--write-movie',str(out/'anvil.avi')]
-        cmd+=['--script','res://tests/anvil_size_review.gd' if args.size_sheet else 'res://tests/anvil_art_review.gd','--','--test','--output',str(root/'exports/FightGuild-Anvil-Size-Review.png') if args.size_sheet else str(out)]
+        cmd+=['--script','res://tests/anvil_size_review.gd' if args.size_sheet else 'res://tests/anvil_art_review.gd','--','--test','--output',str(screenshots / 'FightGuild-Anvil-Size-Review.png') if args.size_sheet else str(out)]
         if args.stills:cmd+=['--stills']
         if args.slot is not None:cmd+=['--slot',str(args.slot)]
         with (out/'godot.log').open('w') as game_log:subprocess.run(cmd,cwd=root,env=env,stdout=game_log,stderr=subprocess.STDOUT,check=True,timeout=600)
@@ -30,5 +32,6 @@ with (out/'display.log').open('w') as log:
         display.terminate();display.wait(timeout=10)
 if not args.stills and not args.size_sheet and args.slot is None:
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(out/'anvil.avi'),'-c:v','libx264','-crf','20','-pix_fmt','yuv420p','-an','-movflags','+faststart',str(root/'exports/FightGuild-Anvil-Bull.mp4')],check=True)
-if args.slot is None:shutil.copyfile(out/'anvil--1.png',root/'exports/FightGuild-Anvil-Bull.png')
+if args.slot is None and not args.size_sheet:
+    shutil.copyfile(out / 'anvil--1.png', screenshots / 'FightGuild-Anvil-Bull.png')
 print('Native Anvil review saved.')

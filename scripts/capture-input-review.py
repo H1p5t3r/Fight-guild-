@@ -7,6 +7,8 @@ import subprocess
 import time
 
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/menus'
+screenshots.mkdir(parents=True, exist_ok=True)
 output = root / 'build/input-review'
 output.mkdir(parents=True, exist_ok=True)
 native = Path(os.environ.get('FIGHT_TOOLS', '/workspace/.fight-guild-tools')) / 'native-tools/usr'
@@ -37,5 +39,5 @@ with (output / 'display.log').open('w') as display_log:
         display.terminate()
         display.wait(timeout=10)
 for source, name in [('fg-side-select.png', 'FightGuild-Side-Select.png'), ('fg-control-settings.png', 'FightGuild-Controls.png')]:
-    shutil.copyfile(Path('/tmp') / source, root / 'exports' / name)
-print('Native 720p review saved to exports/FightGuild-Side-Select.png and exports/FightGuild-Controls.png')
+    shutil.copyfile(Path('/tmp') / source, screenshots / name)
+print('Native 720p review saved to exports/screenshots/menus/FightGuild-Side-Select.png and exports/screenshots/menus/FightGuild-Controls.png')

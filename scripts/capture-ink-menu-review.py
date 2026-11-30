@@ -14,6 +14,8 @@ parser.add_argument('--display', default=':97', help='X display for independent 
 args = parser.parse_args()
 width, height = map(int, args.size.split('x'))
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/menus'
+screenshots.mkdir(parents=True, exist_ok=True)
 output = root / 'build/menu-redesign' / args.size
 output.mkdir(parents=True, exist_ok=True)
 native = Path(os.environ.get('FIGHT_TOOLS', '/workspace/.fight-guild-tools')) / 'native-tools/usr'
@@ -55,7 +57,7 @@ if args.size == '1280x720':
                          ('06-pause', 'FightGuild-Ink-Pause'), ('13-pause-active', 'FightGuild-Ink-Pause-Attack'),
                          ('pause-3-0', 'FightGuild-Ink-Pause-Blacksmiths'), ('07-results', 'FightGuild-Ink-Results'),
                          ('03-sides', 'FightGuild-Side-Select'), ('09-controls', 'FightGuild-Controls')]:
-        shutil.copyfile(output / (source + '.png'), root / 'exports' / (name + '.png'))
+        shutil.copyfile(output / (source + '.png'), screenshots / (name + '.png'))
     if not args.stills:
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(output / 'menus.avi'),
                         '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart',

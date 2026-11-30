@@ -102,7 +102,7 @@ background, so its frozen tableau cannot retain a stray cut-in image.
   both facings. `--stills --inset --size 1920x1080 --display :97` also checks
   that a smaller arena's effect leaves the surrounding interface untouched.
 - [Current native motion preview](../exports/FightGuild-Super-Freeze-Review.mp4)
-  with [opening](../exports/FightGuild-Super-Freeze-Ripping.png),
-  [knitting closure](../exports/FightGuild-Super-Freeze-Knitting.png) and
-  [Fillet hold](../exports/FightGuild-Super-Freeze-Fillet.png) use the approved
+  with [opening](../exports/screenshots/super-freeze/FightGuild-Super-Freeze-Ripping.png),
+  [knitting closure](../exports/screenshots/super-freeze/FightGuild-Super-Freeze-Knitting.png) and
+  [Fillet hold](../exports/screenshots/super-freeze/FightGuild-Super-Freeze-Fillet.png) use the approved
   existing portrait fallback pending the new face-art selection.

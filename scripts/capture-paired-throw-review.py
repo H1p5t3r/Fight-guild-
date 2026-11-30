@@ -11,6 +11,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--stills', action='store_true')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/combat'
+screenshots.mkdir(parents=True, exist_ok=True)
 out = root / 'build/paired-throw-review'
 out.mkdir(parents=True, exist_ok=True)
 env = os.environ.copy()
@@ -45,5 +47,5 @@ if not args.stills:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(out / 'throws.avi'), '-c:v', 'libx264',
                 '-crf', '20', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart',
                 str(root / 'exports/FightGuild-Collar-Fold-Grabs.mp4')], check=True)
-shutil.copyfile(out / '5-24-hold.png', root / 'exports/FightGuild-Collar-Fold-Grab.png')
+shutil.copyfile(out / '5-24-hold.png', screenshots / 'FightGuild-Collar-Fold-Grab.png')
 print('Native Collar Fold review saved.')

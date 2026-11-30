@@ -16,3 +16,8 @@ native/.sconsign.dblite
 native/*.os
 core/*.os
 __pycache__/
+
+# Reproducible historical showcase cuts
+/exports/FightGuild-Supers-2026-11-25.mp4
+/exports/FightGuild-All-Supers-Animated-2026-11-26.mp4
+/exports/FightGuild-Combo-Showcase.mp4

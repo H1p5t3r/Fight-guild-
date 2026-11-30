@@ -22,16 +22,16 @@ Current combo physics uses **Strive-style decay, velocity knockback, weaker repe
 
 All six fighters now have **two supers**. **Whiskey Chaser** is Tapper’s stance barrage and **Freemason** is Hammer’s heavy finisher. Confirmed cinematic supers lock both players until their finish; **The Air Is Mine** and **Grand Design** remain actionable after their utility casts recover. [Inputs, roles and rules](docs/supers.md).
 
-All twelve supers have a complete native animation pass: **196 body drawings**, **72 effect drawings**, twelve dedicated face cut-ins and 45 original sounds, plus independent stone-wave and gas-field animation. Each move was finished, reviewed and pushed before the next. [Watch all twelve at 60 FPS with sound](exports/FightGuild-All-Supers-Animated-2026-11-26.mp4) · [production and validation notes](docs/super-animation-production.md).
+The [twelve-super showcase](exports/FightGuild-All-Supers-Animated-V3-2026-11-26.mp4) shows the revision 03 animations at 60 FPS with sound. The [individual reviews and production notes](docs/super-animation-v3.md) cover each fighter’s two supers.
 
 | Fighter | Individual native reviews |
 | --- | --- |
-| Anvil | [Sky Foundry](exports/FightGuild-Sky-Foundry-2026-11-25.mp4) · [Iron Dominion](exports/FightGuild-Iron-Dominion-2026-11-25.mp4) |
-| Hammer | [Freemason](exports/FightGuild-Freemason-2026-11-25.mp4) · [Grand Design](exports/FightGuild-Grand-Design-2026-11-25.mp4) |
-| Smoke | [Flashpoint](exports/FightGuild-Flashpoint-2026-11-25.mp4) · [The Air Is Mine](exports/FightGuild-The-Air-Is-Mine-2026-11-26.mp4) |
-| Tapper | [Last Orders](exports/FightGuild-Last-Orders-2026-11-26.mp4) · [Whiskey Chaser](exports/FightGuild-Whiskey-Chaser-2026-11-26.mp4) |
-| Shark | [No Safe Harbour](exports/FightGuild-No-Safe-Harbour-2026-11-26.mp4) · [Undertow](exports/FightGuild-Undertow-2026-11-26.mp4) |
-| Fillet | [Bloodletting](exports/FightGuild-Bloodletting-2026-11-26.mp4) · [Exsanguinate](exports/FightGuild-Exsanguinate-2026-11-26.mp4) |
+| Anvil | [Sky Foundry](exports/FightGuild-Sky-Foundry-V3-2026-11-26.mp4) · [Iron Dominion](exports/FightGuild-Iron-Dominion-V3-2026-11-26.mp4) |
+| Hammer | [Freemason](exports/FightGuild-Freemason-V3-2026-11-26.mp4) · [Grand Design](exports/FightGuild-Grand-Design-V3-2026-11-26.mp4) |
+| Smoke | [Flashpoint](exports/FightGuild-Flashpoint-V3-2026-11-26.mp4) · [The Air Is Mine](exports/FightGuild-The-Air-Is-Mine-V3-2026-11-26.mp4) |
+| Tapper | [Last Orders](exports/FightGuild-Last-Orders-V3-2026-11-26.mp4) · [Whiskey Chaser](exports/FightGuild-Whiskey-Chaser-V3-2026-11-26.mp4) |
+| Shark | [No Safe Harbour](exports/FightGuild-No-Safe-Harbour-V3-2026-11-26.mp4) · [Undertow](exports/FightGuild-Undertow-V3-2026-11-26.mp4) |
+| Fillet | [Bloodletting](exports/FightGuild-Bloodletting-V3-2026-11-26.mp4) · [Exsanguinate](exports/FightGuild-Exsanguinate-V3-2026-11-26.mp4) |
 
 ## Play or edit
 
@@ -103,7 +103,7 @@ The [Move Workshop control guide (PDF)](exports/FightGuild-Move-Workshop-Guide.p
 
 ## Current reference guides
 
-These are the latest character references. Fillet and Shark's **reference 05** set keeps the mature athletic proportions and matched rendering rules, selects **A / Stalker** for Fillet's standard combat stance, selects **F / Shoulder Rest** for Shark, and gives him blue sports glasses with long, lower-volume white hair. These drawing references guide sprite production; they are not runtime atlases or actual 3D assets. Their selected ready poses and separate eight-frame walk/run loops are now playable.
+The reference 06 sheets show Fillet’s Stalker stance, swept black hair and leaner arms. Shark keeps the shoulder-rest pose, blue sports glasses and long white hair from revision 05. The selected ready poses and eight-frame walk and run cycles are playable.
 
 | Anvil | Smoke | Tapper |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ These are the latest character references. Fillet and Shark's **reference 05** s
 
 For the first matchup: [Fillet action sheet](art/characters/fillet-actions.png),
 [Shark action sheet](art/characters/shark-actions.png), and the
-[four-page model/action PDF](exports/FightGuild-Fillet-Shark-References-v5.pdf).
+[four-page model/action PDF](exports/FightGuild-Fillet-Shark-References-v6.pdf).
 [Reference rules and move-editor handoff](docs/fillet-shark-references.md) cover
 palette, equipment, root travel, phased hitboxes, hurtboxes and pose-photo briefs.
 
@@ -136,6 +136,7 @@ source prompts, collision fits and the remaining attack-art consistency work.
 
 ## Project notes
 
+- [Downloads and review media](exports/README.md)
 - [Game concept and roster](docs/game-concept.md)
 - [Visual direction and review criteria](docs/art-direction.md)
 - [Miniature sources and equipment notes](references/README.md)

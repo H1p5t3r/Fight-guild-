@@ -103,7 +103,6 @@ def main() -> None:
     paths.update({
         "exports/character-reference-guides.pdf",
         "exports/FightGuild-Fillet-Shark-References-v6.pdf",
-        "art/archive/reference-guides-v5/character-reference-guides.pdf",
     })
     for path in sorted(paths):
         existing[path] = {**existing.get(path, {}), **describe(path)}

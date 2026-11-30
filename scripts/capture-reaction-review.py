@@ -11,6 +11,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--stills', action='store_true')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/combat'
+screenshots.mkdir(parents=True, exist_ok=True)
 out = root / 'build/reaction-review'
 out.mkdir(parents=True, exist_ok=True)
 env = os.environ.copy()
@@ -36,5 +38,5 @@ with (out / 'display.log').open('w') as log:
         display.terminate(); display.wait(timeout=10)
 if not args.stills:
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(out/'reactions.avi'),'-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-an','-movflags','+faststart',str(root/'exports/FightGuild-Compact-Snap-Reactions.mp4')],check=True)
-shutil.copyfile(out / '5-reactions.png', root / 'exports/FightGuild-Compact-Snap-Fillet.png')
+shutil.copyfile(out / '5-reactions.png', screenshots / 'FightGuild-Compact-Snap-Fillet.png')
 print('Native reaction review saved.')

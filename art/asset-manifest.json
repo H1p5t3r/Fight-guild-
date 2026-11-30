@@ -2,7 +2,7 @@
   "status": "Concept candidates; not production-approved",
   "assets": [
     {
-      "path": "art/archive/01-painted-steel.png",
+      "path": "art/archive/concept-studies/01-painted-steel.png",
       "bytes": 2782960,
       "sha256": "7274168c2f40b182eb823fd41a25ff2baf00ade26d5e9c4bfbbf1ef8d9df6a97",
       "dimensions": [
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "path": "art/archive/02-black-ink.png",
+      "path": "art/archive/concept-studies/02-black-ink.png",
       "bytes": 3167351,
       "sha256": "7efdc451d01d0f097a1686918f16bebd63b738b3646dd1a85877099e936eb331",
       "dimensions": [
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "path": "art/archive/03-living-miniatures.png",
+      "path": "art/archive/concept-studies/03-living-miniatures.png",
       "bytes": 2573280,
       "sha256": "685362ecbb77e77ac3c47132ce9bd1ce430e74d1e68b486685d7a9248343d781",
       "dimensions": [
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "path": "art/archive/04-cel-shaded-combat.png",
+      "path": "art/archive/concept-studies/04-cel-shaded-combat.png",
       "bytes": 2343735,
       "sha256": "dc054cf7c233542574191e124c8181f46f1278deba3f749446605cda2660d80c",
       "dimensions": [
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "path": "art/archive/05-smoke-hammer-render-study.png",
+      "path": "art/archive/concept-studies/05-smoke-hammer-render-study.png",
       "bytes": 2335688,
       "sha256": "eaaaa1803c1ffa601734285357c9edd7b47a18d200daf028daf0ffc08d2bf597",
       "dimensions": [
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "path": "art/archive/06-tapper-before-weapon-check.png",
+      "path": "art/archive/concept-studies/06-tapper-before-weapon-check.png",
       "bytes": 2363209,
       "sha256": "7ec7af7d6f4472740a6d1deb032b0e0e0da810140a9f903274ee84688b9febae",
       "dimensions": [
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "path": "art/archive/07-shark-before-weapon-check.png",
+      "path": "art/archive/concept-studies/07-shark-before-weapon-check.png",
       "bytes": 2494802,
       "sha256": "c562ad53cca27e2d81633976ac1518d170104fbad12c9dc50261ff1b17b1f0df",
       "dimensions": [
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "path": "art/archive/08-anvil-before-weapon-check.png",
+      "path": "art/archive/concept-studies/08-anvil-before-weapon-check.png",
       "bytes": 2374730,
       "sha256": "b0cb72062dea677876878e2f610b19e9abdb5fb764c780a211a877883e5008ed",
       "dimensions": [
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "path": "art/archive/09-fillet-before-weapon-check.png",
+      "path": "art/archive/concept-studies/09-fillet-before-weapon-check.png",
       "bytes": 2344051,
       "sha256": "d0223214b2e044815efa79ed035d53659e8d4bda602c6395c34946a3a12319fc",
       "dimensions": [
@@ -394,11 +394,6 @@
       ]
     },
     {
-      "path": "art/archive/reference-guides-before-v3/character-reference-guides.pdf",
-      "bytes": 1873916,
-      "sha256": "13348c301377022be1754afebb4a6657e6a5e6ae76af4b6f120ab3e185d5f125"
-    },
-    {
       "path": "art/archive/reference-guides-before-v3/fillet.png",
       "bytes": 2239917,
       "sha256": "27274fa80fa64e53f6b00d799940292c6dc991b384d2635dbfe17926419ba060",
@@ -453,11 +448,6 @@
       ]
     },
     {
-      "path": "exports/FightGuild-Fillet-Shark-References-v3.pdf",
-      "bytes": 8958018,
-      "sha256": "7fe02725e5182333f24a18842c4b861205c0bbff83c7ff237da53562214cf252"
-    },
-    {
       "path": "art/characters/stance-studies/fillet-01.png",
       "bytes": 1992871,
       "sha256": "9f9b6c7500a73cf51a3d8b7b15fb8fc0acc51b7d32c97d01f1370d86466b54f0",
@@ -474,11 +464,6 @@
         1536,
         1024
       ]
-    },
-    {
-      "path": "art/archive/reference-guides-v3/character-reference-guides.pdf",
-      "bytes": 15681970,
-      "sha256": "a65bf74c5a959ff03edae1dcced90e7c57e3a9e515e24ca6fb7b772e0928702c"
     },
     {
       "path": "art/archive/reference-guides-v3/fillet-actions.png",
@@ -515,16 +500,6 @@
         1536,
         1024
       ]
-    },
-    {
-      "path": "exports/FightGuild-Fillet-Shark-References-v4.pdf",
-      "bytes": 8961677,
-      "sha256": "e58266eb5fd2a3cf63555c4bac11072cce695173d453c21d91a232d8b20c8474"
-    },
-    {
-      "path": "art/archive/reference-guides-v4/character-reference-guides.pdf",
-      "bytes": 15683889,
-      "sha256": "64f6d4fc7738238914c4ae2895d19d8d6931b078f82aa944f39c21599ff830e3"
     },
     {
       "path": "art/archive/reference-guides-v4/fillet-actions.png",
@@ -579,11 +554,6 @@
         1536,
         1024
       ]
-    },
-    {
-      "path": "exports/FightGuild-Fillet-Shark-References-v5.pdf",
-      "bytes": 9021236,
-      "sha256": "517281a6e186d02836274d508ed632fa8d15de49c706adb87c58c99e64ed3656"
     },
     {
       "path": "godot/assets/fighters/locomotion-v1/shark-ready.png",
@@ -686,8 +656,8 @@
     },
     {
       "path": "exports/FightGuild-Movement-Preview.html",
-      "bytes": 14371856,
-      "sha256": "a378de8046833a6c3834e140a6d6f076409ca4e12f6c9d70f35989c67b8e0174"
+      "bytes": 19506127,
+      "sha256": "a0d8e89aa9fa780fd1dc7fd600d7f3fe09e41057d0a2cbb557dae52873272ee1"
     },
     {
       "path": "godot/assets/fighters/swings-v3/smoke-s-clean.png",
@@ -850,11 +820,6 @@
         1536,
         1024
       ]
-    },
-    {
-      "path": "art/archive/reference-guides-v5/character-reference-guides.pdf",
-      "bytes": 15756554,
-      "sha256": "73973d72479d519081fc3dd12c6b1e6514755201bd0506900ed91fc05a209891"
     },
     {
       "path": "art/archive/appearance-v3-studies/fighter-portraits-v2.png",

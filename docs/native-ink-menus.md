@@ -53,14 +53,14 @@ Fresh native baseline captures were taken before implementation at `build/menu-r
 Review artifacts:
 
 - [Menu animation reel](../exports/FightGuild-Ink-Menu-Tour.mp4)
-- [Main menu](../exports/FightGuild-Ink-Main-Menu.png)
-- [Fishermen palette](../exports/FightGuild-Ink-Fishermen.png)
-- [Alchemists palette](../exports/FightGuild-Ink-Alchemists.png)
-- [Unboxed character select](../exports/FightGuild-Ink-Fighter-Select.png)
-- [Pause](../exports/FightGuild-Ink-Pause.png)
-- [Paused active attack](../exports/FightGuild-Ink-Pause-Attack.png)
-- [Blacksmiths pause treatment](../exports/FightGuild-Ink-Pause-Blacksmiths.png)
-- [Results](../exports/FightGuild-Ink-Results.png)
+- [Main menu](../exports/screenshots/menus/FightGuild-Ink-Main-Menu.png)
+- [Fishermen palette](../exports/screenshots/menus/FightGuild-Ink-Fishermen.png)
+- [Alchemists palette](../exports/screenshots/menus/FightGuild-Ink-Alchemists.png)
+- [Unboxed character select](../exports/screenshots/menus/FightGuild-Ink-Fighter-Select.png)
+- [Pause](../exports/screenshots/menus/FightGuild-Ink-Pause.png)
+- [Paused active attack](../exports/screenshots/menus/FightGuild-Ink-Pause-Attack.png)
+- [Blacksmiths pause treatment](../exports/screenshots/menus/FightGuild-Ink-Pause-Blacksmiths.png)
+- [Results](../exports/screenshots/menus/FightGuild-Ink-Results.png)
 
 The reel records actual native UI tweens at 60 fps, forward/back travel, idle pause and first-active attack pause/resume. It predates Fillet's crimson correction; the stills show the current palette. It enters a fixture match directly to keep the reel focused on menus; the normal loading and character-intro sequence remains in the game.
 

@@ -6,6 +6,8 @@ import subprocess
 import time
 
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/combat'
+screenshots.mkdir(parents=True, exist_ok=True)
 out = root / 'build/fillet-scale'
 out.mkdir(parents=True, exist_ok=True)
 env = os.environ.copy()
@@ -22,10 +24,10 @@ with (out / 'display.log').open('w') as log:
             time.sleep(.1)
         result = subprocess.run(['bash', 'scripts/godot.sh', '--display-driver', 'x11', '--audio-driver', 'Dummy',
             '--rendering-method', 'gl_compatibility', '--script', 'res://tests/fillet_scale_preview.gd', '--', '--test',
-            '--screenshot', str(root / 'exports/Fillet-Hit-Reaction-Scale.png')], cwd=root, env=env, capture_output=True, text=True, timeout=60)
+            '--screenshot', str(screenshots / 'Fillet-Hit-Reaction-Scale.png')], cwd=root, env=env, capture_output=True, text=True, timeout=60)
         (out / 'godot.log').write_text(result.stdout + result.stderr)
         if result.returncode or 'ERROR:' in result.stdout + result.stderr: raise RuntimeError('Native review failed; see build/fillet-scale/godot.log')
     finally:
         display.terminate()
         display.wait(timeout=10)
-print('Native comparison: exports/Fillet-Hit-Reaction-Scale.png')
+print('Native comparison: exports/screenshots/combat/Fillet-Hit-Reaction-Scale.png')

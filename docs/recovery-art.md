@@ -34,7 +34,7 @@ both online players must use the updated build. Original image bytes are retaine
 The native scale test exercises actual grounded and launched hits in both facings,
 checks the anchored foot, and guards against another visible size jump. The native
 preview in `godot/tests/fillet_scale_preview.gd` compares the old and corrected
-reaction at the same zoom. [View the comparison](../exports/Fillet-Hit-Reaction-Scale.png)
+reaction at the same zoom. [View the comparison](../exports/screenshots/combat/Fillet-Hit-Reaction-Scale.png)
 or regenerate it with `python scripts/capture-fillet-scale.py`. The
 [gameplay impact review](../exports/FightGuild-Impact-Review.mp4) also uses the
 corrected reaction. The move-editor website remains paused.

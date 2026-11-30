@@ -11,7 +11,7 @@ authored anticipation, decisive strike changes, deliberate contact holds,
 follow-through and recovery. More drawings must describe motion, not introduce
 frame-to-frame costume or size jitter.
 
-[Watch the complete 63.1-second showcase with sound](../exports/FightGuild-All-Supers-Animated-2026-11-26.mp4).
+[Watch the complete 63.1-second showcase with sound](https://github.com/H1p5t3r/Fight-guild-/blob/9bee00d0af6103673a4de7d89918cfb74860557c/exports/FightGuild-All-Supers-Animated-2026-11-26.mp4?raw=true).
 It contains native Godot footage at 1440×810, 60 FPS, with no retiming and a chapter
 for each super. Exsanguinate uses the stored-bleed case, beginning with 150 grey
 life. The [cut manifest](../exports/FightGuild-All-Supers-Animated-2026-11-26.json)

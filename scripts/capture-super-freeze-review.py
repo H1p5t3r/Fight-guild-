@@ -15,6 +15,8 @@ parser.add_argument('--display', default=':96')
 args = parser.parse_args()
 width, height = map(int, args.size.split('x'))
 root = Path(__file__).resolve().parents[1]
+screenshots = root / 'exports/screenshots/super-freeze'
+screenshots.mkdir(parents=True, exist_ok=True)
 out = root / 'build/super-freeze-review' / (('inset-' if args.inset else '') + args.size)
 out.mkdir(parents=True, exist_ok=True)
 native = Path(os.environ.get('FIGHT_TOOLS', '/workspace/.fight-guild-tools')) / 'native-tools/usr'
@@ -57,7 +59,7 @@ if not args.stills:
     (out / 'super-freeze.avi').unlink()
 if not args.inset:
     for name in ['fillet', 'shark', 'smoke', 'tapper', 'hammer', 'anvil']:
-        shutil.copyfile(out / (name + '.png'), root / 'exports' / ('FightGuild-Super-Freeze-' + name.capitalize() + '.png'))
+        shutil.copyfile(out / (name + '.png'), screenshots / ('FightGuild-Super-Freeze-' + name.capitalize() + '.png'))
     for frame, name in [('06', 'Ripping'), ('44', 'Knitting')]:
-        shutil.copyfile(out / ('fillet-' + frame + '.png'), root / 'exports' / ('FightGuild-Super-Freeze-' + name + '.png'))
+        shutil.copyfile(out / ('fillet-' + frame + '.png'), screenshots / ('FightGuild-Super-Freeze-' + name + '.png'))
 print('Super-freeze review saved to ' + str(out), flush=True)

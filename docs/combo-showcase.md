@@ -4,7 +4,7 @@ Historical recording. The [November 25 showcase](combo-showcase-2026-11-25.md) c
 
 This video records the pre-decay build. Its long bounce/gatling loops are superseded by [schema 26 combo rules and replay comparisons](combo-decay.md).
 
-[Watch or download the MP4](../exports/FightGuild-Combo-Showcase.mp4).
+[Watch or download the MP4](https://github.com/H1p5t3r/Fight-guild-/blob/9bee00d0af6103673a4de7d89918cfb74860557c/exports/FightGuild-Combo-Showcase.mp4?raw=true).
 [Input traces and frame checksums](../exports/FightGuild-Combo-Routes.json).
 These are replay traces for the recording harness, not a Move Workshop import.
 

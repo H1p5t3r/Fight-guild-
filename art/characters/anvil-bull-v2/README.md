@@ -56,7 +56,7 @@ Sky Foundry uses its raised-palm support drawing immediately on the airborne
 catch. It never places an upright standing receiver above the ground-grab pose;
 the same horizontal torso anchor continues into the lift.
 
-Inspect `exports/FightGuild-Anvil-Size-Review.png` for a fixed-camera comparison;
+Inspect `exports/screenshots/combat/FightGuild-Anvil-Size-Review.png` for a fixed-camera comparison;
 reproduce it with `python scripts/capture-anvil-art.py --size-sheet`. The native
 review video includes hit, block, whiff, Drive and all three command grabs.
 
