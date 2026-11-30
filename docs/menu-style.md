@@ -17,7 +17,7 @@ Source: the user-supplied `guildball-menu-reference-pack-2026-11-15.zip`, taken 
 
 ## Layout and behavior
 
-The 4.93-second opening cuts between six close views of actual combat. The last exchange features the bout on the live menu. A match bell, low crowd sound and the fighters’ recorded combat effects follow the Effects setting. Confirm or Back dismisses the film. A direction dismisses it and moves focus in one press. Reduced motion opens the menu immediately.
+The 4.37-second opening follows a referee’s coin from the stadium to the featured bout ticket. The printed illustration fills the screen and the live commands appear over it. The crowd, glove, coin and desk sounds follow the Effects setting. Confirm or Back dismisses the opening. A direction dismisses it and moves focus in one press. Reduced motion opens the menu immediately.
 
 The selected command is a gold ticket with a brief description. Versus, Combo Trials, Training and Combat Lab stay in fixed positions. Move right from a command or click the bout name to open the featured-fighter selector. Versus carries the featured painting into the Local and Online choices. The selection persists between launches. Returning from a mode restores its command. The [production notes](../art/ui/main-event/README.md) cover the camera, audio and editable source inputs.
 

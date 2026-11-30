@@ -20,7 +20,7 @@ Use the repair package with the matching current branch source. Copying an old D
 
 ## Choose a mode
 
-The opening film lands on the featured fight card. Confirm or Back skips the film, and reduced motion opens the menu immediately. Use the mouse, arrow keys/Enter, or a controller's D-pad/A to navigate; Esc/B goes back. Menus use the supplied Guild Ball panel/font style; Controls opens in its separate warm Settings skin.
+The opening coin toss lands on your featured fight card. Confirm or Back skips the opening, and reduced motion takes you straight to the menu. Navigate with the mouse, arrow keys and Enter, or a controller’s D-pad and A. Esc or B goes back. Controls opens in its warm Settings skin.
 
 - **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with Rematch and Change fighters.
 - **Versus → Online versus → Fighter select → Connection:** choose only your local fighter, then Host or Join. Both peers connect, prepare their fighters and finish the opening before combat starts.

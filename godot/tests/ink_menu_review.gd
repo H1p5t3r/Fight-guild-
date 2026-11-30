@@ -64,15 +64,20 @@ func run() -> void:
 		print("Home proofs: %d failures / %d checks" % [failures,checks])
 		await game.quit_game(1 if failures else 0)
 		return
+	if args.has("--opening-art"):
+		await check_opening_art()
+		print("Printed ticket handoff: %d failures / %d checks" % [failures, checks])
+		await game.quit_game(1 if failures else 0)
+		return
 	if args.has("--opening"):
 		await hold(game.menus.home_poster.DURATION + 1.02)
 		check(not game.menus.home_poster.title_card.visible and game.menus.buttons.matches.has_focus(), "Film did not hand control to Versus")
 		print("Film handoff: %d failures / %d checks" % [failures,checks])
 		await game.quit_game(1 if failures else 0)
 		return
-	if args.has("--fight-card-review"):
-		await fight_card_review()
-		print("Opening to local bout: %d failures / %d checks" % [failures,checks])
+	if args.has("--opening-review") or args.has("--fight-card-review"):
+		await fight_card_review(args.has("--fight-card-review"))
+		print("Fight-card review: %d failures / %d checks" % [failures,checks])
 		await game.quit_game(1 if failures else 0)
 		return
 	if args.has("--home-tour"):
@@ -245,6 +250,53 @@ func run() -> void:
 func hold(seconds: float) -> void:
 	await create_timer(seconds).timeout
 
+func check_opening_art() -> void:
+	game.finish_menu_motion()
+	game.motion.instant = false
+	var home = game.menus.home_poster
+	var opening = home.illustration
+	home.set_process(false)
+	for fighter in CombatModel.CHARACTERS.size():
+		game.menus.set_featured(fighter)
+		home.open_title()
+		var name_on_ticket: String = CombatModel.CHARACTERS[fighter]
+		check(home.title_card.visible and opening.cover.texture == home.poster.texture, "Ticket uses the wrong illustration for " + name_on_ticket)
+		check(opening.names == PackedStringArray([name_on_ticket, CombatModel.CHARACTERS[home.RIVAL[fighter]]]), "Wrong billing on the stub for " + name_on_ticket)
+		home.set_sound(false, .8)
+		check(home.foley.volume_linear < .0002, "Muting Effects did not silence the opening")
+		home.set_sound(true, .6)
+		check(is_equal_approx(home.foley.volume_linear, .6), "Opening ignored the Effects volume")
+		opening.seek(opening.CUT - .0001)
+		var before_cut: Vector2 = opening.token_center
+		opening.seek(opening.CUT + .0001)
+		check(before_cut.distance_to(opening.token_center) < 1, "Coin jumped across the cut")
+		opening.seek(opening.END)
+		var end_frame: Image
+		if DisplayServer.get_name() != "headless":
+			await process_frame
+			await RenderingServer.frame_post_draw
+			end_frame = root.get_texture().get_image()
+		home.land()
+		if end_frame:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var live := root.get_texture().get_image()
+			var error_sum := 0.0
+			for row in 9:
+				for column in 15:
+					var point := Vector2i((column + .5) * live.get_width() / 15, (row + .5) * live.get_height() / 9)
+					var a := end_frame.get_pixelv(point)
+					var b := live.get_pixelv(point)
+					error_sum += absf(a.r-b.r) + absf(a.g-b.g) + absf(a.b-b.b)
+			var mean_error := error_sum / (15 * 9 * 3)
+			check(mean_error < .012, "Printed and live pictures differ for %s by %.4f" % [name_on_ticket, mean_error])
+		home.finish_title()
+		check(not home.foley.playing, "Foley continued after dismissal")
+	game.motion.reduced = true
+	home.open_title()
+	check(not home.title_card.visible and not home.foley.playing, "Reduced motion played the toss or its effects")
+	home.set_process(true)
+
 func check_pause_composition() -> void:
 	var wheel: PauseCommands = game.menus.pause_commands
 	var original := wheel.focal_point
@@ -361,7 +413,7 @@ func home_tour() -> void:
 	await press_key(KEY_ESCAPE)
 	await hold(.3)
 
-func fight_card_review() -> void:
+func fight_card_review(through_match: bool) -> void:
 	var home = game.menus.home_poster
 	await hold(home.DURATION + .86)
 	check(not home.title_card.visible and game.menus.buttons.matches.has_focus(), "Opening did not release control")
@@ -385,6 +437,9 @@ func fight_card_review() -> void:
 	await press_key(KEY_ENTER)
 	await game.wait_for_menu_motion()
 	check(game.screen == "matches", "Versus route did not open")
+	if not through_match:
+		await hold(.95)
+		return
 	await hold(.52)
 	await press_key(KEY_ENTER)
 	await game.wait_for_menu_motion()

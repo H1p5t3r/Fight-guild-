@@ -1,5 +1,5 @@
 extends Control
-## A fight programme for the home screen. The film is baked from real exchanges on a separate simulation.
+## The match-day opening hands the featured painting to the live command menu.
 
 signal title_closed
 signal opening_started
@@ -10,11 +10,7 @@ const POSTERS := [
 	preload("res://assets/ui/main-event/smoke-tapper.webp"),
 	preload("res://assets/ui/main-event/fillet-hammer.webp")
 ]
-const FILMS := [
-	preload("res://assets/ui/main-event/shark-anvil.ogv"),
-	preload("res://assets/ui/main-event/smoke-tapper.ogv"),
-	preload("res://assets/ui/main-event/fillet-hammer.ogv")
-]
+const Opening = preload("res://scripts/bout_opening.gd")
 const CARD_FOR := [0,2,1,1,0,2]
 const RIVAL := [4,5,3,2,0,1]
 const COMMANDS := ["VERSUS","COMBO TRIALS","TRAINING","COMBAT LAB"]
@@ -29,9 +25,7 @@ const IVORY := Color("fff3d8")
 const GOLD := Color("ffc260")
 const MUTED := Color("bcc1cc")
 const REVEAL_TIME := .24
-# The three prints have equal footage length, in a different order for each headline bout.
-const FILM_SECONDS := 148.0/30.0
-const DURATION := FILM_SECONDS + REVEAL_TIME
+const DURATION := Opening.END + REVEAL_TIME
 
 var motion := MenuMotion.new()
 var character := 5
@@ -40,8 +34,8 @@ var mode := 0
 var poster := TextureRect.new()
 var coating := ShaderMaterial.new()
 var title_card := Control.new()
-var player := VideoStreamPlayer.new()
-var film_mat := ColorRect.new()
+var illustration := Opening.new()
+var foley := AudioStreamPlayer.new()
 var skip_hint := Label.new()
 var title_time := 0.0
 var landing := false
@@ -63,15 +57,10 @@ func _ready() -> void:
 	add_child(title_card)
 	title_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	film_mat.color = NAVY
-	film_mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_card.add_child(film_mat)
-	film_mat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	player.expand = true
-	player.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_card.add_child(player)
-	player.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	player.finished.connect(land)
+	title_card.add_child(illustration)
+	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(foley)
+	foley.stream = preload("res://assets/ui/main-event/coin-toss/opening.wav")
 	skip_hint.text = "Enter   ·   Skip"
 	skip_hint.add_theme_font_override("font",TYPE)
 	skip_hint.add_theme_font_size_override("font_size",17)
@@ -99,22 +88,22 @@ func set_mode(index: int) -> void:
 
 func open_title() -> void:
 	if motion.reduced or motion.instant or not is_visible_in_tree(): return
-	player.stop()
+	foley.stop()
 	title_time = 0
 	landing_time = 0
 	landing = false
 	set_reveal(0)
 	title_card.show()
-	film_mat.show()
-	player.stream = FILMS[CARD_FOR[character]]
-	player.show()
+	illustration.set_bout(poster.texture, CombatModel.CHARACTERS[character], CombatModel.CHARACTERS[RIVAL[character]])
+	illustration.show()
+	illustration.seek(0)
 	skip_hint.hide()
 	opening_started.emit()
-	player.play()
+	foley.play()
 
 func set_sound(enabled: bool, volume: float) -> void:
-	player.bus = &"Combat" if AudioServer.get_bus_index(&"Combat") >= 0 else &"Master"
-	player.volume = volume if enabled else 0.0
+	foley.bus = &"Combat" if AudioServer.get_bus_index(&"Combat") >= 0 else &"Master"
+	foley.volume_linear = volume if enabled else 0.0
 
 func set_reveal(value: float) -> void:
 	reveal = value
@@ -124,17 +113,15 @@ func land() -> void:
 	if not title_card.visible or landing: return
 	landing = true
 	landing_time = 0
-	player.hide()
-	film_mat.hide()
+	illustration.hide()
 	skip_hint.hide()
-	trim = .022
+	trim = 0
 	coating.set_shader_parameter("push",trim)
 
 func finish_title() -> void:
 	if not title_card.visible: return
 	title_card.hide()
-	player.stop()
-	player.stream = null
+	foley.stop()
 	landing = false
 	trim = 0.0
 	coating.set_shader_parameter("push",trim)
@@ -155,9 +142,9 @@ func _process(delta: float) -> void:
 			if landing_time >= REVEAL_TIME: finish_title()
 		else:
 			title_time += delta
-			skip_hint.visible = title_time > .55 and title_time < FILM_SECONDS-.15
-			# Some audio drivers retire the final video buffer one update later.
-			if title_time >= FILM_SECONDS+.25: land()
+			skip_hint.visible = title_time > .55 and title_time < Opening.END-.28
+			illustration.seek(title_time)
+			if title_time >= Opening.END: land()
 	if trim > 0.0:
 		trim = 0.0 if motion.reduced or motion.instant else maxf(0.0,trim-delta*.052)
 		coating.set_shader_parameter("push",trim)
