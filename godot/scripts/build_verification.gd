@@ -429,7 +429,7 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 		var path: String = args[args.find("--screenshot") + 1]
 		check(tree.root.get_texture().get_image().save_png(path) == OK, "Could not save native screenshot")
 	print("Godot playable scene: ", failures, " failures; combat, counter/punish/reversal, combo display/side-switch, editing, FD, block clips, rollback")
-	tree.quit(1 if failures else 0)
+	await game.quit_game(1 if failures else 0)
 
 func verify_recovery_editor() -> void:
 	var original: Dictionary = game.model.data()
