@@ -1,21 +1,16 @@
-# Fillet and Shark — reference 05
+# Fillet and Shark — reference 06
 
-These guides carry the current character-art direction: **Fillet uses A / Stalker**
-and **Shark uses F / Shoulder Rest**, with long, lower-volume white hair and
-physical blue sports glasses. Reference 05 updates Shark's eyewear in every model
-and action view and promotes his selected shoulder-rest thumbnail. Fillet's
-model/action references are carried forward unchanged. These are drawing guides;
-locomotion atlases are tracked separately in the sprite production contract.
+Fillet uses the Stalker stance, swept black hair and leaner arms. Shark carries the revision 05 shoulder-rest pose, blue sports glasses and long white hair into revision 06. The [sprite production contract](sprite-production.md) tracks the separate locomotion atlases.
 
 | Fighter | Model sheet | Windup / active sheet |
 | --- | --- | --- |
 | Fillet | [Anatomy, costume, knives and palette](../art/characters/fillet.png) | [Knife spiral and rekka](../art/characters/fillet-actions.png) |
 | Shark | [Anatomy, costume, hook and short blade](../art/characters/shark.png) | [Ground/air hooks and follow-ups](../art/characters/shark-actions.png) |
 
-[Download the four-page PDF](../exports/FightGuild-Fillet-Shark-References-v5.pdf).
+[Download the four-page PDF](../exports/FightGuild-Fillet-Shark-References-v6.pdf).
 The [six-character reference PDF](../exports/character-reference-guides.pdf)
 also contains the updated model pages. Exact prompts, input snapshots, checksums
-and correction notes are in [the generation record](../art/characters/reference-generation-v5.json).
+and correction notes are in [the generation record](../art/characters/reference-generation-v6.json).
 [Current design decisions](../art/characters/design-decisions.json) distinguish
 the selected stance from earlier explorations.
 
@@ -202,18 +197,7 @@ game-size, mirrored-facing, palette and weapon/grip checks before runtime use.
 
 ## Provenance and reproduction
 
-The previous two model sheets and six-page PDF are preserved in
-`art/archive/reference-guides-before-v3/`. Two intermediate generations in
-`art/archive/reference-v3-studies/` record the corrected head ruler/shoulder
-thumbnail and detached hook diagram. Source PNGs are copied without pixel edits.
-
-`art/archive/reference-guides-v3/` preserves all four reference-03 PNGs and that
-revision's six-character PDF. Earlier generation/stance records now point to
-these retained inputs with their original hashes and verbatim prompts. The
-[reference-03 four-page PDF](../exports/FightGuild-Fillet-Shark-References-v3.pdf)
-remains available as history. `art/archive/reference-guides-v4/` preserves the previous model/action PNGs and
-six-character PDF. Rebuilding generates the current reference-05 pack
-and six-character PDF without rewriting that historical PDF.
+The [art archive](../art/archive/README.md) preserves earlier source sheets and links to each historical PDF. Its [intermediate studies](../art/archive/reference-v3-studies/) document the corrections to Fillet’s head ruler and Shark’s hook diagram. The generation records retain the original prompts and input hashes.
 
 Rebuild the two PDFs from the checked-in PNGs with:
 

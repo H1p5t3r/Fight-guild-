@@ -72,7 +72,7 @@ The [Move Workshop control guide (PDF)](exports/FightGuild-Move-Workshop-Guide.p
 
 ## Current reference guides
 
-These are the latest character references. Fillet and Shark's **reference 05** set keeps the mature athletic proportions and matched rendering rules, selects **A / Stalker** for Fillet's standard combat stance, selects **F / Shoulder Rest** for Shark, and gives him blue sports glasses with long, lower-volume white hair. These drawing references guide sprite production; they are not runtime atlases or actual 3D assets. Their selected ready poses and separate eight-frame walk/run loops are now playable.
+The reference 06 sheets show Fillet’s Stalker stance, swept black hair and leaner arms. Shark keeps the shoulder-rest pose, blue sports glasses and long white hair from revision 05. The selected ready poses and eight-frame walk and run cycles are playable.
 
 | Anvil | Smoke | Tapper |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ These are the latest character references. Fillet and Shark's **reference 05** s
 
 For the first matchup: [Fillet action sheet](art/characters/fillet-actions.png),
 [Shark action sheet](art/characters/shark-actions.png), and the
-[four-page model/action PDF](exports/FightGuild-Fillet-Shark-References-v5.pdf).
+[four-page model/action PDF](exports/FightGuild-Fillet-Shark-References-v6.pdf).
 [Reference rules and move-editor handoff](docs/fillet-shark-references.md) cover
 palette, equipment, root travel, phased hitboxes, hurtboxes and pose-photo briefs.
 
@@ -105,6 +105,7 @@ source prompts, collision fits and the remaining attack-art consistency work.
 
 ## Project notes
 
+- [Downloads and review media](exports/README.md)
 - [Game concept and roster](docs/game-concept.md)
 - [Visual direction and review criteria](docs/art-direction.md)
 - [Miniature sources and equipment notes](references/README.md)
