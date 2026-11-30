@@ -116,6 +116,9 @@ func check_native_flow() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	await process_frame
+	check(game.screen == "home" and game.fighter_music.current_character == -1, "Home requested a music track")
+	for voice in game.find_children("*", "AudioStreamPlayer", true, false):
+		if voice.bus == "Music": check(not voice.playing, "Opening played a voice on the Music bus")
 	game.motion.instant = true
 	game.finish_menu_motion()
 	game.choose_activity("training")

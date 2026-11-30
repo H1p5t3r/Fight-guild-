@@ -1,6 +1,8 @@
-# Fight Guild
+# Project G
 
 A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. The PC build includes **Anvil, Hammer, Smoke, Tapper, Shark and Fillet**, generated sprites, all five basic **P / K / S / Hs / D** buttons, unified gatlings, a move editor, Momentum/Faultless Defense, two supers per fighter, counter/punish/reversal feedback and experimental direct rollback multiplayer.
+
+The main menu opens with a five-second film of all six fighters and three illustrated fight cards. [Watch the in-game preview](exports/ProjectG-Main-Event.mp4) · [View the menu](exports/screenshots/menus/ProjectG-Main-Event.jpg).
 
 Watch the [all-six-fighter combo showcase](exports/FightGuild-Combo-Showcase-2026-11-25.mp4): twelve verified routes, full-speed footage, half-speed replays and fighter themes. The [route guide and individual videos](docs/combo-showcase-2026-11-25.md) include inputs, damage, setup conditions and reproduction instructions. Anvil's revised animations use magma-orange shield effects, consistent anatomical scale and front/behind grab choreography.
 

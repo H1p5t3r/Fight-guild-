@@ -279,7 +279,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("081218"))
 	draw_colored_polygon(PackedVector2Array([Vector2(0, h * 0.15), Vector2(w * 0.67, h * 0.10), Vector2(w * 0.48, h * 0.87), Vector2(0, h * 0.91)]), Color(left, 0.13))
 	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.70, h * 0.10), Vector2(w, h * 0.15), Vector2(w, h * 0.91), Vector2(w * 0.51, h * 0.87)]), Color(right, 0.13))
-	centered("FIGHT GUILD", Vector2(w * 0.5, h * 0.075), int(24 * scale_factor), GuildTheme.BRASS)
+	var logo_size := Vector2(130, 33) * scale_factor
+	draw_texture_rect(ProjectBrand.WORDMARK, Rect2(Vector2(w * 0.5, h * 0.075) - logo_size * 0.5, logo_size), false)
 	if phase == "intro":
 		draw_intro(scale_factor)
 	else:

@@ -17,6 +17,8 @@ var header: HBoxContainer
 var breadcrumb: Label
 var back_button: Button
 var home_utilities: HBoxContainer
+var nav_hint: Label
+var page_footer: HBoxContainer
 var selection: FighterSelect
 var sides: SideSelect
 var address: LineEdit
@@ -43,13 +45,19 @@ var pause_mix := 0.0:
 	set(value):
 		pause_mix = value
 		if is_instance_valid(backdrop): backdrop.modulate.a = 1.0 - value
-var home_poster: MenuFighterPoster
-var versus_poster: MenuFighterPoster
+const HomePrint = preload("res://scripts/home_print.gd")
+const HomeConcourse = preload("res://scripts/home_concourse.gd")
+const HOME_ACTIONS := ["matches", "combo_trials", "training", "development"]
+var home_front: HomeConcourse
+var home_poster: HomePrint
+var selected_mode := 0
+signal home_sound(cue: String)
+const VersusBill := preload("res://scripts/home_versus_bill.gd")
+var versus_poster: VersusBill
 var pause_character := 5
 var pause_opponent := 4
 var result_poster: MenuFighterPoster
 var online_poster: MenuFighterPoster
-var featured_caption: Label
 var featured := 5
 
 func _ready() -> void:
@@ -76,11 +84,7 @@ func _ready() -> void:
 	header = line(root)
 	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	header.offset_bottom = 40
-	var brand := text(header, "FIGHT GUILD", 28, GOLD)
-	brand.add_theme_font_override("font", DISPLAY_FONT)
-	brand.add_theme_color_override("font_outline_color", InkMenu.INK)
-	brand.add_theme_constant_override("outline_size", 4)
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ProjectBrand.add_header(header, 40)
 	breadcrumb = text(header, "MAIN MENU", 17, MUTED)
 	breadcrumb.add_theme_color_override("font_outline_color", InkMenu.INK)
 	breadcrumb.add_theme_constant_override("outline_size", 5)
@@ -95,7 +99,7 @@ func _ready() -> void:
 	for id in ["home", "matches", "sides", "fighters", "online", "pause", "results"]:
 		var page := column(body)
 		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		page.offset_top = 0 if id == "home" else 64
+		page.offset_top = 0 if id in ["home", "matches"] else 64
 		page.visible = false
 		pages[id] = page
 		page.minimum_size_changed.connect(func(): layout_pages.call_deferred())
@@ -114,22 +118,23 @@ func _ready() -> void:
 			"online": build_online(page)
 			"pause": build_pause(page)
 			"results": build_results(page)
-	var footer := line(root)
-	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	footer.offset_top = -40
-	home_utilities = line(footer)
-	action(home_utilities, "controls", "Controls", 40, "secondary")
-	action(home_utilities, "sound", "Sound", 40, "secondary")
-	var hint := text(footer, "D-pad / Arrows  MOVE     A / Enter  SELECT     B / Esc  BACK", 16, MUTED)
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	action(home_utilities, "quit", "Quit", 40, "secondary")
-	var motion_button := action(home_utilities, "motion", "", 40, "secondary")
-	motion_button.tooltip_text = "Reduce motion: short fades; no camera travel, sliding portraits or animated idles."
+	page_footer = line(root)
+	page_footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	page_footer.offset_top = -40
+	nav_hint = text(page_footer, "Arrow keys   MOVE        Enter   SELECT        Esc   BACK", 18, InkMenu.PAPER)
+	nav_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	update_motion_label()
-	text(footer, "EARLY BUILD", 16, GOLD)
+	load_featured()
 	show_page("home", true)
 	layout_pages.call_deferred()
+
+func _input(event: InputEvent) -> void:
+	if not active or not nav_hint: return
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > .6):
+		nav_hint.text = "D-pad   MOVE        A / South   SELECT        B / East   BACK"
+	elif event is InputEventKey and event.is_pressed():
+		nav_hint.text = "Arrow keys   MOVE        Enter   SELECT        Esc   BACK"
 
 func column(parent: Node) -> VBoxContainer:
 	var node := VBoxContainer.new()
@@ -207,81 +212,62 @@ func poster(parent: Node) -> MenuFighterPoster:
 	parent.add_child(art)
 	return art
 
+func load_featured() -> void:
+	var config := ConfigFile.new()
+	if not OS.get_cmdline_user_args().has("--test") and config.load(MenuMotion.PREFERENCES) == OK:
+		featured = clampi(int(config.get_value("menus", "featured", featured)), 0, CombatModel.CHARACTERS.size()-1)
+	set_featured(featured)
+
 func set_featured(index: int) -> void:
+	var changed := index != featured
 	featured = index
 	palette.set_fighter(index)
-	home_poster.present(index)
+	home_front.present(index)
 	versus_poster.present(index)
-	featured_caption.text = FighterSelectPortrait.GUILDS[index] + "  /  " + FighterSelectPortrait.LINES[index]
+	if changed:
+		home_sound.emit("move")
+		if not OS.get_cmdline_user_args().has("--test"):
+			var config := ConfigFile.new()
+			config.load(MenuMotion.PREFERENCES)
+			config.set_value("menus", "featured", featured)
+			config.save(MenuMotion.PREFERENCES)
+
+func highlight_mode(index: int) -> void:
+	if selected_mode != index:
+		selected_mode = index
+		home_sound.emit("move")
 
 func build_home(page: VBoxContainer) -> void:
-	var body := scroll_body(page)
-	var split := line(body)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 24)
-	var choices := column(split)
-	choices.custom_minimum_size.x = 430
-	choices.add_theme_constant_override("separation", 4)
-	spacer(choices)
-	text(choices, "THE GUILDS ARE CALLING.", 18, MUTED)
-	var title := text(choices, "FIGHT\nGUILD", 96)
-	title.add_theme_font_override("font", DISPLAY_FONT)
-	title.add_theme_constant_override("line_spacing", -28)
-	title.rotation = -0.045
-	for entry in [["matches", "VERSUS", 66], ["combo_trials", "COMBO TRIALS", 58], ["training", "TRAINING", 58], ["development", "COMBAT LAB", 54]]:
-		var button := action(choices, entry[0], entry[1], entry[2]) as InkMenuButton
-		button.serial = "0" + str(["matches", "combo_trials", "training", "development"].find(entry[0]) + 1)
-		button.add_theme_font_size_override("font_size", 42 if entry[0] == "matches" else 34)
-	var description := text(choices, "Local and online matches.", 19, MUTED)
-	description.custom_minimum_size.y = 40
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for id in ["matches", "combo_trials", "training", "development"]:
-		var explain := func(): description.text = {"matches":"Local and online matches.", "combo_trials":"Follow the rhythm. Land the whole combo.", "training":"Find the route. Practice combos and defense.", "development":"Tune moves, hitboxes and combat rules."}[id]
-		buttons[id].focus_entered.connect(explain)
-		buttons[id].mouse_entered.connect(explain)
-	spacer(choices)
-	var artwork := column(split)
-	artwork.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	artwork.add_theme_constant_override("separation", 2)
-	home_poster = poster(artwork)
-	featured_caption = text(artwork, "BUTCHERS  /  CUT DEEP.", 20, InkMenu.INK)
-	featured_caption.add_theme_font_override("font", GuildTheme.SEMIBOLD)
-	var guilds := line(artwork)
-	for index in CombatModel.CHARACTERS.size():
-		var choose := InkMenuButton.new()
-		choose.motion = motion
-		choose.palette = palette
-		choose.compact = true
-		choose.text = CombatModel.CHARACTERS[index]
-		choose.tooltip_text = "Feature " + FighterSelectPortrait.GUILDS[index].capitalize()
-		choose.accessibility_name = choose.tooltip_text
-		choose.custom_minimum_size.y = 36
-		choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choose.add_theme_font_size_override("font_size", 15)
-		choose.pressed.connect(func(): set_featured(index))
-		guilds.add_child(choose)
+	home_front = HomeConcourse.new()
+	home_front.motion = motion
+	home_front.guild_names = FighterSelectPortrait.GUILDS
+	home_front.guild_colors = FighterSelectPortrait.COLORS
+	home_front.fighter_names = CombatModel.CHARACTERS
+	home_front.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(home_front)
+	home_poster = home_front.director
+	home_front.guild_chosen.connect(set_featured)
+	home_front.command_focused.connect(highlight_mode)
+	home_front.command_chosen.connect(func(index: int):
+		home_sound.emit("confirm")
+		action_requested.emit(HOME_ACTIONS[index]))
+	home_front.utility_chosen.connect(func(id: String): action_requested.emit(id))
+	for i in HOME_ACTIONS.size(): buttons[HOME_ACTIONS[i]] = home_front.commands[i]
+	for id: String in home_front.UTILS: buttons[id] = home_front.utility_buttons[id]
+	home_utilities = home_front.utilities
+	buttons.motion.tooltip_text = "Reduce camera motion and skip the opening film."
 
 func build_matches(page: VBoxContainer) -> void:
-	heading(page, "PICK A FIGHT.", "VERSUS  /  One room or one connection away.")
-	var body := scroll_body(page)
-	var split := line(body)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var choices := column(split)
-	choices.custom_minimum_size.x = 440
-	spacer(choices)
-	action(choices, "local", "LOCAL VERSUS", 76).add_theme_font_size_override("font_size", 38)
-	text(choices, "Two players. One screen.\nShare a keyboard or bring your controllers.", 22, MUTED)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 20
-	choices.add_child(gap)
-	action(choices, "online", "ONLINE VERSUS", 76).add_theme_font_size_override("font_size", 36)
-	text(choices, "Choose your fighter. Host or join a match.", 22, MUTED)
-	text(choices, "Both players need the same build and move data.", 18, MUTED)
-	spacer(choices)
-	versus_poster = poster(split)
-	# Both axes work, preserving pad habits from the previous horizontal menu.
-	buttons.local.focus_neighbor_right = buttons.local.get_path_to(buttons.online)
-	buttons.online.focus_neighbor_left = buttons.online.get_path_to(buttons.local)
+	versus_poster = VersusBill.new()
+	versus_poster.motion = motion
+	page.add_child(versus_poster)
+	buttons.local = versus_poster.choices[0]
+	buttons.online = versus_poster.choices[1]
+	buttons.versus_back = versus_poster.back
+	versus_poster.action_chosen.connect(func(id: String):
+		home_sound.emit("confirm")
+		action_requested.emit(id))
+	versus_poster.choice_focused.connect(func(): home_sound.emit("move"))
 
 func build_fighters(page: VBoxContainer) -> void:
 	selection = FighterSelect.new()
@@ -393,13 +379,13 @@ func layout_pages() -> void:
 	for id in pages:
 		var node: Control = pages[id]
 		node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		node.offset_top = 0 if id == "home" else 64
+		node.offset_top = 0 if id in ["home", "matches"] else 64
 	position_pages()
 
 func position_pages() -> void:
 	for id in pages:
 		var displacement: Vector2 = (LOCATIONS[id] - camera) * page_extent
-		pages[id].position = Vector2(0, 0 if id == "home" else 64) + (Vector2.ZERO if motion.reduced else displacement)
+		pages[id].position = Vector2(0, 0 if id in ["home", "matches"] else 64) + (Vector2.ZERO if motion.reduced else displacement)
 
 func update_motion_label() -> void:
 	buttons.motion.text = "Motion: Reduced" if motion.reduced else "Motion: Full"
@@ -409,11 +395,14 @@ func set_active(enabled: bool) -> void:
 	sides.active = enabled and current_page == "sides"
 	MenuMotion.interactive(self, enabled)
 	for id in pages: MenuMotion.interactive(pages[id], enabled and id == current_page)
-	MenuMotion.interactive(header, enabled and current_page != "home")
+	MenuMotion.interactive(header, enabled and current_page not in ["home", "matches"])
 	MenuMotion.interactive(home_utilities, enabled and current_page == "home")
 
 func show_page(page: String, fresh: bool = false) -> void:
+	var from_home := current_page == "home"
 	current_page = page
+	page_footer.visible = page not in ["home", "matches"]
+	if page != "home": home_poster.finish_title()
 	backdrop.set_page(page, fresh)
 	if page in ["home", "matches"]: palette.set_fighter(featured)
 	if page == "pause":
@@ -424,7 +413,7 @@ func show_page(page: String, fresh: bool = false) -> void:
 	if page == "online":
 		palette.set_fighter(selection.chosen[0])
 		online_poster.present(selection.chosen[0])
-	back_button.visible = page not in ["home", "results"]
+	back_button.visible = page not in ["home", "matches", "results"]
 	breadcrumb.text = {"home":"MAIN MENU", "matches":"VERSUS", "sides":"SIDE SELECT", "fighters":"FIGHTER SELECT", "online":"ONLINE / CONNECTION", "pause":"MATCH MENU", "results":"RESULT"}[page]
 	if camera_tween: camera_tween.kill()
 	for tween in page_tweens.values(): tween.kill()
@@ -453,17 +442,18 @@ func show_page(page: String, fresh: bool = false) -> void:
 		camera_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		page_tweens.camera = camera_tween
 		var distance := camera.distance_to(LOCATIONS[page])
-		camera_tween.tween_property(self, "camera", LOCATIONS[page], motion.duration(clampf(0.34 + distance * 0.035, 0.34, 0.44)))
+		var travel_time := 0.26 if from_home or page == "home" else motion.duration(clampf(0.34 + distance * 0.035, 0.34, 0.44))
+		camera_tween.tween_property(self, "camera", LOCATIONS[page], travel_time)
 		camera_tween.tween_callback(func():
 			for id in pages: settle_page(id))
 	if chrome_tween: chrome_tween.kill()
 	if fresh or motion.instant:
-		header.modulate.a = 0.0 if page == "home" else 1.0
+		header.modulate.a = 0.0 if page in ["home", "matches"] else 1.0
 		home_utilities.modulate.a = 1.0 if page == "home" else 0.0
 		pause_mix = 1.0 if page == "pause" else 0.0
 	else:
 		chrome_tween = create_tween().set_parallel(true)
-		chrome_tween.tween_property(header, "modulate:a", 0.0 if page == "home" else 1.0, motion.duration(0.18))
+		chrome_tween.tween_property(header, "modulate:a", 0.0 if page in ["home", "matches"] else 1.0, motion.duration(0.18))
 		chrome_tween.tween_property(home_utilities, "modulate:a", 1.0 if page == "home" else 0.0, motion.duration(0.18))
 		chrome_tween.tween_property(self, "pause_mix", 1.0 if page == "pause" else 0.0, motion.duration(0.30))
 	set_active(active)
@@ -475,11 +465,13 @@ func settle_page(id: String) -> void:
 	position_pages()
 
 func is_animating() -> bool:
+	if home_poster.title_card.visible: return true
 	for tween in page_tweens.values():
 		if tween.is_running(): return true
 	return (chrome_tween != null and chrome_tween.is_running()) or selection.is_animating() or backdrop.is_animating() or pause_commands.is_animating()
 
 func finish_motion() -> void:
+	home_poster.finish_motion()
 	pause_commands.finish()
 	backdrop.finish_motion()
 	selection.finish_motion()
@@ -489,13 +481,13 @@ func finish_motion() -> void:
 	for id in pages: settle_page(id)
 	if chrome_tween: chrome_tween.kill()
 	pause_mix = 1.0 if current_page == "pause" else 0.0
-	header.modulate.a = 0.0 if current_page == "home" else 1.0
+	header.modulate.a = 0.0 if current_page in ["home", "matches"] else 1.0
 	home_utilities.modulate.a = 1.0 if current_page == "home" else 0.0
 
 func focus_page(page: String) -> void:
 	if not active or not is_visible_in_tree() or current_page != page: return
 	match page:
-		"home": buttons.matches.grab_focus()
+		"home": buttons[HOME_ACTIONS[selected_mode]].grab_focus()
 		"matches": buttons.local.grab_focus()
 		"sides": sides.continue_button.grab_focus()
 		"fighters": selection.focus_selection()

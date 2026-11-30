@@ -17,6 +17,7 @@
 | Combos | [November 25 showcase](FightGuild-Combo-Showcase-2026-11-25.mp4) | [Routes, inputs and individual fighter videos](../docs/combo-showcase-2026-11-25.md) |
 | Combat effects | [Hit and block effects](FightGuild-Combat-Effects-2026-11-25.mp4) | [Combat and character screenshots](screenshots/combat/) |
 | Super freeze | [Presentation review](FightGuild-Super-Freeze-Review.mp4) | [Frame captures](screenshots/super-freeze/) |
+| Main menu and opening | [Main Event, 18-second in-game preview](ProjectG-Main-Event.mp4) | [Menu screenshot](screenshots/menus/ProjectG-Main-Event.jpg) |
 | Menus and controls | [Menu tour](FightGuild-Ink-Menu-Tour.mp4) | [Screenshots](screenshots/menus/) |
 
 The [Windows editor repair ZIP](FightGuild-Windows-Core.zip) is for the matching Godot source checkout. The [native play guide](../docs/play-native.md) explains how to run a packaged game.

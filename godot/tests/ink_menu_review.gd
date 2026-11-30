@@ -30,11 +30,56 @@ func capture(file: String) -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.has("--output"): output = args[args.find("--output") + 1]
+	if args.has("--output"):
+		output = args[args.find("--output") + 1]
+		DirAccess.make_dir_recursive_absolute(output)
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
 	await process_frame
+	if args.has("--home-routes"):
+		game.motion.instant = true
+		game.finish_menu_motion()
+		for index in 4:
+			var button: Button = game.menus.buttons[game.menus.HOME_ACTIONS[index]]
+			button.grab_focus()
+			await press_key(KEY_ENTER)
+			match index:
+				0:
+					check(game.screen=="matches","Versus did not open match setup")
+					game.menu_back()
+				1:
+					check(is_instance_valid(game.combo_trials) and game.combo_trials.visible,"Combo Trials window did not open")
+					game.combo_trials.close_requested.emit()
+				2,3:
+					check(game.screen=="fighters" and game.pending_activity==game.menus.HOME_ACTIONS[index],"Destination did not open the requested activity")
+					game.menu_back()
+			for frame in 4: await process_frame
+			check(game.screen=="home" and button.has_focus(),"Returning lost the selected command")
+		print("Four live routes: %d failures / %d checks" % [failures,checks])
+		await game.quit_game(1 if failures else 0)
+		return
+	if args.has("--home-stills"):
+		await home_stills()
+		print("Home proofs: %d failures / %d checks" % [failures,checks])
+		await game.quit_game(1 if failures else 0)
+		return
+	if args.has("--opening"):
+		await hold(game.menus.home_poster.DURATION + 1.02)
+		check(not game.menus.home_poster.title_card.visible and game.menus.buttons.matches.has_focus(), "Film did not hand control to Versus")
+		print("Film handoff: %d failures / %d checks" % [failures,checks])
+		await game.quit_game(1 if failures else 0)
+		return
+	if args.has("--fight-card-review"):
+		await fight_card_review()
+		print("Opening to local bout: %d failures / %d checks" % [failures,checks])
+		await game.quit_game(1 if failures else 0)
+		return
+	if args.has("--home-tour"):
+		await home_tour()
+		print("Home film and navigation: %d failures / %d checks" % [failures, checks])
+		await game.quit_game(1 if failures else 0)
+		return
 	game.load_workshop_draft()
 	if args.has("--tour"):
 		await tour()
@@ -45,10 +90,39 @@ func run() -> void:
 	game.finish_menu_motion()
 	game.go_home()
 	var initial_hash: int = game.model.state_hash()
+	await process_frame # Home assigns keyboard/controller focus on the settled page.
+	game.motion.instant = false
+	game.menus.home_poster.open_title()
+	check(game.menus.home_poster.title_card.visible, "Missing home opening")
+	var skip := InputEventKey.new()
+	skip.keycode = KEY_DOWN
+	skip.pressed = true
+	Input.parse_input_event(skip.duplicate())
+	Input.flush_buffered_events()
+	skip.pressed = false
+	Input.parse_input_event(skip.duplicate())
+	Input.flush_buffered_events()
+	await process_frame
+	check(not game.menus.home_poster.title_card.visible and game.menus.buttons.combo_trials.has_focus(), "Skipping the intro lost the first navigation input")
+	game.motion.reduced = true
+	game.menus.home_poster.open_title()
+	check(not game.menus.home_poster.title_card.visible, "Reduced motion played the opening camera move")
+	game.motion.reduced = false
+	game.motion.instant = true
+	game.menus.buttons.matches.grab_focus()
 	for index in CombatModel.CHARACTERS.size():
 		game.menus.set_featured(index)
 		check(game.menus.palette.accent == FighterSelectPortrait.COLORS[index], "Home uses wrong guild palette")
 		check(game.menus.home_poster.character == index, "Home shows wrong fighter")
+		check(game.menus.home_poster.accent == FighterSelectPortrait.COLORS[index], "Home field uses wrong guild")
+		var home = game.menus.home_poster
+		check(home.poster.texture == home.POSTERS[home.CARD_FOR[index]],"Wrong pairing on the fight card")
+		check(game.menus.home_front.match_card.featured == index,"Featured fighter is missing from the selector")
+		for mode in 4:
+			var command: Button = game.menus.buttons[game.menus.HOME_ACTIONS[mode]]
+			command.grab_focus()
+			check(home.mode == mode and command.accessibility_description == home.DESCRIPTIONS[mode],"Command lost its action or accessible description")
+		game.menus.buttons.matches.grab_focus()
 		await capture("guild-" + CombatModel.CHARACTERS[index].to_lower())
 	check(game.model.state_hash() == initial_hash, "Changing featured guild changed combat")
 	game.menus.set_featured(5)
@@ -207,13 +281,142 @@ func check_pause_pixels() -> void:
 	var rendered := root.get_texture().get_image()
 	var scale_value := Vector2(rendered.get_size()) / game.get_viewport_rect().size
 	var source: Sprite2D = game.arena.sprites[0]
-	for probe in [[Vector2(810, 310), FighterSelectPortrait.COLORS[5], "hair"], [Vector2(735, 520), FighterSelectPortrait.COLORS[5], "pale shirt"], [Vector2(655, 785), Color.WHITE, "knife"]]:
+	# The current wind-idle cel is 357 by 372 px. Sample inside the actual
+	# paint on the hair, left puffed sleeve and right-hand blade.
+	for probe in [[Vector2(221, 32), FighterSelectPortrait.COLORS[5], "hair"], [Vector2(163, 83), FighterSelectPortrait.COLORS[5], "pale shirt"], [Vector2(300, 159), Color.WHITE, "knife"]]:
 		var point: Vector2 = source.get_global_transform_with_canvas() * (source.offset + probe[0]) * scale_value
 		var sampled := rendered.get_pixelv(Vector2i(point))
 		var expected: Color = probe[1]
 		check(Vector3(sampled.r, sampled.g, sampled.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < 0.12, "Pause material wrong for " + probe[2] + ": " + str(sampled))
 	game.menus.visible = true
 	await process_frame
+
+func press_key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await process_frame
+
+func home_stills() -> void:
+	game.motion.instant = true
+	game.finish_menu_motion()
+	for index in 6:
+		game.menus.set_featured(index)
+		game.menus.buttons.matches.grab_focus()
+		await capture("fighter-%d" % index)
+	game.menus.set_featured(5)
+	for index in 4:
+		var b: Button = game.menus.buttons[game.menus.HOME_ACTIONS[index]]
+		b.grab_focus()
+		await capture("mode-%d" % index)
+		check(b.get_global_rect().size.y>=40,"Command target is too small")
+	var picker: MenuButton = game.menus.home_front.match_card
+	picker.grab_focus()
+	await press_key(KEY_ENTER)
+	check(picker.get_popup().visible,"Featured fighter picker did not open")
+	await capture("featured-fighters")
+	picker.get_popup().hide()
+
+func home_tour() -> void:
+	var home = game.menus.home_poster
+	await hold(home.DURATION+.80)
+	check(not home.title_card.visible and game.menus.buttons.matches.has_focus(),"Movie did not hand off to Versus")
+	for index in range(1,4):
+		await press_key(KEY_DOWN)
+		await hold(.32)
+		check(home.mode==index,"Down did not select the next action")
+	await press_key(KEY_RIGHT)
+	var picker: MenuButton = game.menus.home_front.match_card
+	check(picker.has_focus(),"Featured fighter picker cannot be reached by keyboard")
+	await press_key(KEY_ENTER)
+	await hold(.24)
+	check(picker.get_popup().visible,"Featured fighter menu did not open")
+	var menu := picker.get_popup()
+	menu.set_focused_item(3)
+	await press_key(KEY_ENTER)
+	await hold(.66)
+	check(game.menus.featured==3 and not menu.visible,"Picker result %d, popup visible %s" % [game.menus.featured,menu.visible])
+	game.menus.set_featured(5)
+	game.menus.buttons.matches.grab_focus()
+	await press_key(KEY_ENTER)
+	await hold(.46)
+	check(game.screen=="matches","Versus did not open")
+	await press_key(KEY_ESCAPE)
+	await hold(.40)
+	check(game.screen=="home" and not home.title_card.visible,"Returning replayed the opening")
+	home.open_title()
+	for k in 2:
+		for down in [true,false]:
+			var event := InputEventJoypadButton.new()
+			event.device = 0
+			event.button_index = JOY_BUTTON_A
+			event.pressed = down
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+		await process_frame
+		check(game.screen==("home" if k==0 else "matches"),"Controller skip or activation fired twice")
+	await press_key(KEY_ESCAPE)
+	await hold(.3)
+
+func fight_card_review() -> void:
+	var home = game.menus.home_poster
+	await hold(home.DURATION + .86)
+	check(not home.title_card.visible and game.menus.buttons.matches.has_focus(), "Opening did not release control")
+	await press_key(KEY_DOWN)
+	await hold(.52)
+	await press_key(KEY_DOWN)
+	await hold(.64)
+	await press_key(KEY_RIGHT)
+	var picker: MenuButton = game.menus.home_front.match_card
+	for fighter: int in [0, 2, 5]:
+		await press_key(KEY_ENTER)
+		var popup := picker.get_popup()
+		check(popup.visible, "The featured bout selector did not open")
+		popup.set_focused_item(fighter)
+		await hold(.30)
+		await press_key(KEY_ENTER)
+		await hold(.92)
+		check(game.menus.featured == fighter and not popup.visible, "The featured bout did not change")
+	await press_key(KEY_LEFT)
+	await hold(.42)
+	await press_key(KEY_ENTER)
+	await game.wait_for_menu_motion()
+	check(game.screen == "matches", "Versus route did not open")
+	await hold(.52)
+	await press_key(KEY_ENTER)
+	await game.wait_for_menu_motion()
+	check(game.screen == "sides", "Local Versus did not open side selection")
+	await hold(.35)
+	game.menus.buttons.confirm_sides.grab_focus()
+	await press_key(KEY_ENTER)
+	await game.wait_for_menu_motion()
+	check(game.screen == "fighters", "Side selection did not open the roster")
+	game.menus.selection.choose_fighter(0, 5)
+	game.menus.selection.choose_fighter(1, 1)
+	await hold(.74)
+	game.confirm_selection()
+	# Take the normal skip during the first fighter spotlight, then play the full Scrum call.
+	while game.screen == "entry" and game.match_entry.phase == "loading": await process_frame
+	await hold(.30)
+	await press_key(KEY_ENTER)
+	await game.wait_for_match_entry()
+	check(game.screen == "play" and game.characters == [5,1], "The featured fighters did not reach the pitch")
+	# First exchange from the second Fillet–Hammer exhibition Scrum, run at native 60 Hz.
+	# This review is recorded at 30 fps so each picture contains two simulation ticks.
+	var runs := [[2,0,0],[20,2,0],[2,0,0],[1,68,0],[29,0,0],[1,256,0],[51,0,0],
+		[9,0,1],[2,0,0],[1,0,32],[39,0,0],[13,0,1],[2,0,0],[1,0,129],[39,0,0],
+		[1,0,4],[1,0,5],[1,0,65],[30,0,0],[1,0,256],[4,0,0],[1,0,129],[39,0,0]]
+	var tick := 0
+	for run: Array in runs:
+		for frame in int(run[0]):
+			game.model.step(run[1], run[2])
+			tick += 1
+			if tick % 2 == 0: await process_frame
+	var fighters: Array = game.model.state().players
+	check(fighters[0].health < 1000 and fighters[1].health < 1000, "Both fighters must land a real hit")
 
 func tour() -> void:
 	game.motion.reduced = false

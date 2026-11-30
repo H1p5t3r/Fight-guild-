@@ -1,6 +1,6 @@
-# Play Fight Guild in Godot
+# Play Project G in Godot
 
-Extract the whole game ZIP first. On Windows run `FightGuild.exe`; on Linux run `FightGuild.x86_64` (use `chmod +x FightGuild.x86_64` if your unzip tool loses executable permissions). Keep the `.pck` and native library beside the executable. These x86-64 Windows/Linux packages do not require a browser, Node or a separately installed Godot editor.
+Extract the whole game ZIP first. On Windows run `ProjectG.exe`; on Linux run `ProjectG.x86_64` (use `chmod +x ProjectG.x86_64` if your unzip tool loses executable permissions). Keep the `.pck` and native library beside the executable. These x86-64 Windows/Linux packages do not require a browser, Node or a separately installed Godot editor.
 
 For the editable project ZIP or the GitHub source ZIP from `feat/godot-combat-lab`, import `godot/project.godot` into **64-bit Godot 4.6.3**, then press F5. Current source ZIPs include the Windows debug/release combat DLLs. The cloud tests use 4.6.3; a newer editor is not required to fix missing DLLs. The complete repository, including concept references, is at https://github.com/H1p5t3r/Fight-guild-/tree/feat/godot-combat-lab.
 
@@ -9,18 +9,18 @@ For the editable project ZIP or the GitHub source ZIP from `feat/godot-combat-la
 This is often a secondary error: `CombatModel` could not load the native `FightCore` class. Source ZIPs made before the Windows-binary delivery fix omitted `godot/bin` because compiled libraries were ignored by Git. Editing the highlighted `model.core.pose_boxes(...)` line does not install that dependency.
 
 1. Close Godot completely. Windows locks DLLs while the editor is open.
-2. Download [FightGuild-Windows-Core.zip](../exports/FightGuild-Windows-Core.zip), or get a fresh source ZIP from `feat/godot-combat-lab`.
+2. Download [FightGuild-Windows-Core.zip](../exports/FightGuild-Windows-Core.zip), or download a fresh source ZIP of the same Git revision.
 3. For the small repair ZIP, extract its contents into the folder containing `project.godot`. In a repository download this is **`godot/`**. Merge the `bin` folder and replace the matching DLLs. Keep your move JSON and saves.
 4. Confirm these exact paths exist relative to `project.godot`:
    - `bin/libfight_core.windows.template_debug.x86_64.dll` — needed by the editor/F5.
    - `bin/libfight_core.windows.template_release.x86_64.dll` — needed by release exports.
 5. Reopen `project.godot` and press F5. If it still fails, open **Output** and inspect the **first** GDExtension loading error. That distinguishes an incorrect folder, wrong architecture, blocked DLL or different dependency issue.
 
-Use the repair package with the matching current branch source. Copying an old DLL beside newer scripts can produce a different configuration/API mismatch. The standalone `FightGuild-Windows.zip` is a playable export; its release DLL alone is not sufficient for the Godot editor.
+Use the repair package with the matching current branch source. Copying an old DLL beside newer scripts can produce a different configuration/API mismatch. The standalone `ProjectG-Windows.zip` is a playable export; its release DLL alone is not sufficient for the Godot editor.
 
 ## Choose a mode
 
-The game opens at the main menu. Use the mouse, arrow keys/Enter, or a controller's D-pad/A to navigate; Esc/B goes back. Menus use the supplied Guild Ball panel/font style; Controls opens in its separate warm Settings skin.
+The opening film lands on the featured fight card. Confirm or Back skips the film, and reduced motion opens the menu immediately. Use the mouse, arrow keys/Enter, or a controller's D-pad/A to navigate; Esc/B goes back. Menus use the supplied Guild Ball panel/font style; Controls opens in its separate warm Settings skin.
 
 - **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with Rematch and Change fighters.
 - **Versus → Online versus → Fighter select → Connection:** choose only your local fighter, then Host or Join. Both peers connect, prepare their fighters and finish the opening before combat starts.
@@ -87,7 +87,7 @@ Enter **Development** for move editing and sprite review. Training also offers p
 - **Sprite review:** inspect all existing attack, defense and movement poses at the same body scale, with collision and facing toggles. Complete animation sequences are still future work.
 - **Hitboxes:** cyan body hurtboxes, green pushboxes and orange active hitboxes show the actual simulation geometry. Weapons never extend hurtboxes. Walking, dashing and advancing moves respect body spacing; jump-overs require vertical clearance. See [collision rules](collision-rules.md) and [preliminary move stats](move-stats.md).
 
-Saves use Godot's `user://` directory: normally `%APPDATA%/Godot/app_userdata/Fight Guild` on Windows and `~/.local/share/godot/app_userdata/Fight Guild` on Linux. The cloud launcher uses writable directories under `FIGHT_TOOLS`. Export move JSON before moving between machines.
+Saves use Godot's `user://` directory: normally `%APPDATA%/Godot/app_userdata/Project G` on Windows and `~/.local/share/godot/app_userdata/Project G` on Linux. The first launch copies existing controls, move edits, motion preferences and combo-trial progress from the old Fight Guild save folder. The cloud launcher uses writable directories under `FIGHT_TOOLS`. Export move JSON before moving between machines.
 
 ## Direct online prototype
 

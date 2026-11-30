@@ -42,7 +42,7 @@ var initial_character := 5
 
 func _ready() -> void:
 	visible = false
-	title = "Fight Guild · Combo Trials"
+	title = "Project G · Combo Trials"
 	borderless = true
 	unresizable = true
 	transient = true

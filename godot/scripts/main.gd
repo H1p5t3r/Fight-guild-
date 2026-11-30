@@ -79,6 +79,8 @@ var combo_trials: ComboTrialsWindow
 var timeline: FrameTimeline
 var lab_status: Label
 var combat_audio := CombatAudio.new()
+var shutting_down := false
+var menu_voice := AudioStreamPlayer.new()
 var fighter_music := FighterMusic.new()
 var super_freeze: SuperFreeze
 var super_preview_player := -1
@@ -87,8 +89,13 @@ var super_preview_duration := SuperFreeze.DEFAULT_TICKS
 var super_preview_background: Texture2D
 
 func _ready() -> void:
-	name = "FightGuild"
+	name = "FightGuild" # Stable peer RPC path for existing builds.
+	if not OS.get_cmdline_user_args().has("--test"):
+		ProjectBrand.migrate_user_files()
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(quit_game)
 	add_child(combat_audio)
+	add_child(menu_voice)
 	add_child(fighter_music)
 	motion.load_preferences()
 	build_theme()
@@ -111,6 +118,8 @@ func _ready() -> void:
 		editor_status.text = "Loaded your saved move set." if error.is_empty() else error
 	populate_editor()
 	show_screen("home")
+	if not motion.reduced and not motion.instant:
+		menus.home_poster.open_title()
 	if OS.get_cmdline_user_args().has("--verify-build"):
 		call_deferred("verify_build")
 
@@ -191,8 +200,7 @@ func build_interface() -> void:
 	margins.add_child(root)
 	var header := row(root)
 	play_header = header
-	var brand := label(header, "FG   FIGHT GUILD", 23, ACCENT)
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ProjectBrand.add_header(header, 34)
 	activity_badge = label(header, "DEVELOPMENT", 11, MUTED)
 	fighter_button = button(header, "Fighter select", func(): choose_activity(activity), true)
 	sprite_button = button(header, "Sprite review", show_sprite_review)
@@ -504,6 +512,8 @@ func build_interface() -> void:
 	menus.motion = motion
 	add_child(menus)
 	menus.action_requested.connect(menu_action)
+	menus.home_sound.connect(play_home_sound)
+	menus.home_poster.opening_started.connect(func(): menus.home_poster.set_sound(combat_audio.enabled, combat_audio.volume))
 	address = menus.address
 	port = menus.port
 	net_status = menus.status
@@ -595,13 +605,35 @@ func replay_exchange(dummy_only: bool) -> void:
 func build_dialogs() -> void:
 	file_dialog = FileDialog.new()
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	file_dialog.filters = PackedStringArray(["*.json ; Fight Guild move data"])
+	file_dialog.filters = PackedStringArray(["*.json ; Project G move data"])
 	file_dialog.size = Vector2i(800, 560)
 	add_child(file_dialog)
 	file_dialog.file_selected.connect(func(path: String):
 		var error := model.load_file(path) if importing else model.save_file(path)
 		editor_status.text = error if not error.is_empty() else "Move set imported." if importing else "Move set exported."
 		if importing and error.is_empty(): populate_editor(); reset_round())
+
+func quit_game(status: int = 0) -> void:
+	if shutting_down: return
+	shutting_down = true
+	set_process(false)
+	set_physics_process(false)
+	fighter_music.stop_playback()
+	combat_audio.silence()
+	menus.home_poster.finish_title()
+	menu_voice.stop()
+	menu_voice.stream = null
+	# Stream stops are asynchronous. Allow the device to retire its decoders
+	# before the scene tree and the audio driver are torn down.
+	var drain_until := Time.get_ticks_msec() + maxi(100, ceili(AudioServer.get_output_latency() * 2000.0))
+	while Time.get_ticks_msec() < drain_until: await get_tree().process_frame
+	get_tree().quit(status)
+
+func play_home_sound(cue: String) -> void:
+	if shutting_down or not combat_audio.enabled or combat_audio.volume <= 0: return
+	menu_voice.stream = load("res://assets/ui/main-event/%s.wav" % cue)
+	menu_voice.volume_db = linear_to_db(combat_audio.volume) - 3.0
+	menu_voice.play()
 
 func menu_action(action: String) -> void:
 	match action:
@@ -617,7 +649,7 @@ func menu_action(action: String) -> void:
 			motion.toggle_reduced()
 			menus.update_motion_label()
 			finish_menu_motion()
-		"quit": get_tree().quit()
+		"quit": quit_game()
 		"resume": show_screen("play")
 		"restart", "rematch":
 			if action == "rematch":
@@ -1201,7 +1233,7 @@ func show_file(load_mode: bool) -> void:
 	held.clear()
 	importing = load_mode
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if importing else FileDialog.FILE_MODE_SAVE_FILE
-	file_dialog.current_file = "fight-guild-moves.json"
+	file_dialog.current_file = "project-g-moves.json"
 	file_dialog.popup_centered()
 
 func refresh_startup_limits(_value: float = 0) -> void:

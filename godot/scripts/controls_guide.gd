@@ -23,7 +23,7 @@ var skip_button: Button
 var binding_buttons := {}
 
 func _ready() -> void:
-	title = "Fight Guild · Controls"
+	title = "Project G · Controls"
 	theme = InkMenu.theme(accent)
 	ok_button_text = "Close"
 	dialog_close_on_escape = false

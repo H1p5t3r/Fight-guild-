@@ -38,6 +38,10 @@ func _ready() -> void:
 		voices.append(voice)
 
 func _exit_tree() -> void:
+	stop_playback()
+
+func stop_playback() -> void:
+	set_process(false)
 	for voice in voices: release_voice(voice)
 	streams.clear()
 
