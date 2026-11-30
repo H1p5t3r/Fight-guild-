@@ -16,7 +16,9 @@ The Godot scene draws the toss, ticket, camera, and coin engraving at runtime. B
 
 ## Anatomy review
 
-The side-by-side crops show Fillet’s knife seated in her fist, Shark’s shoulder and rear staff grip, Anvil’s wrist and forearm, Smoke’s vial pinch and Tapper’s forward fist. The review also checked both of Hammer’s hands on the hammer shaft and the referee’s thumb at release. [Compare the drawings](../../../exports/screenshots/menus/ProjectG-Anatomy-Review.jpg).
+The previous drawing put an extra fist, cuff and forearm behind Anvil’s head. In the corrected painting, the night sky follows the outline of his tattooed shoulder and fur collar. [See Anvil in the live menu](../../../exports/screenshots/menus/ProjectG-Anvil-Menu.jpg).
+
+The side-by-side crops show Anvil’s correction alongside Fillet’s knife grip, Shark’s shoulder and staff grip, Smoke’s vial pinch and Tapper’s forward fist. The review covered both of Hammer’s hands on the hammer shaft and the referee’s thumb at release as well. [Compare the drawings](../../../exports/screenshots/menus/ProjectG-Anatomy-Review.jpg).
 
 ## Reproduce the preview
 
