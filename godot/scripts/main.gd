@@ -4,11 +4,11 @@ const Arena = preload("res://scripts/arena.gd")
 const SAVE_PATH := "user://moves.json"
 const ACCENT := GuildTheme.BRASS
 const MUTED := GuildTheme.MUTED
-const KEY_MAPS := [{KEY_A:1, KEY_D:2, KEY_S:4, KEY_W:8, KEY_J:16, KEY_K:32, KEY_L:64, KEY_I:128, KEY_O:256, KEY_SPACE:512, KEY_SHIFT:1024, KEY_Q:2048}, {KEY_LEFT:1, KEY_RIGHT:2, KEY_DOWN:4, KEY_UP:8, KEY_KP_1:16, KEY_KP_2:32, KEY_KP_3:64, KEY_KP_5:128, KEY_KP_6:256, KEY_KP_0:512, KEY_KP_ADD:1024, KEY_KP_ENTER:2048}]
+var fighter_inputs := FighterInputs.new()
+var application_focused := true
 var model := CombatModel.new()
 var connection := NativePeer.new()
 var characters := [5, 4]
-var simple := [false, false]
 var held := {}
 var paused := false
 var show_boxes := true
@@ -28,6 +28,7 @@ var fields := {}
 var buffer_fields: Array[SpinBox] = []
 var momentum_fields := {}
 var recovery_fields := {}
+var combo_fields := {}
 var movement_fields := {}
 var jump_fields := {}
 var tuning_fields := {}
@@ -37,7 +38,6 @@ var editor_title: Label
 var routes: Label
 var pause_button: Button
 var locked_buttons: Array[Button] = []
-var selection_simple: Array[CheckBox] = []
 var file_dialog: FileDialog
 var importing := false
 var address: LineEdit
@@ -45,6 +45,7 @@ var port: SpinBox
 var leave_button: Button
 var menus: GameMenus
 var match_entry: MatchEntry
+var pause_tableau: PauseTableau
 var round_number := 1
 var match_score := MatchScore.new()
 var round_resolved := false
@@ -53,6 +54,7 @@ var screen := "home"
 var activity := "development"
 var pending_activity := "development"
 var selection_return := "home"
+var sides_return := "matches"
 var input_release_required := false
 var motion := MenuMotion.new()
 var layer_tween: Tween
@@ -73,14 +75,28 @@ var sprite_button: Button
 var fighter_button: Button
 var lab := TrainingLab.new()
 var lab_window: Window
+var combo_trials: ComboTrialsWindow
 var timeline: FrameTimeline
 var lab_status: Label
+var combat_audio := CombatAudio.new()
+var fighter_music := FighterMusic.new()
+var super_freeze: SuperFreeze
+var super_preview_player := -1
+var super_preview_tick := 0
+var super_preview_duration := SuperFreeze.DEFAULT_TICKS
+var super_preview_background: Texture2D
 
 func _ready() -> void:
 	name = "FightGuild"
+	add_child(combat_audio)
+	add_child(fighter_music)
 	motion.load_preferences()
 	build_theme()
 	build_interface()
+	add_child(fighter_inputs)
+	fighter_inputs.changed.connect(refresh_input_hint)
+	fighter_inputs.controller_lost.connect(on_controller_lost)
+	refresh_input_hint()
 	connection.manual_presentation = true
 	add_child(connection)
 	connection.status_changed.connect(func(message: String): net_status.text = message)
@@ -194,7 +210,7 @@ func build_interface() -> void:
 	mode = option(toolbar, "", ["Training", "Local versus"])
 	mode.item_selected.connect(func(_i: int): reset_round(); dummy.disabled = mode.selected == 1; training_momentum.disabled = mode.selected == 1)
 	dummy = option(toolbar, "", ["Stand", "Guard all", "Crouch guard", "Practice sequence", "Faultless guard", "Attack loop", "Guard → reversal", "Player 2 controls"])
-	dummy.tooltip_text = "Attack loop repeats Hs for counter/punish practice. Guard → reversal buffers 236P as blockstun ends."
+	dummy.tooltip_text = "Attack loop repeats Hs. Guard → reversal buffers an enabled grounded special as blockstun ends, preferring moves marked for reversal timing."
 	button(toolbar, "Hitboxes", func(): show_boxes = not show_boxes)
 	pause_button = button(toolbar, "Pause", func(): paused = not paused; pause_button.text = "Resume" if paused else "Pause", true)
 	button(toolbar, "+1 frame", advance_one, true)
@@ -206,15 +222,27 @@ func build_interface() -> void:
 	button(practice, "Stop", func(): lab.stop(), true)
 	button(practice, "Replay", func(): replay_exchange(false), true)
 	button(practice, "Frame lab", open_frame_lab, true)
+	button(practice, "Combo trials", open_combo_trials, true)
+	var super_menu := MenuButton.new()
+	super_menu.text = "Super cut-in"
+	super_menu.tooltip_text = "Preview the freeze presentation only. F8: P1 · Shift+F8: P2. No attack or Momentum cost."
+	GuildTheme.apply(super_menu, "secondary")
+	super_menu.get_popup().add_item("Preview Player 1 · F8", 0)
+	super_menu.get_popup().add_item("Preview Player 2 · Shift+F8", 1)
+	super_menu.get_popup().id_pressed.connect(preview_super_freeze)
+	practice.add_child(super_menu)
+	locked_buttons.append(super_menu)
 	arena = Arena.new()
 	left.add_child(arena)
+	super_freeze = SuperFreeze.new()
+	arena.add_child(super_freeze)
 	arena.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed: release_focus_from_ui())
 	inputs = row(left)
 	input_label = label(inputs, "INPUT HISTORY   —", 12, ACCENT)
 	input_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_label = label(inputs, "READY", 12, MUTED)
-	keyboard_hint = label(left, "WASD move · J / K / L / I / O attack · Space dash · Shift simple · Back + Q FD", 11, MUTED)
+	keyboard_hint = label(left, "WASD move · J / K / L / I / O attack · Space dash · Back + Q FD", 11, MUTED)
 	keyboard_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	editor_shell = PanelContainer.new()
 	editor_shell.custom_minimum_size.x = 352
@@ -267,10 +295,10 @@ func build_interface() -> void:
 	var stance_rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/stance_fields.json"))
 	for entry in stance_rows: mechanic_rows.append([entry.key, entry.label, entry.default, entry.min, entry.max, entry.help])
 	for row in mechanic_rows:
-		var scale := 100 if row[0] in ["tetherSpeed", "variantRange", "tetherRange", "tetherGap", "variantSpeed", "variantLift", "proximityRange", "startupTravel", "diveSpeedX", "diveSpeedY", "groundBounce", "wallBounce"] else 1
+		var scale := 100 if row[0] in ["driveDistance", "tetherSpeed", "variantRange", "tetherRange", "tetherGap", "variantSpeed", "variantLift", "proximityRange", "startupTravel", "diveSpeedX", "diveSpeedY", "groundBounce", "wallBounce"] else 1
 		add_field(mechanic_grid, [row[0], row[1], float(row[3]) / scale, float(row[4]) / scale, scale])
 		fields[row[0]].control.tooltip_text = row[5]
-	var mechanic_note := label(mechanic_panel, "Mechanic: 0 off · 1 legacy tether · 2 bleed/cash-out · 3 attach line · 4 pull. Pull ignores guard, keeps a free target actionable, and pauses existing hitstun/blockstun until it ends. Speeds are px/f, range is px; timing is frames. Getting hit clears your statuses. Cash-out KD: 0 none, 1 soft, 2 hard.", 11, MUTED)
+	var mechanic_note := label(mechanic_panel, "Mechanic: 0 off · 1 legacy tether · 2 bleed/cash-out · 3 attach line · 4 pull · 5 Break Step. Break Step: active = burst frames; recovery = landing. One use per string, normal gets extra blockstun + full velocity. Pull ignores guard, keeps a free target actionable, and pauses existing hitstun/blockstun until it ends. Speeds are px/f, range is px; timing is frames. Getting hit clears your statuses. Cash-out KD: 0 none, 1 soft, 2 hard.", 11, MUTED)
 	mechanic_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label(editor, "HIT REACTIONS", 11, MUTED)
 	var reactions := GridContainer.new()
@@ -278,11 +306,15 @@ func build_interface() -> void:
 	reactions.add_theme_constant_override("h_separation", 10)
 	reactions.add_theme_constant_override("v_separation", 8)
 	editor.add_child(reactions)
-	for spec in [["pushback","Ground knockback px",0,200,100],["airPushback","Air knockback px",0,200,100],["blockPushback","Block pushback px",0,200,100],["launch","Ground launch px/f",0,30,100],["airLaunch","Air launch px/f",-30,30,100],["knockdownFrames","Down duration f",1,180,1],["wakeupFrames","Wakeup duration f",0,60,1],["throwRange","Throw reach px",0,200,100]]:
+	for spec in [["pushback","Legacy / throw ground px",0,200,100],["airPushback","Legacy / throw air px",0,200,100],["blockPushback","Block pushback px",0,200,100],["launch","Ground launch px/f",0,30,100],["airLaunch","Air launch px/f",-30,30,100],["knockdownFrames","Down duration f",1,180,1],["wakeupFrames","Wakeup duration f",0,60,1],["throwRange","Throw reach px",0,200,100]]:
 		add_field(reactions, spec)
+	var combo_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/combo_physics.json"))
+	for spec in combo_meta.moves:
+		add_field(reactions, [spec.key, spec.label, float(spec.min) / spec.scale, float(spec.max) / spec.scale, spec.scale])
+		fields[spec.key].control.tooltip_text = spec.help
 	var knockdown := option(reactions, "Knockdown", ["None", "Soft · on back", "Hard · face down"])
 	fields.knockdown = {"control": knockdown, "scale": 1}
-	var reaction_note := label(editor, "Launch: upward speed; air launch may be negative. Hit knockback travels over 6 action frames; wall impact damage equals the arriving horizontal speed. Soft knockdowns lie on the back; hard knockdowns lie face down. Both get up in place. 2S is a low hard-knockdown sweep with punishable block recovery. 4P+K / 6P+K cause hard knockdown.", 11, MUTED)
+	var reaction_note := label(editor, "Launch: upward speed; air launch may be negative. Modern hit knockback uses velocity and drag; legacy mode uses a 6-frame distance budget; wall impact damage equals the arriving horizontal speed. Soft knockdowns lie on the back; hard knockdowns lie face down. Both get up in place. 2S is a low hard-knockdown sweep with punishable block recovery. 4P+K / 6P+K cause hard knockdown.", 11, MUTED)
 	reaction_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var guard_break := CheckBox.new()
 	guard_break.text = "Guard break on block"
@@ -313,7 +345,7 @@ func build_interface() -> void:
 	var advanced_grid := GridContainer.new()
 	advanced_grid.columns = 2
 	advanced.add_child(advanced_grid)
-	for spec in [["artPose","Artwork pose (0–32)",0,32,1],["followFrom","Follow source slot",-1,CombatModel.MOVE_IDS.size()-1,1],["followFrom2","Second source slot",-1,CombatModel.MOVE_IDS.size()-1,1],["travelSpeed","Active travel px/f",-20,20,100],["inertiaPercent","Carry speed %",0,200,1],["pullFrames","Pull duration f",0,60,1],["pullGap","Pull extra gap px",0,100,100],["hitAngle","Hit slope −1/0/+1",-1,1,1],["button","Button (0–4)",0,4,1],["category","Kind (0–4)",0,4,1],["direction","Direction (1–9)",1,9,1],["motion","Motion (0/214/236/623)",0,623,1],["air","Air (0/1)",0,1,1],["hitLevel","Guard level (0–2)",0,2,1],["simpleDirection","Simple direction",0,9,1],["simpleButton","Simple button",0,4,1],["normalRoutes","Normal mask",-1,31,1],["commandRoutes","Command mask",-1,31,1]]:
+	for spec in [["artPose","Artwork pose (0–32)",0,32,1],["followFrom","Follow source slot",-1,CombatModel.MOVE_IDS.size()-1,1],["followFrom2","Second source slot",-1,CombatModel.MOVE_IDS.size()-1,1],["travelSpeed","Active travel px/f",-20,20,100],["inertiaPercent","Carry speed %",0,200,1],["pullFrames","Pull duration f",0,60,1],["pullGap","Pull extra gap px",0,100,100],["hitAngle","Hit slope −1/0/+1",-1,1,1],["button","Button (0–4)",0,4,1],["category","Kind (0–4)",0,4,1],["direction","Direction (1–9)",1,9,1],["motion","Motion (214 / 236 / 623 / 63214 / 214214 / 236236)",0,236236,1],["air","Air (0/1)",0,1,1],["hitLevel","Guard level (0–2)",0,2,1],["normalRoutes","Normal mask",-1,31,1],["commandRoutes","Command mask",-1,31,1]]:
 		add_field(advanced_grid, spec)
 	var note := label(advanced, "Kind: 0 normal, 1 command, 2 special, 3 Drive, 4 throw. Button: P=0 K=1 S=2 Hs=3 D=4. Masks: −1 unified; P=1 K=2 S=4 Hs=8 D=16. Follow source −1 disables the route. Signature slots: 15 up slash, 25 spiral, 26 mid, 27 low, 28/29 hooks, 30/31 stabs. Hook slope ±1 travels at 45°; height is its thickness. Art pose 0 uses button art.", 10, MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -370,7 +402,7 @@ func build_interface() -> void:
 	var recovery_grid := GridContainer.new()
 	recovery_grid.columns = 2
 	recovery_panel.add_child(recovery_grid)
-	for spec in [["gravityAfter","Unscaled hits",0,100,1],["gravityStep","Gravity +% / hit",0,100,1],["gravityCap","Gravity cap %",100,400,1],["wallThreshold","Wall health (velocity units)",1,10000,1],["wallSplatFrames","Splat duration f",1,180,1],["wallBreakFrames","Break transition f",30,300,1],["wallBreakDamage","Break bonus damage",0,1000,1],["positiveFrames","Positive duration f",0,1800,1],["positiveGainPercent","Positive gain %",100,300,1],["positiveRegen","Positive regen % / f",0,1,100]]:
+	for spec in [["gravityAfter","Legacy unscaled hits",0,100,1],["gravityStep","Legacy gravity +% / hit",0,100,1],["gravityCap","Gravity cap %",100,400,1],["wallThreshold","Wall health (velocity units)",1,10000,1],["wallSplatFrames","Splat duration f",1,180,1],["wallBreakFrames","Break transition f",30,300,1],["wallBreakDamage","Break bonus damage",0,1000,1],["positiveFrames","Positive duration f",0,1800,1],["positiveGainPercent","Positive gain %",100,300,1],["positiveRegen","Positive regen % / f",0,1,100]]:
 		var column := VBoxContainer.new()
 		recovery_grid.add_child(column)
 		label(column, spec[1], 10, MUTED)
@@ -380,7 +412,19 @@ func build_interface() -> void:
 		spin.step = 0.01 if spec[4] == 100 else 1
 		column.add_child(spin)
 		recovery_fields[spec[0]] = {"control": spin, "scale": spec[4]}
-	var recovery_note := label(recovery_panel, "First X hits use normal gravity. Each further hit adds gravity up to the cap. Each wall loses health only from hitstun impacts: 100 velocity units = 1 px/f. Depleting it primes the NEXT hitstun impact to splat. Strike the splat to break; an expired splat falls into soft recovery. Wall breaks return to neutral with a Momentum gain bonus.", 11, MUTED)
+	label(recovery_panel, "COMBO PHYSICS · ALL FIGHTERS", 11, MUTED)
+	for spec in combo_meta.rules:
+		var column := VBoxContainer.new()
+		recovery_panel.add_child(column)
+		label(column, spec.label, 10, MUTED)
+		var spin := SpinBox.new()
+		spin.min_value = spec.min
+		spin.max_value = spec.max
+		spin.step = 1
+		spin.tooltip_text = spec.help
+		column.add_child(spin)
+		combo_fields[spec.key] = spin
+	var recovery_note := label(recovery_panel, "Modern physics scales push speed, positive launch and ground bounce with combo decay. General gravity starts at the decay threshold; repeated-move gravity is independent. Mode 0 retains the legacy hit-count rules. Each wall loses health only from hitstun impacts: 100 velocity units = 1 px/f. Depleting it primes the NEXT hitstun impact to splat. Strike the splat to break; an expired splat falls into soft recovery. Wall breaks return to neutral with a Momentum gain bonus.", 11, MUTED)
 	recovery_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(recovery_panel, "Apply recovery & reset", apply_recovery, true, "essential")
 	var tuning_panel := VBoxContainer.new()
@@ -414,7 +458,7 @@ func build_interface() -> void:
 		spin.max_value = spec[2]
 		column.add_child(spin)
 		jump_fields[spec[0]] = spin
-	var tuning_note := label(tuning_panel, "No timed blocking bonus. Guard break bypasses carryover and throw protection. Jump startup is throw-immune but cannot guard strikes. Repeated moves add gravity only after the unscaled-hit threshold.", 11, MUTED)
+	var tuning_note := label(tuning_panel, "No timed blocking bonus. Guard break bypasses carryover and throw protection. Jump startup is throw-immune but cannot guard strikes. In modern physics, repeated moves add gravity from the configured use count, including early in a combo.", 11, MUTED)
 	tuning_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(tuning_panel, "Apply tuning & reset", apply_tuning, true, "essential")
 	var movement_panel := VBoxContainer.new()
@@ -426,7 +470,7 @@ func build_interface() -> void:
 	movement_panel.add_child(movement_grid)
 	var forward_style := option(movement_grid, "Forward movement", ["Run", "Step dash", "Hover dash", "Teleport"])
 	movement_fields.forwardStyle = {"control": forward_style, "scale": 1}
-	for spec in [["walkSpeed","Walk px/f",0.01,10,100],["runSpeed","Run cap px/f",0.01,20,100],["runAcceleration","Run accel px/f²",0.01,10,100],["stepSpeed","Step px/f",0.01,20,100],["stepFrames","Step duration f",1,60,1],["backSpeed","Backdash px/f",0.01,20,100],["backFrames","Backdash duration f",1,60,1],["attackFriction","Attack drag px/f²",0,5,100],["airDashPauseFrames","Air dash pause f",1,30,1],["airBackdashPauseFrames","Air backdash pause f",1,30,1]]:
+	for spec in [["walkSpeed","Walk px/f",0.01,10,100],["runSpeed","Run cap px/f",0.01,20,100],["runAcceleration","Run accel px/f²",0.01,10,100],["stepSpeed","Step px/f",0.01,20,100],["stepFrames","Step duration f",1,60,1],["backSpeed","Backdash px/f",0.01,20,100],["backFrames","Backdash duration f",1,60,1],["attackFriction","Attack drag px/f²",0,5,100],["airDashPauseFrames","Air dash pause f",1,30,1],["airBackdashPauseFrames","Air backdash pause f",0,30,1]]:
 		var column := VBoxContainer.new()
 		movement_grid.add_child(column)
 		label(column, spec[1], 10, MUTED)
@@ -436,7 +480,7 @@ func build_interface() -> void:
 		spin.step = 0.01 if spec[4] == 100 else 1
 		column.add_child(spin)
 		movement_fields[spec[0]] = {"control": spin, "scale": spec[4]}
-	var movement_note := label(movement_panel, "Selected fighter only. 66 or Dash starts forward movement. Hold forward or Dash to keep running; back + Dash steps backward. Attacks retain velocity and slow by attack drag. Active travel adds the move's own speed. Air dashes stop all velocity and pause before their full burst duration starts.", 11, MUTED)
+	var movement_note := label(movement_panel, "Selected fighter only. 66 or Dash starts forward movement. Hold forward or Dash to keep running; back + Dash steps backward. Attacks retain velocity and slow by attack drag. Active travel adds the move's own speed. Forward air dashes pause before the burst. Set air backdash pause to zero for an immediate retreat.", 11, MUTED)
 	movement_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button(movement_panel, "Apply movement & reset", apply_movement, true, "essential")
 	diagnostics = VBoxContainer.new()
@@ -454,11 +498,12 @@ func build_interface() -> void:
 	label(route_panel, "All attacks → same-button command", 10, ACCENT)
 	build_dialogs()
 	build_frame_lab()
+	pause_tableau = PauseTableau.new()
+	add_child(pause_tableau)
 	menus = GameMenus.new()
 	menus.motion = motion
 	add_child(menus)
 	menus.action_requested.connect(menu_action)
-	selection_simple = menus.simplified
 	address = menus.address
 	port = menus.port
 	net_status = menus.status
@@ -519,6 +564,7 @@ func build_frame_lab() -> void:
 
 func open_frame_lab() -> void:
 	if connection.active or activity not in ["training", "development"]: return
+	cancel_super_freeze_preview()
 	paused = true
 	pause_button.text = "Resume"
 	lab_window.popup_centered()
@@ -526,19 +572,20 @@ func open_frame_lab() -> void:
 
 func record_exchange() -> void:
 	if connection.active or screen != "play" or activity not in ["training", "development"]: return
+	cancel_super_freeze_preview()
 	lab_window.hide()
-	lab.start_recording(model)
+	lab.start_recording(model, endless_training())
 	paused = false
 	pause_button.text = "Pause"
 
 func replay_exchange(dummy_only: bool) -> void:
 	if connection.active or screen != "play" or activity not in ["training", "development"]: return
-	if not lab.start_replay(model, dummy_only): return
+	cancel_super_freeze_preview()
+	if not lab.start_replay(model, dummy_only, endless_training()): return
 	lab_window.hide()
 	var state := model.state()
 	for p in 2:
 		characters[p] = int(state.players[p].character)
-		simple[p] = bool(state.players[p].simple)
 	held.clear()
 	history.clear()
 	last_raw = 0
@@ -559,10 +606,13 @@ func build_dialogs() -> void:
 func menu_action(action: String) -> void:
 	match action:
 		"matches": show_screen("matches")
+		"combo_trials": open_combo_trials()
 		"local", "online", "training", "development": choose_activity(action)
 		"confirm_fighters": confirm_selection()
+		"confirm_sides": confirm_sides()
 		"back": menu_back()
 		"controls", "pause_controls": show_controls()
+		"sound", "pause_sound": show_sound_settings()
 		"motion":
 			motion.toggle_reduced()
 			menus.update_motion_label()
@@ -584,7 +634,23 @@ func menu_action(action: String) -> void:
 			cancel_connection()
 			show_screen("online")
 
+func open_combo_trials() -> void:
+	if connection.active or has_open_dialog(): return
+	held.clear()
+	release_focus_from_ui()
+	combo_trials = ComboTrialsWindow.new()
+	combo_trials.controls = fighter_inputs
+	combo_trials.reduced_motion = motion.reduced
+	combo_trials.initial_character = characters[0] if screen == "play" else menus.featured
+	add_child(combo_trials)
+	combo_trials.finished.connect(func():
+		held.clear()
+		input_release_required = true
+		if screen == "home": menus.buttons.combo_trials.grab_focus())
+	combo_trials.open()
+
 func show_screen(next: String) -> void:
+	if next != "play": cancel_super_freeze_preview()
 	var previous := screen
 	screen = next
 	held.clear()
@@ -593,6 +659,7 @@ func show_screen(next: String) -> void:
 	menus.set_active(not playing)
 	if not playing: menus.show_page(next, previous == "play")
 	elif next == "play": input_release_required = has_gameplay_input_held()
+	if playing and previous == "pause": menus.pause_commands.depart()
 	var target := "play" if playing else "menus"
 	if target == layer_target:
 		if motion.instant: finish_menu_motion()
@@ -606,7 +673,14 @@ func show_screen(next: String) -> void:
 		return
 	play_root.visible = true
 	menus.visible = true
+	if playing and previous != "pause": pause_tableau.visible = false
 	layer_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if next == "pause" or (previous == "pause" and playing):
+		# The captured frame is identical to the last live frame. Ink comes up
+		# directly on the fighters, with no blackout, camera cut or replacement pose.
+		play_root.visible = false
+		pause_tableau.visible = true
+		layer_tween.tween_property(pause_tableau, "amount", 0.0 if playing else 1.0, motion.duration(0.28))
 	layer_tween.tween_property(play_root, "modulate:a", 1.0 if playing else 0.0, motion.duration(0.28))
 	layer_tween.tween_property(menus, "modulate:a", 0.0 if playing else 1.0, motion.duration(0.28))
 	layer_tween.chain().tween_callback(settle_layers)
@@ -620,6 +694,8 @@ func settle_layers() -> void:
 	play_root.modulate.a = 1.0 if playing else 0.0
 	menus.visible = not playing
 	menus.modulate.a = 0.0 if playing else 1.0
+	pause_tableau.visible = not playing and menus.pause_mix > 0.001 and pause_tableau.captured_frame >= 0
+	if screen == "pause": pause_tableau.amount = 1.0
 	MenuMotion.interactive(play_root, screen == "play")
 	if screen == "play":
 		held.clear()
@@ -678,9 +754,9 @@ func cancel_match_entry() -> void:
 		cancel_connection()
 		show_screen("online")
 	else:
-		selection_return = "matches" if activity == "local" else "home"
+		selection_return = "sides" if activity == "local" else "home"
 		pending_activity = activity
-		menus.configure_selection(activity, characters, simple)
+		menus.configure_selection(activity, characters)
 		show_screen("fighters")
 
 func entry_failed(message: String) -> void:
@@ -690,21 +766,29 @@ func entry_failed(message: String) -> void:
 
 func choose_activity(which: String) -> void:
 	if connection.active: return
+	if which == "local" and screen != "sides":
+		sides_return = screen
+		menus.sides.configure(fighter_inputs, characters)
+		show_screen("sides")
+		return
 	pending_activity = which
 	selection_return = screen
-	menus.configure_selection(which, characters, simple)
+	menus.configure_selection(which, characters)
 	show_screen("fighters")
+
+func confirm_sides() -> void:
+	if screen != "sides" or not menus.sides.apply(): return
+	choose_activity("local")
 
 func confirm_selection() -> void:
 	if connection.active: return
 	for p in 2:
 		characters[p] = menus.selection.chosen[p]
-		simple[p] = selection_simple[p].button_pressed
 	if screen == "fighters":
 		activity = pending_activity
 		configure_activity()
 		if activity == "online":
-			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + ("  ·  Simplified inputs on" if simple[0] else "  ·  Motion inputs")
+			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + "  ·  Motion inputs"
 			net_status.text = "Choose Host or Join to begin."
 			show_screen("online")
 			return
@@ -716,6 +800,7 @@ func confirm_selection() -> void:
 func configure_activity() -> void:
 	var development := activity == "development"
 	var practice_mode := activity in ["training", "development"]
+	mode.visible = activity == "development"
 	play_header.visible = practice_mode
 	for edge in ["left", "right", "top", "bottom"]:
 		play_margins.add_theme_constant_override("margin_" + edge, 16 if practice_mode else 0)
@@ -731,7 +816,7 @@ func configure_activity() -> void:
 	activity_title.visible = false
 	activity_subtitle.visible = false
 	activity_title.text = "Build your next route." if activity == "training" else "Find the fight."
-	activity_subtitle.text = "Practice attacks, defense and timing. Reset as often as you need." if activity == "training" else "Play a route. Tune a move. Run it back."
+	activity_subtitle.text = "Health refills between exchanges. Reset restores starting positions." if activity == "training" else "Play a route. Tune a move. Run it back."
 	activity_badge.text = {"local":"LOCAL VERSUS", "online":"ONLINE VERSUS", "training":"TRAINING", "development":"DEVELOPMENT / COMBAT LAB"}[activity]
 	mode.select(0 if practice_mode else 1)
 	show_boxes = development
@@ -739,18 +824,26 @@ func configure_activity() -> void:
 
 func open_pause() -> void:
 	if screen != "play" or has_open_dialog(): return
-	menus.configure_pause(connection.active)
+	# The viewport still contains the last drawn cut-in until the next render.
+	# Use the pre-freeze image when canceling into the pause tableau.
+	var frozen_background := super_preview_background if super_preview_player >= 0 else null
+	cancel_super_freeze_preview()
+	pause_tableau.capture(arena, model.state(), model.frame())
+	if frozen_background != null: pause_tableau.background.texture = frozen_background
+	menus.configure_pause(connection.active, model.state())
 	show_screen("pause")
+	menus.pause_commands.focal_point = pause_tableau.focal_point
 
 func menu_back() -> void:
 	match screen:
 		"entry": cancel_match_entry()
 		"matches": show_screen("home")
+		"sides": show_screen(sides_return)
 		"fighters": show_screen(selection_return)
 		"online":
 			cancel_connection()
 			selection_return = "matches"
-			menus.configure_selection("online", characters, simple)
+			menus.configure_selection("online", characters)
 			pending_activity = "online"
 			show_screen("fighters")
 		"pause": show_screen("play")
@@ -785,18 +878,20 @@ func on_network_ended() -> void:
 	if activity == "online": show_screen("online")
 
 func has_gameplay_input_held() -> bool:
-	if Input.is_action_pressed("ui_accept"): return true
-	for mapping in KEY_MAPS:
-		for code in mapping:
-			if Input.is_physical_key_pressed(code) or Input.is_key_pressed(code): return true
-	for pad in Input.get_connected_joypads():
-		for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-			if Input.is_joy_button_pressed(pad, b): return true
-		for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
-			if absf(Input.get_joy_axis(pad, axis)) > 0.35: return true
-		for axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
-			if Input.get_joy_axis(pad, axis) > 0.5: return true
-	return false
+	return Input.is_action_pressed("ui_accept") or fighter_inputs.any_held()
+
+func refresh_input_hint() -> void:
+	keyboard_hint.text = fighter_inputs.keyboard_hint(0)
+	held.clear()
+	if screen == "play": input_release_required = true
+
+func on_controller_lost(player: int) -> void:
+	held.clear()
+	input_release_required = true
+	if screen == "play" and not has_open_dialog():
+		open_pause()
+		menus.pause_note.text = "Player %d controller disconnected. Reconnect it or choose Controls." % (player + 1)
+		if connection.active: menus.pause_note.text += " The online match continues."
 
 func show_sprite_review(clip: int = 0) -> void:
 	held.clear()
@@ -971,6 +1066,8 @@ func show_sprite_review(clip: int = 0) -> void:
 func show_controls() -> void:
 	held.clear()
 	var dialog := preload("res://scripts/controls_guide.gd").new()
+	dialog.controls = fighter_inputs
+	dialog.accent = menus.palette.accent
 	var previous := get_viewport().gui_get_focus_owner()
 	if previous != null: dialog.set_meta("return_focus", weakref(previous))
 	add_child(dialog)
@@ -978,7 +1075,113 @@ func show_controls() -> void:
 	dialog.canceled.connect(func(): close_dialog(dialog))
 	dialog.popup_centered(Vector2i(900, 600))
 
+func show_sound_settings() -> void:
+	held.clear()
+	var dialog := AcceptDialog.new()
+	var previous := get_viewport().gui_get_focus_owner()
+	if previous != null: dialog.set_meta("return_focus", weakref(previous))
+	dialog.theme = InkMenu.theme(menus.palette.accent)
+	dialog.title = "Sound & music"
+	# Checkboxes keep a transparent background even in their checked state.
+	for color in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
+		dialog.theme.set_color(color, "CheckBox", InkMenu.PAPER)
+	dialog.set_meta("music_settings", true)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	dialog.add_child(layout)
+	var music_toggle := CheckBox.new()
+	music_toggle.name = "MusicEnabled"
+	music_toggle.text = "Fighter themes"
+	music_toggle.button_pressed = fighter_music.enabled
+	layout.add_child(music_toggle)
+	music_toggle.toggled.connect(fighter_music.set_enabled)
+	var music_caption := label(layout, "Music volume: %d%%" % (fighter_music.volume * 100), 17)
+	var music_slider := HSlider.new()
+	music_slider.name = "MusicVolume"
+	music_slider.min_value = 0
+	music_slider.max_value = 100
+	music_slider.value = fighter_music.volume * 100
+	music_slider.custom_minimum_size = Vector2(540, 36)
+	music_slider.accessibility_name = "Music volume"
+	layout.add_child(music_slider)
+	music_slider.value_changed.connect(func(value: float):
+		fighter_music.set_volume(value / 100.0)
+		music_caption.text = "Music volume: %d%%" % value)
+	var theme_picker := OptionButton.new()
+	theme_picker.name = "MusicTheme"
+	theme_picker.accessibility_name = "Match theme"
+	theme_picker.add_item("Theme follows Player 1's fighter")
+	theme_picker.add_item("Theme follows Player 2's fighter")
+	for record in fighter_music.catalog.tracks:
+		theme_picker.add_item("%s · %s" % [record.fighter, record.title])
+	theme_picker.select(fighter_music.source)
+	layout.add_child(theme_picker)
+	var theme_caption := label(layout, "", 17, MUTED)
+	theme_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Seed wrapping width before AcceptDialog measures its minimum height.
+	theme_caption.custom_minimum_size = Vector2(540, 24)
+	theme_caption.size.x = 540
+	var update_theme := func():
+		var track: Dictionary = fighter_music.track(fighter_music.selected_character())
+		theme_caption.text = "%s — %s" % [track.fighter, track.title]
+	update_theme.call()
+	theme_picker.item_selected.connect(func(index: int):
+		fighter_music.set_source(index)
+		update_theme.call())
+	var music_preview := Button.new()
+	music_preview.name = "MusicPreview"
+	music_preview.text = "Preview theme"
+	music_preview.toggle_mode = true
+	layout.add_child(music_preview)
+	music_preview.toggled.connect(func(value: bool):
+		if value: fighter_music.preview_theme()
+		else: fighter_music.end_preview()
+		music_preview.text = "Stop preview" if value else "Preview theme")
+	layout.add_child(HSeparator.new())
+	var toggle := CheckBox.new()
+	toggle.text = "Sound effects"
+	toggle.button_pressed = combat_audio.enabled
+	layout.add_child(toggle)
+	toggle.toggled.connect(func(value: bool):
+		combat_audio.enabled = value
+		combat_audio.save_preferences()
+		if not value: combat_audio.silence())
+	var caption := Label.new()
+	layout.add_child(caption)
+	var slider := HSlider.new()
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.value = combat_audio.volume * 100
+	slider.custom_minimum_size = Vector2(340, 36)
+	slider.accessibility_name = "Sound effects volume"
+	layout.add_child(slider)
+	caption.text = "Effects volume: %d%%" % slider.value
+	slider.value_changed.connect(func(value: float):
+		combat_audio.volume = value / 100.0
+		caption.text = "Effects volume: %d%%" % value
+		combat_audio.save_preferences())
+	var preview_row := HBoxContainer.new()
+	layout.add_child(preview_row)
+	var sound_picker := OptionButton.new()
+	sound_picker.accessibility_name = "Effect to preview"
+	sound_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for title in ["Light punch", "Heavy knife", "Block", "Faultless Defense", "Guard break", "Armor", "Counter"]: sound_picker.add_item(title)
+	sound_picker.selected = 1
+	preview_row.add_child(sound_picker)
+	var preview := Button.new()
+	preview.text = "Preview effect"
+	preview_row.add_child(preview)
+	preview.pressed.connect(func():
+		var option := sound_picker.selected
+		combat_audio.play_cue({"kind": [1, 1, 2, 6, 5, 7, 3][option], "character": 5,
+			"move": 0 if option == 0 else 3, "serial": combat_audio.played + 1, "actor": 0, "strength": 0 if option == 0 else 3}))
+	add_child(dialog)
+	dialog.confirmed.connect(func(): close_dialog(dialog))
+	dialog.canceled.connect(func(): close_dialog(dialog))
+	dialog.popup_centered(Vector2i(620, 550))
+
 func close_dialog(dialog: Window) -> void:
+	if dialog.has_meta("music_settings"): fighter_music.end_preview()
 	var previous: Control = dialog.get_meta("return_focus").get_ref() if dialog.has_meta("return_focus") else null
 	dialog.queue_free()
 	call_deferred("resume_after_dialog", previous)
@@ -1048,6 +1251,7 @@ func populate_editor() -> void:
 		momentum_fields[rule].control.value = float(data.momentumRules[rule]) / momentum_fields[rule].scale
 	for rule in recovery_fields:
 		recovery_fields[rule].control.value = float(data.recoveryRules[rule]) / recovery_fields[rule].scale
+	for rule in combo_fields: combo_fields[rule].value = data.comboRules[rule]
 	for rule in tuning_fields:
 		var entry: Dictionary = tuning_fields[rule]
 		if entry.control is CheckBox: entry.control.button_pressed = bool(data.tuningRules[rule])
@@ -1123,6 +1327,7 @@ func apply_movement() -> void:
 func apply_recovery() -> void:
 	if connection.active: return
 	var data := model.data()
+	for rule in combo_fields: data.comboRules[rule] = int(combo_fields[rule].value)
 	for rule in recovery_fields:
 		data.recoveryRules[rule] = roundi(recovery_fields[rule].control.value * recovery_fields[rule].scale)
 	var error := model.load_data(data)
@@ -1142,17 +1347,24 @@ func has_open_dialog() -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F8 or event.physical_keycode == KEY_F8):
+		if preview_super_freeze(1 if event.shift_pressed else 0):
+			get_viewport().set_input_as_handled()
+			return
+	if screen == "sides" and not has_open_dialog() and menus.sides.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if screen == "entry":
 		if event.is_action_released("ui_accept"): entry_accept_released = true
 		if event.is_action_pressed("ui_cancel"):
 			cancel_match_entry()
-		elif entry_accept_released and (event.is_action_pressed("ui_accept") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)):
+		elif entry_accept_released and (event.is_action_pressed("ui_accept") or FighterInputs.is_menu_start(event, fighter_inputs.is_mapped(event.device))):
 			match_entry.request_skip()
 		if event is InputEventKey or event is InputEventJoypadButton:
 			get_viewport().set_input_as_handled()
 			return
 	if not has_open_dialog() and not (event is InputEventKey and event.echo):
-		if (event is InputEventKey and event.pressed and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+		if (event is InputEventKey and event.pressed and (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE)) or FighterInputs.is_menu_start(event, fighter_inputs.is_mapped(event.device)):
 			if screen == "play": open_pause()
 			else: menu_back()
 			get_viewport().set_input_as_handled()
@@ -1164,35 +1376,67 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var code: int = event.physical_keycode if event.physical_keycode else event.keycode
 		if not event.pressed: held.erase(code)
-		elif screen == "play" and not changing_layers() and not input_release_required and not is_editing() and not event.echo: held[code] = true
+		elif application_focused and screen == "play" and super_preview_player < 0 and not changing_layers() and not input_release_required and not is_editing() and not event.echo: held[code] = true
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: held.clear()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		application_focused = false
+		held.clear()
+		input_release_required = true
+		if is_instance_valid(menus) and screen == "play" and not connection.active: open_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		application_focused = true
+		input_release_required = true
 
 func read_input(player: int) -> int:
-	if screen != "play" or changing_layers() or input_release_required or is_editing(): return 0
-	var raw := 0
-	for key in held: raw |= KEY_MAPS[player].get(key, 0)
-	var pads := Input.get_connected_joypads()
-	if player >= pads.size(): return raw
-	var pad := pads[player]
-	if Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_LEFT) or Input.get_joy_axis(pad, JOY_AXIS_LEFT_X) < -0.35: raw |= 1
-	if Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_RIGHT) or Input.get_joy_axis(pad, JOY_AXIS_LEFT_X) > 0.35: raw |= 2
-	if Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_DOWN) or Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y) > 0.35: raw |= 4
-	if Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_UP) or Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y) < -0.35: raw |= 8
-	var buttons := [JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER]
-	for b in buttons.size():
-		if Input.is_joy_button_pressed(pad, buttons[b]): raw |= 16 << b
-	if Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT) > 0.5: raw |= 1024
-	if Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT) > 0.5: raw |= 2048
-	return raw
+	if not application_focused or screen != "play" or super_preview_player >= 0 or changing_layers() or input_release_required or is_editing(): return 0
+	return fighter_inputs.sample(player, held)
+
+func preview_super_freeze(player: int, ticks: int = SuperFreeze.DEFAULT_TICKS) -> bool:
+	if connection.active or activity not in ["training", "development"] or screen != "play" or changing_layers() or has_open_dialog() or super_preview_player >= 0: return false
+	if player not in [0, 1]: return false
+	var state := model.state()
+	if int(state.winner) >= 0 or int(state.wallBreakTime) > 0 or int(state.superFreezeTime) > 0: return false
+	release_focus_from_ui()
+	held.clear()
+	input_release_required = true
+	super_preview_player = player
+	super_preview_tick = 0
+	super_preview_duration = clampi(ticks, 24, 180)
+	if DisplayServer.get_name() != "headless":
+		var image := get_viewport().get_texture().get_image()
+		if image != null and not image.is_empty(): super_preview_background = ImageTexture.create_from_image(image)
+	super_freeze.reduced_motion = motion.reduced
+	var fighter: Dictionary = state.players[player]
+	super_freeze.present(int(fighter.character), int(fighter.facing), 0, super_preview_duration)
+	return true
+
+func cancel_super_freeze_preview() -> void:
+	if super_preview_player >= 0:
+		held.clear()
+		input_release_required = true
+	super_preview_player = -1
+	super_preview_tick = 0
+	super_preview_background = null
+	if is_instance_valid(super_freeze): super_freeze.clear()
+
+func tick_super_freeze_preview() -> void:
+	# Preview owns only a presentation clock. No core tick means health, motion,
+	# buffers, projectiles, hitstop and status durations all remain unchanged.
+	super_preview_tick += 1
+	if super_preview_tick >= super_preview_duration:
+		cancel_super_freeze_preview()
+		return
+	var fighter: Dictionary = model.state().players[super_preview_player]
+	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration)
 
 func reset_round() -> void:
+	cancel_super_freeze_preview()
 	lab.stop()
 	lab.clear_trace()
 	if connection.active: return
 	round_resolved = false
-	model.reset(characters, simple)
+	model.reset(characters)
 	if mode.selected == 0:
 		for p in 2: model.core.set_training_momentum(p, [0, 5000, 10000][training_momentum.selected])
 	held.clear()
@@ -1203,33 +1447,50 @@ func reset_round() -> void:
 	release_focus_from_ui()
 
 func advance_one() -> void:
-	if connection.active or screen != "play" or changing_layers() or activity not in ["training", "development"]: return
+	if connection.active or screen != "play" or super_preview_player >= 0 or changing_layers() or activity not in ["training", "development"]: return
 	release_focus_from_ui()
 	paused = true
 	pause_button.text = "Resume"
 	simulate_local()
 
+func dummy_reversal_input(fighter: Dictionary, away: int) -> int:
+	var guard := away | 4
+	var selected: Dictionary = {}
+	for slot in CombatModel.MOVE_IDS.size():
+		var action: Dictionary = model.move(fighter.character, slot)
+		if not action.enabled or action.air or action.category != 2 or action.stanceRequired == 2 or action.actionType == 1: continue
+		if int(action.actionType) in [8, 13, 14, 15] and int(fighter.momentum) < 6667: continue
+		if selected.is_empty() or action.reversalEligible > selected.reversalEligible: selected = action
+	if selected.is_empty(): return guard
+	var digits: String = str(selected.motion if selected.motion else selected.direction)
+	var index: int = digits.length() - int(fighter.stun)
+	if index < 0 or index >= digits.length(): return guard
+	var direction: int = int(digits[index])
+	var column: int = (direction - 1) % 3 - 1
+	var bits: int = (4 if direction <= 3 else 8 if direction >= 7 else 0)
+	if column != 0: bits |= away if column < 0 else (1 if away == 2 else 2)
+	if fighter.stun == 1: bits |= (16 << int(selected.button))
+	return bits
+
+func endless_training() -> bool:
+	return activity == "training" or (activity == "development" and mode.selected == 0)
+
 func simulate_local() -> void:
 	var a := read_input(0)
 	var b := read_input(1)
-	if mode.selected == 0:
+	if endless_training():
 		var state := model.state()
 		var away := 2 if state.players[1].x > state.players[0].x else 1
 		if dummy.selected == 5:
 			b = 128 if state.players[1].move < 0 and state.players[1].stun == 0 else 0
 		elif dummy.selected == 6:
 			b = away | 4
-			var toward := 1 if away == 2 else 2
-			if state.hitstop == 0:
-				match int(state.players[1].stun):
-					3: b = 4
-					2: b = 4 | toward
-					1: b = toward | 16
+			if state.hitstop == 0: b = dummy_reversal_input(state.players[1], away)
 		elif dummy.selected != 7:
 			b = [0, away, away | 4, RollbackSession.scripted_input(model.frame(), 1), away | 4 | 2048][dummy.selected]
 	var raw := lab.inputs(a, b) if activity in ["training", "development"] else Vector2i(a, b)
 	var before := model.state()
-	model.step(raw.x, raw.y)
+	model.step(raw.x, raw.y, endless_training())
 	if activity in ["training", "development"]: lab.observe(model, before, raw)
 	record_input(raw.x)
 
@@ -1254,17 +1515,40 @@ func _physics_process(_delta: float) -> void:
 		var raw := read_input(0)
 		connection.tick(raw)
 		record_input(raw)
+	elif super_preview_player >= 0:
+		if screen == "play" and not has_open_dialog(): tick_super_freeze_preview()
 	elif screen == "play" and not changing_layers() and not paused and not has_open_dialog():
 		simulate_local()
 
 func _process(_delta: float) -> void:
+	if screen not in ["play", "entry"] and not changing_layers():
+		pause_tableau.visible = menus.pause_mix > 0.001 and pause_tableau.captured_frame >= 0
 	var state := model.state()
+	var confirmed := model.frame() - 1
+	var music_active := screen in ["entry", "play", "pause", "results"] or (screen == "fighters" and selection_return == "pause")
+	var in_trials := is_instance_valid(combo_trials) and combo_trials.visible and not combo_trials.session.trial.is_empty()
+	var music_characters: Array = combo_trials.session.trial.initial.characters if in_trials else [state.players[0].character, state.players[1].character]
+	fighter_music.update_context(music_active or in_trials, music_characters,
+		true if in_trials else screen == "pause" or paused or has_open_dialog(),
+		application_focused and (combo_trials.focused if in_trials else get_window().has_focus()))
+	if connection.active and connection.session != null:
+		confirmed = mini(confirmed, mini(connection.session.confirmed[0], connection.session.confirmed[1]))
+	# Let the finishing impact ring out across the result/intermission transition.
+	var sound_active: bool = screen == "play" or (state.winner >= 0 and screen in ["entry", "results"])
+	combat_audio.consume(model, confirmed, sound_active and not paused and not has_open_dialog() and get_window().has_focus())
 	arena.round_label = MatchCeremony.round_call(round_number)
 	arena.score = match_score.wins
 	arena.presentation_active = screen in ["entry", "results"]
 	arena.diagnostics = activity in ["training", "development"]
+	arena.endless_training = endless_training()
 	arena.feedback.reduced_motion = motion.reduced
-	if match_entry.phase != "loading": arena.refresh(model, state, show_boxes, paused)
+	if match_entry.phase != "loading": arena.refresh(model, state, show_boxes, paused or int(state.superFreezeTime) > 0)
+	if super_preview_player < 0:
+		if screen == "play" and int(state.superFreezeTime) > 0:
+			var actor: Dictionary = state.players[int(state.superFreezeActor)]
+			super_freeze.reduced_motion = motion.reduced
+			super_freeze.present(int(actor.character), int(actor.facing), int(state.superFreezeDuration) - int(state.superFreezeTime), int(state.superFreezeDuration), CombatSupers.title(int(actor.character), int(actor.lastMove)))
+		else: super_freeze.clear()
 	if screen in ["play", "pause"] and activity in ["local", "online"] and state.winner >= 0:
 		finish_scrum(state)
 	input_label.text = "INPUT HISTORY   " + ("   ".join(history) if not history.is_empty() else "—")
@@ -1287,7 +1571,7 @@ func start_network(host: bool) -> void:
 		return
 	# SpinBox updates its text on a later frame; only commit text the user is editing.
 	if port.get_line_edit().has_focus(): port.apply()
-	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0], simple[0])
+	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0])
 	if result != OK: net_status.text = "Could not open connection: " + error_string(result); return
 	lock_online(true)
 	paused = false

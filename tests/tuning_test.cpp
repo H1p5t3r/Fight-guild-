@@ -49,6 +49,58 @@ static void cancel_windows() {
         s.step(Up,0);CHECK((a.prejump_time>0)==(age==10));
     }
 }
+static void contact_freeze_buffer() {
+    for(int window:{10,11}) {
+        auto s=fresh();
+        auto& a=s.world.players[0];
+        auto& move=s.moves[5][0];
+        s.world.players[1].x=90000;
+        a.move=0;a.age=7;a.contact=1;a.event=NormalHit;
+        move.v[NormalCancelStart]=move.v[NormalCancelEnd]=window;
+        s.world.hitstop=MAX_HITSTOP;
+        s.step(K,0);
+        State frozen=s.world;
+        ticks(s,MAX_HITSTOP-1);
+        CHECK(a.move==0&&a.age==7);
+        ticks(s,window-6);
+        CHECK(a.move==(window==10?1:0)); // Fourth action tick counts. The fifth expires.
+        unsigned expected=s.checksum();
+        s.world=frozen;
+        ticks(s,MAX_HITSTOP-1+window-6);
+        CHECK(s.checksum()==expected);
+    }
+    {
+        auto s=fresh();
+        auto& a=s.world.players[0];
+        auto& move=s.moves[5][0];
+        s.world.players[1].x=90000;
+        s.rules.buffer=MAX_INPUT_BUFFER;
+        s.step(Down,0);s.step(Down|Right,0);
+        a.move=0;a.age=7;a.contact=1;a.event=NormalHit;
+        move.v[Recovery]=60;
+        move.v[SpecialCancelStart]=move.v[SpecialCancelEnd]=17;
+        s.world.hitstop=MAX_HITSTOP;
+        s.step(Right|P,0);
+        ticks(s,MAX_HITSTOP-1+10);
+        CHECK(a.move==0&&a.age==17);
+        s.step(0,0);
+        CHECK(a.move==14&&a.input_age==MAX_HITSTOP+10); // Pre-freeze motion remains in history.
+    }
+    for(bool blocked:{false,true}) {
+        auto s=fresh();
+        auto& a=s.world.players[0];
+        auto& move=s.moves[5][0];
+        s.world.players[1].x=90000;
+        a.move=0;a.age=7;a.contact=1;a.event=blocked?Blocked:NormalHit;
+        move.v[NormalCancelStart]=move.v[NormalCancelEnd]=8;
+        move.v[CancelOn]=1;
+        if(!blocked) s.step(K,0); // Pressed before the freeze and outside the window.
+        s.world.hitstop=11;
+        s.step(blocked?K:0,0);
+        ticks(s,12);
+        CHECK(a.move==0); // Neither a closed block route nor an expired pre-freeze press can cancel.
+    }
+}
 static void damage() {
     auto s=fresh();auto& m=strike(s);m.v[StarterProration]=70;m.v[ComboScaling]=10;m.v[MinimumDamage]=10;
     auto& next=strike(s,1);next.v[StarterProration]=100;next.v[ComboScaling]=10;next.v[MinimumDamage]=10;
@@ -113,9 +165,9 @@ static void landing_fd_walls() {
     s=fresh();strike(s).v[WallDamage]=5000;
     // Legacy attack-wall-damage and midscreen-cap fields no longer affect walls.
     for(int i=0;i<4;++i) {prime(s);s.step(0,0);}
-    CHECK(s.world.wall_health[0]==1000&&s.world.wall_health[1]==1000);
+    CHECK(s.world.wall_health[0]==s.rules.wall_threshold&&s.world.wall_health[1]==s.rules.wall_threshold);
     a.x=85000;s.world.players[1].x=100000;s.step(0,0);
-    prime(s);s.step(0,0);CHECK(s.world.players[1].reaction==Free&&s.world.wall_health[1]==1000);
+    prime(s);s.step(0,0);CHECK(s.world.players[1].reaction==Free&&s.world.wall_health[1]==s.rules.wall_threshold);
 }
 static void jumps() {
     auto s=fresh();s.world.players[1].x=90000;auto& a=s.world.players[0];
@@ -157,6 +209,6 @@ static void counters() {
     for(int c=0;c<CHARACTER_COUNT;++c) for(const auto& m:s.moves[c]) CHECK(m.v[Startup]>=startup_minimum(m));
 }
 int main() {
-    cancel_windows();damage();defense();landing_fd_walls();jumps();counters();
+    cancel_windows();contact_freeze_buffer();damage();defense();landing_fd_walls();jumps();counters();
     std::printf("%d tuning checks, %d failures\n",checks,failures);return failures?1:0;
 }

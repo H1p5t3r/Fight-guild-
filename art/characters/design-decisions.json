@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_date": "2026-11-18",
+  "updated_date": "2026-11-25",
   "scope": "Current character-art decisions; not runtime combat configuration.",
   "fighters": {
     "fillet": {
@@ -38,7 +38,7 @@
         "requirements": [
           "Keep long white hair reaching the upper-to-mid back.",
           "Lower the crown and narrow the outward fan; hair follows the skull, nape and back.",
-          "Use fewer grouped locks and restrained ends instead of a radiating spiky mane.",
+          "Draw straight silver-white hair as one low-volume curtain with fine parallel strands and a soft hem. The free ends move in the wind.",
           "Retain loose hair; no added tie, braid, shaved side or shortened cut.",
           "Carry the slimmer silhouette into motion without inflating it back into the old mane."
         ]
@@ -171,6 +171,64 @@
         ],
         "reference_directory": "art/characters/smoke-special-options-v1",
         "production_directory": "godot/assets/fighters/smoke-attacks-v2"
+      }
+    },
+    "anvil": {
+      "body": {
+        "id": "C / Bull \u2014 refined",
+        "status": "selected_by_user",
+        "source_sheet": "art/characters/anvil-grappler-v1/bull-refined.png",
+        "requirements": [
+          "Retain exposed muscular chest, tattooed right arm and braided white beard.",
+          "Slightly reduce the original Bull height and width; still the largest fighter.",
+          "Remove the hammer."
+        ]
+      },
+      "shield": {
+        "id": "1 / Guild Original",
+        "status": "selected_by_user",
+        "source_sheet": "art/characters/anvil-grappler-v1/shield-options.png",
+        "source_panel": "left",
+        "user_instruction": "Shield 1 looks good.",
+        "requirements": [
+          "Rectangular dark iron shield with a notched top, corner rivets and central anvil emblem.",
+          "Mount to LEFT forearm; RIGHT arm remains the free grappling hand.",
+          "During idle and normal movement, angle away from camera and show the inner face, handgrip and straps.",
+          "During guard, shield stance and attacks, turn the armored outer face toward the action."
+        ]
+      },
+      "grabs": {
+        "selected": [
+          "A / Foundry Drop",
+          "B / Iron Turn"
+        ],
+        "status": "selected_by_user"
+      },
+      "base_idle": {
+        "status": "selected_by_user",
+        "source_sheet": "art/characters/anvil-grappler-v1/idle-reaching-options.png",
+        "requirements": [
+          "Use D / High Clamp: raised reaching RIGHT hand, approximately 90-degree elbow, upright palm and natural thumb.",
+          "Keep the grabbing hand well forward and high; do not pull it back against the chest.",
+          "Bring the feet slightly closer together while preserving Bull muscular width, height, bent knees and planted balance.",
+          "Closed jaw with a broad teeth-baring grin, not an open shouting mouth.",
+          "Neutral shield carry exposes its inner face, LEFT grip and straps."
+        ],
+        "options": [
+          "A / Collar Hunt",
+          "B / Long Guard",
+          "C / Low Snare",
+          "D / High Clamp",
+          "E / Lead-Hand Bait",
+          "F / Bull Catch"
+        ],
+        "id": "D",
+        "name": "High Clamp",
+        "source_panel": "bottom-left",
+        "refined_reference": "art/characters/anvil-grappler-v1/high-clamp-refined.png",
+        "refinement_status": "generated_from_user_requested_changes",
+        "user_instruction": "D but bring his stance just a bit less wide. And close his mouth with a wide tooth grin.",
+        "supersedes": "The tucked-hand correction and unselected A/B/C/E/F idle alternatives."
       }
     }
   }

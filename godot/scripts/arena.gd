@@ -8,9 +8,15 @@ var round_label := ""
 var score := [0, 0]
 var presentation_active := false
 var diagnostics := true
+var endless_training := false
 var sprites: Array[Sprite2D] = []
 var weapons: Array[HookWeapon] = []
 var collision_layer: Control
+var impact_layer: Control
+var impact_cues: Array = []
+var release_cues: Array = []
+var status_cues: Array = []
+var overhead_cues: Array = []
 var hud_layer: Control
 var feedback := CombatFeedback.new()
 var camera_center := 0.5
@@ -39,6 +45,11 @@ func _ready() -> void:
 		var weapon := HookWeapon.new()
 		add_child(weapon)
 		weapons.append(weapon)
+	impact_layer = Control.new()
+	impact_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	impact_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(impact_layer)
+	impact_layer.draw.connect(draw_impacts)
 	collision_layer = Control.new()
 	collision_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	collision_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -53,7 +64,12 @@ func _ready() -> void:
 		if not view.is_empty():
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
-			FightHud.draw(hud_layer, view, score, round_label, diagnostics))
+			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training))
+
+static func foreground_player(state: Dictionary) -> int:
+	var cinematic := SuperAnimation.foreground(state)
+	if cinematic >= 0: return cinematic
+	return CombatGrabs.foreground_player(state)
 
 func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bool) -> void:
 	model = simulation
@@ -61,8 +77,10 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	show_boxes = boxes
 	paused = frozen
 	feedback.refresh(view, size)
+	impact_cues = CombatImpacts.visible(model.cues.visible_at(int(view.frame)))
+	release_cues = model.cues.releases_at(int(view.frame))
 	# Reorder only this arena's fighter children so menus keep their own layering.
-	var draw_order := [1, 0] if int(view.get("foregroundPlayer", -1)) == 0 else [0, 1]
+	var draw_order := [1, 0] if foreground_player(view) == 0 else [0, 1]
 	for depth in 2:
 		var p: int = draw_order[depth]
 		if sprites[p].get_index() != depth * 2: move_child(sprites[p], depth * 2)
@@ -85,30 +103,76 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		accent_offset = focus * (1.0 - accent)
 		camera_offset = accent_offset + camera_offset * accent
 		camera_zoom *= accent
+		var impulse := CombatImpacts.impulse(impact_cues, feedback.reduced_motion)
+		accent_offset += impulse
+		camera_offset += impulse
 	for p in 2:
 		var fighter: Dictionary = view.players[p]
 		var sprite := sprites[p]
 		var character := int(fighter.character)
+		sprite.set_meta("super_role", "")
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
 		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion) if travel else {}
+		var attack := {}
 		if travel and int(shot.phase) >= 0:
 			phase = FighterArt.PHASES[int(shot.phase)]
 			pose = int(shot.pose)
+		if not travel:
+			attack = FighterArt.attack_pose(model, fighter)
+			var presentation := attack
+			if presentation.is_empty() and phase == "stance" and int(fighter.move) < 0:
+				presentation = FighterArt.stance_idle_pose(character, int(fighter.idleTime))
+			if not presentation.is_empty():
+				phase = str(presentation.phase)
+				pose = int(presentation.pose)
 		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel else int(fighter.idleTime))
+		if not travel:
+			var movement_move := model.move(character, fighter.move) if attack.is_empty() and character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
+			CombatMovement.apply(sprite, fighter, model.movement(character), scale_x * camera_zoom, model.locomotion.at(int(view.frame), p), movement_move)
+			CombatReactions.apply(sprite, fighter, model.cues.reaction_at(int(view.frame), p), scale_x * camera_zoom)
 		sprite.position = shot.position if travel else screen_point(Vector2(fighter.x / 100.0 * scale_x, floor_y - fighter.y / 100.0 * scale_x))
 		sprite.rotation = float(shot.angle) if travel else 0.0
-		sprite.modulate = Color(1, 1, 1, shot.alpha) if travel else Color("ffa69a") if fighter.stun and not fighter.guarding else Color.WHITE
+		sprite.modulate = Color(1, 1, 1, shot.alpha) if travel else CombatImpacts.tint(p, impact_cues)
 		weapons[p].visible = false
 		if not travel and character == 4 and fighter.weaponVisible:
 			var move := model.move(character, fighter.move)
 			var origin := Vector2((fighter.x + fighter.facing * move.hitboxBack) / 100.0 * scale_x, floor_y - (fighter.y + move.bottom) / 100.0 * scale_x)
 			var back := Vector2(fighter.weaponBackX / 100.0 * scale_x, floor_y - fighter.weaponBackY / 100.0 * scale_x)
 			var tip := Vector2(fighter.weaponTipX / 100.0 * scale_x, floor_y - fighter.weaponTipY / 100.0 * scale_x)
-			weapons[p].present(screen_point(origin), screen_point(back), screen_point(tip), fighter.facing, scale_x * camera_zoom)
+			var hand := screen_point(origin)
+			if phase == "full_body_attacks" and pose>=0:
+				var frame: Dictionary = FighterArt.sheet(character,phase).frames[pose]
+				if frame.has("release_hand"):
+					var mark: Array = frame.release_hand
+					hand = sprite.position + (Vector2(mark[0],mark[1])+sprite.offset)*sprite.scale
+			weapons[p].present(hand, screen_point(back), screen_point(tip), fighter.facing, scale_x * camera_zoom)
+	if not travel: CombatGrabs.present(sprites, model, view, scale_x * camera_zoom)
+	if not travel: CombatSupers.present(sprites, view, scale_x * camera_zoom)
+	if not travel: SuperAnimation.present(sprites, model, view, scale_x * camera_zoom)
+	for p in 2:
+		var world_scale := scale_x * camera_zoom
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel,model.locomotion.at(int(view.frame),p))
+		AttackMotion.update(sprites[p], model, view, p, world_scale, travel)
+		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
+	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
+	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
 	hud_layer.queue_redraw()
 	collision_layer.queue_redraw()
+	impact_layer.queue_redraw()
+
+func draw_impacts() -> void:
+	if view.is_empty() or int(view.wallBreakTime) > 0: return
+	var sx := size.x / 1000.0
+	var project := func(point: Vector2) -> Vector2:
+		return screen_point(Vector2(point.x / 100.0 * sx, ArenaStage.floor_line(size) - point.y / 100.0 * sx))
+	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
+	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
+	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
+	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
+	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
+	SuperAnimation.draw_front(impact_layer, sprites, view, sx * camera_zoom)
 
 func draw_projectiles() -> void:
 	if view.is_empty() or int(view.wallBreakTime) > 0: return
@@ -117,8 +181,10 @@ func draw_projectiles() -> void:
 	for q in view.get("projectiles", []):
 		var from := screen_point(Vector2((q.x - q.width * 0.5) / 100.0 * sx, floor_y - (q.y + q.height * 0.5) / 100.0 * sx))
 		var extent := Vector2(q.width, q.height) / 100.0 * sx * camera_zoom
-		var target := Rect2(from, extent)
-		if int(q.facing) < 0: target.position.x += extent.x; target.size.x = -extent.x
+		# Flip around the collision rectangle's center. A negative draw-rect width
+		# flips the raster without moving its origin; adding its width displaced
+		# every left-facing projectile by an entire hitbox.
+		var target := Rect2(-extent*0.5,extent)
 		var source := Rect2(797, 350, 708, 390) if int(q.kind) == 2 else Rect2(28, 326, 695, 432)
 		var art: Texture2D = PROJECTILE_ART
 		var custom: Dictionary = FighterArt.projectile_art(int(view.players[int(q.owner)].character), int(q.move), int(q.life), int(q.age))
@@ -128,7 +194,9 @@ func draw_projectiles() -> void:
 			art = FighterArt.textures[custom.file]
 			var r: Array = custom.region
 			source = Rect2(r[0], r[1], r[2], r[3])
-		draw_texture_rect_region(art, target, source)
+		draw_set_transform(from+extent*0.5,0.0,Vector2(float(q.facing),1.0))
+		draw_texture_rect_region(art,target,source,Color(1,1,1,float(custom.get("opacity",1.0))))
+		draw_set_transform(Vector2.ZERO)
 
 func screen_point(point: Vector2) -> Vector2:
 	return camera_offset + point * camera_zoom
@@ -150,24 +218,14 @@ func _draw() -> void:
 		return
 	draw_ground_shadows()
 	draw_projectiles()
-	for p in 2:
-		var target: Dictionary = view.players[p]
-		var owner: Dictionary = view.players[1-p]
-		if target.get("tetherSource", 0) > 0 or target.get("linePullTime", 0) > 0:
-			var start := screen_point(Vector2(owner.x / 100.0 * sx, floor_y - (owner.y / 100.0 + 85) * sx))
-			var end := screen_point(Vector2(target.x / 100.0 * sx, floor_y - (target.y / 100.0 + 70) * sx))
-			if FighterArt.catalog().fighters[owner.character].has("line_fx"):
-				var cord := FighterArt.texture(owner.character, "line_fx", 4)
-				draw_set_transform(start, (end - start).angle())
-				var thickness := 3.3 * sx * camera_zoom
-				draw_texture_rect(cord, Rect2(0, -thickness / 2, start.distance_to(end), thickness), false)
-				draw_set_transform(Vector2.ZERO)
-				if target.tetherSource > 0:
-					var seal := FighterArt.texture(owner.character, "line_fx", 3)
-					var diameter := 26 * sx * camera_zoom
-					draw_texture_rect(seal, Rect2(end - Vector2.ONE * diameter / 2, Vector2.ONE * diameter), false, Color(1, 1, 1, 0.86))
-			else:
-				draw_line(start, end, Color("57bcca", 0.8), 2.5, true)
+	SuperAnimation.draw_behind(self, sprites, view, sx * camera_zoom)
+	var project := func(point: Vector2) -> Vector2:
+		return screen_point(Vector2(point.x / 100.0 * sx, floor_y - point.y / 100.0 * sx))
+	for player in 2:
+		DashEffects.draw(self, model.locomotion.at(int(view.frame), player), project, sx * camera_zoom)
+	CombatImpacts.draw_releases(self, release_cues, project, sx * camera_zoom)
+	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
+	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
 	# Draw in the stage background before the HUD and before child fighter sprites.
 	feedback.draw(self)
 	draw_walls()
@@ -176,10 +234,6 @@ func _draw() -> void:
 		var point := screen_point(Vector2(fighter.x / 100.0 * sx, floor_y - fighter.y / 100.0 * sx))
 		var px := point.x
 		var py := point.y
-		if fighter.get("bleedTime", 0) > 0:
-			label("BLEED · %d GREY" % fighter.greyLife, Vector2(px - 52, py - 185 * sx * camera_zoom), 13, Color("eba4b6"))
-		elif fighter.get("tetherSource", 0) > 0:
-			label("LINE · %.1fs" % (fighter.get("tetherTime", 0) / 60.0) if fighter.get("tetherTime", 0) > 0 else "TETHER · PULLED" if fighter.tetherUsed else "TETHER", Vector2(px - 40, py - 185 * sx * camera_zoom), 13, Color("79d3df"))
 		if fighter.move >= 0:
 			if diagnostics: label("%s · %df" % [model.move_name(fighter.character, fighter.move), fighter.age], Vector2(px + 28, py - 10), 12)
 		elif diagnostics:
@@ -198,10 +252,15 @@ func _draw() -> void:
 			elif fighter.dashTicks: status = "AIR DASH PAUSE" if fighter.y > 0 and fighter.dashAge == 0 else "AIR DASH" if fighter.y > 0 else "STEP"
 			if fighter.counterSlowTime: status += " · ½ SPEED %df" % fighter.counterSlowTime
 			label(status, Vector2(clampf(px + 28, 12, size.x - 165), py - 10), 12, Color("f68b79") if fighter.guardBreak else MUTED)
-		if fighter.faultless or (fighter.guarding and not fighter.guardBreak):
-			var angle := 0.0 if fighter.facing == 1 else PI
-			var guard_color := Color("75dcbc") if fighter.faultless else Color("89c3e0")
-			draw_arc(Vector2(px, py - 70 * sx * camera_zoom), 58 * sx * camera_zoom, angle - 1.4, angle + 1.4, 24, guard_color, 5 if fighter.faultless else 2)
+		if fighter.faultless and not fighter.guarding:
+			# A quiet field communicates held FD before contact. On block the
+			# registered teal impact opens at the actual strike height instead.
+			var normal := 0.0 if fighter.facing==1 else PI
+			var center := Vector2(px,py-70*sx*camera_zoom)
+			var radius := 58.0*sx*camera_zoom
+			for side in [-1,1]:
+				var mid := normal+float(side)*.83
+				draw_arc(center,radius,mid-.38,mid+.38,20,Color("81dcbda8"),maxf(1.0,1.4*sx*camera_zoom),true)
 	if paused:
 		FightHud.centered(self, "PAUSED", Vector2(size.x * 0.5, 151), 17, GuildTheme.BRASS)
 	if diagnostics:

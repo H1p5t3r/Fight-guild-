@@ -81,6 +81,14 @@ def pack(ext,char=False):
         keys=ext[name];out += [len(keys)]+[v for k in keys for v in convert(k)]+[0]*((max_count-len(keys))*width)
     return out
 
+def apply_playtest_routes(fillet):
+    """November 20 tuning: explicit OTG confirms, without rewriting the v1 packet."""
+    for slot in (6, 26, 27):
+        action = fillet['moves'][slot]
+        assert action['knockdown'] == 2 and fillet['moves'][13]['extensions']['params']['contactKind'] == 3
+        action['extensions']['routes']['special'] = sorted(set(action['extensions']['routes']['special']) | {13})
+
+
 def install():
     spec=json.loads((ROOT/'art/characters/fillet-v1/FILLET_SPEC.json').read_text())
     src=ROOT/'godot/data/starter_moves.json';data=json.loads(src.read_text())
@@ -94,10 +102,12 @@ def install():
     fillet['movement']=spec['movementContract']['mobility42'];fillet['extensions']=character_ext(spec)
     for a in spec['actions']+spec['disabledStableSlots']:
         i=a['slot'];old=fillet['moves'][i];m=dict(a['schema22Scalars'],id=a['id'],hitPose=1+a['schema22Scalars']['button'])
+        m.update(tetherDuration=old.get('tetherDuration',180),tetherRange=old.get('tetherRange',45000),tetherGap=old.get('tetherGap',6000),comboDecay=old.get('comboDecay',5),starterDecay=old.get('starterDecay',0),groundHitSpeed=old.get('groundHitSpeed',(m['pushback']+5)//6),airHitSpeed=old.get('airHitSpeed',(m['airPushback']+5)//6))
         m['geometry']=[m['hitboxBack'],m['bottom'],m['reach'],m['bottom']+m['height']]
         m['hitboxTimeline']=a['hitboxTimeline'];m['hurtboxes']=a.get('legacyHurtPhaseFallback',a.get('hurtboxes',{}))
         if a in spec['actions']:m['extensions']=action_ext(a,ids)
         fillet['moves'][i]=m
+    apply_playtest_routes(fillet)
     src.write_text(json.dumps(data,indent=2)+'\n')
     (ROOT/'godot/data/extension_layout.json').write_text(json.dumps(layout(),indent=2)+'\n')
     print('Imported 26 enabled Fillet actions, 21 disabled stable slots; other 5 fighters preserved.')

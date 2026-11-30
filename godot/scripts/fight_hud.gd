@@ -75,6 +75,15 @@ static func draw_health(canvas: CanvasItem, rail: Rect2, health: int, guild: Col
 
 static func portrait(character: int) -> AtlasTexture:
 	if not portraits.has(character):
+		var authored: Dictionary = FighterArt.catalog().fighters[character].get("hud_portrait", {})
+		if not authored.is_empty():
+			var result := AtlasTexture.new()
+			result.atlas = load(FighterArt.DIRECTORY + str(authored.file))
+			var rect: Array = authored.region
+			result.region = Rect2(rect[0], rect[1], rect[2], rect[3])
+			result.filter_clip = true
+			portraits[character] = result
+			return result
 		if character in [4, 5]:
 			var result := AtlasTexture.new()
 			result.atlas = PORTRAIT_SHEET
@@ -104,7 +113,7 @@ static func fighter_name(canvas: CanvasItem, value: String, point: Vector2, righ
 	canvas.draw_string_outline(font, point + Vector2(1, 1), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 3, INK)
 	canvas.draw_string(font, point, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, IVORY)
 
-static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: String, diagnostics: bool) -> void:
+static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: String, diagnostics: bool, status_cues: Array = [], endless: bool = false) -> void:
 	var scale_factor := minf(canvas.size.x / 1280.0, 1.0)
 	var area := canvas.size / scale_factor
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * scale_factor)
@@ -135,11 +144,12 @@ static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: St
 		if right: image_rect.size.x = -image_rect.size.x
 		canvas.draw_texture_rect(bust, image_rect, false)
 		var detail := "P%d" % (p + 1)
-		if fighter.simple: detail += " / SIMPLE"
 		if diagnostics: detail += " / %d HP" % fighter.health
 		text(canvas, "POSITIVE BONUS" if fighter.positiveTime > 0 else detail,
 			Vector2(name_x, 80), maxi(13, ceili(11.0 / scale_factor)), Color("a8e9b1") if fighter.positiveTime > 0 else Color(IVORY, 0.7), right, 2)
+		CombatStatusEffects.draw_hud(canvas, status_cues, p, Vector2(name_x, 91), right)
 		for mark in MatchScore.WINS_REQUIRED:
+			if endless: break
 			var marker_x := rail.position.x + 12 + mark * 23 if right else rail.end.x - 12 - mark * 23
 			var diamond := PackedVector2Array([Vector2(marker_x - 8, 77), Vector2(marker_x, 72), Vector2(marker_x + 8, 77), Vector2(marker_x, 82), Vector2(marker_x - 8, 77)])
 			canvas.draw_colored_polygon(diamond, accent if wins[p] > mark else Color(INK, 0.75))
@@ -153,9 +163,9 @@ static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: St
 		var angle := 0.0 if side == 1 else PI
 		canvas.draw_arc(Vector2(center, 45), 43, angle - 0.86, angle + 0.86, 24, Color(IVORY, 0.72), 1.4, true)
 		canvas.draw_line(Vector2(center + side * 48, 36), Vector2(center + side * 58, 36), Color(GuildTheme.BRASS, 0.75), 2.0, true)
-	centered(canvas, "%02d" % ceili(state.remaining / 60.0), Vector2(center, 64), 53,
+	centered(canvas, "∞" if endless else "%02d" % ceili(state.remaining / 60.0), Vector2(center, 64), 53,
 		Color("ed9a7f") if state.remaining <= 600 else IVORY, 3)
-	centered(canvas, round_call.to_upper(), Vector2(center, 103), 15, GuildTheme.BRASS, 3)
+	centered(canvas, "TRAINING" if endless else round_call.to_upper(), Vector2(center, 103), 15, GuildTheme.BRASS, 3)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 static func draw_momentum(canvas: CanvasItem, fighter: Dictionary, rail: Rect2, accent: Color, right: bool, ui_scale: float = 1.0) -> void:
@@ -163,6 +173,27 @@ static func draw_momentum(canvas: CanvasItem, fighter: Dictionary, rail: Rect2, 
 	var caption := "FAULTLESS DEFENSE" if fighter.faultless else "MOMENTUM"
 	text(canvas, caption, Vector2(rail.end.x if right else rail.position.x, rail.position.y - 6), maxi(13, ceili(12.0 / ui_scale)), color, right, 2)
 	text(canvas, "%.0f%%" % (fighter.momentum / 100.0), Vector2(rail.position.x if right else rail.end.x, rail.position.y - 6), maxi(15, ceili(14.0 / ui_scale)), IVORY, not right, 2)
+	if int(fighter.get("driveAutoDistance", 0)) > 0:
+		var ready := not bool(fighter.get("driveUsed", 0))
+		var enhanced := int(fighter.get("driveBonus", 0))
+		var mark_x := rail.end.x - 7 if right else rail.position.x + 7
+		var mark_y := rail.position.y - 43
+		var drive_color := Color("95bcff") if ready or enhanced > 0 else Color(IVORY, 0.35)
+		var diamond := PackedVector2Array([Vector2(mark_x, mark_y - 7), Vector2(mark_x + 7, mark_y), Vector2(mark_x, mark_y + 7), Vector2(mark_x - 7, mark_y), Vector2(mark_x, mark_y - 7)])
+		if ready or enhanced > 0: canvas.draw_colored_polygon(diamond, Color(drive_color, 0.75))
+		canvas.draw_polyline(diamond, drive_color, 1.4, true)
+		text(canvas, "DRIVE +%df" % enhanced if enhanced > 0 else "BREAK STEP" if ready else "DRIVE SPENT", Vector2(mark_x - 17 if right else mark_x + 17, mark_y + 5), maxi(13, ceili(12.0 / ui_scale)), drive_color, right, 1)
+	if int(fighter.get("character", -1)) == 0 and (int(fighter.get("move", -1)) == 13 or int(fighter.get("armorAvailable", 0)) > 0):
+		var mark_y := rail.position.y - 43
+		var mark_x := rail.end.x - 7 if right else rail.position.x + 7
+		var armor := int(fighter.get("armorAvailable", 0))
+		for index in 2:
+			var x := mark_x + (-18 if right else 18) * index
+			var shield := PackedVector2Array([Vector2(x - 6, mark_y - 7), Vector2(x + 6, mark_y - 7), Vector2(x + 6, mark_y + 2), Vector2(x, mark_y + 8), Vector2(x - 6, mark_y + 2), Vector2(x - 6, mark_y - 7)])
+			canvas.draw_colored_polygon(shield, accent if index < armor else Color(INK, 0.55))
+			canvas.draw_polyline(shield, IVORY if index < armor else Color(IVORY, 0.35), 1.2, true)
+		var caption_x := mark_x - 34 if right else mark_x + 34
+		text(canvas, "BULWARK" if int(fighter.get("move", -1)) == 13 else "IRON ARMOR", Vector2(caption_x, mark_y + 5), maxi(13, ceili(12.0 / ui_scale)), accent, right, 1)
 	var section_width := (rail.size.x - 12.0) / 3.0
 	for section in 3:
 		var x := rail.position.x + (2 - section if right else section) * (section_width + 6)

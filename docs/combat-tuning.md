@@ -4,7 +4,7 @@ This implements the approved priorities from the [saved Dustloop review](researc
 
 ## Cancel windows
 
-Each move now has separate opening/closing frames for **normal/command**, **special/Drive**, **jump**, and **contextual follow-up** cancels. Bounds are inclusive and refer to the source frame just completed. A close frame of zero means through the end of the move. A valid cancel replaces the following tick. Hitstop freezes the source frame; input sampling and the existing input-buffer aging continue.
+Each move has separate opening and closing frames for **normal/command**, **special/Drive**, **jump**, and **contextual follow-up** cancels. Bounds are inclusive and refer to the source frame just completed. A close frame of zero means through the end of the move. A valid cancel replaces the following tick. Hitstop freezes the source frame while input sampling continues. An attack press during contact hitstop remains eligible for that move's attack cancels until the ordinary button buffer expires after the freeze.
 
 `cancelOn` selects eligible events: hit = 1, block = 2, whiff = 4; add the values for combinations. Ordinary whiff cancels also require the existing whiff-cancel setting. Contextual whiff follow-ups retain their separate post-active rule. Shark's stab still requires an unblocked hook hit. Timing never grants a route that the unified gatlings do not allow, and every attack retains its same-button command-normal route within its normal-cancel window.
 
@@ -30,7 +30,7 @@ Defaults give P starters 70%, K starters 80%, and most other normals 100%; autho
 | Fillet `236S > 2S` | 35 + 35 = **70** |
 | Shark `214S > P` or `j.214P > P` | 25 + 27 = **52** |
 
-Gravity remains a separate system. The first X hits are unchanged (default five). After that threshold, each use of a move from its third use onward adds another 15 percentage points of gravity, on top of the existing per-hit increment, bounded by the existing gravity cap. Repeat threshold and increment are editable; zero disables the relevant repeat penalty. Normal jumps are unaffected. The frame lab shows last-hit base/final damage, effective percentage and current gravity.
+Gravity remains separate from damage scaling. Schema 26 replaces the first-X-hits gate with combo-decay gravity and an independent repeated-move penalty (third use onward by default). Every multi-hit attack use counts once. [Current combo physics](combo-decay.md) documents the formulas, velocity controls and preserved character exceptions.
 
 ## Blocking and throw protection
 

@@ -1,3 +1,6 @@
+import {frozenBrowserData,frozenBrowserEngine} from './legacy-data.mjs';
+import {STEP_DRIVE_DEFAULTS} from '../web/step-drive.mjs';
+import {comboMoveDefaults} from '../web/combo-rules.mjs';
 import {LINE_DEFAULTS} from '../web/line-drive.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,13 +11,14 @@ import {Engine,FIELDS,INPUT} from '../web/engine.mjs';
 import {packExtension,unpackExtension} from '../web/extensions.mjs';
 const spec=JSON.parse(readFileSync('art/characters/fillet-v1/FILLET_SPEC.json'));
 const wasm=await WebAssembly.compile(readFileSync('web/generated/fight.wasm'));
-const create=async()=>new Engine(await WebAssembly.instantiate(wasm));
+const create=async()=>frozenBrowserEngine(new Engine(await WebAssembly.instantiate(wasm)));
 const ticks=(e,n,a=0,b=0)=>{while(n--)e.step(a,b);};
 test('Selected Fillet scalars, timelines, named routes and art metadata survive a v23 round trip',async()=>{
- const e=await create(),data=e.data();assert.equal(data.schema,25);assert.equal(data.characters[5].moves.length,47);
- for(const a of [...spec.actions,...spec.disabledStableSlots]){
+ const e=await create(),data=e.data();assert.equal(data.schema,27);assert.equal(data.characters[5].moves.length,47);
+ // Two former disabled slots now hold supers, verified by supers_test.cpp.
+ for(const a of [...spec.actions,...spec.disabledStableSlots.filter(a=>![12,31].includes(a.slot))]){
   const m=data.characters[5].moves[a.slot];assert.equal(m.id,a.id);
-  for(const key of FIELDS)assert.equal(m[key],(a.schema22Scalars[key]??LINE_DEFAULTS[key]),`${a.id}/${key}`);
+  for(const key of FIELDS)assert.equal(m[key],(['simpleButton','simpleDirection'].includes(key)?0:a.schema22Scalars[key]??STEP_DRIVE_DEFAULTS[key]??LINE_DEFAULTS[key]??comboMoveDefaults(a.schema22Scalars)[key]),`${a.id}/${key}`);
   const {multiHit,keys}=a.hitboxTimeline;
   assert.deepEqual(m.hitboxTimeline,{multiHit,keys:keys.map(({actionFrame,...key})=>key)});
   if(a.hurtboxTimeline){assert.deepEqual(m.extensions.hurtboxes,a.hurtboxTimeline.keys);assert.deepEqual(m.extensions.art.animation,a.animation);}
@@ -25,7 +29,7 @@ test('Selected Fillet scalars, timelines, named routes and art metadata survive 
 test('Actual old workshop export retains all existing scalar edits and does not activate the new kit',async()=>{
  const e=await create(),old=JSON.parse(readFileSync('godot/data/workshop/2026-11-19-slash-sweeps/FightGuild-Slash-Sweeps.json'));
  e.loadData(old);const data=e.data();
- for(let c=0;c<6;++c){assert.equal(data.characters[c].extensions,undefined);for(let i=0;i<45;++i){for(const field of FIELDS)assert.equal(data.characters[c].moves[i][field],(old.characters[c].moves[i][field]??LINE_DEFAULTS[field]));assert.equal(data.characters[c].moves[i].extensions,undefined);}assert.ok(data.characters[c].moves.slice(45).every(m=>!m.enabled));}
+ for(let c=0;c<6;++c){assert.equal(data.characters[c].extensions,undefined);for(let i=0;i<45;++i){for(const field of FIELDS)assert.equal(data.characters[c].moves[i][field],(old.characters[c].moves[i][field]??STEP_DRIVE_DEFAULTS[field]??LINE_DEFAULTS[field]??comboMoveDefaults(old.characters[c].moves[i])[field]));assert.equal(data.characters[c].moves[i].extensions,undefined);}assert.ok(data.characters[c].moves.slice(45).every(m=>!m.enabled));}
 });
 test('Malformed, unknown and partial extension imports are atomic',async()=>{
  const e=await create(),before=e.data(),fingerprint=e.fingerprint();
@@ -60,9 +64,9 @@ test('Real c.S → f.S inputs preserve pressure spacing, FD push and combo scali
  }
 });
 
-test('Complete input-selected rekka branches reach Wound against every current receiver, mirrored, with replay traces',async()=>{
+test('Complete input-selected rekka branches reach Wound against every frozen-workshop receiver, mirrored, with replay traces',async()=>{
  const current=JSON.parse(readFileSync('godot/data/workshop/current.json'));
- const batch=JSON.parse(readFileSync('godot/data/workshop/'+current.file));
+ const batch=frozenBrowserData(JSON.parse(readFileSync('godot/data/workshop/'+current.file)));
  const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
  const evidence=[JSON.stringify({type:'build',schema:23,sourceSpecSHA256:digest('art/characters/fillet-v1/FILLET_SPEC.json'),wasmSHA256:digest('web/generated/fight.wasm'),batchSHA256:current.sha256,setup:'Only initial roots/meter are placed; all actions use ordinary input samples.'})];
  for(const receiver of [0,1,2,3,4,5])for(const owner of [0,1])for(const facing of [-1,1])for(const branch of ['high','low']){

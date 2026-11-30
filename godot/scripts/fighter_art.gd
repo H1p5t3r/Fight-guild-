@@ -16,8 +16,57 @@ static func catalog() -> Dictionary:
 static func sheet(character: int, phase: String = "active") -> Dictionary:
 	return catalog().fighters[character][phase]
 
+static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
+	var slot := int(fighter.move)
+	if slot < 0 or int(fighter.reaction) != 0 or int(fighter.stun) > 0:
+		return {}
+	if int(fighter.grabTime) > 0 or int(fighter.variant) != 0 or int(fighter.faultless) != 0:
+		return {}
+	var character := int(fighter.character)
+	var presentation: Dictionary = catalog().fighters[character].get("attack_presentation", {})
+	if presentation.is_empty():
+		return {}
+	var clip: Dictionary = presentation.clips.get(str(slot), {})
+	if clip.is_empty():
+		return {}
+	var base := (character * CombatModel.MOVE_IDS.size() + slot) * CombatModel.FIELDS.size()
+	if model.config[base + CombatModel.FIELDS.find("artPose")] != int(clip.art_pose):
+		return {}
+
+	# Use the saved action clock. Rescale the exposures within each phase when
+	# timing is edited, so the first strike still appears on first active.
+	var startup := model.config[base + CombatModel.FIELDS.find("startup")]
+	var active := model.config[base + CombatModel.FIELDS.find("active")]
+	var recovery := model.config[base + CombatModel.FIELDS.find("recovery")]
+	var age := int(fighter.age)
+	var authored_startup := int(clip.timing[0])
+	var authored_active := int(clip.timing[1])
+	var authored_age := 0
+	if age >= startup + active:
+		authored_age = authored_startup + authored_active + floori(
+			float(age - startup - active) * int(clip.timing[2]) / maxi(1, recovery))
+	elif age >= startup:
+		authored_age = authored_startup + floori(float(age - startup) * authored_active / maxi(1, active))
+	else:
+		authored_age = floori(float(age) * authored_startup / maxi(1, startup))
+	var pose := int(clip.keys[0][1])
+	for key in clip.keys:
+		if int(key[0]) > authored_age:
+			break
+		pose = int(key[1])
+	return {"phase": presentation.phase, "pose": pose}
+
 static func idle_pose(character: int, ticks: int) -> int:
 	var durations: Array = sheet(character, "idle").get("frame_ticks", [20, 20, 20, 20])
+	return idle_key(durations, ticks)
+
+static func stance_idle_pose(character: int, ticks: int) -> Dictionary:
+	var idle: Dictionary = catalog().fighters[character].get("stance_idle_presentation", {})
+	if idle.is_empty():
+		return {}
+	return {"phase": idle.phase, "pose": idle.poses[idle_key(idle.frame_ticks, ticks)]}
+
+static func idle_key(durations: Array, ticks: int) -> int:
 	var total := 0
 	for duration in durations: total += int(duration)
 	var elapsed := maxi(0, ticks) % total
@@ -51,7 +100,8 @@ static func apply(sprite: Sprite2D, character: int, phase: String, pose: int, wo
 	sprite.texture = texture(character, phase, pose)
 	sprite.centered = false
 	sprite.offset = -Vector2(pivot[0], pivot[1])
-	var factor: float = 150.0 / info.frames[pose].get("body_height", info.body_height) * world_scale
+	var frame: Dictionary = info.frames[pose]
+	var factor: float = 150.0 / frame.get("render_body_height", frame.get("body_height", info.body_height)) * world_scale
 	sprite.scale = Vector2(factor * facing, factor)
 	sprite.set_meta("phase", phase)
 	sprite.set_meta("pose", pose)
@@ -85,7 +135,10 @@ static func projectile_art(character: int, move: int, life: int, age: int = 0) -
 	if effect.has("frames"):
 		# Remaining life is saved and freezes with hitstop. Both pillar distances
 		# share the exact same texture and geometry, including expiration art.
-		var index: int = 3 if life <= 6 else (age / 6) % 3
+		var interval: int = int(effect.get("frame_ticks", 6))
+		if effect.get("loop_all",false):
+			return {"file":effect.file,"region":effect.frames[(age/maxi(1,interval))%effect.frames.size()].region,"opacity":effect.get("opacity",1.0)}
+		var index: int = 3 if life <= 6 else (age / interval) % 3
 		return {"file": effect.file, "region": effect.frames[index].region}
 	return effect
 

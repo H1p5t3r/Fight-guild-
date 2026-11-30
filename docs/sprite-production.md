@@ -4,6 +4,13 @@ Attack timing now follows the user-approved [held-pose production standard](atta
 hold the load through startup, put the largest attacking motion at first active,
 and use deliberate follow-through/recovery holds tied to the actual move data.
 
+Receiver animation now follows the approved [A / Compact Snap reaction standard](receiver-reactions.md):
+separate legs, chest, head and air clips; hold contact during hitstop, then play a
+short recoil and maintain the stun pose until the existing gameplay state releases.
+All six fighters have three generated keys per clip. These atlases are render-only:
+do not add their silhouettes to compiled hurtboxes or normalize bent bodies by
+their changing visible height. Source PNGs stay unchanged; fit feet/hips in metadata.
+
 Latest Shark pass: [selected idle, walk, backward walk, backdash and run](shark-movement.md),
 following [Ky normals and the approved fluid Low Scoop](shark-normals.md).
 The motion standard uses hip-led weight transfer, torso rotation, heel pivots,
@@ -31,14 +38,14 @@ The six generated sets are iteration studies. The goal is a repeatable character
 | Hammer | Tall block/triangle mass; bald head, white armor, blue cloth, rectangular hammer | ivory steel `#D9D6CF`, shadow `#545868`, blue `#2D5FB7` |
 | Smoke | Narrow flowing curves; green hood, long dark hair, ivory coat tails, vials | ivory `#DCD1AA`, brown `#554333`, olive `#778B33`, vapor `#A4CA35` |
 | Tapper | Sturdy rectangle with open circular hooks; blond hair/beard, hooked staff at both ends | brown `#65503A`, ivory `#D8C6A2`, ochre `#C39832`, burgundy `#713A38` |
-| Shark | Lean diagonals; long low-volume white hair close to skull/nape and back, blue sports glasses, bone jaw shoulder, long hook plus short blade | slate `#34454D`, bone `#D9D4BD`, teal `#258A99` |
+| Shark | Lean diagonals; long straight white hair close to skull/nape and back, blue sports glasses, bone jaw shoulder, long hook plus short blade | slate `#34454D`, bone `#D9D4BD`, teal `#258A99` |
 | Fillet | Compact angular silhouette; short black hair, slender arms, red shoulder/corset, ivory apron, two curved knives | charcoal `#393039`, ivory `#DDD0B1`, crimson `#A63242` |
 
 ## Fillet and Shark proportion study v2
 
 The first proportion pass updates **32 poses per fighter**: 12 active/support, six windups, six block reactions and eight signature poses. Their attack and defensive drawings remain playable; the new locomotion pass below replaces their neutral and two-pose walking presentation. Anvil, Hammer and Smoke retain their original locomotion; Tapper now has the separate pass below. The current [reference 05 model/action pages](fillet-shark-references.md) carry this mature anatomy into the character guides and serve as the drawing reference for the next sprite pass. Use the v2 windup/neutral poses to check scale continuity with the current build; use the current design decisions below for the selected ready stance and hair treatment.
 
-Fillet's selected standard stance is **A / Stalker** from the original six-option study: wider stagger, forward-loaded low torso, longer right knife low and shorter left knife close/downward. This supersedes the intermediate B/F narrower-leg direction; do not blend the two. Shark keeps long white hair with a lower crown, less outward volume and fewer controlled locks along the nape/back. Moving hair should follow the pose without reintroducing the old radiating mane. Shark uses **F / Shoulder Rest**, balancing the hook across his shoulders in his right hand and keeping the separate left knife low. Physical blue sports glasses replace the old eye mask. These choices are recorded in [current design decisions](../art/characters/design-decisions.json); the locomotion pass registers these choices with new roots and body fits while retaining the existing push profiles.
+Fillet's selected standard stance is **A / Stalker** from the original six-option study: wider stagger, forward-loaded low torso, longer right knife low and shorter left knife close/downward. This supersedes the intermediate B/F narrower-leg direction; do not blend the two. Shark has long, straight white hair with a low crown and a soft hem along the back. Keep the roots close to the scalp as the free ends lift. Moving hair should follow the pose without reintroducing the old radiating mane. Shark uses **F / Shoulder Rest**, balancing the hook across his shoulders in his right hand and keeping the separate left knife low. Physical blue sports glasses replace the old eye mask. These choices are recorded in [current design decisions](../art/characters/design-decisions.json); the locomotion pass registers these choices with new roots and body fits while retaining the existing push profiles.
 
 Target roughly 7.5–8 anatomical heads in an upright body, counting the skull rather than projecting hair. Use a smaller mature head, a clear ribcage/pelvis relationship, longer athletic limbs, strong shoulders and forearms, and substantial gloves/boots. Fillet keeps compact angular gestures and a red/ivory butcher silhouette; Shark keeps broad shoulders, long diagonals, teal/slate/bone masses and white hair. The head, hand and weapon scale must remain constant across actions; do not stretch a whole sprite vertically to simulate new proportions. Preserve the palette ramps above and one hard-edged shadow grouping per material.
 
@@ -107,7 +114,7 @@ generated fragment cleanups; Tapper also needed a background-alpha correction. T
 preserved under `art/archive/swing-v3-studies/`. Roots, body scale,
 attack hitboxes, reach, movement and timings stay unchanged.
 
-Some first-pass active sheets include baked-in flashes, gradients, or inconsistent weapon details. Track and replace these during the consistency pass; do not treat them as new style rules. Body/equipment and effect layers should be separate in the production pipeline.
+Some first-pass active sheets include baked-in flashes, gradients, or inconsistent weapon details. Track and replace these during the consistency pass; do not treat them as new style rules. Body/equipment and effect layers should be separate in the production pipeline. Export a registered weapon material matte (or per-frame weapon polygons) as well, including dark handles and excluding gripping hands. This supports the pause treatment: flat guild bodies, white weapons and black ink silhouettes. A material matte follows the rendered pose and pivot; it is not a hurtbox or invulnerability mask.
 
 ## Current build contract
 

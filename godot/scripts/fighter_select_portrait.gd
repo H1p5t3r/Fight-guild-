@@ -2,89 +2,72 @@ class_name FighterSelectPortrait
 extends Control
 
 const GUILDS := ["BLACKSMITHS", "MASONS", "ALCHEMISTS", "BREWERS", "FISHERMEN", "BUTCHERS"]
-const COLORS := [Color("dfb36c"), Color("99b0c2"), Color("a8ba76"), Color("d99a59"), Color("5ab5b5"), Color("d67570")]
+const COLORS := [Color("aeb4bc"), Color("99b0c2"), Color("a8ba76"), Color("d99a59"), Color("5ab5b5"), Color("dc143c")]
 const PLAYER_COLORS := [GuildTheme.BRASS, Color("79c8d2")]
+const LINES := ["HOLD THE LINE.", "BREAK THE WALL.", "BREATHE IT IN.", "LAST ORDERS.", "SMELL BLOOD.", "CUT DEEP."]
+const PORTRAITS := ["iron-dominion", "freemason", "flashpoint", "last-orders", "undertow", "bloodletting"]
+static var portraits := {}
+
 var motion := MenuMotion.new()
 var player := 0
 var character := -1
-var previous := 0
+var previous := -1
 var editing := false
 var arrival := 1.0:
 	set(value):
 		arrival = value
 		queue_redraw()
-var previous_alpha := 1.0
 var tween: Tween
-var portrait := Sprite2D.new()
-var ghost := Sprite2D.new()
 var fighter_name: Label
 var guild_name: Label
 var role: Label
-var tagline: Label
-const LINES := ["HOLD THE LINE.", "BREAK THE WALL.", "BREATHE IT IN.", "LAST ORDERS.", "SMELL BLOOD.", "CUT DEEP."]
+
+static func artwork(index: int) -> Texture2D:
+	if not portraits.has(index):
+		portraits[index] = load("res://assets/fighters/supers-v2/%s/portrait.png" % PORTRAITS[index])
+	return portraits[index]
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip_contents = true
-	custom_minimum_size = Vector2(280, 210)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	custom_minimum_size = Vector2(252, 210)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for sprite in [ghost, portrait]:
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		add_child(sprite)
-	fighter_name = make_label(68)
-	fighter_name.add_theme_font_override("font", GuildTheme.SEMIBOLD)
-	fighter_name.add_theme_color_override("font_shadow_color", Color("071016"))
-	fighter_name.add_theme_constant_override("shadow_offset_x", 3)
-	fighter_name.add_theme_constant_override("shadow_offset_y", 3)
-	fighter_name.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	fighter_name.offset_top = -110
-	fighter_name.offset_bottom = -28
-	guild_name = make_label(17)
-	guild_name.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	guild_name.offset_top = -31
-	guild_name.offset_bottom = -10
-	tagline = make_label(18)
-	tagline.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	tagline.offset_top = 32
-	tagline.offset_bottom = 55
-	tagline.add_theme_color_override("font_color", GuildTheme.MUTED)
-	role = make_label(19)
-	role.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	role.offset_top = 5
-	role.offset_bottom = 30
+	fighter_name = make_label(42, -79, -35, Control.PRESET_BOTTOM_WIDE)
+	fighter_name.add_theme_font_override("font", InkMenu.FONT)
+	guild_name = make_label(17, -42, -14, Control.PRESET_BOTTOM_WIDE)
+	role = make_label(17, 16, 42, Control.PRESET_TOP_WIDE)
 	role.add_theme_font_override("font", GuildTheme.SEMIBOLD)
-	role.add_theme_color_override("font_color", PLAYER_COLORS[player])
-	for label in [fighter_name, guild_name, role, tagline]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		label.add_theme_color_override("font_outline_color", Color("071016"))
-		label.add_theme_constant_override("outline_size", 3)
 	resized.connect(queue_redraw)
 
-func make_label(font_size: int) -> Label:
+func make_label(font_size: int, top: float, bottom: float, preset: int) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", InkMenu.PAPER)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(label)
+	label.set_anchors_and_offsets_preset(preset)
+	label.offset_left = 20
+	label.offset_right = -20
+	label.offset_top = top
+	label.offset_bottom = bottom
 	return label
 
 func present(index: int) -> void:
 	if character == index: return
 	if tween: tween.kill()
-	previous = maxi(character, 0)
-	previous_alpha = arrival
-	var first := character < 0
+	previous = character
 	character = index
 	fighter_name.text = CombatModel.CHARACTERS[index].to_upper()
 	guild_name.text = GUILDS[index]
-	tagline.text = LINES[index]
 	guild_name.add_theme_color_override("font_color", COLORS[index])
-	if first or motion.instant or not is_visible_in_tree():
+	if previous < 0 or motion.instant or not is_visible_in_tree():
 		finish_motion()
 		return
 	arrival = 0.0
 	tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "arrival", 1.0, motion.duration(0.26))
+	tween.tween_property(self, "arrival", 1.0, motion.duration(0.18))
 
 func finish_motion() -> void:
 	if tween: tween.kill()
@@ -93,50 +76,28 @@ func finish_motion() -> void:
 func is_animating() -> bool:
 	return tween != null and tween.is_running()
 
+func draw_bust(index: int, alpha: float) -> void:
+	var image := artwork(index)
+	var factor := minf((size.x - 14.0) / image.get_width(), (size.y - 105.0) / image.get_height())
+	var extent := image.get_size() * factor
+	# Preserve the painted crop and only mirror the direction, keeping the
+	# portrait completely inside its card even in a narrow window.
+	var origin := Vector2((size.x - extent.x) * 0.5, size.y - 78.0 - extent.y)
+	var facing := 1.0 if player == 0 else -1.0
+	draw_set_transform(origin + Vector2(extent.x if player == 1 else 0.0, 0), 0.0, Vector2(facing, 1.0))
+	draw_texture_rect(image, Rect2(Vector2.ZERO, extent), false, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
 	if character < 0: return
-	var w := size.x
-	var h := size.y
 	var accent: Color = COLORS[character]
-	var direction := 1 if player == 0 else -1
-	var guild_origin := Vector2(w * (0.20 if player == 0 else 0.80), h * 0.44)
-	draw_guild_mark(guild_origin, minf(w * 0.32, 105.0), Color(accent, 0.18))
-	var number := "0" + str(player + 1)
-	var number_size := mini(170, int(w * 0.44))
-	var width := GuildTheme.SEMIBOLD.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size).x
-	draw_string_outline(GuildTheme.SEMIBOLD, Vector2(0 if player == 0 else w - width, h * 0.88), number, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size, 2, Color(accent, 0.15))
-	if arrival < 1.0 and not motion.reduced:
-		var tip := w * arrival
-		draw_colored_polygon(PackedVector2Array([Vector2(0, h * 0.28), Vector2(tip, h * 0.19), Vector2(w, h * 0.38), Vector2(tip * 0.5, h * 0.52)]), Color(accent, (1.0 - arrival) * 0.27))
-	var anchor := Vector2(w * 0.5, h + 12)
-	FighterArt.apply(portrait, character, "windup", 4, h * 1.02 / 150.0, direction)
-	portrait.position = anchor + Vector2(motion.distance(32) * (1.0 - arrival) * -direction, 0)
-	portrait.modulate.a = arrival
-	ghost.visible = arrival < 1.0
-	if ghost.visible:
-		FighterArt.apply(ghost, previous, "windup", 4, h * 1.02 / 150.0, direction)
-		ghost.position = anchor + Vector2(motion.distance(16) * arrival * direction, 0)
-		ghost.modulate.a = (1.0 - arrival) * previous_alpha
-
-func draw_guild_mark(origin: Vector2, radius: float, color: Color) -> void:
-	# Original geometric motifs, shared weight/angles; presentation, not official guild crests.
-	draw_set_transform(origin, 0.0, Vector2(radius, radius))
-	match character:
-		0:
-			draw_colored_polygon(PackedVector2Array([Vector2(-1,-0.5), Vector2(1,-0.5), Vector2(0.55,0), Vector2(0.25,0), Vector2(0.25,0.45), Vector2(0.65,0.65), Vector2(-0.65,0.65), Vector2(-0.25,0.45), Vector2(-0.25,0), Vector2(-0.7,0)]), color)
-		1:
-			draw_colored_polygon(PackedVector2Array([Vector2(-0.8,0.7), Vector2(-0.8,-0.6), Vector2(-0.4,-0.6), Vector2(-0.4,-0.2), Vector2(0,-0.65), Vector2(0.4,-0.2), Vector2(0.4,-0.6), Vector2(0.8,-0.6), Vector2(0.8,0.7)]), color)
-		2:
-			draw_polyline(PackedVector2Array([Vector2(-0.2,-0.8), Vector2(-0.2,-0.2), Vector2(-0.7,0.7), Vector2(0.7,0.7), Vector2(0.2,-0.2), Vector2(0.2,-0.8)]), color, 0.08, true)
-			draw_line(Vector2(-0.5,0.35), Vector2(0.5,0.35), color, 0.08, true)
-		3:
-			draw_arc(Vector2.ZERO, 0.76, 0, TAU, 32, color, 0.12, true)
-			for y in [-0.35, 0.35]: draw_line(Vector2(-0.65,y), Vector2(0.65,y), color, 0.12, true)
-			draw_line(Vector2.ZERO - Vector2(0,0.74), Vector2(0,0.74), color, 0.08, true)
-		4:
-			draw_colored_polygon(PackedVector2Array([Vector2(-0.9,0.65), Vector2(0.5,-0.85), Vector2(0.3,0.3), Vector2(0.9,0.65)]), color)
-			draw_polyline(PackedVector2Array([Vector2(-1,0.9), Vector2(-0.35,0.78), Vector2(0.35,0.95), Vector2(1,0.78)]), color, 0.08, true)
-		5:
-			for x in [-0.42, 0.15, 0.72]:
-				draw_colored_polygon(PackedVector2Array([Vector2(x-0.28,0.85), Vector2(x-0.15,-0.5), Vector2(x+0.23,-0.85)]), color)
-	draw_set_transform(Vector2.ZERO)
+	var frame := Rect2(Vector2.ONE, size - Vector2(2, 2))
+	draw_rect(frame, Color("161d27"))
+	InkMenu.fill(self, PackedVector2Array([Vector2(2, size.y * 0.28), Vector2(size.x - 2, size.y * 0.15),
+		Vector2(size.x - 2, size.y - 79), Vector2(2, size.y - 79)]), accent.darkened(0.72))
+	if previous >= 0 and arrival < 1.0: draw_bust(previous, 1.0)
+	draw_bust(character, arrival)
+	draw_rect(Rect2(1, size.y - 80, size.x - 2, 79), Color("11151e"))
+	draw_rect(Rect2(1, size.y - 80, size.x - 2, 2), Color(accent, 0.6))
+	draw_rect(frame, accent if editing else Color("414956"), false, 2.0, true)
+	draw_rect(Rect2(2, 2, size.x - 4, 4), accent if editing else Color(accent, 0.65))

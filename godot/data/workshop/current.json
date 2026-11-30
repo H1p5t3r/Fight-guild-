@@ -1,7 +1,7 @@
 {
-  "label": "Shark v2 \u00b7 Actionable pull",
-  "file": "2026-11-19-shark-v2/FightGuild-Shark-v2.json",
-  "sha256": "ce5df46fb3e1e248f3994c01e8e2adc7bbb2c29c4e3ae945bc9ae77816f0582a",
-  "sourceFile": "2026-11-19-fillet-v1/FightGuild-Fillet-v1.json",
-  "sourceSha256": "fa3b022bd32838b13dae908b728a39012afdb2563f8f40968800392bf593c36c"
+  "label": "Run starts and air dashes / full roster",
+  "file": "2026-11-29-movement/FightGuild-Movement.json",
+  "sha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f",
+  "sourceFile": "2026-11-25-supers/FightGuild-Supers.json",
+  "sourceSha256": "4ade747e027fed52c1fa7f254e95a0b477743b5314563a4ece7790b1f2a0f331"
 }

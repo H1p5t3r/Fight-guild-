@@ -1,0 +1,972 @@
+{
+  "version": 1,
+  "approved": "2026-11-24",
+  "direction": "A / Collar Fold",
+  "purpose": "Native render-only paired grips. No collision-authoring frames.",
+  "fighters": {
+    "0": {
+      "file": "../anvil-bull-v2/grabs.png",
+      "sha256": "1fafd53896a55145d9db1574d9b61d6c58be443bb455d77faa46a3835391d78c",
+      "size": [
+        1536,
+        1024
+      ],
+      "body_height": 330,
+      "frames": [
+        {
+          "file": "../anvil-bull-v2/grabs.png",
+          "sha256": "1fafd53896a55145d9db1574d9b61d6c58be443bb455d77faa46a3835391d78c",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-6f4a91be-efa7-4f25-a956-ec80498b8c7d.png",
+          "region": [
+            0,
+            0,
+            768,
+            331
+          ],
+          "bounds": [
+            187,
+            26,
+            553,
+            324
+          ],
+          "pivot": [
+            335,
+            320
+          ],
+          "body_height": 330,
+          "source_pose": 0,
+          "scale_group": "grabs",
+          "grip": [
+            412,
+            210
+          ],
+          "name": "Grip catch",
+          "contact": [
+            405,
+            110
+          ]
+        },
+        {
+          "file": "../anvil-bull-v2/grabs.png",
+          "sha256": "1fafd53896a55145d9db1574d9b61d6c58be443bb455d77faa46a3835391d78c",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-6f4a91be-efa7-4f25-a956-ec80498b8c7d.png",
+          "region": [
+            768,
+            0,
+            768,
+            341
+          ],
+          "bounds": [
+            151,
+            16,
+            505,
+            321
+          ],
+          "pivot": [
+            330,
+            320
+          ],
+          "body_height": 330,
+          "source_pose": 1,
+          "scale_group": "grabs",
+          "grip": [
+            363,
+            166
+          ],
+          "name": "Grip load",
+          "contact": [
+            400,
+            110
+          ]
+        },
+        {
+          "file": "../anvil-bull-v2/grabs.png",
+          "sha256": "1fafd53896a55145d9db1574d9b61d6c58be443bb455d77faa46a3835391d78c",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-6f4a91be-efa7-4f25-a956-ec80498b8c7d.png",
+          "region": [
+            768,
+            700,
+            768,
+            324
+          ],
+          "bounds": [
+            135,
+            23,
+            504,
+            312
+          ],
+          "pivot": [
+            330,
+            306
+          ],
+          "body_height": 330,
+          "source_pose": 5,
+          "scale_group": "grabs",
+          "grip": [
+            479,
+            225
+          ],
+          "name": "Grip turn",
+          "contact": [
+            400,
+            96
+          ]
+        },
+        {
+          "file": "../anvil-bull-v2/reactions_high.png",
+          "sha256": "319c438e53e760cd8edfc3098c5e7eb6bd11fa2a0a8989f6ea04cd04f40f04c2",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-df0b9a88-576b-4c18-a5c2-d239f7689473.png",
+          "region": [
+            768,
+            0,
+            768,
+            341
+          ],
+          "bounds": [
+            203,
+            26,
+            588,
+            330
+          ],
+          "pivot": [
+            345,
+            327
+          ],
+          "body_height": 330,
+          "source_pose": 1,
+          "scale_group": "reactions_high",
+          "name": "Caught",
+          "contact": [
+            415,
+            117
+          ]
+        },
+        {
+          "file": "../anvil-bull-v2/reactions_high.png",
+          "sha256": "319c438e53e760cd8edfc3098c5e7eb6bd11fa2a0a8989f6ea04cd04f40f04c2",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-df0b9a88-576b-4c18-a5c2-d239f7689473.png",
+          "region": [
+            768,
+            341,
+            768,
+            341
+          ],
+          "bounds": [
+            185,
+            27,
+            625,
+            332
+          ],
+          "pivot": [
+            345,
+            328
+          ],
+          "body_height": 330,
+          "source_pose": 3,
+          "scale_group": "reactions_high",
+          "name": "Collar fold",
+          "contact": [
+            415,
+            118
+          ]
+        },
+        {
+          "file": "../anvil-bull-v2/reactions_high.png",
+          "sha256": "319c438e53e760cd8edfc3098c5e7eb6bd11fa2a0a8989f6ea04cd04f40f04c2",
+          "source_size": [
+            1536,
+            1024
+          ],
+          "generation_file": "exec-df0b9a88-576b-4c18-a5c2-d239f7689473.png",
+          "region": [
+            768,
+            682,
+            768,
+            342
+          ],
+          "bounds": [
+            179,
+            39,
+            621,
+            326
+          ],
+          "pivot": [
+            345,
+            326
+          ],
+          "body_height": 330,
+          "source_pose": 5,
+          "scale_group": "reactions_high",
+          "name": "Turned fold",
+          "contact": [
+            415,
+            116
+          ]
+        }
+      ],
+      "transparent_samples": [
+        [
+          0,
+          0
+        ],
+        [
+          1535,
+          0
+        ],
+        [
+          0,
+          1023
+        ],
+        [
+          1535,
+          1023
+        ]
+      ]
+    },
+    "1": {
+      "file": "hammer.png",
+      "body_height": 480,
+      "sha256": "832111d2812725e9dad73f793bd534054268b49a522cd4aee1d6325cc1aba8a4",
+      "frames": [
+        {
+          "name": "Grip catch",
+          "region": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            267,
+            462
+          ],
+          "contact": [
+            467,
+            116
+          ],
+          "bounds": [
+            30,
+            29,
+            501,
+            463
+          ]
+        },
+        {
+          "name": "Grip load",
+          "region": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            261,
+            459
+          ],
+          "contact": [
+            419,
+            182
+          ],
+          "bounds": [
+            37,
+            50,
+            446,
+            460
+          ]
+        },
+        {
+          "name": "Grip turn",
+          "region": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            251,
+            462
+          ],
+          "contact": [
+            409,
+            176
+          ],
+          "bounds": [
+            47,
+            29,
+            425,
+            463
+          ]
+        },
+        {
+          "name": "Caught",
+          "region": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            285,
+            475
+          ],
+          "contact": [
+            306,
+            128
+          ],
+          "bounds": [
+            25,
+            3,
+            461,
+            476
+          ]
+        },
+        {
+          "name": "Collar fold",
+          "region": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            264,
+            474
+          ],
+          "contact": [
+            342,
+            180
+          ],
+          "bounds": [
+            38,
+            51,
+            446,
+            475
+          ]
+        },
+        {
+          "name": "Turned fold",
+          "region": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            274,
+            478
+          ],
+          "contact": [
+            365,
+            197
+          ],
+          "bounds": [
+            81,
+            54,
+            430,
+            479
+          ]
+        }
+      ]
+    },
+    "2": {
+      "file": "smoke.png",
+      "body_height": 480,
+      "sha256": "1c4ec4ffa218b32a0eb1fd1679d789b90b69cefcc830018d72ebce14a1b17f6c",
+      "frames": [
+        {
+          "name": "Grip catch",
+          "region": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            258,
+            481
+          ],
+          "contact": [
+            449,
+            111
+          ],
+          "bounds": [
+            67,
+            26,
+            483,
+            482
+          ]
+        },
+        {
+          "name": "Grip load",
+          "region": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            257,
+            479
+          ],
+          "contact": [
+            383,
+            200
+          ],
+          "bounds": [
+            65,
+            58,
+            417,
+            480
+          ]
+        },
+        {
+          "name": "Grip turn",
+          "region": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            256,
+            481
+          ],
+          "contact": [
+            395,
+            165
+          ],
+          "bounds": [
+            47,
+            32,
+            435,
+            482
+          ]
+        },
+        {
+          "name": "Caught",
+          "region": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            274,
+            488
+          ],
+          "contact": [
+            323,
+            144
+          ],
+          "bounds": [
+            95,
+            14,
+            473,
+            489
+          ]
+        },
+        {
+          "name": "Collar fold",
+          "region": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            246,
+            488
+          ],
+          "contact": [
+            336,
+            184
+          ],
+          "bounds": [
+            67,
+            49,
+            411,
+            489
+          ]
+        },
+        {
+          "name": "Turned fold",
+          "region": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            238,
+            486
+          ],
+          "contact": [
+            357,
+            188
+          ],
+          "bounds": [
+            56,
+            43,
+            413,
+            487
+          ]
+        }
+      ]
+    },
+    "3": {
+      "file": "tapper.png",
+      "body_height": 450,
+      "sha256": "6a527f03ba267b2509d0734446b3dd4caadbaa6a701611a8475ebfe00672ec4c",
+      "frames": [
+        {
+          "name": "Grip catch",
+          "region": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            264,
+            463
+          ],
+          "contact": [
+            454,
+            139
+          ],
+          "bounds": [
+            58,
+            12,
+            493,
+            464
+          ]
+        },
+        {
+          "name": "Grip load",
+          "region": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            257,
+            463
+          ],
+          "contact": [
+            409,
+            197
+          ],
+          "bounds": [
+            60,
+            49,
+            431,
+            464
+          ]
+        },
+        {
+          "name": "Grip turn",
+          "region": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            264,
+            464
+          ],
+          "contact": [
+            389,
+            180
+          ],
+          "bounds": [
+            60,
+            38,
+            416,
+            465
+          ]
+        },
+        {
+          "name": "Caught",
+          "region": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            286,
+            475
+          ],
+          "contact": [
+            321,
+            138
+          ],
+          "bounds": [
+            63,
+            8,
+            479,
+            476
+          ]
+        },
+        {
+          "name": "Collar fold",
+          "region": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            239,
+            475
+          ],
+          "contact": [
+            333,
+            193
+          ],
+          "bounds": [
+            52,
+            46,
+            441,
+            476
+          ]
+        },
+        {
+          "name": "Turned fold",
+          "region": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            246,
+            478
+          ],
+          "contact": [
+            354,
+            190
+          ],
+          "bounds": [
+            52,
+            42,
+            423,
+            479
+          ]
+        }
+      ]
+    },
+    "4": {
+      "file": "shark.png",
+      "body_height": 480,
+      "sha256": "4be2ee92d1505a465ab11856f58bc3e492c52cbff6049f62e02246798cac9d93",
+      "frames": [
+        {
+          "name": "Grip catch",
+          "region": [
+            0,
+            0,
+            546,
+            512
+          ],
+          "pivot": [
+            260,
+            471
+          ],
+          "contact": [
+            452,
+            144
+          ],
+          "bounds": [
+            56,
+            36,
+            515,
+            472
+          ]
+        },
+        {
+          "name": "Grip load",
+          "region": [
+            546,
+            0,
+            478,
+            512
+          ],
+          "pivot": [
+            210,
+            471
+          ],
+          "contact": [
+            354,
+            205
+          ],
+          "bounds": [
+            26,
+            69,
+            416,
+            472
+          ]
+        },
+        {
+          "name": "Grip turn",
+          "region": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            255,
+            473
+          ],
+          "contact": [
+            372,
+            198
+          ],
+          "bounds": [
+            53,
+            70,
+            455,
+            474
+          ]
+        },
+        {
+          "name": "Caught",
+          "region": [
+            0,
+            512,
+            546,
+            512
+          ],
+          "pivot": [
+            278,
+            472
+          ],
+          "contact": [
+            300,
+            125
+          ],
+          "bounds": [
+            46,
+            24,
+            477,
+            473
+          ]
+        },
+        {
+          "name": "Collar fold",
+          "region": [
+            546,
+            512,
+            478,
+            512
+          ],
+          "pivot": [
+            204,
+            472
+          ],
+          "contact": [
+            289,
+            184
+          ],
+          "bounds": [
+            24,
+            69,
+            399,
+            473
+          ]
+        },
+        {
+          "name": "Turned fold",
+          "region": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            255,
+            474
+          ],
+          "contact": [
+            355,
+            184
+          ],
+          "bounds": [
+            94,
+            68,
+            447,
+            475
+          ]
+        }
+      ]
+    },
+    "5": {
+      "file": "fillet.png",
+      "body_height": 480,
+      "sha256": "d82eb39d9f4b348c8fec2f13268a5e6dd91208c00a52e141bfd4ff3c20aae6dd",
+      "frames": [
+        {
+          "name": "Grip catch",
+          "region": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            278,
+            479
+          ],
+          "contact": [
+            457,
+            149
+          ],
+          "bounds": [
+            71,
+            17,
+            499,
+            480
+          ]
+        },
+        {
+          "name": "Grip load",
+          "region": [
+            512,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            276,
+            479
+          ],
+          "contact": [
+            388,
+            210
+          ],
+          "bounds": [
+            68,
+            59,
+            456,
+            480
+          ]
+        },
+        {
+          "name": "Grip turn",
+          "region": [
+            1024,
+            0,
+            512,
+            512
+          ],
+          "pivot": [
+            287,
+            480
+          ],
+          "contact": [
+            358,
+            190
+          ],
+          "bounds": [
+            62,
+            35,
+            431,
+            481
+          ]
+        },
+        {
+          "name": "Caught",
+          "region": [
+            0,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            306,
+            480
+          ],
+          "contact": [
+            330,
+            139
+          ],
+          "bounds": [
+            102,
+            4,
+            502,
+            481
+          ]
+        },
+        {
+          "name": "Collar fold",
+          "region": [
+            512,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            270,
+            480
+          ],
+          "contact": [
+            350,
+            174
+          ],
+          "bounds": [
+            53,
+            42,
+            457,
+            481
+          ]
+        },
+        {
+          "name": "Turned fold",
+          "region": [
+            1024,
+            512,
+            512,
+            512
+          ],
+          "pivot": [
+            261,
+            482
+          ],
+          "contact": [
+            354,
+            177
+          ],
+          "bounds": [
+            72,
+            48,
+            404,
+            483
+          ]
+        }
+      ]
+    }
+  }
+}

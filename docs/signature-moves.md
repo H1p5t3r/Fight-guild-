@@ -14,9 +14,11 @@ These are playable starting values. Startup minimums are 2f for grabs, 3f for P 
 
 Directions are relative to facing. `>` means a new button press during the preceding move; holding S or P never repeats an attack. Fillet can follow up after hit/block contact, or after the active frames finish on whiff, until its authored follow-up window closes (12 frames after the last active frame by default). The full route and the shortcut both end in the same low. Shark's P follow-up requires an unblocked hook hit and the matching ground/air state; block or whiff does not unlock it. Universal same-button command-normal cancels still apply to the new attacks.
 
-With simplified controls enabled at character select, hold the modifier and use **6K / 6S** for Fillet's starters, **4S / j.4P** for Shark's hooks. Follow-up directions remain **6S / 2S** for Fillet and **P** for Shark. Traditional motions work in either control mode. Development's Controls guide lists the keyboard/controller bindings.
+Use the listed motion inputs for starters. Follow-up directions remain **6S / 2S** for Fillet and **P** for Shark. The simplified-input modifier and shortcuts have been removed. Development’s Controls guide lists the keyboard/controller bindings.
 
 ## Hook and movement behavior
+
+Shark's ground **214S upward hook only connects with airborne opponents**, including airborne hitstun. Standing, crouching, guarding, grounded hitstun, prejump and landing opponents are ineligible even if their hurtboxes overlap the spear. A grounded whiff causes no damage, blockstun, pull or tether and does not unlock the on-hit stab. The downward air hook can still hit grounded opponents.
 
 The hooked spear travels from the hand to a **250px forward endpoint**, rising or falling one pixel per horizontal pixel. Eight narrow rectangles follow the spear itself; the tether has no hitbox or hurtbox. This makes the ground version an angled aerial catch and the air version a downward catch, rather than a full rectangular sweep. The visible spear reads its endpoints from the authoritative core, including hitstop and rollback. It extends during eight active ticks and retracts during the first eight recovery ticks. The pose holds for that retraction; this is procedural weapon travel, not additional generated animation frames.
 

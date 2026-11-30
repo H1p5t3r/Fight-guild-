@@ -17,7 +17,8 @@ protected:
         ClassDB::bind_method(D_METHOD("preview_place", "player", "x", "y", "momentum"), &FightCore::preview_place);
         ClassDB::bind_method(D_METHOD("preview_begin", "player", "move"), &FightCore::preview_begin);
         ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1"), &FightCore::reset);
-        ClassDB::bind_method(D_METHOD("step", "input0", "input1"), &FightCore::step);
+        ClassDB::bind_method(D_METHOD("step", "input0", "input1", "training"), &FightCore::step, DEFVAL(false));
+        ClassDB::bind_method(D_METHOD("feedback_events"), &FightCore::feedback_events);
         ClassDB::bind_method(D_METHOD("read_value", "player", "field"), &FightCore::read_value);
         ClassDB::bind_method(D_METHOD("checksum"), &FightCore::checksum);
         ClassDB::bind_method(D_METHOD("snapshot"), &FightCore::snapshot);
@@ -37,7 +38,24 @@ public:
     int preview_place(int p,int x,int y,int momentum) { return simulation.preview_place(p,x,y,momentum); }
     int preview_begin(int p,int move) { return simulation.preview_begin(p,move); }
     void reset(int a,int b,bool simple_a,bool simple_b) { simulation.reset(a,b,simple_a,simple_b); }
-    void step(int a,int b) { simulation.step(a,b); }
+    void step(int a,int b,bool training) {
+        simulation.step(a,b,training);
+        if(!training) return;
+        auto& world=simulation.world;
+        bool recover=!world.hitstop&&!world.pair.kind&&!world.super_time&&!world.wall_break_time;
+        for(const auto& f:world.players)
+            recover=recover&&f.move<0&&!f.stun&&!f.y&&f.reaction==fight::Free&&!f.pair_recovery;
+        for(auto& f:world.players) {
+            if(recover) f.health=1000;
+            else if(!f.health) f.health=1;
+        }
+    }
+    PackedInt32Array feedback_events() const {
+        PackedInt32Array result;
+        for(int i=0;i<simulation.cue_count;++i)for(int f=0;f<fight::CUE_FIELDS;++f)
+            result.push_back(simulation.cue_get(i,f));
+        return result;
+    }
     int read_value(int p,int f) const { return simulation.get(p,f); }
     int64_t checksum() const { return simulation.checksum(); }
     int64_t collision_hash() const { return fight::Simulation::collision_hash(); }
@@ -77,6 +95,10 @@ public:
         fight::State candidate{};
         std::memcpy(&candidate,bytes.ptr(),sizeof(candidate));
         if(candidate.version!=fight::VERSION||candidate.frame<0||candidate.winner< -1||candidate.winner>2||candidate.hitstop<0||candidate.hitstop>fight::MAX_HITSTOP) return false;
+        if(candidate.super_time<0||candidate.super_time>fight::SUPER_FREEZE_TICKS
+            ||candidate.super_duration<0||candidate.super_duration>fight::SUPER_FREEZE_TICKS
+            ||candidate.super_time>candidate.super_duration||candidate.super_actor< -1||candidate.super_actor>1
+            ||(candidate.super_time>0&&candidate.super_actor<0)||(candidate.super_time==0&&candidate.super_actor!=-1))return false;
         if(candidate.foreground_player< -1||candidate.foreground_player>1) return false;
         if(candidate.wall_break_time<0||candidate.wall_break_time>300||candidate.wall_break_actor< -1
             ||candidate.wall_break_actor>1||candidate.wall_break_side< -1||candidate.wall_break_side>1
@@ -108,7 +130,7 @@ public:
                 ||f.knockback_left<0||f.knockback_left>240000
                 ||f.wall_time<0||f.wall_time>180||f.wall_side< -1||f.wall_side>1
                 ||f.positive_time<0||f.positive_time>1800
-                ||f.vx< -4000||f.vx>4000||f.running<0||f.running>1||f.dash<0||f.dash>120
+                ||f.vx< -fight::MAX_WALL_BOUNCE_VELOCITY||f.vx>fight::MAX_WALL_BOUNCE_VELOCITY||f.running<0||f.running>1||f.dash<0||f.dash>120
                 ||f.dash_kind<0||f.dash_kind>3||f.dash_age<0||f.dash_age>120
                 ||f.dash_pause<0||f.dash_pause>30||f.dash_backwards<0||f.dash_backwards>1
                 ||f.dash_air<0||f.dash_air>1||f.air_dash_used<0||f.air_dash_used>5||f.air_jump_used<0||f.air_jump_used>5
@@ -122,8 +144,11 @@ public:
                 ||f.repeat_gravity<0||f.repeat_gravity>300||f.last_damage<0||f.last_damage>2000
                 ||f.damage_scale<0||f.damage_scale>100||f.last_base_damage<0||f.last_base_damage>1000
                 ||f.counter_tier< -1||f.counter_tier>3||f.prejump_time<0||f.prejump_time>30
+                ||f.drive_used<0||f.drive_used>1||f.drive_neutral<0||f.drive_neutral>120
+                ||f.drive_source<0||f.drive_source>fight::MOVE_COUNT||f.drive_distance<0||f.drive_distance>80000
+                ||f.drive_speed<0||f.drive_speed>4000||f.drive_bonus<0||f.drive_bonus>30
                 ||f.idle_time<0||f.idle_time>=1000000||f.stance<0||f.stance>1||f.guard_button<0||f.guard_button>fight::D
-                ||f.armor_left<0||f.armor_left>8||f.bounce_ground<0||f.bounce_ground>3000||f.bounce_wall<0||f.bounce_wall>3000
+                ||f.carried_armor<0||f.carried_armor>1||f.armor_left<0||f.armor_left>8||f.bounce_ground<0||f.bounce_ground>3000||f.bounce_wall<0||f.bounce_wall>fight::MAX_WALL_BOUNCE_VELOCITY
                 ||f.crumple_time<0||f.crumple_time>180||f.grab_time<0||f.grab_time>120||f.grab_owner< -1||f.grab_owner>1
                 ||f.variant<0||f.variant>2||f.tether_source<0||f.tether_source>fight::MOVE_COUNT||f.tether_used<0||f.tether_used>1
                 ||f.bleed_source<0||f.bleed_source>fight::MOVE_COUNT||f.bleed_time<0||f.bleed_time>3600||f.bleed_clock<0||f.bleed_clock>600
@@ -137,9 +162,14 @@ public:
             for(int uses:f.move_uses) if(uses<0||uses>1000) return false;
         }
         const auto& pair=candidate.pair;
-        if(pair.kind<0||pair.kind>fight::LegacyCapture||pair.owner<0||pair.owner>1||pair.clock<0||pair.clock>180||pair.grey<0||pair.grey>999) return false;
+        if(pair.kind<0||pair.kind>fight::SuperCapture||pair.owner<0||pair.owner>1||pair.clock<0||pair.clock>180||pair.grey<0||pair.grey>999) return false;
+        if(pair.combo<0||pair.combo>1||pair.victim_y<0||pair.victim_y>200000)return false;
         if(pair.kind&&(pair.move<0||pair.move>=fight::MOVE_COUNT||pair.ticks<1||pair.ticks>180||pair.clock>pair.ticks
-          ||(pair.facing!=1&&pair.facing!=-1)||pair.track<0||pair.track>3||pair.tech_ticks<0||pair.tech_ticks>30)) return false;
+          ||(pair.facing!=1&&pair.facing!=-1)||pair.track<0||pair.track>(pair.kind==fight::SuperCapture?11:3)||pair.tech_ticks<0||pair.tech_ticks>30)) return false;
+        if(pair.kind==fight::SuperCapture&&(pair.contact<fight::NormalHit||pair.contact>fight::PunishHit||pair.contact==fight::Blocked
+          ||pair.serial<0||pair.serial>=100000000||pair.wall_side< -1||pair.wall_side>1
+          ||pair.track!=fight::super_role(candidate.players[pair.owner].character,pair.move)
+          ||pair.payload.v[fight::ActionType]!=fight::SuperStrike))return false;
         for(const auto& q:candidate.projectiles) {
             if(q.life<0||q.life>600) return false;
             if(!q.life) continue;
@@ -149,6 +179,7 @@ public:
                 ||q.hits<1||q.hits>32||q.cooldown<0||q.cooldown>120||q.durability<1||q.durability>32) return false;
         }
         simulation.world=candidate;
+        simulation.cue_count=0;
         return true;
     }
     PackedInt32Array configuration() const {

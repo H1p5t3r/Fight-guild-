@@ -1,6 +1,8 @@
 # Fight Guild
 
-A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. The PC build includes **Anvil, Hammer, Smoke, Tapper, Shark and Fillet**, generated sprites, all five basic **P / K / S / Hs / D** buttons, unified gatlings, a move editor, Momentum/Faultless Defense, counter/punish/reversal feedback and experimental direct rollback multiplayer.
+A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. The PC build includes **Anvil, Hammer, Smoke, Tapper, Shark and Fillet**, generated sprites, all five basic **P / K / S / Hs / D** buttons, unified gatlings, a move editor, Momentum/Faultless Defense, two supers per fighter, counter/punish/reversal feedback and experimental direct rollback multiplayer.
+
+Watch the [all-six-fighter combo showcase](exports/FightGuild-Combo-Showcase-2026-11-25.mp4): twelve verified routes, full-speed footage, half-speed replays and fighter themes. The [route guide and individual videos](docs/combo-showcase-2026-11-25.md) include inputs, damage, setup conditions and reproduction instructions. Anvil's revised animations use magma-orange shield effects, consistent anatomical scale and front/behind grab choreography.
 
 Each fighter has matching **windup and active** pose studies plus movement poses and three two-frame block reactions. Open **Development → Sprite review** to compare actions at the same scale. These are provisional kits and images. The [sprite production contract](docs/sprite-production.md) and [backlog](docs/backlog.md) cover consistent palettes, silhouettes, smear shapes, future characters and eventual windup → active → impact → follow-through → recovery sequences.
 
@@ -8,30 +10,57 @@ Each fighter has matching **windup and active** pose studies plus movement poses
 
 Fillet has **236K** knife spiral and **236S > 6S > 2S** rekka, with **236S > 2S** as the shortcut. Shark has **214S / j.214P** diagonal hook pulls and **P** on-hit stabs. Both have dedicated generated windup/active art. Most fighters run forward; Anvil and Tapper step. Run/step velocity carries into attacks, including motion commands. Tune these in Development; [signature moves and movement](docs/signature-moves.md) lists the inputs and settings.
 
-Body-only hurtboxes follow all **391 current poses**, using **legs, torso-and-arms, head, and at most one optional extension**—four boxes maximum. Per-fighter pushboxes and preliminary stats/hitboxes cover **270 move slots**. **Weapons never extend hurtboxes; startup minimums are 2f for grabs, 3f for P normals, and 5f for other attacks.** Development overlays and Sprite review show the actual collision geometry. See [collision rules](docs/collision-rules.md) and [move stats](docs/move-stats.md).
+Body-only hurtboxes follow all **1431 current poses**, using **legs, torso-and-arms, head, and at most one optional extension**—four boxes maximum. Per-fighter pushboxes and preliminary stats/hitboxes cover **282 move slots**. **Weapons never extend hurtboxes; startup minimums are 2f for grabs, 3f for P normals, and 5f for other attacks.** Development overlays and Sprite review show the actual collision geometry. See [collision rules](docs/collision-rules.md) and [move stats](docs/move-stats.md).
 
 Menus share the supplied **Guild Ball** visual language: Barlow Condensed, charcoal panels, raised blue controls and brass trim. Character select adds a central angled roster and large guild-colored fighters, following the requested 2XKO-inspired direction. Versus fills the screen with generated Fillet/Shark face portraits, guild-colored health rails with names inside, an open timer dial, diamond Scrum markers and floating three-section Momentum. The stage floor and fighters share one camera projection, with body contact shadows and readable outlined combo numerals. Menus use interruptible eased transitions, with a saved reduced-motion option. Controls uses its separate warm Settings skin. [Menu style and provenance](docs/menu-style.md) records the reusable assets and review workflow.
 
 **Tapper’s new kit is playable:** Leo-derived normals, close/far Slash, held guard, air throws and a no-block rolling stance. **5D / ground throw** enters; stance **S** self-chains, **Hs** is overhead, **2D** exits and **236D** runs into a tackle and single punch. New ready/rolling idles, walk and step-dash sprites accompany 64 attack drawings. [Full kit, frame data and editor instructions](docs/tapper-design.md).
 
+**Hammer’s full kit is playable:** compact shoulder-led normals, three hammer specials and **5D Break Step**. Cancel a special into one burst per string, then a normal with full velocity carry and +4f block advantage. [Kit and controls](docs/hammer-kit.md) · [interactive animation review](https://h1p5t3r.github.io/Fight-guild-/hammer-motion-review.html).
+
+Current combo physics uses **Strive-style decay, velocity knockback, weaker repeated bounces and tighter gatlings**. [Rules, editor controls and verified routes](docs/combo-decay.md) explain the provisional coefficients and character exceptions.
+
+All six fighters now have **two supers**. **Whiskey Chaser** is Tapper’s stance barrage and **Freemason** is Hammer’s heavy finisher. Confirmed cinematic supers lock both players until their finish; **The Air Is Mine** and **Grand Design** remain actionable after their utility casts recover. [Inputs, roles and rules](docs/supers.md).
+
+The [twelve-super showcase](exports/FightGuild-All-Supers-Animated-V3-2026-11-26.mp4) shows the revision 03 animations at 60 FPS with sound. The [individual reviews and production notes](docs/super-animation-v3.md) cover each fighter’s two supers.
+
+| Fighter | Individual native reviews |
+| --- | --- |
+| Anvil | [Sky Foundry](exports/FightGuild-Sky-Foundry-V3-2026-11-26.mp4) · [Iron Dominion](exports/FightGuild-Iron-Dominion-V3-2026-11-26.mp4) |
+| Hammer | [Freemason](exports/FightGuild-Freemason-V3-2026-11-26.mp4) · [Grand Design](exports/FightGuild-Grand-Design-V3-2026-11-26.mp4) |
+| Smoke | [Flashpoint](exports/FightGuild-Flashpoint-V3-2026-11-26.mp4) · [The Air Is Mine](exports/FightGuild-The-Air-Is-Mine-V3-2026-11-26.mp4) |
+| Tapper | [Last Orders](exports/FightGuild-Last-Orders-V3-2026-11-26.mp4) · [Whiskey Chaser](exports/FightGuild-Whiskey-Chaser-V3-2026-11-26.mp4) |
+| Shark | [No Safe Harbour](exports/FightGuild-No-Safe-Harbour-V3-2026-11-26.mp4) · [Undertow](exports/FightGuild-Undertow-V3-2026-11-26.mp4) |
+| Fillet | [Bloodletting](exports/FightGuild-Bloodletting-V3-2026-11-26.mp4) · [Exsanguinate](exports/FightGuild-Exsanguinate-V3-2026-11-26.mp4) |
+
 ## Play or edit
 
-For browser-only attack tuning on a work PC, the [hosted Move Workshop](https://h1p5t3r.github.io/Fight-guild-/) is the intended delivery after the [one-time Pages setup](docs/move-workshop.md#hosted-publishing). It loads artwork as needed, keeps drafts and pose photos in your browser, and exports JSON for the Godot editor. The **Publish Move Workshop** workflow deploys updates from `feat/godot-combat-lab`. For offline use, extract **FightGuild-Move-Workshop.zip** and open `index.html`; keep its `assets` folder beside it. The single-file HTML is still built for compatibility. Current exports use schema 19; version-12–18 workshop files migrate automatically. No game install is needed. Before switching to the website, download your JSON from the old editor and import it on the site.
+For browser-only attack tuning on a work PC, the [hosted Move Workshop](https://h1p5t3r.github.io/Fight-guild-/) is the intended delivery after the [one-time Pages setup](docs/move-workshop.md#hosted-publishing). It loads artwork as needed, keeps drafts and pose photos in your browser, and exports JSON for the Godot editor. The **Publish Move Workshop** workflow deploys updates from `feat/godot-combat-lab`. For offline use, extract **FightGuild-Move-Workshop.zip** and open `index.html`; keep its `assets` folder beside it. The single-file HTML is still built for compatibility. Current exports use schema 27; version-12–26 workshop files migrate automatically. No game install is needed. Before switching to the website, download your JSON from the old editor and import it on the site.
 
-Download the Windows/Linux ZIP from this branch's successful GitHub Actions artifacts, extract the whole folder and run its executable. For the editable project archive, import `godot/project.godot` in Godot 4.6.3. [Native play guide](docs/play-native.md) covers controls, saves, editing and direct online play.
+Download the Windows/Linux ZIP from this branch's successful GitHub Actions artifacts, extract the whole folder and run its executable. The current GitHub source ZIP also includes Windows x86-64 debug/release DLLs: import `godot/project.godot` in 64-bit Godot 4.6.3 and press F5. If an older source ZIP reports “Could not resolve external class member core,” use the [small Windows DLL repair ZIP](exports/FightGuild-Windows-Core.zip) and the [repair instructions](docs/play-native.md#windows-could-not-resolve-external-class-member-core). [Native play guide](docs/play-native.md) covers controls, saves, editing and direct online play.
 
 - Versus is first to two Scrum wins: **1st Scrum**, **2nd Scrum**, and **Final Down** at 1–1. Fighter loading/intros and the four-beat opening lead into each match; online clients synchronize before release.
 - Start from **Versus**, **Training** or **Development**, then choose fighters. Esc / gamepad Start opens the match menu. [Menu flow](docs/menu-flow.md) explains entry, pause, rematch and connection recovery.
-- **Player 1:** WASD; J/K/L/I/O = P/K/S/Hs/D; Space = run/dash; left Shift = simple modifier; back + Q = Faultless Defense.
-- **Player 2:** arrows; numpad 1/2/3/5/6 = attacks; numpad 0 = run/dash; numpad + = modifier; back + numpad Enter = Faultless Defense.
-- Choose simplified inputs independently at fighter select. Traditional motions stay available.
+- **Local versus** first asks you to choose sides. Move your controller left/right or use the device cards. **Controls** saves remaps, controller assignments and deadzones, with a live input test; [control setup](docs/input-controls.md).
+- **Player 1:** WASD; J/K/L/I/O = P/K/S/Hs/D; Space = run/dash; back + Q = Faultless Defense.
+- **Player 2:** arrows; numpad 1/2/3/5/6 = attacks; numpad 0 = run/dash; back + numpad Enter = Faultless Defense.
+- **Combo Trials:** ten native rhythm-style routes across all six fighters. Follow scrolling button lanes and motion/hold cues, watch a demo, slow practice to 50%/75%, or switch sides. Clears require a real unbroken combo; [controls and trial guide](docs/combo-trials.md), [video](exports/FightGuild-Combo-Trials-2026-11-26.mp4).
+- Specials and supers use motion inputs. The simple-input modifier, shortcuts and character-select toggles are removed. Existing move files still import.
 - In **Training**, use **Record**, **Replay** and **Frame lab** to inspect both fighters, cancel windows, input age, spacing and damage scaling. P2-only replay lets you practice against a recorded exchange; [training lab](docs/training-lab.md) explains the controls.
+- **Super cut-in** in Training/Development previews a frozen-match face banner; **F8 / Shift+F8** select P1/P2. The preview spends no meter; real supers trigger the same cut-in and cost two Momentum segments. [Preview and face-art selection](docs/super-freeze-presentation.md).
+- **Fighter themes:** all six supplied songs play in native matches. **Sound** offers independent music/effects volume, P1/P2 or fixed-theme selection, and a song preview. [Assignments and playback](docs/fighter-music.md).
 - In **Development**, edit any fighter, Apply & reset, then Save locally or export JSON. Old schema-1–17 saves preserve edits during migration; Restore default move set loads the new starter tuning.
 - Online: direct ENet/UDP host and join, default port 7000. Both players use Player 1 controls locally. Matching move data is required.
 
-Momentum has **three equal sections**, with continuous gain and separately editable ground/air FD costs. Try **Start Momentum: 50%** and the **Faultless guard** dummy in training. The move editor exposes chip damage and **Guard break on block**; Sprite review includes negative/even, positive and guard-break clips. [Momentum and defense rules](docs/momentum-defense.md) describe the provisional tuning. Negative Penalty is deferred; FD is the only meter spend.
+Momentum has **three equal sections**, with continuous gain and separately editable ground/air FD costs. Try **Start Momentum: 50%** and the **Faultless guard** dummy in training. The move editor exposes chip damage and **Guard break on block**; Sprite review includes negative/even, positive and guard-break clips. [Momentum and defense rules](docs/momentum-defense.md) describe the provisional tuning. Negative Penalty is deferred. FD and supers spend meter; each super costs two segments (66.67%).
 
 Combos now appear as large background numerals on the attacker's current side. **Attack loop** and **Guard → reversal** training dummies help test counter hits, recovery punishes and first-frame reversals. Counter freeze, defender-only slowdown, bonuses and reversal eligibility are editable per move. Medium/large counters use oversized italic callouts, and large counters briefly push the camera in. See [combo and timing rules](docs/combat-feedback.md).
+
+Native combat uses **Ink Snap II**: sharp contact flashes, distinct block/FD/shattered-guard/armor effects, subtle attack-release accents and 60 original material-based sound samples. Heavy hits have a low accent; confirmed impacts cut their swing tails. Watch the [gameplay effects review with audio](exports/FightGuild-Combat-Effects-2026-11-25.mp4). Sound settings let you audition hits and defense. The move-editor website remains paused; this pass is for Godot.
+
+Persistent [status effects](docs/status-effects.md) make bleed readable with crimson wound marks and droplets, and tethering with a braided line, hook seal and directional pull pulses. HUD tags show stored bleed damage and distinguish attachment from reeling. Watch the [native status review](exports/FightGuild-Bleed-and-Tether-2026-11-26.mp4).
+
+An amber [overhead warning](docs/overhead-warning.md) marks overheads that start on the ground with an open rising flare and sparks during startup. It follows the move's guard level and grounded origin, including held charges; jump attacks stay unmarked. Watch the [native overhead review](exports/FightGuild-Overhead-Warnings-2026-11-26.mp4).
 
 The [combat tuning editor](docs/combat-tuning.md) now supports cancel windows, starter and progressive damage scaling, jump startup, landing recovery, attack/counter presets, block carryover, five-frame post-stun throw protection and grounded wall priming. Guard break retains its throw vulnerability and backdash restriction. Blocking has no Just Guard or Instant Block timing requirement.
 
@@ -46,7 +75,7 @@ bash scripts/godot.sh --editor
 bash scripts/godot.sh
 ```
 
-After C++ changes, run `bash scripts/build-godot.sh`. When changing collision authoring, default move data or atlas pivots/body scale, first run `python scripts/generate-combat-data.py`, then rebuild the extension. Ordinary GDScript/presentation changes need no native rebuild. Validate with `bash scripts/test-godot.sh`.
+After C++ changes, run `bash scripts/build-godot.sh`. When changing collision authoring, default move data or atlas pivots/body scale, first run `python scripts/generate-combat-data.py`, then rebuild the extension. The Windows DLLs in `godot/bin` are tracked for source-ZIP users. After core/native changes, also rebuild both Windows targets below and commit their refreshed `windows-core.json`; `python scripts/windows-core.py check` rejects stale binaries. Ordinary GDScript/presentation changes need no native rebuild. Validate with `bash scripts/test-godot.sh`.
 
 To export, install templates and build the Windows library with MinGW-w64 (setup builds the Linux library):
 
@@ -55,6 +84,8 @@ bash scripts/install-godot.sh --templates
 bash scripts/build-godot.sh target=template_release
 bash scripts/build-godot.sh platform=windows
 bash scripts/build-godot.sh platform=windows target=template_release
+python scripts/windows-core.py check
+python scripts/windows-core.py package --output exports/FightGuild-Windows-Core.zip
 bash scripts/export-godot.sh
 ```
 

@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-26",
+  "engine": "Godot 4.6.3",
+  "presentationOnly": true,
+  "moveWorkshopUpdated": false,
+  "sourcePngPreserved": true,
+  "sourceSha256": "79bcc8ea5ffc0ffd8ef2397e7b127df8dc86d9f73f5788fa313ebcafe7a67864",
+  "tests": {
+    "overheadChecks": 110,
+    "overheadFailures": 0,
+    "authoredOverheads": 5,
+    "statusRegressionChecks": 49,
+    "statusRegressionFailures": 0,
+    "impactRegressionFailures": 0,
+    "nativeCases": 8,
+    "nativeFailures": 0,
+    "excludedAirborneHighAttacks": 27
+  },
+  "nativeScenarios": [
+    "Fillet Crown Cut defeats crouch guard",
+    "Hammer overhead blocked, mirrored",
+    "Tapper stance overhead blocked",
+    "Smoke uncharged overhead blocked",
+    "Smoke held charge retains the tell and is blocked",
+    "Shark airborne heavy blocked, mirrored; no overhead cue",
+    "Anvil airborne heavy blocked; no overhead cue",
+    "Low sweep has no amber warning and is blocked low"
+  ],
+  "visualReview": [
+    "compact amber flare on grounded overhead startup",
+    "held ground charge retains the cue",
+    "mirrored ground warning belongs to the attacker",
+    "air-start attacks remain unmarked during startup",
+    "warning absent after contact and during recovery",
+    "low sweep retains its normal weapon/contact effects"
+  ],
+  "video": {
+    "path": "exports/FightGuild-Overhead-Warnings-2026-11-26.mp4",
+    "sha256": "c7ae0a366c3fc56951e92eaa484df691ce59a90eac67b5e245e815b9b33bfd0a",
+    "reviewPlaybackRate": 0.5,
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 810,
+        "r_frame_rate": "60/1",
+        "nb_frames": "1602"
+      },
+      {
+        "codec_name": "aac",
+        "r_frame_rate": "0/0",
+        "nb_frames": "1253"
+      }
+    ],
+    "format": {
+      "duration": "26.700000",
+      "size": "9287265"
+    }
+  },
+  "groundStartOnly": true
+}

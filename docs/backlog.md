@@ -1,5 +1,13 @@
 # Playable-build backlog
 
+## Hammer · Break Step
+
+- [x] Full provisional normals, air normals, throws and three specials; approved A / Shoulder Drive art.
+- [x] One-use step Drive, special → Drive → normal routes, full velocity carry, editable block advantage and neutral reset.
+- [x] Automatic reach + block-push travel calibration, rollback state, editor controls and an interactive motion review.
+- [ ] Playtest spacing, reactability and the +4f pressure reward against the other finished kits.
+- [ ] Replace Hammer’s remaining legacy walk/run, guard and hit-reaction artwork through the approved options process.
+
 ## Approved combat priorities from the Dustloop study
 
 The [2026-11-15 source review](research/strive-dustloop-2026-11-15.md) compares the three supplied saved pages with the Fillet/Shark build. The user approved these priorities, including block carryover and post-stun throw protection after clarification. **No Just Guard / Instant Block timing mechanic is requested.** Guard-break throw vulnerability and the backward-dash restriction remain authoritative.
@@ -19,6 +27,11 @@ See [combat tuning](combat-tuning.md) for defaults, migration rules and verified
 
 ## Fillet v1 integration and art review
 
+- [x] Apply the supplied animation-guide audit across all 26 enabled Fillet actions; refine c.S short-knife reach/trail, j.K atlas/pelvis registration and 623Hs staged lowering. Preserve actual pre-audit recordings and add hit/guard/whiff, silhouette/effect controls and a 60fps comparison. See [guide audit](fillet-animation-audit-2026-11-20.md).
+- [ ] Replace the legacy neutral-air artwork with an approved common air tuck and landing-entry family; reconcile j.P/j.K/j.S/j.Hs release silhouettes without changing airborne momentum or landing lockout.
+- [ ] Author paired receiver poses for Fillet's throws and cashouts so collar/forearm contact stays physically connected across the roster's sizes. Keep the existing confirmed-capture clocks and release events.
+- [ ] Refine the shared broad crescents on f.S/5Hs/236S and the late shoulder lowering on 2Hs. Check silhouettes with VFX hidden, preserve current reach and hit groups, and use the current approval process for new motion directions.
+
 - [x] Import the supplied v1 mechanics into schema 23, preserving the other fighters and older saves. Add Wound, owned bleed, finite Vault/Skim captures, paired recovery and shared ordinary-throw tech.
 - [x] Expose exact body/push/root keys, named routes and paired settings in the Workshop and native development controls; add live state inspection.
 - [x] Verify all 894 canonical action frames in both facings and player slots, plus paired capture/release, real-input pressure and rollback checks.
@@ -27,10 +40,10 @@ See [combat tuning](combat-tuning.md) for defaults, migration rules and verified
 - [x] Generate [batch 02 options for 5Hs, 2S, 2Hs, 6P and 6Hs](../art/characters/fillet-v1/review/normals-batch-02/README.md), then expand them to one sheet per move with **windup, contact and follow-through**, plus blade/body/footwork direction arrows. User selected **5Hs-B, 2Hs-B, 6P-B, 6Hs-B** and **2S-B / Hip Reap from the second study**. For 6P, correct LEFT-short/RIGHT-long arm ownership in every final pose and both facings is an explicit production requirement. All 11 ground-normal directions are selected; all 26 action directions/production states are tracked in the review selection log.
 - [x] Generate and register the selected 11 ground normals as [92 playable pose keys](fillet-ground-art.md), with correct 6P arm ownership, second-study Hip Reap sweep, authored timing, edited-timing playback, hitstop and rollback checks. Preserve source pixels and canonical combat geometry.
 - [x] Expand 5P, 5K and 2S with 24 drawn in-betweens: phase-entry drawing plus every second action frame, following the user's photographed rule. Add an inspectable before/after browser player and recorded preview; keep move timing and combat geometry unchanged.
-- [ ] Review the sweep's held anticipation, contact and recovery timing before applying per-attack exposure plans to more moves.
+- [x] Review the sweep's held anticipation, contact and recovery timing, then apply the approved exposure process across the full kit.
 - [x] Rework 2S after timing review: seven consistent body poses, a fixed support foot, held load, sharp first active frame and deliberate recovery. Preserve 12/4/23 timing and actual 9-frame hitstop; provide game-speed whiff/contact comparisons.
 - [ ] Refine exact ground-normal anatomical/weapon fit against canonical geometry, including f.S's 125px reach, support-foot entry variants, continuous entry/exit clips and separate reverse-view artwork. First production pass uses the existing mirrored renderer.
-- [ ] Offer/select the remaining new Fillet animation directions, then finish paired receiver coverage, interruption/entry/exit clips and the full art acceptance matrix. Keep current sprites until approved replacements are ready.
+- [ ] Finish paired receiver coverage, interruption/entry/exit clips and the full art acceptance matrix within the approved implementation-pack choreography. New motion directions still go through the options stage.
 
 See [implementation and verification](fillet-v1-implementation.md).
 
@@ -55,12 +68,19 @@ Requested scope: make repeatable character images performing directed actions, w
 - [ ] Complete and approve the reusable character specification across the roster: neutral model sheet, proportions, face, costume landmarks, equipment geometry/handedness, palette, allowed deformation and prohibited drift. The [Fillet/Shark draft](fillet-shark-references.md) supplies the first two model/action sets; use the same specification to onboard future characters.
 - [ ] Create a structured action brief and generation template with pose direction, planted foot, root/contact anchors, weapon path, timing, phase and approved references. Save prompt/reference provenance and review decisions with every revision.
 - [ ] Revisit authored weapon-only smearing after visual review. Automatic limb/pose stretching was removed on 2026-11-17; do not reintroduce it.
+- [ ] Export registered body/weapon material mattes with new sprite sheets and backfill older attack, movement and reaction poses. The native pause renderer has exact stance masks and a conservative legacy fallback; dark handles and pale armor need authored separation for uniform white weapons. Keep these visual masks independent of hurtboxes. See [native ink menus](native-ink-menus.md#weapon-material-regions).
 - [ ] Establish the common smear library: tapered crescents, thrust wedges, blunt arcs, smoke lobes. Separate effects from the body; make impact effects depend on contact. Replace inconsistent baked-in effects in the starter sheets.
 - [ ] Add a review tool that compares silhouette, palette and landmarks against the master, scrubs adjacent frames, and previews actual in-game size, flipped facing, hitboxes and backgrounds.
 - [ ] Automate validated import/packing: transparent margins, no neighboring sprite leakage, stable root/feet pivots, per-frame bounds, versioned manifests, naming, missing-frame checks and reproducible source-to-runtime mapping. Retain source art unchanged.
 - [ ] Continue per-move windup/active art beyond the first Fillet/Shark signatures, including crouching, command and airborne normals.
 - [ ] Extend each attack to **windup, active, impact, follow-through and recovery** animations after the first two stages are approved. Support multiple drawings per phase and explicit whiff/hit/block paths without changing authoritative combat timing accidentally.
 - [ ] Trial the complete workflow on one fighter and a second fighter with a different silhouette; measure drift and revision cost before using it for the rest of the roster or a new character.
+
+## Animation audit follow-ups — 20 November
+
+- [x] Audit eight attacks against the supplied fighting-game animation guide; give Smoke's four approved specials authored follow-through and recovery, with actual hit/block/whiff comparison recordings. See the [audit](attack-animation-audit-2026-11-20.md).
+- [ ] Give Smoke f.S distinct gas-pulse drawings for its changing multi-hit path and a held recovery sequence; retain the authored hit groups and timing.
+- [ ] Reduce Smoke 2Hs fire occlusion where fighters overlap, while preserving the visible active reach and the approved eruption.
 
 ## Momentum and defense
 
@@ -97,6 +117,8 @@ Requested scope: make repeatable character images performing directed actions, w
 - [x] Local match results/rematch, offline pause/restart, cancelable fighter changes and return to main menu.
 - [x] Direct online connection lobby with waiting/cancel/error recovery and neutral input while the in-match menu is open.
 - [x] Keyboard/controller UI actions and held-confirm protection; verify source and exported Linux builds.
+- [x] Native keyboard/gamepad remapping, stable controller assignments, stick/trigger thresholds and a live input tester; verify motions, buffered actions and input isolation. See [controls](input-controls.md).
+- [x] Local side selection before fighter select: left / neutral / right, independent controller input, swappable keyboard layouts, hot-plug handling and cancelable draft assignments.
 - [x] Real fighter loading, two character spotlights, four-beat opening and synchronized online readiness.
 - [x] First-to-two Scrums: 1st Scrum, 2nd Scrum, Final Down at 1–1, automatic intermissions, draw replay, win marks and packet isolation between Scrums.
 - [ ] Author dedicated intro animation clips and record the announcer once the presentation copy is settled.

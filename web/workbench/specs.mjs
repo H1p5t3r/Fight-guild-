@@ -1,3 +1,4 @@
+import {COMBO_FIELDS} from '../combo-rules.mjs';
 import STANCE_FIELDS from '../../godot/data/stance_fields.json' with {type:'json'};
 import {MECHANIC_SPECS} from './mechanics-specs.mjs';
 import {FIELD_GROUPS} from './field-layout.mjs';
@@ -58,16 +59,20 @@ for(const key of ['hurtMaskWindup','hurtMaskActive','hurtMaskRecovery'])masks[ke
 // Smear fields are inactive compatibility data; no renderer or editor control uses them.
 for(const key of Object.keys(labels).filter(key=>key.startsWith('smear'))){labels[key]='Legacy '+labels[key].toLowerCase();hints[key]='Retained for older JSON drafts; has no effect.';}
 for(const [key,label,,, ,hint] of MECHANIC_SPECS){labels[key]=label;hints[key]=hint;}
-for(const key of ['tetherSpeed','variantSpeed','variantLift'])speed.add(key);pixel.add('variantRange');pixel.add('tetherRange');pixel.add('tetherGap');percent.add('bleedBlockPercent');
+for(const key of ['tetherSpeed','variantSpeed','variantLift'])speed.add(key);pixel.add('variantRange');pixel.add('tetherRange');pixel.add('tetherGap');pixel.add('driveDistance');percent.add('bleedBlockPercent');
 labels.mechanic='Drive role';
-options.mechanic=[[0,'None'],[1,'Tether → pull'],[2,'Bleed → cash-out grab'],[3,'Attach line'],[4,'Reel In · spend line']];
+options.mechanic=[[0,'None'],[1,'Tether → pull'],[2,'Bleed → cash-out grab'],[3,'Attach line'],[4,'Reel In · spend line'],[5,'Break Step · enhance a normal']];
 options.variantKnockdown=options.knockdown;
 for(const f of STANCE_FIELDS){labels[f.key]=f.label;hints[f.key]=f.help;if(f.scale===100)(/Speed|Travel|Bounce/.test(f.key)?speed:pixel).add(f.key);}
 Object.assign(options,{stanceRequired:[[0,'Any'],[1,'Normal stance'],[2,'Rolling stance']],stanceChange:[[0,'None'],[1,'Enter on hit'],[2,'Exit on start']],actionType:[[0,'Strike'],[1,'Held guard'],[2,'Stance exit'],[3,'Stall and dive'],[4,'Grab sequence'],[5,'Hold to charge'],[6,'Air projectile recoil']],airCounterKnockdown:options.knockdown,holdButton:options.button});
 masks.hurtWindowMask=['Legs','Torso & arms','Head','Body extension'];
+for(const f of COMBO_FIELDS){labels[f.key]=f.label;hints[f.key]=f.help;if(f.scale===100)speed.add(f.key);}
+labels.pushback='Legacy ground distance / throw separation';labels.airPushback='Legacy air distance / throw separation';
+hints.pushback='Throws use this immediate separation. Strikes use it only in legacy physics mode; modern strikes use Ground hit speed.';
+hints.airPushback='Air throws use this separation. Modern air strikes use Air hit speed.';
 export const SPECS = Object.fromEntries(Object.entries(labels).map(([key,label])=>[key,{
   key,label,scale:pixel.has(key)||speed.has(key)?100:1,
-  unit:key==='projectileGravity'?'px/f²':['tetherDuration','variantStartup','variantActive','variantRecovery','bleedDuration','projectileLife','projectileRehit','projectileSpawnFrame','smearFrame1','smearFrame2','smearFrame3','smearFrame4'].includes(key)?'f':pixel.has(key)?'px':speed.has(key)?'px/f':percent.has(key)?'%': /startup|active|recovery|stun|stop|Frames|Start|End/i.test(key)?'f':'',
+  unit:key==='projectileGravity'?'px/f²':['drivePlus','driveNeutralFrames','tetherDuration','variantStartup','variantActive','variantRecovery','bleedDuration','projectileLife','projectileRehit','projectileSpawnFrame','smearFrame1','smearFrame2','smearFrame3','smearFrame4'].includes(key)?'f':pixel.has(key)?'px':speed.has(key)?'px/f':percent.has(key)?'%': /startup|active|recovery|stun|stop|Frames|Start|End/i.test(key)?'f':'',
   type:flags.has(key)?'flag':masks[key]?'mask':options[key]||['followFrom','followFrom2','artPose','finishArtPose','holdFollow','guardFollow','proximityMove'].includes(key)?'select':'number',
   options:options[key],mask:masks[key],unified:key==='normalRoutes'||key==='commandRoutes',hint:hints[key]||''
 }]));

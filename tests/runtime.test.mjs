@@ -10,7 +10,7 @@ const module=await WebAssembly.compile(await readFile(new URL('../web/generated/
 const create=async()=>{const e=new Engine(await WebAssembly.instantiate(module));e.loadData(legacyData(e.data()));return e;};
 
 test('Native C++ and WebAssembly match every frame of a 1200-frame input trace',async()=>{
-  const e=await create();e.reset([0,1]);
+  const e=new Engine(await WebAssembly.instantiate(module));e.reset([0,1]);
   const trace=execFileSync(fileURLToPath(new URL('../build/core-tests',import.meta.url)),['--trace'],{encoding:'utf8'}).trim().split('\n');
   assert.equal(trace.length,1200);
   for(const row of trace){const [a,b,hash]=row.split(' ').map(Number);e.step(a,b);assert.equal(e.hash,hash,`frame ${e.frame}`);}
@@ -70,7 +70,9 @@ test('Conditional startup floors, schema-4 migration and compiled collision API 
     assert.ok([3,4].includes(e.boxes(0,0).length));
     assert.equal(e.boxes(0,2).length,tick===e.move(0,0).startup?1:0);
   }
-  assert.equal(e.state().players[0].poseIndex,1);
+  const art=JSON.parse(await readFile(new URL('../godot/assets/fighters/manifest.json',import.meta.url)));
+  assert.equal(e.state().players[0].posePhase,14);
+  assert.equal(e.state().players[0].poseIndex,art.fighters[0].attack_animations['0'].active[0].pose);
 });
 
 test('Signature moves, movement profiles and schema-6 migration survive the WASM adapter',async()=>{

@@ -10,7 +10,7 @@ func _initialize() -> void:
 func run() -> void:
 	var model := LegacyFixture.create()
 	var defaults := model.data()
-	check(defaults.schema == 25 and model.move(5, 0).starterProration == 70, "New default tuning missing")
+	check(defaults.schema == 27 and model.move(5, 0).starterProration == 70, "New default tuning missing")
 	var legacy := defaults.duplicate(true)
 	legacy.schema = 7
 	legacy.coreVersion = 7
@@ -86,5 +86,7 @@ func run() -> void:
 	check(not app.tuning_fields.throwGraceFrames.control.editable and app.tuning_fields.blockCarryover.control.disabled and not app.jump_fields.prejumpFrames.editable, "Online tuning controls were left editable")
 	app.queue_free()
 	await process_frame
+	# Let the audio mixer release its last theme decoder before test shutdown.
+	await create_timer(0.1).timeout
 	print("Tuning migration, editor, presets and rollback: ", failures, " failures")
 	quit(int(failures != 0))

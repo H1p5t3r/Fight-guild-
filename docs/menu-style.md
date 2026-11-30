@@ -6,7 +6,7 @@ Source: the user-supplied `guildball-menu-reference-pack-2026-11-15.zip`, taken 
 
 - `godot/scripts/guild_theme.gd` owns the normal and Settings themes. Normal menus, fighter selection, the online lobby, pause/results, sprite review and the development editor use charcoal / blue / brass. Controls owns a separate cream / warm-grey / burnt-orange theme.
 - `godot/Content/UI/Stock` contains the supplied PNG surfaces, Godot style resources and manifest unchanged. Button slices remain 12 logical pixels with 6/3 content padding. Panel margins and asymmetric corners retain the supplied resource measurements. Semantic actions use Essential, Primary, Secondary and Danger variations; focus remains an independent outline.
-- `godot/Content/UI/Settings` contains the supplied warm SVG surfaces. They are scoped to Controls; they do not recolor ordinary menus. The reference pack also includes surfaces for future settings controls, but this pass adds no Display/Sound settings or control remapping.
+- `godot/Content/UI/Settings` contains the supplied warm SVG surfaces. They are scoped to Controls; they do not recolor ordinary menus. The reference pack also includes surfaces for future settings controls, while native Controls now supports remapping and device/deadzone settings; see [input controls](input-controls.md).
 - `godot/Content/Fonts` contains Barlow Condensed regular/semibold and the supplied Phosphor font. Font licenses are retained there and in the packaged `licenses/` directory. Menu headings use semibold; body and supporting text use regular. The existing large combat-feedback numerals keep their display font.
 - Editable stock masters live in `art/ui-stock/svg`. New small checkbox glyphs live in `godot/assets/ui/icons`; they use the stock palette and remain separate from labels and behavior.
 - `references/menu-style` retains the handoff, home, Controls and component-state reference captures. Other projects' sample names, data and text were not imported into game behavior.
@@ -49,7 +49,7 @@ bash scripts/godot.sh --resolution 1280x720 --script tests/style_review.gd -- --
 
 For quicker character-select captures, use `tests/menu_preview.gd -- --test --fighters --p1 0 --p2 4 --screenshot /absolute/path/select.png`. `--online`, `--training` and `--mirror` inspect those variants. The same script's `--tour` plays a reproducible native navigation tour; Godot's `--write-movie /absolute/path/tour.avi --fixed-fps 60` can record it.
 
-The surface fixture shows normal, hover, pressed, focus and disabled artwork together. Actual input behavior is exercised by the menu suite: entry/back paths, keyboard/controller navigation, simplified controls, pause/rematch, input isolation, Controls tabs/fixed footer/focus return, and ENet handshake/cancellation/disconnect recovery. The host-port check also prevents delayed SpinBox text from replacing the selected value.
+The surface fixture shows normal, hover, pressed, focus and disabled artwork together. Actual input behavior is exercised by the menu suite: entry/back paths, keyboard/controller navigation, motion-only selection, pause/rematch, input isolation, Controls tabs/fixed footer/focus return, and ENet handshake/cancellation/disconnect recovery. The host-port check also prevents delayed SpinBox text from replacing the selected value.
 
 ## Match entrance
 

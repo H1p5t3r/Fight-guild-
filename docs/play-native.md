@@ -2,28 +2,54 @@
 
 Extract the whole game ZIP first. On Windows run `FightGuild.exe`; on Linux run `FightGuild.x86_64` (use `chmod +x FightGuild.x86_64` if your unzip tool loses executable permissions). Keep the `.pck` and native library beside the executable. These x86-64 Windows/Linux packages do not require a browser, Node or a separately installed Godot editor.
 
-For the editable project ZIP, import `godot/project.godot` into **Godot 4.6.3**, then press F5. The archive includes native binaries for the platforms built. The complete repository, including concept references, is at https://github.com/H1p5t3r/Fight-guild-/tree/feat/godot-combat-lab.
+For the editable project ZIP or the GitHub source ZIP from `feat/godot-combat-lab`, import `godot/project.godot` into **64-bit Godot 4.6.3**, then press F5. Current source ZIPs include the Windows debug/release combat DLLs. The cloud tests use 4.6.3; a newer editor is not required to fix missing DLLs. The complete repository, including concept references, is at https://github.com/H1p5t3r/Fight-guild-/tree/feat/godot-combat-lab.
+
+## Windows: “Could not resolve external class member core”
+
+This is often a secondary error: `CombatModel` could not load the native `FightCore` class. Source ZIPs made before the Windows-binary delivery fix omitted `godot/bin` because compiled libraries were ignored by Git. Editing the highlighted `model.core.pose_boxes(...)` line does not install that dependency.
+
+1. Close Godot completely. Windows locks DLLs while the editor is open.
+2. Download [FightGuild-Windows-Core.zip](../exports/FightGuild-Windows-Core.zip), or get a fresh source ZIP from `feat/godot-combat-lab`.
+3. For the small repair ZIP, extract its contents into the folder containing `project.godot`. In a repository download this is **`godot/`**. Merge the `bin` folder and replace the matching DLLs. Keep your move JSON and saves.
+4. Confirm these exact paths exist relative to `project.godot`:
+   - `bin/libfight_core.windows.template_debug.x86_64.dll` — needed by the editor/F5.
+   - `bin/libfight_core.windows.template_release.x86_64.dll` — needed by release exports.
+5. Reopen `project.godot` and press F5. If it still fails, open **Output** and inspect the **first** GDExtension loading error. That distinguishes an incorrect folder, wrong architecture, blocked DLL or different dependency issue.
+
+Use the repair package with the matching current branch source. Copying an old DLL beside newer scripts can produce a different configuration/API mismatch. The standalone `FightGuild-Windows.zip` is a playable export; its release DLL alone is not sufficient for the Godot editor.
 
 ## Choose a mode
 
 The game opens at the main menu. Use the mouse, arrow keys/Enter, or a controller's D-pad/A to navigate; Esc/B goes back. Menus use the supplied Guild Ball panel/font style; Controls opens in its separate warm Settings skin.
 
-- **Versus → Local versus → Fighter select → Let’s fight:** a first-to-two Scrum match, a full-width arena, and a results screen with Rematch and Change fighters.
+- **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with Rematch and Change fighters.
 - **Versus → Online versus → Fighter select → Connection:** choose only your local fighter, then Host or Join. Both peers connect, prepare their fighters and finish the opening before combat starts.
 - **Training → Fighter select → Start training:** choose your fighter and a dummy, then practice with dummy behavior, starting Momentum, input history, hitboxes, pause, frame step and reset controls. **Record / Replay / Frame lab** capture exchanges and inspect both players; [training guide](training-lab.md).
 - **Development → Fighter select → Open combat lab:** practice controls plus the move editor, sprite review, buffer/Momentum tuning, data import/export and rollback workbench.
 
-Choose Anvil, Hammer, Smoke, Tapper, Shark or Fillet. Each player independently chooses simplified controls. The training dummy can stand, guard, crouch guard, run a practice sequence, use Faultless Defense, repeat Hs attacks or attempt reversals after guarding.
+Choose Anvil, Hammer, Smoke, Tapper, Shark or Fillet. All fighters use motion inputs. The training dummy can stand, guard, crouch guard, run a practice sequence, use Faultless Defense, repeat Hs attacks or attempt reversals after guarding.
 
 **Esc / gamepad Start / Menu** opens the match menu. Offline rounds freeze there; Resume keeps the exact round, Restart scrum restarts the current Scrum while retaining earlier wins, and Change fighters can be canceled without losing the round. Online play continues with neutral input while the menu is open; leaving closes the connection. Applied move edits survive navigation between modes. Save locally to retain them after quitting.
 
-At fighter select, choose Player 1 or Player 2 above the central roster, then use arrows/D-pad or click a portrait. Both players may choose the same fighter. Simplified-input toggles remain independent. **Motion: Full / Reduced** on the main menu controls menu animation and is saved locally.
+At fighter select, choose Player 1 or Player 2 above the central roster, then use arrows/D-pad or click a portrait. Both players may choose the same fighter. **Motion: Full / Reduced** on the main menu controls menu animation and is saved locally.
 
 Matches use **1st Scrum**, **2nd Scrum**, and **Final Down** when tied 1–1. First to two Scrum wins takes the match; draws replay the current Scrum. Win markers sit beside the health bars. Each Scrum resets health, Momentum and the timer.
 
 A loading card and two fighter introductions lead into “The stands hunger for legends.” → “Let the guilds give them names.” → the Scrum call → “Break the line!” Press Enter/A or click **Skip intros** to skip the spotlights. The four opening beats still play, and held buttons must be released before attacking. Practice resets remain immediate.
 
 See [menu paths and edge cases](menu-flow.md).
+
+Open **Sound** from Home or the pause menu for separate **music and effects**
+volume controls. Fighter themes follow Player 1 by default; choose Player 2 or a
+specific fighter's song and use **Preview theme** to audition it. Music continues
+through Scrums and screen freezes, softens during pauses, and resumes at the same
+position after muting or returning to the game. [Songs and playback settings](fighter-music.md).
+
+Open **Controls** from Home or the match menu to remap each player's physical
+keys, controller buttons and triggers, choose their controller, adjust stick and
+trigger thresholds, or try **Test inputs**. Settings save locally in
+`user://controls.json`, independently of move JSON. The table below shows defaults;
+side selection can swap the two keyboard layouts. See [control setup](input-controls.md).
 
 | Action | Player 1 keyboard | Player 2 keyboard | Gamepad |
 | --- | --- | --- | --- |
@@ -35,12 +61,11 @@ See [menu paths and edge cases](menu-flow.md).
 | Hs | I | Numpad 5 | Right face button |
 | D | O | Numpad 6 | Right shoulder |
 | Run / dash macro | Space | Numpad 0 | Left shoulder |
-| Simple modifier | Left Shift | Numpad + | Left trigger |
 | Faultless Defense (hold away too) | Q | Numpad Enter | Right trigger |
 
-With simple controls enabled, hold the modifier for per-move shortcuts. Fillet uses 6K / 6S for her spiral/rekka; Shark uses 4S / j.4P for his hooks. Other original shortcuts include forward+P, down+S and up+Hs. Directions are relative to facing. Traditional 236P, 236S and 623Hs still work. Buttons also have crouching, forward command-normal and air variants. These kits are provisional.
+Specials and supers require their motion plus attack button. Directions are relative to facing; buttons also have crouching, forward command-normal and air variants. The former simple-input modifier and shortcuts are removed. Old move files and saved controller mappings still load; the retired modifier key and left trigger are freed for remapping. [Super inputs and roles](supers.md).
 
-Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds through approaching, attacking and defending; FD is its only spend. Its three equal HUD sections fill continuously to 100%; the divisions do not alter gain or costs. Select **Start Momentum: 50%** in training to try it immediately. FD prevents chip damage and adds pushback. Empty meter falls back to ordinary guard. Negative Penalty is deferred.
+Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds through approaching, attacking and defending; FD and supers spend it. Each super costs two segments (66.67%) and triggers the screen-rip freeze. Its three equal HUD sections fill continuously to 100%; the divisions do not alter gain or costs. Select **Start Momentum: 50%** in training to try it immediately. FD prevents chip damage and adds pushback. Empty meter falls back to ordinary guard. Negative Penalty is deferred.
 
 Block animations distinguish negative/even attacks, plus-on-block pressure and guard break. Enable **Guard break on block** for a move to test its exposed stance: backdash inputs during the stun are discarded and blockstun grab protection is absent. See [Momentum and defense](momentum-defense.md).
 

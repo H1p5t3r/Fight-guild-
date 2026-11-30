@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {serveWorkshopSite} from '../scripts/serve-workbench.mjs';
-import {ready,seekMoveFrame,dragHandle} from './workbench-ui-helpers.mjs';
+import {ready,seekMoveFrame,dragHandle,showDisplayOptions} from './workbench-ui-helpers.mjs';
 
 const mount='/Fight-guild-/',server=await serveWorkshopSite(0,'127.0.0.1',mount);
 const origin=`http://127.0.0.1:${server.address().port}`,url=origin+mount;
@@ -28,7 +28,7 @@ try{
     return [frame.file??sheet.file,art[frame.effect.sheet].file];
   });
   assert.ok(backdraftFiles.every(file=>typeof images[file]==='string'),'Current Backdraft art must be included in the delivery');
-  assert.equal(initial.schema,25);assert.equal(initial.characters.length,6);
+  assert.equal(initial.schema,27);assert.equal(initial.characters.length,6);
   assert.ok((await stat('build/move-workshop/index.html')).size<64000,'The entry page must stay small');
   assert.ok(requests.filter(r=>r.url.endsWith('.webp')).length<Object.keys(images).length,'Artwork must load on demand');
   assert.ok(Object.values(images).every(src=>/^assets\/[a-f0-9]{64}\.webp$/.test(src)),'Art URLs must be relative and versioned');
@@ -75,6 +75,9 @@ try{
   }
   if(localAllowed){
     await ready(local);assert.deepEqual(await data(local),initial);
+    await showDisplayOptions(local);await local.locator('#preview-sound').click();
+    await local.waitForFunction(()=>moveWorkshop.audio().enabled);
+    await local.locator('#preview-sound').click();
     await local.locator('#import-file').setInputFiles(exported);
     await local.waitForFunction(()=>document.getElementById('toast').textContent.startsWith('Move data imported'));
     await ready(local);

@@ -77,6 +77,12 @@ func verify_smoke_idles() -> void:
 
 func timing_fixture() -> Dictionary:
 	var data: Dictionary = game.model.data().duplicate(true)
+	# This fixture checks combo typography, not Anvil's no-normal-chain policy.
+	data.characters[0].erase("extensions")
+	for definition in data.characters[0].moves: definition.erase("extensions")
+	for slot in [0, 4]:
+		data.characters[0].moves[slot].normalRoutes = 1
+		data.characters[0].moves[slot].selfCancel = 1
 	for character in data.characters:
 		for definition in character.moves:
 			definition.damage = 0
@@ -86,6 +92,7 @@ func timing_fixture() -> Dictionary:
 			character.moves[slot].reach = 50000
 			character.moves[slot].hitstun = 24
 	data.characters[1].moves[3].reach = 100 # Dummy Hs whiffs so its recovery can be punished.
+	data.characters[1].moves[14].reversalEligible = 1 # Exercise timing with Hammer's current 236S mapping.
 	return data
 
 func verify_shark_movement() -> void:
@@ -260,28 +267,30 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 	ticks(1)
 	key(KEY_J, false)
 	check(game.model.state().players[0].move == -1, "Typing in editor leaked into game input")
-	game.selection_simple[0].button_pressed = true
-	game.selection_simple[1].button_pressed = false
 	game.confirm_selection()
 	key(KEY_SHIFT, true)
-	key(KEY_W, true)
-	key(KEY_I, true)
-	ticks(1)
-	for code in [KEY_SHIFT, KEY_W, KEY_I]: key(code, false)
-	var state: Dictionary = game.model.state()
-	check(state.players[0].move == 16 and state.players[0].y == 0, "Simple up+Hs should invoke special, not jump")
-	check(state.players[0].simple == 1 and state.players[1].simple == 0, "Simple controls are not independent")
-	game.reset_round()
-	key(KEY_S, true)
-	ticks(1)
-	key(KEY_D, true)
-	ticks(1)
-	key(KEY_S, false)
+	key(KEY_A, true)
 	key(KEY_J, true)
 	ticks(1)
-	key(KEY_J, false)
-	key(KEY_D, false)
-	check(game.model.state().players[0].move == 14, "Traditional motions no longer work in simple mode")
+	for code in [KEY_SHIFT, KEY_A, KEY_J]: key(code, false)
+	var state: Dictionary = game.model.state()
+	check(state.players[0].move == 0 and state.players[0].y == 0, "Retired modifier must not invoke a grab")
+	check(state.players[0].simple == 0 and state.players[1].simple == 0, "Retired control mode was restored")
+	game.reset_round()
+	key(KEY_D, true) # 6
+	ticks(1)
+	key(KEY_S, true) # 3
+	ticks(1)
+	key(KEY_D, false) # 2
+	ticks(1)
+	key(KEY_A, true) # 1
+	ticks(1)
+	key(KEY_S, false) # 4K
+	key(KEY_K, true)
+	ticks(1)
+	key(KEY_K, false)
+	key(KEY_A, false)
+	check(game.model.state().players[0].move == 15, "Half-circle grab input failed")
 	game.run_trial()
 	check(game.trial_status.text.begins_with("PASS"), "Rollback workbench failed")
 	game.lock_online(true)
@@ -326,7 +335,8 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 			check(defender.blockReaction == reaction and defender.throwInvulnerable == int(reaction != 3), "Incorrect block reaction / throw eligibility")
 			var block_visual: Sprite2D = game.arena.sprites[1]
 			check(block_visual.get_meta("phase") == "block" and block_visual.get_meta("pose") == (reaction - 1) * 2, "Missing block contact frame")
-			ticks(10)
+			release_hitstop()
+			ticks(4)
 			check(block_visual.get_meta("pose") == (reaction - 1) * 2 + 1, "Block clip did not settle after hitstop")
 	game.fields.chipDamage.control.value = 12
 	game.apply_move()
@@ -346,7 +356,6 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 	var slots := [0, 1, 2, 3, 13]
 	for character in CombatModel.CHARACTERS.size():
 		game.menus.selection.choose_fighter(0, character)
-		game.selection_simple[0].button_pressed = false
 		game.confirm_selection()
 		for b in button_keys.size():
 			game.reset_round()
@@ -356,12 +365,19 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 			var fighter: Dictionary = game.model.state().players[0]
 			check(fighter.character == character and fighter.move == slots[b], "Missing basic button for " + CombatModel.CHARACTERS[character])
 			var visual: Sprite2D = game.arena.sprites[0]
-			var art: int = game.model.move(character, slots[b]).artPose
-			var expected_pose := art - 1 if art else b + 1
-			check(visual.get_meta("phase") == ("idle" if character == 2 else "ready" if character == 4 and art else "signature_windup" if art else "windup") and visual.get_meta("pose") == (0 if character == 2 or (character == 4 and art) else expected_pose), "Attack has no entry/windup pose")
+			# Confirm the rendered key follows the saved action age, including
+			# presentation-only clips that leave the core collision pose intact.
+			var presented := FighterArt.attack_pose(game.model, fighter)
+			var phase: String = presented.get("phase", FighterArt.PHASES[int(fighter.posePhase)])
+			var pose := int(presented.get("pose", fighter.poseIndex))
+			check(fighter.age < game.model.move(character, slots[b]).startup and visual.get_meta("phase") == phase and visual.get_meta("pose") == pose, "Attack has no synchronized entry/windup pose")
 			var anticipation: Texture2D = visual.texture
 			ticks(game.model.move(character, slots[b]).startup - 1)
-			check(visual.get_meta("phase") == ("signature_active" if art else "active") and visual.get_meta("pose") == expected_pose and visual.texture != anticipation, "Attack did not change to its active image")
+			fighter = game.model.state().players[0]
+			presented = FighterArt.attack_pose(game.model, fighter)
+			phase = presented.get("phase", FighterArt.PHASES[int(fighter.posePhase)])
+			pose = int(presented.get("pose", fighter.poseIndex))
+			check(fighter.age >= game.model.move(character, slots[b]).startup and visual.get_meta("phase") == phase and visual.get_meta("pose") == pose and visual.texture != anticipation, "Attack did not change to its timed active image")
 	game.menus.selection.choose_fighter(0, 0)
 	game.confirm_selection()
 	game.reset_round()
@@ -400,9 +416,9 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 		check(game.has_open_dialog(), "Sprite review did not open")
 	game.motion.instant = false
 	if args.has("--home"): game.go_home()
-	if args.has("--fighters"): game.go_home(); game.choose_activity("local")
+	if args.has("--fighters"): game.go_home(); game.choose_activity("local"); game.confirm_sides()
 	if args.has("--training"): game.go_home(); game.choose_activity("training"); game.confirm_selection()
-	if args.has("--match"): game.go_home(); game.choose_activity("local"); game.confirm_selection()
+	if args.has("--match"): game.go_home(); game.choose_activity("local"); game.confirm_sides(); game.confirm_selection()
 	if args.has("--matches"): game.go_home(); game.show_screen("matches")
 	if args.has("--connection"): game.go_home(); game.choose_activity("online"); game.confirm_selection()
 	if args.has("--controls"): game.go_home(); game.show_controls()
@@ -467,10 +483,13 @@ func verify_signatures() -> void:
 	key(KEY_D, true); ticks(1)
 	key(KEY_S, false); key(KEY_K, true); ticks(1)
 	key(KEY_K, false); key(KEY_D, false)
-	var dedicated_art: bool = game.model.move(5, 25).artPose > 0
-	check(game.model.state().players[0].move == 25 and game.arena.sprites[0].get_meta("phase") == ("signature_windup" if dedicated_art else "windup"), "Keyboard 236K / selected windup failed")
+	var spiral: Dictionary = game.model.state().players[0]
+	var spiral_visual: Sprite2D = game.arena.sprites[0]
+	check(spiral.move == 25 and spiral_visual.get_meta("phase") == FighterArt.PHASES[int(spiral.posePhase)] and spiral_visual.get_meta("pose") == spiral.poseIndex, "Keyboard 236K / selected windup failed")
+	var spiral_windup: Texture2D = spiral_visual.texture
 	ticks(game.model.move(5, 25).startup - 1)
-	check(game.arena.sprites[0].get_meta("phase") == ("signature_active" if dedicated_art else "active"), "Selected active art did not follow combat timing")
+	spiral = game.model.state().players[0]
+	check(spiral.age >= game.model.move(5, 25).startup and spiral_visual.get_meta("phase") == FighterArt.PHASES[int(spiral.posePhase)] and spiral_visual.get_meta("pose") == spiral.poseIndex and spiral_visual.texture != spiral_windup, "Selected active art did not follow combat timing")
 	game.edit_character.select(5)
 	game.edit_move.select(0)
 	game.populate_editor()

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "status": "Completed supers-v2 moves have dedicated production portraits; other moves retain existing selection.",
+  "fighters": {},
+  "moves": {
+    "Sky Foundry": {
+      "character": 0,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/sky-foundry/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.54,
+      "center_y": 0.57,
+      "source": "art/characters/supers-v2/sky-foundry/portrait-prompt.txt"
+    },
+    "Iron Dominion": {
+      "character": 0,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/iron-dominion/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.55,
+      "center_y": 0.58,
+      "source": "art/characters/supers-v2/iron-dominion/portrait-prompt.txt"
+    },
+    "Freemason": {
+      "character": 1,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/freemason/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.55,
+      "center_y": 0.58,
+      "source": "art/characters/supers-v2/freemason/portrait-prompt.txt"
+    },
+    "Grand Design": {
+      "character": 1,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/grand-design/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.68,
+      "center_y": 0.62,
+      "source": "art/characters/supers-v2/grand-design/portrait-prompt.txt"
+    },
+    "Flashpoint": {
+      "character": 2,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/flashpoint/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.55,
+      "center_y": 0.57,
+      "source": "art/characters/supers-v2/flashpoint/portrait-prompt.txt"
+    },
+    "The Air Is Mine": {
+      "character": 2,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/the-air-is-mine/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.59,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/the-air-is-mine/portrait-prompt.txt"
+    },
+    "Last Orders": {
+      "character": 3,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/last-orders/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/last-orders/portrait-prompt.txt"
+    },
+    "Whiskey Chaser": {
+      "character": 3,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/whiskey-chaser/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/whiskey-chaser/portrait-prompt.txt"
+    },
+    "No Safe Harbour": {
+      "character": 4,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/no-safe-harbour/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/no-safe-harbour/portrait-prompt.txt"
+    },
+    "Undertow": {
+      "character": 4,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/undertow/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/undertow/portrait-prompt.txt"
+    },
+    "Bloodletting": {
+      "character": 5,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/bloodletting/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/bloodletting/portrait-prompt.txt"
+    },
+    "Exsanguinate": {
+      "character": 5,
+      "enabled": true,
+      "file": "../../fighters/supers-v2/exsanguinate/portrait.png",
+      "region": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "width": 0.58,
+      "center_y": 0.59,
+      "source": "art/characters/supers-v2/exsanguinate/portrait-prompt.txt"
+    }
+  }
+}

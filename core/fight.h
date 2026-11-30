@@ -4,14 +4,21 @@
 // No engine, allocator, clock, floating point, or platform dependencies.
 // World coordinates are hundredths of a pixel; one step is exactly 1/60 second.
 namespace fight {
-constexpr int VERSION = 25, CHARACTER_COUNT = 6, HISTORY = 64, MOVE_COUNT = 47, FIELD_COUNT = 141;
+constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
 constexpr int STAGE_COUNT = 3; // Charter Grounds, Tide Docks, Foundry Walk; a connected loop.
 constexpr int SWEEP = 22, BACK_THROW = 23, FORWARD_THROW = 24;
 constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_AIR=29,
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=2; // Named routes, pair captures and shared throw tech.
+constexpr unsigned RULES_REVISION=9; // Attack cancels retain presses made during contact hitstop.
+constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
+constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
+constexpr int SUPER_COST=6667, SUPER_FREEZE_TICKS=54;
+// Reuse disabled slots without changing any enabled normal/special or the save layout.
+constexpr int SUPER_SLOTS[CHARACTER_COUNT][2]={{16,31},{12,31},{12,31},{12,31},{12,14},{12,31}};
+enum SuperRole { SkyFoundry, IronDominion, Freemason, GrandDesign, Flashpoint, AirIsMine,
+                 LastOrders, WhiskeyChaser, NoSafeHarbour, Undertow, Bloodletting, Exsanguinate };
 constexpr int VAULT_CASHOUT=45, SKIM_CASHOUT=46;
 constexpr int CHARGED_HS=43, CHARGED_D=44;
 constexpr int MIN_STARTUP = 5;
@@ -20,6 +27,13 @@ enum HurtRegion { LegsHurt, TorsoArmsHurt, HeadHurt, ExtensionHurt };
 static_assert(ExtensionHurt+1==MAX_HURTBOXES, "Three body regions and one optional extension only");
 constexpr int MOMENTUM_MAX = 10000, INPUT_MASK = 4095;
 constexpr int MAX_STUN = 240, MAX_HITSTOP = 60, NOTICE_TICKS = 60, COMBO_HOLD = 60;
+constexpr int MAX_INPUT_BUFFER = 12, MAX_MOTION_WINDOW = 30, SUPER_MOTION_BONUS = 10;
+// Keep the motion leading into a press at the start of a long contact freeze.
+constexpr int HISTORY = MAX_HITSTOP + MAX_INPUT_BUFFER + MAX_MOTION_WINDOW + SUPER_MOTION_BONUS;
+constexpr int MAX_HIT_VELOCITY = 10000;
+// An authored 3000-unit wall bounce can be amplified by the allowed 600% cap.
+// Reaction velocities have a wider range than voluntary movement (4000).
+constexpr int MAX_WALL_BOUNCE_VELOCITY = 18000;
 enum Input { Left=1, Right=2, Down=4, Up=8, P=16, K=32, S=64, Hs=128, D=256,
              Dash=512, Simple=1024, Faultless=2048 };
 enum Kind { Normal, Command, Special, Drive, Throw };
@@ -36,7 +50,7 @@ enum Field { Button, Category, Direction, Motion, Air, Startup, Active, Recovery
              NormalCancelStart, NormalCancelEnd, SpecialCancelStart, SpecialCancelEnd,
              JumpCancelStart, JumpCancelEnd, FollowCancelStart, FollowCancelEnd, CancelOn,
              StarterProration, ComboScaling, MinimumDamage, LandingRecovery, AttackLevel,
-             CounterTier, CounterVulnerable, CounterFreezeFrames, CounterSlowFrames, ProjectileKind, ProjectileSpawnFrame, ProjectileSpeedX, ProjectileSpeedY, ProjectileGravity, ProjectileLife, ProjectileOffsetX, ProjectileOffsetY, ProjectileWidth, ProjectileHeight, ProjectileHits, ProjectileRehit, ProjectileDurability, ProjectilePersist, ProjectileMelee, SmearMode, SmearPart, SmearStretch, SmearFrame1, SmearFrame2, SmearFrame3, SmearFrame4, HurtMaskWindup, HurtMaskActive, HurtMaskRecovery, Mechanic, TetherSpeed, TetherFrames, BleedInitial, BleedTickDamage, BleedTickFrames, BleedDuration, BleedBlockPercent, BleedCap, VariantStartup, VariantActive, VariantRecovery, VariantDamage, VariantRange, VariantSpeed, VariantLift, VariantHitstun, VariantKnockdown, StanceRequired, StanceChange, ActionType, HoldFollow, HoldFrame, HoldButton, GuardFollow, ProximityMove, ProximityRange, StartupTravel, DiveSpeedX, DiveSpeedY, GroundBounce, WallBounce, CrumpleFrames, AirCounterKnockdown, HurtWindowStart, HurtWindowEnd, HurtWindowMask, SemiAirStart, SemiAirEnd, ArmorFrames, ArmorHits, GrabFrames, FinishArtPose, FinishArtFrame, TetherDuration, TetherRange, TetherGap };
+             CounterTier, CounterVulnerable, CounterFreezeFrames, CounterSlowFrames, ProjectileKind, ProjectileSpawnFrame, ProjectileSpeedX, ProjectileSpeedY, ProjectileGravity, ProjectileLife, ProjectileOffsetX, ProjectileOffsetY, ProjectileWidth, ProjectileHeight, ProjectileHits, ProjectileRehit, ProjectileDurability, ProjectilePersist, ProjectileMelee, SmearMode, SmearPart, SmearStretch, SmearFrame1, SmearFrame2, SmearFrame3, SmearFrame4, HurtMaskWindup, HurtMaskActive, HurtMaskRecovery, Mechanic, TetherSpeed, TetherFrames, BleedInitial, BleedTickDamage, BleedTickFrames, BleedDuration, BleedBlockPercent, BleedCap, VariantStartup, VariantActive, VariantRecovery, VariantDamage, VariantRange, VariantSpeed, VariantLift, VariantHitstun, VariantKnockdown, StanceRequired, StanceChange, ActionType, HoldFollow, HoldFrame, HoldButton, GuardFollow, ProximityMove, ProximityRange, StartupTravel, DiveSpeedX, DiveSpeedY, GroundBounce, WallBounce, CrumpleFrames, AirCounterKnockdown, HurtWindowStart, HurtWindowEnd, HurtWindowMask, SemiAirStart, SemiAirEnd, ArmorFrames, ArmorHits, GrabFrames, FinishArtPose, FinishArtFrame, TetherDuration, TetherRange, TetherGap, ComboDecay, StarterDecay, GroundHitSpeed, AirHitSpeed, DriveDistance, DrivePlus, DriveNeutralFrames };
 enum KnockdownKind { NoKnockdown, SoftKnockdown, HardKnockdown };
 enum Reaction { Free, AirReel, Downed, Waking, WallSplat, Reeled, Captured, Crumpled };
 enum MobilityField { ForwardStyle, WalkSpeed, RunSpeed, RunAcceleration, StepSpeed, StepFrames,
@@ -46,6 +60,14 @@ struct Mobility { int v[MOBILITY_FIELDS]; };
 enum BoxKind { HurtBox, PushBox, HitBox, WallBox, ProjectileBox };
 constexpr int HIT_TRAVEL_TICKS = 6; // Existing hit-distance budgets now travel over six action ticks.
 struct Box { int left, bottom, right, top; };
+// Per-step presentation output. Deliberately outside State/configuration/hash:
+// consumers rebuild it on resimulation and only play confirmed audio online.
+enum CueKind { HitCue=1, BlockCue, CounterCue, PunishCue, GuardBreakCue, FaultlessCue,
+               ArmorCue, SwingCue, LandCue, WallCue, WallBreakCue, ClashCue };
+constexpr int CUE_FIELDS=12, MAX_CUES=64;
+struct Cue { int v[CUE_FIELDS]; }; // frame, kind, actor, character, move, serial, x, y, facing, strength, flags, variant
+enum CueFlags { CueProjectile=1, CueLegs=2, CueChest=4, CueHead=6, CueRegionMask=6, CueAirborne=8 };
+struct ContactSample { int x, y, flags; bool legs=false; }; // Anatomical contact, sampled before either side of a trade changes pose.
 constexpr int HURT_PHASES = 3, HURT_FIELDS = 1+MAX_HURTBOXES*4;
 // count 0 inherits the current sprite pose. Custom phases have the three body
 // regions and optionally one extension; weapons never acquire hurt regions.
@@ -69,14 +91,22 @@ enum Rule { ButtonBuffer, MotionWindow, MotionGap, MoveGain, AttackGain,
             PositiveFrames, PositiveGainPercent, PositiveRegen,
             FDAirDrain, FDLevelCost, CornerPushTransfer, WallMidCap, GroundedWallPrime,
             BlockCarryover, ThrowGraceFrames, AirLandingFrames, RepeatAfter, RepeatGravityStep,
-            PrejumpFrames, EmptyLandingFrames, RULE_COUNT };
+            PrejumpFrames, EmptyLandingFrames, ComboPhysics, DecayPushStep, DecayPushCap, DecayLaunchStep, DecayLaunchFloor, GroundHitDrag, CrouchHitDrag, AirHitDrag, LaunchCarry, DecayGravityAfter, DecayGravityStep, RULE_COUNT };
 struct Move { int v[FIELD_COUNT]; };
+inline bool is_super(const Move& m) {
+    return m.v[ActionType]==AntiAirSuper || (m.v[ActionType]>=SuperStrike&&m.v[ActionType]<=SuperWave);
+}
+inline int super_role(int character,int move) {
+    return character*2+(move==SUPER_SLOTS[character][1]?1:0);
+}
 inline int startup_minimum(const Move& m) {
     return m.v[Category]==Throw ? 2
         : m.v[Button]==0 && (m.v[Category]==Normal || m.v[Category]==Command) ? 3 : MIN_STARTUP;
 }
 inline int variant_startup_minimum(const Move& m) { return m.v[Mechanic]==2 ? 2 : MIN_STARTUP; }
 struct Sample { int frame, direction, pressed, held, consumed; };
+struct ComboAttack { int serial, decay; };
+constexpr int COMBO_ATTACK_SLOTS = 18; // Current attack plus all live projectile identities.
 struct Fighter {
     int character, simple, x, y, vy, facing, health;
     int move, age, stun, guarding, contact, hit_done, dash, previous, raw;
@@ -105,9 +135,14 @@ struct Fighter {
     int variant, tether_source, tether_used, bleed_source, bleed_time, bleed_clock, grey_life;
     int stance, guard_button, armor_left, bounce_ground, bounce_wall, crumple_time, grab_time, grab_owner, idle_time;
     int capture_failed, contact_ticks, pair_recovery, pair_grace_pending, legacy_throw_gate_paid;
+    int cancel_freeze_start=-1, cancel_freeze_end=-1; // Raw input frames from this attack's latest contact freeze.
     int dash_speed, coast_pending, coast_mode, root_y;
     int display_move=-1, display_age, display_tick=-1;
     int gait_distance, gait_phase;
+    int combo_decay, launch_percent, push_percent, hit_crouching;
+    int drive_used, drive_neutral, drive_source, drive_distance, drive_speed, drive_bonus;
+    int carried_armor; // At most one unspent upper-body hit from shield stance.
+    ComboAttack combo_attacks[COMBO_ATTACK_SLOTS];
     Sample history[HISTORY];
 };
 constexpr int MAX_PROJECTILES=16;
@@ -115,6 +150,8 @@ struct Projectile { int life, owner, character, move, serial, x, y, vx, vy, faci
 struct PairState {
     int kind, owner, move, clock, origin_x, facing, victim_x, grey, down_pose;
     int saved_age, ticks, release_freeze, owner_recovery, victim_recovery, grace, track, tech_ticks;
+    int victim_y, combo;
+    int contact, serial, wall_side;
     Move payload{};
 };
 struct State {
@@ -123,6 +160,7 @@ struct State {
     int wall_health[2]; // Shared by both fighters, independently for the left/right wall.
     int wall_break_x[2], wall_break_y[2]; // Cinematic origins survive neutral reset and rollback.
     int impact_time, impact_duration, impact_actor, impact_tier, impact_x, impact_y;
+    int super_time, super_duration, super_actor=-1;
     int foreground_player=-1; // Last confirmed attacker; saved with rollback state.
     Fighter players[2];
     Projectile projectiles[MAX_PROJECTILES];
@@ -135,16 +173,31 @@ struct Rules {
     int move_gain=2, attack_gain=8, block_attack_gain=4, damage_gain=4, guard_gain=3;
     int special_gain=100, fd_drain=25, fd_block_cost=250, fd_damage_cost=0, fd_push_percent=300;
     int gravity_after=5, gravity_step=10, gravity_cap=200;
-    int wall_threshold=1000, wall_range=16000, wall_decay_delay=60, wall_decay=20;
-    int wall_splat_frames=60, wall_break_frames=150, wall_break_damage=50;
+    int wall_threshold=2400, wall_range=16000, wall_decay_delay=60, wall_decay=20;
+    int wall_splat_frames=60, wall_break_frames=96, wall_break_damage=50;
     int positive_frames=360, positive_gain_percent=150, positive_regen=5;
     int fd_air_drain=50, fd_level_cost=50, corner_push_transfer=1, wall_mid_cap=50, grounded_wall_prime=1;
     int block_carryover=1, throw_grace_frames=5, air_landing_frames=3, repeat_after=3, repeat_gravity_step=15;
     int prejump_frames=4, empty_landing_frames=0;
+    int combo_physics=1;
+    int decay_push_step=6;
+    int decay_push_cap=350;
+    int decay_launch_step=2;
+    int decay_launch_floor=25;
+    int ground_hit_drag=85;
+    int crouch_hit_drag=80;
+    int air_hit_drag=98;
+    int launch_carry=20;
+    int decay_gravity_after=30;
+    int decay_gravity_step=2;
+
 };
 // Each engine adapter owns a simulation; multiple matches never share state.
 class Simulation {
 public:
+    Cue cues[MAX_CUES]{};
+    int cue_count=0;
+    int cue_get(int index,int field) const;
     State world{};
     Move moves[CHARACTER_COUNT][MOVE_COUNT]{};
     MoveHurt move_hurt[CHARACTER_COUNT][MOVE_COUNT][HURT_PHASES]{};
@@ -155,7 +208,7 @@ public:
     Rules rules{};
     void defaults();
     void reset(int character0, int character1, int simple0, int simple1);
-    void step(int input0, int input1);
+    void step(int input0, int input1, bool training=false);
     bool motion_matches(const Fighter& f, int frame, int motion) const;
     unsigned checksum() const;
     int get(int player, int field) const;
@@ -184,6 +237,10 @@ public:
     static Box pose_box(int character, int phase, int pose, int index);
     static unsigned collision_hash();
 private:
+    void emit_cue(int kind,int player,int move,int x,int y,int strength=0,int flags=0,int serial=-1,int facing=0);
+    ContactSample contact_sample(const Fighter& source,const Fighter& target,const Move& payload) const;
+    int hurt_region(const Fighter& fighter,int index,int tick_offset=0) const;
+    void contact_cue(int player,int move,const Move& payload,int kind,int facing,bool projectile,int serial,int impact_x=-1,int impact_y=-1,const ContactSample* visual=nullptr);
     bool extended(const Fighter& f) const { return character_extensions[f.character].v[CPolicy]==1; }
     const int* extension(const Fighter& f) const { return extensions[f.character][f.move < 0 ? 0 : f.move].v; }
     const int* extended_body(const Fighter& f,int offset=0) const;
@@ -196,9 +253,12 @@ private:
     void start_pair(int owner,int kind,const Move& payload);
     bool tick_pair();
     void release_pair();
+    void start_super_pair(int player,int move,const Move& payload,int contact,bool combo,int reaction,int facing,int serial);
+    void tick_super_pair();
+    void release_super_pair(const PairState& pair);
     void tech_pair();
     bool tech_input(Fighter& f);
-    void clear_pair_motion(Fighter& f);
+    void clear_pair_motion(Fighter& f, bool keep_combo=false);
     void place_pair(int owner,int owner_x,int victim_x,int owner_y=0,int victim_y=0);
     void pay_faultless(Fighter& f);
     Move effective_move(const Fighter& fighter) const;
@@ -212,12 +272,16 @@ private:
     void clear_owned_status(int owner);
     int requested(Fighter& f, Sample& h) const;
     void begin(Fighter& f, int move);
+    int drive_distance(const Fighter& f, int move) const;
+    bool drive_window(const Fighter& f) const;
+    void tick_drive_resources();
     bool active(const Fighter& f) const;
     void control(Fighter& f);
     bool overlaps(const Fighter& a, const Fighter& b) const;
     bool blocks(const Fighter& attacker, const Fighter& defender, bool was_stunned, bool was_landing) const;
     bool cancel_window(const Fighter& fighter, int group) const;
     void gain_momentum(Fighter& fighter, int amount);
+    int air_backdash_lock(const Fighter& fighter) const;
     void update_faultless(Fighter& fighter);
     Box push_box(const Fighter& fighter, int tick_offset=1) const;
     Box attack_box(const Fighter& fighter, const Fighter& target, int segment=0, int tick_offset=0) const;
@@ -232,6 +296,8 @@ private:
     void resolve_push(int previous_order, bool preserve_order);
     int clamp_x(const Fighter& fighter, int x) const;
     int gravity_percent(const Fighter& fighter) const;
+    int combo_decay_basis(int player,int move,const Move& payload,int serial,bool prior_combo);
+    void clear_combo_physics(Fighter& fighter);
     bool throw_invulnerable(const Fighter& fighter) const;
     void land(Fighter& fighter);
     void finish_wall_break();
@@ -246,7 +312,7 @@ private:
     int mobility_or(const Fighter& fighter, int field, int fallback) const;
     void update_projectiles();
     void spawn_projectile(Fighter& fighter);
-    void apply_contact(int player, int move, Move effective, int contact, bool prior_combo, int prior_reaction, int facing, bool projectile);
+    void apply_contact(int player, int move, Move effective, int contact, bool prior_combo, int prior_reaction, int facing, bool projectile,int serial=-1,int impact_x=-1,int impact_y=-1,const ContactSample* visual=nullptr,bool super_finish=false);
 };
 // Compatibility instance for the original C ABI and native test runner.
 extern Simulation default_simulation;
@@ -267,6 +333,9 @@ unsigned checksum();
 #define FG_EXPORT(name)
 #endif
 extern "C" {
+FG_EXPORT(fg_cue_count) int fg_cue_count();
+FG_EXPORT(fg_cue_get) int fg_cue_get(int index,int field);
+FG_EXPORT(fg_cue_clear) void fg_cue_clear();
 FG_EXPORT(fg_version) int fg_version();
 FG_EXPORT(fg_defaults) void fg_defaults();
 FG_EXPORT(fg_reset) void fg_reset(int character0, int character1, int simple0, int simple1);

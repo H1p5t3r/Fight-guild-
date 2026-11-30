@@ -29,8 +29,10 @@ func run() -> void:
 	game.motion.instant = true
 	game.motion.reduced = args.has("--reduced")
 	game.choose_activity("local")
+	game.confirm_sides()
 	game.confirm_selection()
 	await game.wait_for_match_entry()
+	LegacyFixture.reset(game.model)
 	for side in [1, -1]:
 		Fixture.configure(game.model)
 		await hold(45)
@@ -43,9 +45,12 @@ func run() -> void:
 		if not Fixture.splat(game.model, side): printerr("Preview failed to splat"); quit(1); return
 		await hold(28)
 		if not Fixture.breach(game.model, side): printerr("Preview failed to breach"); quit(1); return
-		for tick in int(game.model.state().wallBreakDuration):
-			if not quick or tick in [0, 40, 75, 99, 100, 130, 149]: await frame()
-			if tick in [0, 40, 75, 99, 100, 130, 149]: capture("%s-travel-%03d" % ["right" if side > 0 else "left", tick])
+		var duration := int(game.model.state().wallBreakDuration)
+		var markers := [0, duration / 5, duration / 3, duration - duration / 3 - 1,
+			duration - duration / 3, duration * 5 / 6, duration - 1]
+		for tick in duration:
+			if not quick or tick in markers: await frame()
+			if tick in markers: capture("%s-travel-%03d" % ["right" if side > 0 else "left", tick])
 			game.model.step(0, 0)
 		await hold(80)
 		capture("quay" if side > 0 else "foundry")

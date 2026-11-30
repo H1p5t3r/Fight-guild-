@@ -1,6 +1,10 @@
 # Shark normals — Ky reference and visual choices
 
-Status: playable iteration. A / Shoulder Snap, 2 / Low Scoop and the revised
+The current game uses new full-body art for all 28 enabled Shark moves. The
+notes below describe the earlier playable iteration. See the [current roster
+rollout](attack-animation-standard.md#roster-rollout-and-drawing-continuity).
+
+Status of the earlier iteration: playable. A / Shoulder Snap, 2 / Low Scoop and the revised
 [fluid motion study](../art/characters/shark-normal-options-v1/low-scoop-fluidity.png)
 are approved. The16 selected normals now have source timings, traced attack
 geometry, dedicated windup/active drawings, clean entry keys and body-only

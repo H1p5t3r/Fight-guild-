@@ -1,0 +1,282 @@
+[
+  {
+    "action": "5P",
+    "slot": 0,
+    "atlas": "tapper-approved-v1/00-5p.png",
+    "sha256": "f0dd9fe3e768aec15c20f518f3ea3ebb74f09e88170e8856dd58be5a0e053b1c",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "00-r2.png",
+        "source_sha256": "4d87337d6af873a980b2b775b16bf00611f4924331ab7371324b743c720a746a"
+      },
+      {
+        "frame": 5,
+        "source": "00-r2.png",
+        "source_sha256": "4d87337d6af873a980b2b775b16bf00611f4924331ab7371324b743c720a746a"
+      },
+      {
+        "frame": 10,
+        "source": "00-r2.png",
+        "source_sha256": "4d87337d6af873a980b2b775b16bf00611f4924331ab7371324b743c720a746a"
+      },
+      {
+        "frame": 13,
+        "source": "00-r2.png",
+        "source_sha256": "4d87337d6af873a980b2b775b16bf00611f4924331ab7371324b743c720a746a"
+      }
+    ]
+  },
+  {
+    "action": "5K",
+    "slot": 1,
+    "atlas": "tapper-approved-v1/01-5k.png",
+    "sha256": "58c08a273718340276801167282a5b1b9146febe80290dc1213b3da178b1cccb",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "01-r2.png",
+        "source_sha256": "f919500dd660d4c67f338c7b8b662099d2feea7fe45b1fdd30c34cfa524b8a43"
+      },
+      {
+        "frame": 9,
+        "source": "01-r2.png",
+        "source_sha256": "f919500dd660d4c67f338c7b8b662099d2feea7fe45b1fdd30c34cfa524b8a43"
+      },
+      {
+        "frame": 13,
+        "source": "01-r2.png",
+        "source_sha256": "f919500dd660d4c67f338c7b8b662099d2feea7fe45b1fdd30c34cfa524b8a43"
+      },
+      {
+        "frame": 19,
+        "source": "01-r2.png",
+        "source_sha256": "f919500dd660d4c67f338c7b8b662099d2feea7fe45b1fdd30c34cfa524b8a43"
+      }
+    ]
+  },
+  {
+    "action": "c.S",
+    "slot": 32,
+    "atlas": "tapper-approved-v1/32-c-s.png",
+    "sha256": "9c30ffe8736f5a7db4daaba71aa14f85f02f09d8540170f2f8f75698ff3834a2",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "32-r2.png",
+        "source_sha256": "b53a75b170f35b693bff6a1376ee1d40ea525aee6e2bc958d204009b82864c83"
+      },
+      {
+        "frame": 7,
+        "source": "32-r2.png",
+        "source_sha256": "b53a75b170f35b693bff6a1376ee1d40ea525aee6e2bc958d204009b82864c83"
+      },
+      {
+        "frame": 13,
+        "source": "32-r2.png",
+        "source_sha256": "b53a75b170f35b693bff6a1376ee1d40ea525aee6e2bc958d204009b82864c83"
+      },
+      {
+        "frame": 18,
+        "source": "32-r2.png",
+        "source_sha256": "b53a75b170f35b693bff6a1376ee1d40ea525aee6e2bc958d204009b82864c83"
+      }
+    ]
+  },
+  {
+    "action": "f.S",
+    "slot": 2,
+    "atlas": "tapper-approved-v1/02-f-s.png",
+    "sha256": "5f24fdc8a7d651393d386cf5ed3b386a11a99f48439dfe7d4ce84f384c96ccf2",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "02-r2.png",
+        "source_sha256": "bfce52da60b212747a166130eb79e0658f17a22c136ea73e80338f1d6c5e1f7c"
+      },
+      {
+        "frame": 12,
+        "source": "02-r2.png",
+        "source_sha256": "bfce52da60b212747a166130eb79e0658f17a22c136ea73e80338f1d6c5e1f7c"
+      },
+      {
+        "frame": 18,
+        "source": "02-r2.png",
+        "source_sha256": "bfce52da60b212747a166130eb79e0658f17a22c136ea73e80338f1d6c5e1f7c"
+      },
+      {
+        "frame": 28,
+        "source": "02-r2.png",
+        "source_sha256": "bfce52da60b212747a166130eb79e0658f17a22c136ea73e80338f1d6c5e1f7c"
+      }
+    ]
+  },
+  {
+    "action": "5Hs",
+    "slot": 3,
+    "atlas": "tapper-approved-v1/03-5hs.png",
+    "sha256": "46ec4b715b35404dd4a37b993f38e8e06e55822f376336bb6a478f3a70d5b887",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "03-r2.png",
+        "source_sha256": "48f8ad94e4a9d7212efaf93de76d92da17f6dd73f04e9c98e6aceb7fe6987712"
+      },
+      {
+        "frame": 15,
+        "source": "03-r2.png",
+        "source_sha256": "48f8ad94e4a9d7212efaf93de76d92da17f6dd73f04e9c98e6aceb7fe6987712"
+      },
+      {
+        "frame": 17,
+        "source": "03-r2.png",
+        "source_sha256": "48f8ad94e4a9d7212efaf93de76d92da17f6dd73f04e9c98e6aceb7fe6987712"
+      },
+      {
+        "frame": 30,
+        "source": "03-r2.png",
+        "source_sha256": "48f8ad94e4a9d7212efaf93de76d92da17f6dd73f04e9c98e6aceb7fe6987712"
+      }
+    ]
+  },
+  {
+    "action": "2P",
+    "slot": 4,
+    "atlas": "tapper-approved-v1/04-2p.png",
+    "sha256": "8b0f616761cd5da034e1f81c799ed1a50274bc7201aa2a20a1bb60ccd21ca54f",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "04-rough.png",
+        "source_sha256": "cd79dd09dd68dc42d7eeb5ca85d60200e7757d401a8789fea3e3cc62204250bc"
+      },
+      {
+        "frame": 6,
+        "source": "04-r2.png",
+        "source_sha256": "7de68b5a9597eec0f3b9d2e8c1d8c9780754ddfba718c4914e8dd5afa0e75149"
+      },
+      {
+        "frame": 10,
+        "source": "04-rough.png",
+        "source_sha256": "cd79dd09dd68dc42d7eeb5ca85d60200e7757d401a8789fea3e3cc62204250bc"
+      },
+      {
+        "frame": 14,
+        "source": "04-rough.png",
+        "source_sha256": "cd79dd09dd68dc42d7eeb5ca85d60200e7757d401a8789fea3e3cc62204250bc"
+      }
+    ]
+  },
+  {
+    "action": "2K",
+    "slot": 5,
+    "atlas": "tapper-approved-v1/05-2k.png",
+    "sha256": "8839a237dca861ee332a41dfdb5346849a48c9c201a73458bf011b194286589d",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "05-rough.png",
+        "source_sha256": "9137ff62d07a4b123b9f81f87e92663caa40785572d8e1185c000a4bd4b0164e"
+      },
+      {
+        "frame": 7,
+        "source": "05-r2.png",
+        "source_sha256": "f249029ee778f98f7fcce65cd196164a8b648d8d2888024becf6a806c69f4c2b"
+      },
+      {
+        "frame": 13,
+        "source": "05-rough.png",
+        "source_sha256": "9137ff62d07a4b123b9f81f87e92663caa40785572d8e1185c000a4bd4b0164e"
+      },
+      {
+        "frame": 18,
+        "source": "05-rough.png",
+        "source_sha256": "9137ff62d07a4b123b9f81f87e92663caa40785572d8e1185c000a4bd4b0164e"
+      }
+    ]
+  },
+  {
+    "action": "2S",
+    "slot": 6,
+    "atlas": "tapper-approved-v1/06-2s.png",
+    "sha256": "501dc56b663b2c341096d9e7ac7fddbe6980b6f407760e8aaac7738585856ba8",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "06-rough.png",
+        "source_sha256": "55212a68835dadfb1019259f606d0516344ce10696f1cbcf18d6848c19b926a9"
+      },
+      {
+        "frame": 10,
+        "source": "06-r2.png",
+        "source_sha256": "0454ea8116b0412b7e426d88da7789585949a66fde9ec77f73305e30590945e8"
+      },
+      {
+        "frame": 13,
+        "source": "06-rough.png",
+        "source_sha256": "55212a68835dadfb1019259f606d0516344ce10696f1cbcf18d6848c19b926a9"
+      },
+      {
+        "frame": 24,
+        "source": "06-rough.png",
+        "source_sha256": "55212a68835dadfb1019259f606d0516344ce10696f1cbcf18d6848c19b926a9"
+      }
+    ]
+  },
+  {
+    "action": "2Hs",
+    "slot": 7,
+    "atlas": "tapper-approved-v1/07-2hs.png",
+    "sha256": "f2d996a9ecaface40e9c75c88b09f819554c46e0e0c076d0b68ccd33b420eea3",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "07-rough.png",
+        "source_sha256": "2ef89c764dcf3deebe3f3d4279388cc590f057daca1366d91ad3f373d826b5b0"
+      },
+      {
+        "frame": 12,
+        "source": "07-rough.png",
+        "source_sha256": "2ef89c764dcf3deebe3f3d4279388cc590f057daca1366d91ad3f373d826b5b0"
+      },
+      {
+        "frame": 16,
+        "source": "07-r2.png",
+        "source_sha256": "378d8003353c830d95d28d7607a8d3d4fb178e325bf600edc5cb58b746024ed0"
+      },
+      {
+        "frame": 20,
+        "source": "07-rough.png",
+        "source_sha256": "2ef89c764dcf3deebe3f3d4279388cc590f057daca1366d91ad3f373d826b5b0"
+      }
+    ]
+  },
+  {
+    "action": "6P",
+    "slot": 8,
+    "atlas": "tapper-approved-v1/08-6p.png",
+    "sha256": "9baced5625c6e0a93adb74585784e7f1a8eeb1b9ec46bd23488a7440941a7901",
+    "frames": [
+      {
+        "frame": 0,
+        "source": "08-rough.png",
+        "source_sha256": "2d03519d8d8bcc6e5d12197d580b569052f9144653d16ecb7dc3d97463b353f3"
+      },
+      {
+        "frame": 10,
+        "source": "08-rough.png",
+        "source_sha256": "2d03519d8d8bcc6e5d12197d580b569052f9144653d16ecb7dc3d97463b353f3"
+      },
+      {
+        "frame": 15,
+        "source": "08-rough.png",
+        "source_sha256": "2d03519d8d8bcc6e5d12197d580b569052f9144653d16ecb7dc3d97463b353f3"
+      },
+      {
+        "frame": 25,
+        "source": "08-r2.png",
+        "source_sha256": "3df28fd22f2c001a3d05fc3fe3ce9a64f36ab6450a330255ce8d70606b4bd823"
+      }
+    ]
+  }
+]

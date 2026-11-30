@@ -19,7 +19,7 @@ export function recordSequence(preview,data,character,slot,queue,options,directi
   const state=e.state(),a=state.players[0],b=state.players[1];if(a.move>=0)lastSlot=a.move;
   const frame={state,input,stage,sequenceStep:currentStep,moveSlot:lastSlot,selectedFrame:a.move>=0?a.age:0,boxes:[0,1].map(p=>({hurt:e.boxes(p,0),push:e.boxes(p,1),hit:e.boxes(p,2),projectiles:e.boxes(p,4)})),contact:null};
   if(a.contactCount!==lastContacts){frame.contact={tick:elapsed,event:a.event,damage:a.lastDamage,combo:a.combo,x:b.x,y:b.y+7500};result.contacts.push(frame.contact);}
-  lastContacts=a.contactCount;result.maxCombo=Math.max(result.maxCombo,a.combo);result.frames.push(frame);return state;
+  frame.cues=e.feedbackEvents();lastContacts=a.contactCount;result.maxCombo=Math.max(result.maxCombo,a.combo);result.frames.push(frame);return state;
  };
  const step=(input,stage)=>{e.step(input,defend(e));elapsed++;return capture(input,stage);};
  capture(0,'Ready');
@@ -70,7 +70,7 @@ export function recordSequence(preview,data,character,slot,queue,options,directi
    // Once fully free, a conflicting or unavailable contextual mapping cannot
    // improve by waiting in place. Report it instead of silently using another move.
    if(!attempt.success&&state.players[0].move<0&&!state.players[0].stun&&!state.players[0].reaction&&!state.players[0].landingTime&&state.players[0].y===0&&!state.players[0].prejumpTime){
-    row.error=unexpected>=0?`Input starts ${moveName(moves[unexpected])} at this spacing or stance.`:'Input unavailable in this state. Check its mapping and prerequisites.';break;
+    row.error=m.mechanic===5&&state.players[0].driveUsed?'Break Step is spent. Return to neutral before another use.':unexpected>=0?`Input starts ${moveName(moves[unexpected])} at this spacing or stance.`:'Input unavailable in this state. Check its mapping and prerequisites.';break;
    }
    step(0,`Waiting for ${moveName(m)}`);wait++;
   }

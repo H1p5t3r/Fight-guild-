@@ -18,6 +18,14 @@ schema-16 controls, including combat playback, timed hitboxes, hurtboxes,
 art notes and pose photos, character movement and projectiles. This page also
 documents the newer mobile layout and sequence testing.
 
+## Hammer Drive controls (schema 27)
+
+Hammer’s **5D Break Step** uses a movement-only Drive panel: automatic/override travel distance, enhanced-normal extra blockstun, and neutral reset duration. Its preview offers travel alone or dash → contextual Slash. The sequence tester respects the spent resource and reports failed contextual inputs. The [kit guide](hammer-kit.md) explains the rules and current balance; [the interactive review](https://h1p5t3r.github.io/Fight-guild-/hammer-motion-review.html) shows all 23 enabled actions. Older imports retain their tuned kits and notes while gaining safe defaults for the three fields.
+
+## Combo controls (schema 26)
+
+**Timing & damage** includes per-move decay/starter decay and a **Shared combo physics** panel for all fighters. **Hitboxes & impact** includes grounded/airborne hit speed. Shared rules support undo, autosave, search and JSON export. The preview reports decay and launch percentage. [The combo guide](combo-decay.md) explains every new value, legacy distance fields and the tighter default gatlings. The older PDF predates these controls.
+
 ## Use it on another PC
 
 1. After the one-time Pages setup below, open
@@ -400,7 +408,7 @@ determine whether local HTML or a hosted URL is allowed.
 **Character movement** edits the selected character and keeps the shared preview. Choose an idle, walk, 66, 44, jump, air dash or FD demonstration, then play or scrub the actual core simulation. Fillet uses A / Stalker with black hair and lean arms; Shark uses F / Shoulder Rest. Both have eight-frame walk/run cycles.
 
 - **66 / 44:** independent Run, Step dash, Hover dash or Teleport. Runs continue while held. Step/hover use speed and duration; a ground hover rises toward its height, while an air hover holds height. Teleports relocate once after startup, clamp to stage boundaries, permit side switches and keep pushboxes separated. Startup/recovery lock actions and do not grant invulnerability.
-- **Air movement:** forward/backward toggles, independent styles/speeds/durations, a shared dash budget, and additional air jumps per character. Every air dash clears existing velocity, pauses in place, then starts its full burst. **Air forward pause** and **Air backward pause** default to 4 frames and accept 1–30; burst duration is separate. Air teleports use this pause as their windup. Budgets refill on landing. Jump speed, directional steering, gravity and prejump are editable. Attacks after the pause can inherit the new burst velocity. See [air-dash rules](air-dash-pause.md).
+- **Air movement:** forward/backward toggles, independent styles/speeds/durations, a shared dash budget, and additional air jumps per character. The native game clears incoming velocity on dash acceptance. The forward pause accepts 1–30 frames. The native backward pause also accepts zero for immediate travel. The burst duration is separate. The current roster uses 17 stationary ticks for forward dashes and immediate travel for Tapper’s air backdash. Air teleports use this pause as their windup. Budgets refill on landing. Jump speed, directional steering, gravity and prejump are editable. Attacks after the pause can inherit the new burst velocity. See [air-dash rules](air-dash-pause.md).
 - **Pushblock:** the existing Faultless Defense mechanic. Per-character overrides control enablement, separation, ground/air drain and base block cost. `-1` inherits the match rule. Costs use 100 units per 1% Momentum; attack-level/damage surcharges still apply.
 - **Projectiles:** disabled by default for every move. Enable Moving or Stationary, set spawn frame/offset, dimensions, speed, gravity, lifetime, hit count, re-hit interval, clash durability and survival on owner hit. Spawn frame 0 uses first active; no spawn is earlier than frame 5. Throws do not spawn projectiles. Enable “Keep the body strike too” for melee plus projectile attacks. The projectile uses the move’s damage, stun, guard, knockback, launch and knockdown; hitbox-timeline overrides belong to the body strike. Each owner can have eight live objects. Fixed-point swept collision handles fast thin shots and opposing clashes. Stationary objects ignore velocity/gravity. Shared hitstop freezes projectile time; rounds and wall travel clear them. Projectile immunity remains a separate future feature.
 - **Animation:** poses display directly, with no generated transition smear frames. Weapon smearing is deferred. Old JSON smear fields are retained for compatibility and ignored by both renderers.
