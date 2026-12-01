@@ -33,7 +33,7 @@ def cut(movie, log, output):
         chapters += ['[CHAPTER]','TIMEBASE=1/60',f'START={elapsed}',f'END={elapsed+duration}',f'title={title}']
         elapsed += duration
     filters.append(''.join(streams)+f'concat=n={len(streams)}:v=1:a=1[v][a]')
-    filters.append('[v]scale=1280:720:flags=lanczos,setsar=1[out]')
+    filters.append('[v]scale=1280:720:flags=lanczos,setsar=1,settb=1/60,setpts=N[out]')
     with tempfile.TemporaryDirectory() as folder:
         meta = Path(folder)/'chapters.txt'
         meta.write_text('\n'.join(chapters)+'\n')
@@ -41,6 +41,7 @@ def cut(movie, log, output):
                         '-filter_complex_threads','2','-filter_complex',';'.join(filters),
                         '-map','[out]','-map','[a]','-map_chapters','1','-c:v','libx264',
                         '-threads','4','-preset','medium','-crf','17','-pix_fmt','yuv420p',
+                        '-r','60','-fps_mode','cfr','-video_track_timescale','60000',
                         '-force_key_frames',','.join(boundaries),'-c:a','aac','-b:a','192k',
                         '-metadata','title=Project G — Pre-fight entrances',
                         '-metadata:s:a:0','handler_name=Native game mix','-movflags','+faststart',str(output)],check=True)
