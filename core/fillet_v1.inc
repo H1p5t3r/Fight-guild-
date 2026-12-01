@@ -12,6 +12,10 @@ bool Simulation::named_route(int c,int from,int to,int route) const {
     return (static_cast<unsigned>(v[XRoutes+route*2+to/32])&(1u<<(to%32)))!=0;
 }
 bool Simulation::passing(const Fighter& f) const {
+    if(f.dash>0&&dempsey_step(f)) {
+        const auto& other=world.players[1-(&f-world.players)];
+        return (dempsey_endpoint(f)-other.x)*f.dash_direction>0;
+    }
     if(!extended(f)||f.move<0||f.stun||f.reaction!=Free) return false;
     const int* x=extension(f);int tick=f.age+1;
     if(x[XPassStart]>0&&tick>=x[XPassStart]&&tick<=x[XPassEnd])return true;

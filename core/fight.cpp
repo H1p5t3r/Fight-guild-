@@ -315,6 +315,17 @@ void Simulation::trigger_tether(Fighter& f) {
     target.pull_time=0; target.pull_owner=-1;
     target.carry_vx=target.carry_time=0;
 }
+static bool dempsey_step(const Fighter& f) {
+    return f.character==3 && f.stance && !f.dash_air && !f.dash_backwards && f.dash_kind==StepDash;
+}
+static int dempsey_distance(const Fighter& f,const Mobility& profile) {
+    // Centipixels. Sample the speed at launch and distribute the exact distance over the step.
+    return (f.dash_speed*profile.v[StepFrames]*3+2)/4;
+}
+static void plant_crossed_step(Fighter& f) {
+    if(f.facing!=f.dash_direction) f.vx=f.carry_vx=f.carry_time=0;
+}
+
 void Simulation::begin(Fighter& f,int move) {
     const auto& target=world.players[1-(&f-world.players)];
     const auto& incoming=moves[f.character][move];
@@ -343,6 +354,7 @@ void Simulation::begin(Fighter& f,int move) {
     f.guard_button=0;
     if(moves[f.character][move].v[ActionType]==1) f.guard_button=button_bit(moves[f.character][move].v[HoldButton]);
     if(moves[f.character][move].v[ActionType]==5) f.guard_button=button_bit(moves[f.character][move].v[Button]);
+    if(f.dash>0&&dempsey_step(f)) plant_crossed_step(f);
     f.age=f.contact=f.hit_done=f.dash=f.dash_pause=0;
     f.projectile_spawned=0; f.attack_serial=(f.attack_serial+1)%100000000;
     f.hit_groups=0;
@@ -374,16 +386,20 @@ bool Simulation::active(const Fighter& f) const {
     const Move& m=effective_move(f);
     return f.age+1>=m.v[Startup]&&((m.v[ActionType]==3&&f.y>0)||f.age+1<m.v[Startup]+m.v[Active]);
 }
+static int dash_input_direction(const Fighter& f,const Sample& h) {
+    // Directional taps buffered during a cross-through belong to the side where the next step starts.
+    return f.character==3 && f.stance && f.y==0 ? direction(h.held,f.facing) : h.direction;
+}
 bool Simulation::double_forward(const Fighter& f,const Sample& h,int want) const {
     const int forward=(f.facing==1)==(want==6)?Right:Left;
-    if(h.direction!=want||!(h.pressed&forward)||(h.consumed&forward)) return false;
+    if(dash_input_direction(f,h)!=want||!(h.pressed&forward)||(h.consumed&forward)) return false;
     for(int n=h.frame-1;n>=max(0,h.frame-10);--n) {
         const Sample* old=sample(f,n);
-        if(old&&old->direction==want&&(old->pressed&forward)&&!(old->consumed&forward)) return true;
+        if(old&&dash_input_direction(f,*old)==want&&(old->pressed&forward)&&!(old->consumed&forward)) return true;
     }
     return false;
 }
-void Simulation::control(Fighter& f) {
+void Simulation::control(Fighter& f,bool& rolled) {
     if(f.pair_recovery>0) {
         if(--f.pair_recovery==0) {f.throw_grace=f.pair_grace_pending;f.pair_grace_pending=0;}
         f.vx=f.running=f.dash=f.dash_pause=f.faultless=0;return;
@@ -593,7 +609,7 @@ void Simulation::control(Fighter& f) {
         }
         if(!ordinary) continue; // Only attack cancels use the longer window.
         bool macro=(h->pressed&Dash)&&!(h->consumed&Dash);
-        bool backwards=(macro&&h->direction%3==1)||double_forward(f,*h,4);
+        bool backwards=(macro&&dash_input_direction(f,*h)%3==1)||double_forward(f,*h,4);
         bool dash_request=macro||double_forward(f,*h)||backwards;
         const auto& profile=mobility[f.character];
         // The first three rising jump displacements precede an instant air dash.
@@ -624,6 +640,7 @@ void Simulation::control(Fighter& f) {
         int horizontal=((f.raw&Right)!=0)-((f.raw&Left)!=0);
         const auto& profile=mobility[f.character];
         if(f.dash>0) {
+            rolled=dempsey_step(f);
             tick_dash(f);
         } else if(f.y>0) {
             // A run/step jump retains horizontal speed; steering can redirect to walking speed.
@@ -1054,6 +1071,24 @@ int Simulation::clamp_x(const Fighter& f,int x) const {
     int half=extended(f)?character_extensions[f.character].v[CHalfWidth]:PUSH_PROFILES[f.character].half_width;
     return clamp(x,half,100000-half);
 }
+int Simulation::dempsey_endpoint(const Fighter& f) const {
+    const int distance=dempsey_distance(f,mobility[f.character]);
+    const int remaining=distance-distance*f.dash_age/(f.dash_age+f.dash);
+    return clamp_x(f,f.x+f.dash_direction*remaining);
+}
+
+void Simulation::make_dempsey_room(Fighter& f,Fighter& other) {
+    // Keep the 108 px step on its path. Spread the space needed at its far end
+    // over the overlapping ticks so the opponent doesn't pop sideways on exit.
+    const Box body=push_box(f), target=push_box(other);
+    if(!intersects(body,target)) return;
+    const int clearance=(dempsey_endpoint(f)-other.x)*f.dash_direction;
+    const int gap=(body.right-body.left+target.right-target.left)/2;
+    if(clearance<=0||clearance>=gap) return;
+    const int shift=(gap-clearance+f.dash)/(f.dash+1);
+    other.x=clamp_x(other,other.x-f.dash_direction*shift);
+}
+
 void Simulation::resolve_push(int previous_order,bool preserve_order) {
     auto& a=world.players[0]; auto& b=world.players[1];
     if(world.pair.kind||passing(a)||passing(b)) return;
@@ -1339,6 +1374,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
     const int previous_order=prior_x[0]<=prior_x[1]?1:-1;
     const bool prior_overlap=vertical_overlap(push_box(world.players[0]),push_box(world.players[1]));
     int moved[2]={0,0};
+    bool rolled[2]={false,false};
     for(int p=0;p<2;++p) {
         auto& f=world.players[p];
         // Feedback clocks are fixed-tick state: pause, hitstop and rollback all agree.
@@ -1367,7 +1403,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
         if(f.carry_time>0) --f.carry_time;
         f.teleported=0;
         f.display_move=-1;
-        if(!f.burst_time&&!bursts[p]) control(f);
+        if(!f.burst_time&&!bursts[p]) control(f,rolled[p]);
         pay_faultless(f);
         if(f.move>=0&&f.age+1==effective_move(f).v[Startup]) {
             const auto m=effective_move(f);
@@ -1405,7 +1441,15 @@ void Simulation::step(int raw0,int raw1,bool training) {
     Fighter& a=world.players[0]; Fighter& b=world.players[1];
     for(int p=0;p<2;++p) if(advances[p]&&world.players[p].move>=0) trigger_tether(world.players[p]);
     reel_targets(advances);
-    if(a.reaction!=Captured&&b.reaction!=Captured) resolve_push(previous_order,prior_overlap&&!a.teleported&&!b.teleported);
+    const bool preserve_order=prior_overlap&&!rolled[0]&&!rolled[1];
+    if(a.reaction!=Captured&&b.reaction!=Captured) {
+        if(rolled[0]!=rolled[1]&&!world.pair.kind) {
+            const int p=rolled[1]?1:0;
+            auto& f=world.players[p];
+            if(f.stance&&!f.stun&&f.reaction==Free) make_dempsey_room(f,world.players[1-p]);
+        }
+        resolve_push(previous_order,preserve_order&&!a.teleported&&!b.teleported);
+    }
     // Only actual voluntary approach earns movement meter: no wall/pushbox or knockback farming.
     for(int p=0;p<2;++p) {
         auto& f=world.players[p];
@@ -1540,8 +1584,16 @@ void Simulation::step(int raw0,int raw1,bool training) {
             f.move=-1; f.contact=f.hit_done=f.carried_armor=f.armor_left=0;
         }
     }
-    // A back throw is the explicit side-switch exception to movement's anti-tunneling rule.
-    if(a.reaction!=Captured&&b.reaction!=Captured) resolve_push(previous_order,prior_overlap&&!a.teleported&&!b.teleported&&!(hits[0]==BACK_THROW||hits[1]==BACK_THROW||hits[0]==AIR_BACK_THROW||hits[1]==AIR_BACK_THROW));
+    if(a.reaction!=Captured&&b.reaction!=Captured)
+        resolve_push(previous_order,preserve_order&&!a.teleported&&!b.teleported&&!(hits[0]==BACK_THROW||hits[1]==BACK_THROW||hits[0]==AIR_BACK_THROW||hits[1]==AIR_BACK_THROW));
+    for(int p=0;p<2;++p) {
+        auto& f=world.players[p];
+        const int other_x=world.players[1-p].x;
+        if(rolled[p]&&f.stance&&f.move<0&&f.x!=other_x) {
+            f.facing=f.x<other_x?1:-1;
+            if(!f.dash) plant_crossed_step(f);
+        }
+    }
     tick_drive_resources();
     for(int p=0;p<2;++p) if(advances[p]&&world.players[p].positive_time>0) --world.players[p].positive_time;
     for(int p=0;p<2;++p) {
@@ -1580,6 +1632,7 @@ void Simulation::start_dash(Fighter& f,bool backwards) {
     f.dash_direction=f.facing*(backwards?-1:1); f.dash_age=0;
     f.running=!f.dash_air&&f.dash_kind==ForwardRun;
     f.dash=f.running?0:m.v[f.dash_air?(backwards?AirBackdashFrames:AirDashFrames):(backwards?BackFrames:StepFrames)];
+    if(dempsey_step(f)) f.dash=(f.dash+1)/2;
     if(f.dash_kind==Teleport) f.dash=max(f.dash,f.dash_air?2:m.v[TeleportStartup]+1);
     if(f.dash_air) {
         ++f.air_dash_used; f.air_action=1;
@@ -1606,6 +1659,10 @@ void Simulation::tick_dash(Fighter& f) {
             f.x=clamp_x(f,f.x+f.dash_direction*m.v[backwards?BackTeleportDistance:TeleportDistance]);
             f.teleported=1;
         }
+    } else if(dempsey_step(f)) {
+        const int duration=f.dash_age-1+f.dash;
+        const int distance=dempsey_distance(f,m);
+        f.vx=f.dash_direction*(distance*f.dash_age/duration-distance*(f.dash_age-1)/duration);
     } else if(f.dash_kind==HoverDash) {
         f.vy=0;
         if(!f.dash_air) f.y=min(m.v[HoverHeight],f.y+m.v[HoverRiseSpeed]);
@@ -2075,6 +2132,7 @@ int Simulation::get(int player,int field) const {
         case 116:return f.dash_direction;
         case 117:return f.burst_charge;case 118:return f.burst_kind;case 119:return f.burst_time;
         case 120:return f.burst_air_blocked;
+        case 121:return f.dash_backwards;
         case 114:return f.carried_armor;
         case 115: {
             if(f.move<0||f.reaction!=Free||f.stun)return 0;

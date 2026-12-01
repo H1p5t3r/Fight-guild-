@@ -10,10 +10,10 @@ Implemented 18 November 2026 in combat schema **18**. The current kit has **31 e
 - Rolling stance has **no block or Faultless Defense**. **P** is a short check, **K** a low punch, **S** a fast mid hook, **Hs** an overhead. They cross-cancel on hit/block; S also cancels into itself. Other stance normals do not self-cancel by default.
 - **2D in stance** exits immediately into an 11-frame exit action. It has no attack box and can cancel from a stance normal on contact. Outside stance, 2D remains the hard-knockdown sweep.
 - **236D in stance** is the user-confirmed running command throw: run → tackle capture → one strong punch → rolling stance. P+K does not substitute for it. Jumping, blockstun and normal post-stun throw immunity defeat its grab attempt; entering the run does not guarantee a throw. Guard break keeps its existing throw-vulnerability exception.
-- Grounded forward **66 / dash macro** uses a finite step dash: 16f at 9 px/f. Backstep is 14f at 8 px/f. Walk is 3 px/f forward and 2.5 backward. Air dash/backdash are provisionally enabled. Momentum carries into attacks.
+- In **Dempsey Roll**, grounded forward **66** or the **dash button** steps 108 px in 8 frames. At close range Tapper slips through the opponent and plants facing them, within reach of his low punch. The next forward dash can take him back across on frame 9. At longer range he approaches on the same side. His hurtboxes stay active throughout the step.
+- After a successful Collar Break, two immediate forward steps leave Tapper **+4 on wake-up**. Either ordinary ground throw gives **+36** after two steps. The stance running tackle gives **+30**. These values count from the first frame Tapper can act after the second step to the first frame the opponent can act.
+- Outside stance the forward step travels 144 px in 16 frames. Backstep travels 112 px in 14 frames. Walk is 3 px/f forward and 2.5 backward. Air dash/backdash are provisionally enabled. Momentum carries into attacks.
 - Getting hit or jumping exits rolling stance. The bobbing idle does not itself give armor or invulnerability. Captured pairs are protected from new strike/projectile contacts during the short grab sequence; the running approach remains vulnerable.
-
-The stance name is not locked. “Last Orders” remains an earlier unconfirmed suggestion.
 
 ## Frame data
 

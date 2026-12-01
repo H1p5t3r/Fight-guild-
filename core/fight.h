@@ -11,7 +11,7 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=12; // Branching arc, staged projectile and normal-specific bleed.
+constexpr unsigned RULES_REVISION=13; // Dempsey Roll ground step timing and side switching.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int CarvingArc=16, Tidebreak=17, WAVE_PHASE_TICKS=6;
@@ -292,7 +292,7 @@ private:
     bool drive_window(const Fighter& f) const;
     void tick_drive_resources();
     bool active(const Fighter& f) const;
-    void control(Fighter& f);
+    void control(Fighter& f,bool& rolled);
     bool overlaps(const Fighter& a, const Fighter& b) const;
     bool blocks(const Fighter& attacker, const Fighter& defender, bool was_stunned, bool was_landing) const;
     bool cancel_window(const Fighter& fighter, int group) const;
@@ -309,6 +309,8 @@ private:
     const MoveHurt* hurt_override(const Fighter& fighter, int tick_offset=0) const;
     int hurt_count(const Fighter& fighter, int tick_offset=0) const;
     int hurt_mask(const Fighter& fighter, int tick_offset=0) const;
+    int dempsey_endpoint(const Fighter& f) const;
+    void make_dempsey_room(Fighter& f,Fighter& other);
     void resolve_push(int previous_order, bool preserve_order);
     int clamp_x(const Fighter& fighter, int x) const;
     int gravity_percent(const Fighter& fighter) const;

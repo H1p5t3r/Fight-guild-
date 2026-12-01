@@ -28,6 +28,7 @@ cases = [
     (["--headless", "--script", "tests/locomotion_presentation_test.gd", "--", "--test"], "Locomotion presentation: 0 failures"),
     (["--headless", "--script", "tests/mechanics_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/tapper_test.gd"], "0 failures"),
+    (["--headless", "--fixed-fps", "60", "--script", "tests/tapper_double_dash_review.gd", "--", "--test"], "Tapper double dash: 0 failures"),
     (["--headless", "--script", "tests/tapper_attack_art_test.gd"], "Tapper approved attack art: 0 failures"),
     (["--headless", "--script", "tests/slash_sweep_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/smoke_test.gd"], "0 failures"),

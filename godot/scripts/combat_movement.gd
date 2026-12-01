@@ -34,7 +34,11 @@ static func selection(fighter: Dictionary, movement: Dictionary, gait: Dictionar
 			var duration := maxi(2, int(movement.stepFrames if forward else movement.backFrames))
 			var elapsed := maxi(0, int(fighter.dashAge) - 1)
 			if character == 3 and int(fighter.stance) != 0:
-				return {"sheet": "tapper_dash", "key": mini(3, elapsed * 4 / maxi(1, duration - 1)) + (0 if forward else 4), "beat": "stance step dash"}
+				var backward := bool(fighter.get("dashBackwards", not forward))
+				var direction := int(fighter.get("dashDirection", int(fighter.facing) * (-1 if backward else 1)))
+				duration = int(fighter.dashAge) + int(fighter.dashTicks)
+				return {"sheet": "tapper_dash", "key": mini(3, elapsed * 4 / maxi(1, duration - 1)) + (4 if backward else 0),
+					"facing": -direction if backward else direction, "beat": "stance step dash"}
 			if character == 1:
 				return {"sheet": "hammer_walk" if forward else "hammer_back", "key": mini(7, elapsed * 8 / maxi(1, duration - 1)), "beat": "step dash"}
 		var current := CombatLocomotion.mode(fighter)
@@ -105,5 +109,5 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 	sprite.centered = false
 	sprite.offset = -Vector2(frame.pivot[0], frame.pivot[1])
 	var factor := 150.0 / float(sheet.body_height) * world_scale
-	sprite.scale = Vector2(factor * int(fighter.facing), factor)
+	sprite.scale = Vector2(factor * int(selected.get("facing", fighter.facing)), factor)
 	return true
