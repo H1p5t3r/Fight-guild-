@@ -21,6 +21,7 @@
 | Combat effects | [Hit and block effects](FightGuild-Combat-Effects-2026-11-25.mp4) | [Combat and character screenshots](screenshots/combat/) |
 | Super freeze | [Presentation review](FightGuild-Super-Freeze-Review.mp4) | [Frame captures](screenshots/super-freeze/) |
 | Main menu and opening | [Coin toss and menu navigation, 13 seconds](ProjectG-Main-Event.mp4) | [Menu screenshot](screenshots/menus/ProjectG-Main-Event.jpg) · [Before-and-after anatomy crops](screenshots/menus/ProjectG-Anatomy-Review.jpg) |
+| Win screens | [Instant rematch and a split set](Project-G-Win-Screens.mp4) | [All six native victory screens](screenshots/menus/Project-G-Win-Screens.jpg) |
 | Menus and controls | [Menu tour](FightGuild-Ink-Menu-Tour.mp4) | [Screenshots](screenshots/menus/) |
 
 The [Windows editor repair ZIP](FightGuild-Windows-Core.zip) is for the matching Godot source checkout. The [native play guide](../docs/play-native.md) explains how to run a packaged game.

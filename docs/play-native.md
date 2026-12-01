@@ -22,7 +22,7 @@ Use the repair package with the matching current branch source. Copying an old D
 
 The opening coin toss lands on your featured fight card. Confirm or Back skips the opening, and reduced motion takes you straight to the menu. Navigate with the mouse, arrow keys and Enter, or a controller’s D-pad and A. Esc or B goes back. Controls opens in its warm Settings skin.
 
-- **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with Rematch and Change fighters.
+- **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with a win screen, running match record and Instant Rematch.
 - **Versus → Online versus → Fighter select → Connection:** choose only your local fighter, then Host or Join. Both peers connect, prepare their fighters and finish the opening before combat starts.
 - **Training → Fighter select → Start training:** choose your fighter and a dummy, then practice with dummy behavior, starting Momentum, input history, hitboxes, pause, frame step and reset controls. **Record / Replay / Frame lab** capture exchanges and inspect both players; [training guide](training-lab.md).
 - **Development → Fighter select → Open combat lab:** practice controls plus the move editor, sprite review, buffer/Momentum tuning, data import/export and rollback workbench.
@@ -98,7 +98,7 @@ Saves use Godot's `user://` directory: normally `%APPDATA%/Godot/app_userdata/Pr
 
 Both players need the same build and move data. Go to **Versus → Online versus**, choose your local fighter and continue to the connection screen. One player hosts UDP port 7000; the other enters that computer's address and joins. Both use Player 1 controls locally. Allow that UDP port through the host's firewall as needed. `127.0.0.1` works only for two processes on the same computer.
 
-This direct ENet connection uses rollback, two frames of input delay, bounded prediction and confirmed-state checks. No room server is needed. Editing is locked while connected. Use **Return to online lobby** after the full match and host/join again for a rematch; Scrums within the match advance automatically. Cancel a pending connection to retry; failures and disconnects return to the connection screen with an explanation. Matchmaking, automatic NAT traversal and reconnect are backlog work; direct Internet hosting may require router configuration.
+This direct ENet connection uses rollback, two frames of input delay, bounded prediction and confirmed-state checks. No room server is needed. Editing is locked while connected. Scrums within a match advance automatically. On the win screen, choose **Instant Rematch** to invite your opponent. Both players enter the first Scrum of the next match as soon as the other accepts. The record follows this set until you leave. **Main Menu** exits to the title menu and **Online lobby** returns to connection setup. A disconnect during play returns you to setup. A disconnect at the win screen leaves the final score visible. Matchmaking, automatic NAT traversal and reconnect are backlog work; direct Internet hosting may require router configuration.
 
 ## Validation and limits
 

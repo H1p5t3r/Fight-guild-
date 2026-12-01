@@ -4,6 +4,8 @@ A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. T
 
 A referee tosses the guild coin onto the featured bout ticket. The camera follows the ticket’s illustration into the live main menu. [Watch the opening and menu](exports/ProjectG-Main-Event.mp4) · [View the fight card](exports/screenshots/menus/ProjectG-Main-Event.jpg).
 
+Each fighter has a victory portrait. The final scorecard tracks Scrum wins and the running match record, with instant rematches locally or by mutual agreement online. [Watch a split set](exports/Project-G-Win-Screens.mp4) · [View all six win screens](exports/screenshots/menus/Project-G-Win-Screens.jpg).
+
 Watch the [all-six-fighter combo showcase](exports/FightGuild-Combo-Showcase-2026-11-25.mp4): twelve verified routes, full-speed footage, half-speed replays and fighter themes. The [route guide and individual videos](docs/combo-showcase-2026-11-25.md) include inputs, damage, setup conditions and reproduction instructions. Anvil's revised animations use magma-orange shield effects, consistent anatomical scale and front/behind grab choreography.
 
 Each fighter has matching **windup and active** pose studies plus movement poses and three two-frame block reactions. Open **Development → Sprite review** to compare actions at the same scale. These are provisional kits and images. The [sprite production contract](docs/sprite-production.md) and [backlog](docs/backlog.md) cover consistent palettes, silhouettes, smear shapes, future characters and eventual windup → active → impact → follow-through → recovery sequences.

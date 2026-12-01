@@ -4,15 +4,23 @@ extends RefCounted
 const WINS_REQUIRED := 2
 var wins := [0, 0]
 var last_winner := -1
+# Completed matches, always in P1/P2 order, including mirror matches.
+var match_wins := [0, 0]
 
 func reset() -> void:
+	match_wins = [0, 0]
+	reset_match()
+
+func reset_match() -> void:
 	wins = [0, 0]
 	last_winner = -1
 
 func record(outcome: int) -> bool:
 	if finished() or outcome not in [0, 1, 2]: return false
 	last_winner = outcome
-	if outcome < 2: wins[outcome] += 1
+	if outcome < 2:
+		wins[outcome] += 1
+		if finished(): match_wins[outcome] += 1
 	return true
 
 func finished() -> bool:

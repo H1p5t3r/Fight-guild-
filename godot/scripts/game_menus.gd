@@ -27,8 +27,6 @@ var status: Label
 var online_fighter: Label
 var pause_note: Label
 var pause_commands: PauseCommands
-var result_title: Label
-var result_note: Label
 var palette := MenuPalette.new()
 var backdrop: Control
 # A single camera travels between fixed menu locations. The shared ink backdrop
@@ -56,7 +54,9 @@ const VersusBill := preload("res://scripts/home_versus_bill.gd")
 var versus_poster: VersusBill
 var pause_character := 5
 var pause_opponent := 4
-var result_poster: MenuFighterPoster
+const MatchResults = preload("res://scripts/match_results.gd")
+const FULL_BLEED := ["home", "matches", "results"]
+var results: MatchResults
 var online_poster: MenuFighterPoster
 var featured := 5
 
@@ -99,7 +99,7 @@ func _ready() -> void:
 	for id in ["home", "matches", "sides", "fighters", "online", "pause", "results"]:
 		var page := column(body)
 		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		page.offset_top = 0 if id in ["home", "matches"] else 64
+		page.offset_top = 0 if id in FULL_BLEED else 64
 		page.visible = false
 		pages[id] = page
 		page.minimum_size_changed.connect(func(): layout_pages.call_deferred())
@@ -321,22 +321,12 @@ func build_pause(page: VBoxContainer) -> void:
 	pause_note = pause_commands.note
 
 func build_results(page: VBoxContainer) -> void:
-	result_title = heading(page, "MATCH COMPLETE", "THE FINAL WHISTLE  /  First to two Scrums.")
-	var body := scroll_body(page)
-	var split := line(body)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var actions := column(split)
-	actions.custom_minimum_size.x = 460
-	result_note = text(actions, "", 22, GOLD)
-	result_note.custom_minimum_size.x = 460
-	result_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	spacer(actions)
-	action(actions, "rematch", "RUN IT BACK", 72).add_theme_font_size_override("font_size", 38)
-	action(actions, "results_fighters", "Change fighters", 60)
-	action(actions, "return_lobby", "Return to online lobby", 60)
-	action(actions, "results_home", "Main menu", 54, "secondary")
-	spacer(actions)
-	result_poster = poster(split)
+	results = MatchResults.new()
+	results.motion = motion
+	page.add_child(results)
+	results.action_chosen.connect(func(id: String): action_requested.emit(id))
+	results.sound_requested.connect(func(cue: String): home_sound.emit(cue))
+	for id in results.actions: buttons[id] = results.actions[id]
 
 func configure_selection(activity: String, chosen: Array) -> void:
 	selection.configure(activity, chosen)
@@ -355,17 +345,9 @@ func configure_pause(online: bool, state: Dictionary = {}) -> void:
 	buttons.pause_home.accessibility_name = "Main menu. " + buttons.pause_home.subtitle
 	pause_commands.configure([pause_character, pause_opponent])
 
-func configure_results(state: Dictionary, online: bool, round_label: String = "", score: Array = [0, 0]) -> void:
-	var winner: int = int(state.winner) if state.winner in [0, 1] else 0
-	var fighter: int = state.players[winner].character
-	palette.set_fighter(fighter)
-	result_poster.present(fighter)
-
-	result_title.text = "Draw." if state.winner == 2 else CombatModel.CHARACTERS[state.players[state.winner].character] + " wins."
-	result_note.text = "%d–%d · %s · MATCH COMPLETE · " % [score[0], score[1], round_label] + ("Return to the lobby to host or join another match." if online else "Run it back or choose new fighters.")
-	buttons.rematch.visible = not online
-	buttons.results_fighters.visible = not online
-	buttons.return_lobby.visible = online
+func configure_results(winner: int, fighters: Array, online: bool, score: Array, record: Array) -> void:
+	results.present(winner, fighters, online, score, record)
+	palette.set_fighter(results.character)
 
 func set_connecting(connecting: bool) -> void:
 	buttons.host.disabled = connecting
@@ -379,13 +361,13 @@ func layout_pages() -> void:
 	for id in pages:
 		var node: Control = pages[id]
 		node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		node.offset_top = 0 if id in ["home", "matches"] else 64
+		node.offset_top = 0 if id in FULL_BLEED else 64
 	position_pages()
 
 func position_pages() -> void:
 	for id in pages:
 		var displacement: Vector2 = (LOCATIONS[id] - camera) * page_extent
-		pages[id].position = Vector2(0, 0 if id in ["home", "matches"] else 64) + (Vector2.ZERO if motion.reduced else displacement)
+		pages[id].position = Vector2(0, 0 if id in FULL_BLEED else 64) + (Vector2.ZERO if motion.reduced else displacement)
 
 func update_motion_label() -> void:
 	buttons.motion.text = "Motion: Reduced" if motion.reduced else "Motion: Full"
@@ -395,25 +377,27 @@ func set_active(enabled: bool) -> void:
 	sides.active = enabled and current_page == "sides"
 	MenuMotion.interactive(self, enabled)
 	for id in pages: MenuMotion.interactive(pages[id], enabled and id == current_page)
-	MenuMotion.interactive(header, enabled and current_page not in ["home", "matches"])
+	MenuMotion.interactive(header, enabled and current_page not in FULL_BLEED)
 	MenuMotion.interactive(home_utilities, enabled and current_page == "home")
 
 func show_page(page: String, fresh: bool = false) -> void:
 	var from_home := current_page == "home"
 	current_page = page
-	page_footer.visible = page not in ["home", "matches"]
+	page_footer.visible = page not in FULL_BLEED
 	if page != "home": home_poster.finish_title()
 	backdrop.set_page(page, fresh)
 	if page in ["home", "matches"]: palette.set_fighter(featured)
 	if page == "pause":
 		palette.set_fighter(pause_character)
 		pause_commands.enter()
-	if page == "results": palette.set_fighter(result_poster.character)
+	if page == "results":
+		palette.set_fighter(results.character)
+		results.enter()
 	if page == "fighters": palette.set_fighter(selection.chosen[selection.active_player])
 	if page == "online":
 		palette.set_fighter(selection.chosen[0])
 		online_poster.present(selection.chosen[0])
-	back_button.visible = page not in ["home", "matches", "results"]
+	back_button.visible = page not in FULL_BLEED
 	breadcrumb.text = {"home":"MAIN MENU", "matches":"VERSUS", "sides":"SIDE SELECT", "fighters":"FIGHTER SELECT", "online":"ONLINE / CONNECTION", "pause":"MATCH MENU", "results":"RESULT"}[page]
 	if camera_tween: camera_tween.kill()
 	for tween in page_tweens.values(): tween.kill()
@@ -448,12 +432,12 @@ func show_page(page: String, fresh: bool = false) -> void:
 			for id in pages: settle_page(id))
 	if chrome_tween: chrome_tween.kill()
 	if fresh or motion.instant:
-		header.modulate.a = 0.0 if page in ["home", "matches"] else 1.0
+		header.modulate.a = 0.0 if page in FULL_BLEED else 1.0
 		home_utilities.modulate.a = 1.0 if page == "home" else 0.0
 		pause_mix = 1.0 if page == "pause" else 0.0
 	else:
 		chrome_tween = create_tween().set_parallel(true)
-		chrome_tween.tween_property(header, "modulate:a", 0.0 if page in ["home", "matches"] else 1.0, motion.duration(0.18))
+		chrome_tween.tween_property(header, "modulate:a", 0.0 if page in FULL_BLEED else 1.0, motion.duration(0.18))
 		chrome_tween.tween_property(home_utilities, "modulate:a", 1.0 if page == "home" else 0.0, motion.duration(0.18))
 		chrome_tween.tween_property(self, "pause_mix", 1.0 if page == "pause" else 0.0, motion.duration(0.30))
 	set_active(active)
@@ -465,12 +449,14 @@ func settle_page(id: String) -> void:
 	position_pages()
 
 func is_animating() -> bool:
+	if current_page == "results" and results.arrival and results.arrival.is_running(): return true
 	if home_poster.title_card.visible: return true
 	for tween in page_tweens.values():
 		if tween.is_running(): return true
 	return (chrome_tween != null and chrome_tween.is_running()) or selection.is_animating() or backdrop.is_animating() or pause_commands.is_animating()
 
 func finish_motion() -> void:
+	results.finish()
 	home_poster.finish_motion()
 	pause_commands.finish()
 	backdrop.finish_motion()
@@ -481,7 +467,7 @@ func finish_motion() -> void:
 	for id in pages: settle_page(id)
 	if chrome_tween: chrome_tween.kill()
 	pause_mix = 1.0 if current_page == "pause" else 0.0
-	header.modulate.a = 0.0 if current_page in ["home", "matches"] else 1.0
+	header.modulate.a = 0.0 if current_page in FULL_BLEED else 1.0
 	home_utilities.modulate.a = 1.0 if current_page == "home" else 0.0
 
 func focus_page(page: String) -> void:
@@ -493,4 +479,4 @@ func focus_page(page: String) -> void:
 		"fighters": selection.focus_selection()
 		"online": (buttons.cancel_connection if buttons.host.disabled else buttons.host).grab_focus()
 		"pause": buttons.resume.grab_focus()
-		"results": (buttons.rematch if buttons.rematch.visible else buttons.return_lobby).grab_focus()
+		"results": (buttons.results_home if buttons.rematch.disabled else buttons.rematch).grab_focus()

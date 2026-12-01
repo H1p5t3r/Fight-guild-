@@ -170,9 +170,9 @@ func run() -> void:
 	check(game.menus.pause_commands.focus_local.is_equal_approx(pair_focus), "Returning from selection moved the pair-centered commands")
 	var state: Dictionary = game.model.state().duplicate(true)
 	state.winner = 1
-	game.menus.configure_results(state, false, "FINAL DOWN", [1, 2])
+	game.menus.configure_results(int(state.winner), [state.players[0].character, state.players[1].character], false, [1, 2], [0, 1])
 	game.show_screen("results")
-	check(game.menus.result_poster.character == 4 and game.menus.palette.character == 4, "Winner's guild missing from results")
+	check(game.menus.results.character == 4 and game.menus.palette.character == 4, "Winner's guild missing from results")
 	await capture("07-results")
 	game.go_home()
 	game.choose_activity("online")
@@ -544,7 +544,7 @@ func tour() -> void:
 		await process_frame
 	var state: Dictionary = game.model.state().duplicate(true)
 	state.winner = 1
-	game.menus.configure_results(state, false, "FINAL DOWN", [1, 2])
+	game.menus.configure_results(int(state.winner), [state.players[0].character, state.players[1].character], false, [1, 2], [0, 1])
 	game.show_screen("results")
 	await game.wait_for_menu_motion()
 	await hold(1.4)

@@ -49,6 +49,7 @@ var pause_tableau: PauseTableau
 var round_number := 1
 var match_score := MatchScore.new()
 var round_resolved := false
+var result_accept_latched := false
 var entry_accept_released := false
 var screen := "home"
 var activity := "development"
@@ -110,6 +111,7 @@ func _ready() -> void:
 	connection.match_preparing.connect(on_network_preparing)
 	connection.countdown_started.connect(func(): match_entry.begin_opening())
 	connection.match_started.connect(on_network_started)
+	connection.rematch_changed.connect(update_rematch_offer)
 	connection.match_ended.connect(on_network_ended)
 	if not OS.get_cmdline_user_args().has("--test"):
 		load_workshop_draft()
@@ -656,12 +658,17 @@ func menu_action(action: String) -> void:
 			finish_menu_motion()
 		"quit": quit_game()
 		"resume": show_screen("play")
-		"restart", "rematch":
-			if action == "rematch":
-				match_score.reset()
-				round_number = 1
+		"restart":
 			reset_round()
-			begin_match_entry(action == "restart")
+			begin_match_entry(true)
+		"rematch":
+			if screen != "results": return
+			if activity == "online":
+				connection.request_rematch()
+			elif activity == "local" and match_score.finished():
+				match_score.reset_match()
+				reset_round()
+				start_live_rematch()
 		"change_fighters", "results_fighters": choose_activity(activity)
 		"pause_home", "results_home": go_home()
 		"host": start_network(true)
@@ -686,7 +693,7 @@ func open_combo_trials() -> void:
 		if screen == "home": menus.buttons.combo_trials.grab_focus())
 	combo_trials.open()
 
-func show_screen(next: String) -> void:
+func show_screen(next: String, immediate := false) -> void:
 	if next != "play": cancel_super_freeze_preview()
 	var previous := screen
 	screen = next
@@ -694,7 +701,7 @@ func show_screen(next: String) -> void:
 	release_focus_from_ui()
 	var playing := next in ["play", "entry"]
 	menus.set_active(not playing)
-	if not playing: menus.show_page(next, previous == "play")
+	if not playing: menus.show_page(next, previous == "play" or next == "results")
 	elif next == "play": input_release_required = has_gameplay_input_held()
 	if playing and previous == "pause": menus.pause_commands.depart()
 	var target := "play" if playing else "menus"
@@ -705,7 +712,7 @@ func show_screen(next: String) -> void:
 	layer_target = target
 	if layer_tween: layer_tween.kill()
 	MenuMotion.interactive(play_root, false)
-	if motion.instant:
+	if motion.instant or immediate:
 		settle_layers()
 		return
 	play_root.visible = true
@@ -718,8 +725,9 @@ func show_screen(next: String) -> void:
 		play_root.visible = false
 		pause_tableau.visible = true
 		layer_tween.tween_property(pause_tableau, "amount", 0.0 if playing else 1.0, motion.duration(0.28))
-	layer_tween.tween_property(play_root, "modulate:a", 1.0 if playing else 0.0, motion.duration(0.28))
-	layer_tween.tween_property(menus, "modulate:a", 0.0 if playing else 1.0, motion.duration(0.28))
+	var fade := minf(0.22, motion.duration(0.28)) if next == "results" else motion.duration(0.28)
+	layer_tween.tween_property(play_root, "modulate:a", 1.0 if playing else 0.0, fade)
+	layer_tween.tween_property(menus, "modulate:a", 0.0 if playing else 1.0, fade)
 	layer_tween.chain().tween_callback(settle_layers)
 
 func changing_layers() -> bool:
@@ -776,11 +784,24 @@ func finish_scrum(state: Dictionary) -> void:
 	round_resolved = true
 	if match_score.finished():
 		match_entry.cancel()
-		menus.configure_results(state, connection.active, MatchCeremony.round_call(round_number), match_score.wins)
+		var fighters := [state.players[0].character, state.players[1].character]
+		menus.configure_results(match_score.winner(), fighters, connection.active, match_score.wins, match_score.match_wins)
+		result_accept_latched = Input.is_action_pressed("ui_accept")
 		show_screen("results")
+		if connection.active: update_rematch_offer()
 	else:
 		show_screen("entry")
-		match_entry.begin_intermission(int(state.winner), match_score.wins, MatchCeremony.round_call(match_score.next_number()))
+		match_entry.begin_intermission(match_score.last_winner, match_score.wins, MatchCeremony.round_call(match_score.next_number()))
+
+func start_live_rematch() -> void:
+	match_entry.cancel()
+	arena.entrance_steels.clear()
+	round_resolved = false
+	round_number = 1
+	history.clear()
+	last_raw = 0
+	paused = false
+	show_screen("play", true)
 
 func release_match() -> void:
 	arena.entrance_steels.clear()
@@ -883,6 +904,7 @@ func open_pause() -> void:
 func menu_back() -> void:
 	match screen:
 		"entry": cancel_match_entry()
+		"results": go_home()
 		"matches": show_screen("home")
 		"sides": show_screen(sides_return)
 		"fighters": show_screen(selection_return)
@@ -897,6 +919,7 @@ func menu_back() -> void:
 func go_home() -> void:
 	match_entry.cancel()
 	cancel_connection()
+	match_score.reset()
 	show_screen("home")
 
 func cancel_connection() -> void:
@@ -916,13 +939,19 @@ func on_network_preparing() -> void:
 	match_entry.shared_variant = connection.intro_variant
 	begin_match_entry(connection.generation > 1)
 
-func on_network_started() -> void:
-	release_match()
+func on_network_started(instant_rematch: bool) -> void:
+	if instant_rematch: start_live_rematch()
+	else: release_match()
+
+func update_rematch_offer() -> void:
+	if screen == "results":
+		menus.results.set_rematch_state(connection.rematch_requested, not connection.offered_score.is_empty(), connection.active)
 
 func on_network_ended() -> void:
 	match_entry.cancel()
 	lock_online(false)
-	if activity == "online": show_screen("online")
+	if screen == "results" and activity == "online": update_rematch_offer()
+	elif activity == "online": show_screen("online")
 
 func has_gameplay_input_held() -> bool:
 	return Input.is_action_pressed("ui_accept") or fighter_inputs.any_held()
@@ -1406,6 +1435,10 @@ func has_open_dialog() -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if screen == "results" and result_accept_latched and event.is_action("ui_accept"):
+		if event.is_action_released("ui_accept"): result_accept_latched = false
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F8 or event.physical_keycode == KEY_F8):
 		if preview_super_freeze(1 if event.shift_pressed else 0):
 			get_viewport().set_input_as_handled()

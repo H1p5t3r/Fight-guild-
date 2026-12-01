@@ -374,6 +374,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	check(MatchCeremony.round_call(1) == "1st Scrum" and MatchCeremony.round_call(2) == "2nd Scrum" and MatchCeremony.round_call(3) == "Final Down", "Numbered calls do not match the chosen names")
 	verify_local_match()
 	await verify_online_gates()
+	await verify_connected_scorecard()
 	game.characters = [0, 1]
 	game.round_number = 1
 	game.match_score.reset()
@@ -383,7 +384,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	game.motion.instant = true
 	game.finish_menu_motion()
 	await tree.process_frame
-	print("Godot match entry: ", failures, " failures; real loading, locked field, three captioned turns, optional recordings, simultaneous finish, music/countdown cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, peer readiness/generations")
+	print("Godot match entry: ", failures, " failures; real loading, locked field, three captioned turns, optional recordings, simultaneous finish, music/countdown cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, match records, instant rematches, peer readiness/generations")
 	return failures
 
 func knockout_data(model: CombatModel, fighters: Array) -> Dictionary:
@@ -419,9 +420,25 @@ func verify_local_match() -> void:
 	check(game.match_score.wins == [1, 1] and game.round_number == 3 and game.model.frame() == 0, "Draw did not replay Final Down without awarding a win")
 	for _tick in 5: game.model.step(16, 0)
 	game._process(0.0)
-	check(game.screen == "results" and game.match_score.wins == [2, 1], "Deciding Scrum did not end the match")
+	check(game.screen == "results" and game.match_score.wins == [2, 1] and game.match_score.match_wins == [1, 0], "Deciding Scrum did not award one complete match")
+	game.finish_scrum(game.model.state())
+	check(game.match_score.match_wins == [1, 0], "Repeated outcome awarded a second match")
+	# Exercise the normal full-motion path. Rematch should require zero presentation ticks.
+	game.motion.instant = false
 	game.menu_action("rematch")
-	check(game.round_number == 1 and game.match_score.wins == [0, 0] and game.screen == "play", "Rematch retained the previous match score")
+	check(game.round_number == 1 and game.match_score.wins == [0, 0] and game.screen == "play" and not game.changing_layers() and game.match_entry.phase == "hidden", "Instant rematch replayed the introduction or retained the Scrum score")
+	check(game.model.frame() == 0 and game.match_score.match_wins == [1, 0], "Rematch lost the set record or advanced combat")
+	game.motion.instant = true
+	for scrum in 2:
+		for tick in 5: game.model.step(0, 16)
+		game._process(0.0)
+	check(game.match_score.wins == [0, 2] and game.match_score.match_wins == [1, 1], "Second winner was not credited to P2")
+	check(game.menus.results.records[0].text == "1" and game.menus.results.records[1].text == "1" and game.menus.results.scrums[0].text == "0" and game.menus.results.scrums[1].text == "2", "Scorecard mixed Scrum wins with match wins")
+	game.menu_action("results_fighters")
+	game.menu_back()
+	check(game.screen == "results" and game.match_score.match_wins == [1, 1], "Backing out of a fighter change lost the set")
+	game.menu_action("results_home")
+	check(game.screen == "home" and game.match_score.match_wins == [0, 0], "Main Menu did not end the set")
 	game.model.load_data(original)
 	game.go_home()
 	game.motion.instant = false
@@ -480,20 +497,56 @@ func verify_online_gates() -> void:
 	await network_scrum(host, client, 1)
 	check(host.score.wins == [1, 1] and client.score.next_number() == 3, "Online 1–1 did not produce Final Down")
 	await next_network_scrum(host, client)
-	await network_scrum(host, client, 0)
-	check(host.phase == "result" and client.phase == "result" and host.score.wins == [2, 1] and client.score.wins == [2, 1], "Online deciding win did not finish both matches")
-	check(not host.confirm_result() and host.score.wins == [2, 1], "Confirmed result was counted twice")
+	# Let the client receive and offer the completed match before the host confirms it.
+	await network_scrum(host, client, 0, true)
+	client.request_rematch()
+	for tick in 60:
+		if not host.offered_score.is_empty(): break
+		await tree.create_timer(0.01).timeout
+	check(host.phase == "live" and host.offered_score == [2, 1], "Early rematch offer did not wait for the host's confirmed win")
+	check(host.confirm_result() and host.phase == "result" and client.phase == "result", "Online deciding win did not finish both matches")
+	check(not host.confirm_result() and host.score.match_wins == [1, 0] and client.score.match_wins == [1, 0], "Confirmed result was counted twice")
+	await verify_network_rematch(host, client, client)
+	await network_scrum(host, client, 1)
+	await next_network_scrum(host, client)
+	await network_scrum(host, client, 1)
+	check(host.score.wins == [0, 2] and host.score.match_wins == [1, 1] and client.score.match_wins == [1, 1], "Online rematch failed to credit the other player")
+	await verify_network_rematch(host, client, host)
 	host.close()
 	client.close()
 	host.queue_free()
 	client.queue_free()
 
-func network_scrum(host: NativePeer, client: NativePeer, winner: int) -> void:
+func verify_network_rematch(host: NativePeer, client: NativePeer, first: NativePeer) -> void:
+	var other := host if first == client else client
+	var previous := host.generation
+	var record := host.score.match_wins.duplicate()
+	first.request_rematch()
+	first.request_rematch()
+	for tick in 60:
+		if not other.offered_score.is_empty(): break
+		await tree.create_timer(0.01).timeout
+	check(host.phase == "result" and client.phase == "result" and other.offered_score == host.score.wins and not other.rematch_requested, "One player unilaterally started an online rematch")
+	check(not host.tick(16) and not client.tick(0), "Completed match kept simulating while players were deciding")
+	other.request_rematch()
+	for tick in 120:
+		if host.phase == "live" and client.phase == "live": break
+		await tree.create_timer(0.01).timeout
+	check(host.phase == "live" and client.phase == "live" and host.generation == previous + 1 and client.generation == host.generation, "Mutual rematch did not start both sides on a new generation")
+	var fresh := CombatModel.new()
+	fresh.load_data(host.model.data())
+	fresh.reset([0, 4])
+	check(host.model.frame() == 0 and host.model.state_hash() == fresh.state_hash() and client.model.state_hash() == fresh.state_hash(), "Online rematch retained combat state or changed the fighters")
+	check(host.score.wins == [0, 0] and client.score.wins == [0, 0] and host.score.match_wins == record and client.score.match_wins == record, "Online rematch lost the match record or carried the Scrum score")
+	host.handle_message({"type": "rematch_offer", "generation": previous, "score": [2, 0]})
+	check(host.active and host.offered_score.is_empty(), "A prior game's rematch offer carried into the next game")
+
+func network_scrum(host: NativePeer, client: NativePeer, winner: int, defer_host_result := false) -> void:
 	for _i in 300:
-		if host.phase in ["intermission", "result"] and client.phase in ["intermission", "result"]: return
+		if client.phase in ["intermission", "result"] and (host.phase in ["intermission", "result"] or (defer_host_result and host.confirmed_winner() >= 0)): return
 		host.tick(16 if winner == 0 else 0)
 		client.tick(16 if winner == 1 else 0)
-		if host.confirmed_winner() >= 0: host.confirm_result()
+		if not defer_host_result and host.confirmed_winner() >= 0: host.confirm_result()
 		if client.confirmed_winner() >= 0: client.confirm_result()
 		await tree.create_timer(0.01).timeout
 	check(false, "Online Scrum failed to confirm: " + host.error + " / " + client.error)
@@ -522,3 +575,50 @@ func next_network_scrum(host: NativePeer, client: NativePeer) -> void:
 		if host.phase == "live" and client.phase == "live": return
 		await tree.create_timer(0.01).timeout
 	check(false, "Next Scrum did not release")
+
+func verify_connected_scorecard() -> void:
+	game.motion.instant = true
+	var original: Dictionary = game.model.data()
+	var fixture := knockout_data(game.model, [0, 4])
+	game.model.load_data(fixture)
+	game.go_home()
+	game.choose_activity("online")
+	game.menus.selection.choose_fighter(0, 0)
+	game.confirm_selection()
+	var socket := PacketPeerUDP.new()
+	check(socket.bind(0) == OK, "No free scorecard test port")
+	var port := socket.get_local_port()
+	socket.close()
+	game.port.value = port
+	game.start_network(true)
+	var guest := NativePeer.new()
+	var guest_model := CombatModel.new()
+	guest_model.load_data(fixture)
+	tree.root.add_child(guest)
+	check(guest.begin(guest_model, false, "127.0.0.1", port, 4) == OK, "Could not join scorecard match")
+	for side in 2:
+		for tick in 420:
+			if game.screen == "results" and guest.phase == "result": break
+			game.connection.tick(16 if side == 0 else 0)
+			guest.tick(16 if side == 1 else 0)
+			guest.confirm_result()
+			await tree.create_timer(0.01).timeout
+		check(game.screen == "results" and game.menus.results.winner_side.text == "P%d WINS" % (side+1), "Online scorecard did not show the confirmed winner")
+		game.menu_action("rematch")
+		check(game.menus.buttons.rematch.disabled and game.menus.results.status.text.contains("Waiting") and game.menus.buttons.results_home.has_focus(), "Pending online rematch did not expose its status and exit")
+		if side == 0:
+			guest.request_rematch()
+			for tick in 120:
+				if game.screen == "play" and guest.phase == "live": break
+				await tree.create_timer(0.01).timeout
+			check(game.screen == "play" and game.match_entry.phase == "hidden" and game.round_number == 1 and game.match_score.wins == [0, 0], "Accepted online rematch did not return directly to play")
+	guest.close()
+	for tick in 180:
+		if not game.connection.active: break
+		await tree.create_timer(0.01).timeout
+	check(game.screen == "results" and not game.connection.active and game.menus.results.status.text.contains("left") and game.menus.buttons.rematch.disabled, "Peer departure discarded the completed scorecard or left a live rematch button")
+	check(game.match_score.match_wins == [1, 1] and game.menus.results.records[0].text == "1" and game.menus.results.records[1].text == "1", "Disconnect lost the displayed match record")
+	game.menu_action("results_home")
+	check(game.screen == "home" and game.match_score.match_wins == [0, 0], "Main Menu did not close the online set")
+	guest.queue_free()
+	game.model.load_data(original)
