@@ -118,7 +118,11 @@ int main(){
     setup(5,4,25000);begin(25);ticks(20);check(sim.world.players[0].x==55000,"passing cut moves 150px");
     setup(5,4,9000);begin(25);ticks(21);check(sim.world.players[0].x>sim.world.players[1].x&&sim.world.players[0].facing==-1,"passing cut crosses and refaces once");
     setup();sim.step(Left|Faultless|Up,0);check(sim.world.players[0].prejump_time==4&&!sim.world.players[0].faultless,"legal Up beats ground FD");
-    setup(5,4,35000);auto& a=sim.world.players[0];a.y=20000;a.vy=0;sim.step(Dash,0);check(a.dash_pause==3&&a.vx==0,"air dash starts four-tick pause");ticks(3);check(a.dash_pause==0&&a.vx==0,"full pause");ticks(5);check(a.vx==2000&&a.coast_pending,"five burst ticks");ticks(1);check(a.vx==650&&a.coast_mode,"650 coast before inputs");
+    setup(5,4,35000);auto& a=sim.world.players[0];a.y=20000;a.vy=0;
+    sim.step(Dash,0);check(a.dash_pause==7&&a.vx==0,"Fillet starts her eight-frame neutral air-dash pause");
+    ticks(7);check(a.dash_pause==0&&a.vx==0,"full pause");
+    ticks(6);check(a.vx==3200&&a.coast_pending,"six travel frames at 32 px per frame");
+    ticks(1);check(a.vx==650&&a.coast_mode,"650 coast before inputs");
     setup();bleed();ticks(419);check(sim.world.players[1].bleed_time==1&&sim.world.players[1].grey_life==59,"bleed growth through 419");ticks(1);check(!sim.world.players[1].bleed_source,"expiry before tick 420 growth");
     setup();auto& victim=sim.world.players[1];victim.reaction=Downed;victim.knockdown=HardKnockdown;victim.recovery_time=56;victim.wakeup_frames=8;
     begin(13);ticks(24);check(sim.world.pair.kind==WoundCapture&&victim.health==1000,"Wound captures Downed without damage");

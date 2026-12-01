@@ -3,6 +3,7 @@ extends Control
 
 var lab: TrainingLab
 var selected := -1
+const CANCEL_NAMES := ["normal", "special", "jump", "follow-up", "air dash"]
 const COLORS := {"READY": Color("465460"), "START": Color("e7be64"), "ACTIVE": Color("ef6c61"), "RECOVER": Color("7497d0"), "GUARD": Color("67cfbb"), "HIT": Color("c48cdb"), "REEL": Color("c48cdb"), "DOWN": Color("89818e"), "LAND": Color("7497d0"), "PREJUMP": Color("e7be64")}
 
 func _ready() -> void:
@@ -49,8 +50,8 @@ func _draw() -> void:
 		if item.get("airBurstBlock", false): details += " · attacker recovers %df after landing" % CombatModel.BURST_AIR_LANDING
 		text(details, Vector2(10, 103+p*62))
 		var windows: Array[String] = []
-		for group in 4:
-			if item.cancelMask & (1 << group): windows.append(["normal", "special", "jump", "follow-up"][group])
+		for group in CANCEL_NAMES.size():
+			if item.cancelMask & (1 << group): windows.append(CANCEL_NAMES[group])
 		text("Cancel: %s · input age %df · last hit %d → %d (%d%%) · gravity %d%%" % [" / ".join(windows) if not windows.is_empty() else "closed", item.inputAge, item.baseDamage, item.damage, item.scaling, item.gravity], Vector2(10, 123+p*62), GuildTheme.MUTED)
 		text("Pair %d C%d · release lock %df · bleed %df / %d grey · post-contact %df%s" % [item.get("pairKind",0),item.get("pairClock",0),item.get("pairRecovery",0),item.get("bleedTime",0),item.get("greyLife",0),item.get("contactTicks",0)," · capture failed" if item.get("captureFailed",0) else ""], Vector2(10,141+p*62), GuildTheme.MUTED)
 	text("Tick %d · gold underline = open cancel window · hover to inspect" % tick.frame, Vector2(10, 236), GuildTheme.BRASS)

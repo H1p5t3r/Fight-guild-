@@ -11,7 +11,7 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=13; // Dempsey Roll ground step timing and side switching.
+constexpr unsigned RULES_REVISION=14; // Aerial normals can cancel to half-startup air dashes.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int CarvingArc=16, Tidebreak=17, WAVE_PHASE_TICKS=6;
@@ -325,7 +325,9 @@ private:
     void tick_line_pulls(const bool advances[2]);
     void trigger_line_pull(int player, int prior_stun, int prior_grace, bool new_contact);
     bool double_forward(const Fighter& fighter, const Sample& sample, int direction=6) const;
-    void start_dash(Fighter& fighter, bool backwards);
+    bool air_normal_contact(const Fighter& fighter) const;
+    bool can_start_dash(const Fighter& fighter, bool backwards) const;
+    void start_dash(Fighter& fighter, bool backwards, bool normal_cancel);
     void tick_dash(Fighter& fighter);
     int mobility_or(const Fighter& fighter, int field, int fallback) const;
     void update_projectiles();

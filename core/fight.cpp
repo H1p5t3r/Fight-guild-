@@ -399,6 +399,21 @@ bool Simulation::double_forward(const Fighter& f,const Sample& h,int want) const
     }
     return false;
 }
+bool Simulation::air_normal_contact(const Fighter& f) const {
+    if(f.move<0||f.y<=0||!f.contact||f.variant) return false;
+    const auto& m=moves[f.character][f.move];
+    return m.v[Air]&&(m.v[Category]==Normal||m.v[Category]==Command);
+}
+bool Simulation::can_start_dash(const Fighter& f,bool backwards) const {
+    if(f.dash) return false;
+    if(f.y==0) return f.move<0;
+    const auto& profile=mobility[f.character];
+    if(!profile.v[backwards?AirBackdashEnabled:AirDashEnabled]||f.air_dash_used>=profile.v[AirDashUses]) return false;
+    // The first three rising jump displacements precede an instant air dash.
+    const int min_height=3*profile.v[JumpSpeed]-3*profile.v[Gravity];
+    if(f.vy>0&&f.y<min_height) return false;
+    return f.move<0||air_normal_contact(f)||(f.contact&&effective_move(f).v[JumpCancel]&&cancel_window(f,2));
+}
 void Simulation::control(Fighter& f,bool& rolled) {
     if(f.pair_recovery>0) {
         if(--f.pair_recovery==0) {f.throw_grace=f.pair_grace_pending;f.pair_grace_pending=0;}
@@ -573,6 +588,7 @@ void Simulation::control(Fighter& f,bool& rolled) {
     const bool retain_cancel=f.move>=0&&f.contact&&f.cancel_freeze_start>=0
         &&world.frame-f.cancel_freeze_end<rules.buffer;
     const int oldest=retain_cancel?max(world.frame-HISTORY+1,min(ordinary_start,f.cancel_freeze_start)):ordinary_start;
+    const bool normal_dash_cancel=air_normal_contact(f);
     for(int n=world.frame;n>=oldest;--n) {
         const bool ordinary=n>=ordinary_start;
         if(!ordinary&&n>f.cancel_freeze_end) continue;
@@ -607,17 +623,14 @@ void Simulation::control(Fighter& f,bool& rolled) {
             for(auto& old:f.history) if(old.frame<n) old.consumed|=old.pressed;
             return;
         }
-        if(!ordinary) continue; // Only attack cancels use the longer window.
+        if(!ordinary&&!normal_dash_cancel) continue;
         bool macro=(h->pressed&Dash)&&!(h->consumed&Dash);
         bool backwards=(macro&&dash_input_direction(f,*h)%3==1)||double_forward(f,*h,4);
         bool dash_request=macro||double_forward(f,*h)||backwards;
-        const auto& profile=mobility[f.character];
-        // The first three rising jump displacements precede an instant air dash.
-        const int min_height=3*profile.v[JumpSpeed]-3*profile.v[Gravity];
-        bool air_allowed=f.y==0||((f.vy<=0||f.y>=min_height)&&profile.v[backwards?AirBackdashEnabled:AirDashEnabled]&&f.air_dash_used<profile.v[AirDashUses]);
-        if((f.move<0||(f.y>0&&effective_move(f).v[JumpCancel]&&f.contact&&cancel_window(f,2)))&&!f.dash&&dash_request&&air_allowed) {
+        if(dash_request&&can_start_dash(f,backwards)) {
             f.move=-1; f.contact=f.hit_done=0;
-            start_dash(f,backwards);
+            if(normal_dash_cancel) f.input_age=world.frame-h->frame;
+            start_dash(f,backwards,normal_dash_cancel);
             h->consumed|=Dash|Left|Right;
             for(auto& old:f.history) if(old.frame<h->frame) old.consumed|=Left|Right;
             break;
@@ -1621,13 +1634,14 @@ void Simulation::step(int raw0,int raw1,bool training) {
 int Simulation::mobility_or(const Fighter& f,int field,int fallback) const {
     int value=mobility[f.character].v[field]; return value<0?fallback:value;
 }
-void Simulation::start_dash(Fighter& f,bool backwards) {
+void Simulation::start_dash(Fighter& f,bool backwards,bool normal_cancel) {
     const auto& m=mobility[f.character];
     f.coast_pending=f.coast_mode=0;
     f.dash_air=f.y>0;
     f.dash_speed=voluntary_speed(f,m.v[f.dash_air?(backwards?AirBackdashSpeed:AirDashSpeed):(backwards?BackSpeed:StepSpeed)],f.dash_air);
     f.dash_backwards=backwards;
     f.dash_pause=f.dash_air?m.v[backwards?AirBackdashPauseFrames:AirDashPauseFrames]:0;
+    if(normal_cancel) f.dash_pause=(f.dash_pause+1)/2;
     f.dash_kind=m.v[f.dash_air?(backwards?AirBackdashStyle:AirDashStyle):(backwards?BackStyle:ForwardStyle)];
     f.dash_direction=f.facing*(backwards?-1:1); f.dash_age=0;
     f.running=!f.dash_air&&f.dash_kind==ForwardRun;
@@ -2110,6 +2124,7 @@ int Simulation::get(int player,int field) const {
         case 53: {
             int mask=0;
             for(int group=0;group<4;++group) if(cancel_window(f,group)) mask|=1<<group;
+            if(f.move>=0&&f.contact&&f.y>0&&(can_start_dash(f,false)||can_start_dash(f,true))) mask|=1<<4;
             return mask;
         }
         case 54:return f.input_age; case 55:return f.last_damage; case 56:return f.damage_scale;

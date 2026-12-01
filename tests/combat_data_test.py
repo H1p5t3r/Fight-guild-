@@ -50,6 +50,29 @@ class HurtboxContract(unittest.TestCase):
 
 
 class KitWorkshopRevision(unittest.TestCase):
+    def test_roster_air_dashes(self):
+        data = ROOT / 'godot/data'
+        workshop = data / 'workshop'
+        previous = json.loads((workshop / '2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json').read_text())
+        current = json.loads((workshop / '2026-12-01-air-dashes/ProjectG-Air-Dashes.json').read_text())
+        defaults = json.loads((data / 'starter_moves.json').read_text())
+        profiles = {
+            'Anvil': (16, 800, 5, 12, 600, 4),
+            'Hammer': (12, 2300, 7, 8, 1300, 6),
+            'Smoke': (16, 2759, 7, 10, 1200, 7),
+            'Tapper': (16, 2759, 7, 8, 1000, 7),
+            'Shark': (8, 3200, 6, 4, 1900, 5),
+            'Fillet': (8, 3200, 6, 4, 1900, 5),
+        }
+        fields = ('airDashPauseFrames', 'airDashSpeed', 'airDashFrames',
+                  'airBackdashPauseFrames', 'airBackdashSpeed', 'airBackdashFrames')
+        for old, new, starter in zip(previous['characters'], current['characters'], defaults['characters']):
+            expected = dict(zip(fields, profiles[new['name']]))
+            expected.update(airDashEnabled=1, airBackdashEnabled=1, airDashUses=1, airDashStyle=1, airBackdashStyle=1)
+            old['movement'].update(expected)
+            self.assertEqual(old, new)
+            self.assertEqual({k: starter['movement'][k] for k in expected}, expected)
+
     def test_fillet_and_shark_preserve_other_workshop_edits(self):
         workshop = ROOT / 'godot/data/workshop'
         old = json.loads((workshop / '2026-11-29-movement/FightGuild-Movement.json').read_text())['characters']

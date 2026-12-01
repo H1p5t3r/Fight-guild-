@@ -1,7 +1,7 @@
 {
-  "label": "Fillet / Carving Arc and bleed \u00b7 Shark / Tidebreak",
-  "file": "2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json",
-  "sha256": "59d810e1aff76e61a55a007d36e26016c9d757bd0ba2be399648d4a897825155",
-  "sourceFile": "2026-11-29-movement/FightGuild-Movement.json",
-  "sourceSha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f"
+  "label": "Roster air dashes and aerial normal cancels",
+  "file": "2026-12-01-air-dashes/ProjectG-Air-Dashes.json",
+  "sha256": "add635b3d407c6c5f88ae2376de6867884dd89d6c9b11ca4750eeedc6344d46a",
+  "sourceFile": "2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json",
+  "sourceSha256": "59d810e1aff76e61a55a007d36e26016c9d757bd0ba2be399648d4a897825155"
 }

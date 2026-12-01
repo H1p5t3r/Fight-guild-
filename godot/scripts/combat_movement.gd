@@ -63,8 +63,7 @@ static func selection(fighter: Dictionary, movement: Dictionary, gait: Dictionar
 			# velocity burst gets the forward-leaning drawing.
 			var arrested := int(fighter.dashPause) > 0 or int(fighter.vx) == 0
 			key = 5 if not arrested and int(fighter.vx) * int(fighter.facing) > 0 else 2
-			# Fillet's back-airdash is disabled in the current kit. If enabled
-			# in tuning, retain guard rather than leaning into the wrong direction.
+			# Fillet keeps her guard drawing as she retreats.
 			beat = "dash pause" if arrested else "dash burst" if key == 5 else "dash retreat"
 		else:
 			var velocity := int(fighter.vy)
