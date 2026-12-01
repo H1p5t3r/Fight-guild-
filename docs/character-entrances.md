@@ -23,6 +23,8 @@ The review reel's optional guide voices and the separate A/B auditions are synth
 
 ## Art and playback
 
-The native character atlases hold twelve registered whole-body drawings per fighter. The six close-up drawings are aligned on the near eye. The far shoulder belongs to the selected rival, including in mirror matches. Register a revised set of layered production sheets and rebuild the selected Foley with `python scripts/bake-character-entrances.py --sheets PATH --foley`.
+To reproduce the audio auditions, use Python with ONNX Runtime, NumPy, SciPy and `kokoro-onnx==0.6.1`. Run `python scripts/render-entrance-auditions.py --model MODEL.onnx --voices VOICES.bin --output takes`. The casting sheet records the release, checksums and voice mix for each A/B read. [Audition casting sheet](../art/character-intros/voice-auditions.json)
+
+The native character atlases hold twelve registered whole-body drawings per fighter. The six close-up drawings are aligned on the near eye. The far shoulder belongs to the selected rival, including in mirror matches. The full-resolution RGBA originals are in `art/character-intros/entrance-sheets/`. Rebuild the registered atlases and selected Foley with `python scripts/bake-character-entrances.py --sheets --foley`.
 
 The review runs the same presenter and exposure clock as a match. Use Godot's Movie Maker with `--fixed-fps 60 --write-movie entrances.avi --script res://tests/character_entrance_review.gd -- --test` to record the six pairings. Every fighter appears once on each player side.

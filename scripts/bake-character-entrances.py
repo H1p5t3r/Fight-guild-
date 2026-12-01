@@ -2,7 +2,7 @@
 """Register entrance cels on the planted foot, trim the painted layers and bake Foley.
 
 The editable final cels and their pivots live together in the native atlases.
-Pass an original sheet directory to re-register revised art (3 by 2 RGBA PNGs).
+Re-register revised full-resolution RGBA sheets with --sheets.
 """
 import argparse
 import importlib.util
@@ -19,6 +19,11 @@ NAMES = ("anvil", "hammer", "smoke", "tapper", "shark", "fillet")
 OUTPUT = ROOT / "godot/assets/entrances"
 DATA = ROOT / "godot/data/entrance_art.json"
 SLOT = 528
+
+
+def open_sheet(folder, name):
+    master = folder / (name + ".webp")
+    return Image.open(master if master.is_file() else folder / (name + ".png"))
 
 
 def grid(image, cols=3, rows=2):
@@ -81,7 +86,7 @@ def save_webp(image, path):
 def bake_fighter(source, name):
     images = []
     for suffix in ('key', 'pass'):
-        with Image.open(source / f'{name}-{suffix}.png') as sheet:
+        with open_sheet(source, f'{name}-{suffix}') as sheet:
             threshold = 242 if (name, suffix) in (('shark','key'), ('tapper','pass')) else 175
             images.extend(trim(cell, threshold) for cell in grid(sheet.convert('RGBA')))
     canvas = Image.new("RGBA", (SLOT*3,SLOT*4))
@@ -151,7 +156,7 @@ def register_eye(first, cel, anchor):
 def bake_faces(source):
     manifest={}
     for name in NAMES:
-        with Image.open(source/f'{name}-face.png') as sheet:
+        with open_sheet(source,f'{name}-face') as sheet:
             cels=[trim(cell,197) for cell in grid(sheet.convert('RGBA'))]
         atlas=Image.new("RGBA",(3*SLOT,2*SLOT))
         regions=[]
@@ -167,17 +172,17 @@ def bake_faces(source):
 
 
 def bake_atmosphere(source):
-    with Image.open(source/'pitch-props.png') as sheet:
+    with open_sheet(source,'pitch-props') as sheet:
         for name,cell in zip(('ball','crate'),grid(sheet.convert('RGBA'),2,1)):
             image=trim(cell)
             image.thumbnail((420,325),Image.Resampling.LANCZOS)
             save_webp(image,OUTPUT/f'{name}.webp')
-    with Image.open(source/'listeners.png') as sheet:
+    with open_sheet(source,'listeners') as sheet:
         for name,cell in zip(NAMES,grid(sheet.convert('RGBA'))):
             image=trim(cell)
             save_webp(image,OUTPUT/f'{name}-shoulder.webp')
     fog=Image.new('RGBA',(3*320,2*160))
-    with Image.open(source/'pitch-fog.png') as sheet:
+    with open_sheet(source,'pitch-fog') as sheet:
         for index,cell in enumerate(grid(sheet.convert('RGBA'))):
             box=cell.getchannel('A').point(lambda a:255 if a>25 else 0).getbbox()
             cell=cell.crop(box)
@@ -198,7 +203,7 @@ def bake_foley():
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--sheets',type=Path)
+    parser.add_argument('--sheets', type=Path, nargs='?', const=ROOT/'art/character-intros/entrance-sheets')
     parser.add_argument('--foley',action='store_true')
     args=parser.parse_args()
     OUTPUT.mkdir(exist_ok=True,parents=True)
