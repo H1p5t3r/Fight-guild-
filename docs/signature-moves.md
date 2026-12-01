@@ -59,7 +59,7 @@ While the opponent is bleeding, a blocked normal or command normal adds half its
 
 ### Shark
 
-**Tidebreak (236P)** sends five successive water crests along the floor. It commits on frame 7. Interrupt Shark earlier to stop the cast. A crest can hit a standing, crouching or airborne defender. One contact or equal-strength projectile clash spends the wave.
+**Tidebreak (236P)** rolls a breaker across five successive hitbox positions along the floor. The thin wake behind the crest is cosmetic. It commits on frame 7. Interrupt Shark earlier to stop the cast. A crest can hit a standing, crouching or airborne defender. One contact or equal-strength projectile clash spends the wave.
 
 | Active frames | 16–21 | 22–27 | 28–33 | 34–39 | 40–45 |
 | --- | ---: | ---: | ---: | ---: | ---: |

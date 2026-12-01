@@ -25,7 +25,7 @@ static func motion_sound(core: FightCore, player: int, prior: Vector3i) -> Strin
 		return "run_start"
 	return ""
 
-func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [false, false], receiving: Array = [true, true], audio_events: Array = []) -> void:
+func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [false, false], receiving: Array = [true, true], audio_events: Array = [], tidebreak_ends: Array = []) -> void:
 	# A replay replaces the predicted future, including contacts that disappeared.
 	if frame <= latest:
 		for key in frames.keys():
@@ -65,11 +65,22 @@ func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [
 	# create a hit spark, reaction, damage event or simulation field.
 	events.append_array(audio_events)
 	frames[frame] = {"events": events, "active": active, "reactions": reactions, "releases": releases}
+	var wash: Array = []
+	for previous in frames.get(frame - 1, {}).get("tidebreak_wash", []):
+		var age := int(previous.age) + int(not frozen)
+		if age < 9:
+			wash.append(previous.merged({"age": age}, true))
+	wash.append_array(tidebreak_ends)
+	if not wash.is_empty():
+		frames[frame]["tidebreak_wash"] = wash
 	frames.erase(frame - HISTORY)
 	latest = frame
 
 func visible_at(frame: int) -> Array:
 	return frames.get(frame - 1, {}).get("active", [])
+
+func tidebreak_wash_at(frame: int) -> Array:
+	return frames.get(frame - 1, {}).get("tidebreak_wash", [])
 
 func events_at(frame: int) -> Array:
 	return frames.get(frame, {}).get("events", [])

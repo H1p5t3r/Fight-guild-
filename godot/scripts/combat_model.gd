@@ -67,12 +67,24 @@ func step(a: int, b: int, training: bool = false) -> void:
 	var movement_frozen := frozen or core.read_value(-1, 4) > 0
 	var previous_x := [core.read_value(0, 0), core.read_value(1, 0)]
 	var previous_pair := [core.read_value(-1,22),core.read_value(-1,23)]
-	var previous_projectiles:=[]
-	for i in 16:previous_projectiles.append(core.read_value(-2-i,0))
+	var previous_projectiles := []
+	var tidebreak_ends := []
+	for i in 16:
+		var slot := -2 - i
+		var life := core.read_value(slot, 0)
+		previous_projectiles.append(life)
+		if life != 1 or movement_frozen or core.read_value(slot, 8) != 15: continue
+		if core.read_value(core.read_value(slot, 1), 13) == 4 and action_type(4, 15) == 17:
+			# Only a wave that lived through its last active tick leaves a pool.
+			tidebreak_ends.append({"slot": slot, "x": core.read_value(slot, 2), "y": core.read_value(slot, 3),
+				"width": core.read_value(slot, 4), "height": core.read_value(slot, 5),
+				"facing": core.read_value(slot, 7), "vx": core.read_value(slot, 9), "shot_age": core.read_value(slot, 11), "age": 0})
 	var prior_motion := []
 	for player in 2:
 		prior_motion.append(Vector3i(core.read_value(player, 5), core.read_value(player, 40), core.read_value(player, 70)))
 	core.step(a, b, training)
+	for i in range(tidebreak_ends.size() - 1, -1, -1):
+		if core.read_value(tidebreak_ends[i].slot, 0) > 0: tidebreak_ends.remove_at(i)
 	locomotion.capture(before, movement_frozen, core, previous_x, [movement(core.read_value(0, 13)), movement(core.read_value(1, 13))])
 	if core.has_method("feedback_events"):
 		var held := []
@@ -87,7 +99,7 @@ func step(a: int, b: int, training: bool = false) -> void:
 			if not sound.is_empty():
 				audio_events.append({"kind":13, "actor":player, "character":core.read_value(player, 13),
 					"move":-1, "serial":before, "strength":0, "motion_sound":sound})
-		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, audio_events)
+		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, audio_events, tidebreak_ends)
 
 func frame() -> int:
 	return core.read_value(-1, 0)

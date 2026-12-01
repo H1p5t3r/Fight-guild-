@@ -7,9 +7,10 @@ const CASES := [
 	["ANKLE SLICE", "214S then wait   /   sliding low", 5, 29, 14200, 1],
 	["DIVING CUT", "214S then K   /   early diving strike", 5, 36, 14000, 1],
 	["EMPTY LANDING", "214S then P   /   empty landing", 5, 35, 16800, 1],
-	["TIDEBREAK", "236P   /   five advancing crests", 4, 15, 40700, 1],
-	["TIDEBREAK", "236P   /   shallow-water knockdown", 4, 15, 7300, -1],
-	["TIDEBREAK", "236P   /   outer crest", 4, 15, 32400, 1],
+	["TIDEBREAK", "236P   /   full travel", 4, 15, 40700, 1],
+	["TIDEBREAK", "Point-blank hit   /   first crest", 4, 15, 7300, -1],
+	["TIDEBREAK", "Long-range hit   /   fifth crest", 4, 15, 32400, 1],
+	["TIDEBREAK", "Blocked   /   backwash at the guard", 4, 15, 20800, -1, true],
 ]
 
 var model := CombatModel.new()
@@ -42,10 +43,11 @@ func run() -> void:
 	await process_frame
 	for take in CASES:
 		var character := int(take[2])
+		if "--tidebreak" in OS.get_cmdline_user_args() and character != 4: continue
 		var branch := int(take[3])
 		var facing := int(take[5])
 		var distance := int(take[4])
-		var defended := branch == 30 and facing == -1
+		var defended: bool = (branch == 30 and facing == -1) or (take.size() > 6 and take[6] == true)
 		model.reset([character, 9-character])
 		model.core.preview_place(0, 50000-facing*distance/2, 0, 0)
 		model.core.preview_place(1, 50000+facing*distance/2, 0, 0)
@@ -56,6 +58,10 @@ func run() -> void:
 		var saw_landing := false
 		var guarded := false
 		var top_phase := -1
+		var wash_ticks := 0
+		var last_crest := PackedByteArray()
+		var last_center := 0
+		var water_contact := false
 		for tick in 102:
 			var actor: Dictionary = model.state().players[0]
 			var button := 0
@@ -69,6 +75,7 @@ func run() -> void:
 					elif branch == 36: button = 32
 					elif branch == 35: button = 16
 			var guard := 1 if defended and int(actor.move) == 30 and int(actor.age) >= 14 else 0
+			if character == 4 and defended: guard = 4 | (2 if facing > 0 else 1)
 			model.step(button, guard)
 			if DisplayServer.get_name() == "headless" and tick in [18, 22, 34, 46, 60]:
 				var snapshot := model.core.snapshot()
@@ -88,8 +95,20 @@ func run() -> void:
 					failure = failure or int(f.y) <= 0
 				if branch == 30 and int(f.age) >= 23 and int(f.y) == 0: saw_landing = true
 			if int(opponent.guarding) and int(opponent.blockAdvantage) == -12: guarded = true
+			if character == 4:
+				for event in model.cues.events_at(int(state.frame) - 1):
+					if int(event.kind) in [1, 2] and int(event.get("flags", 0)) & 1:
+						water_contact = true
+						if int(event.kind) == 2: guarded = true
+				var pool := model.cues.tidebreak_wash_at(int(state.frame))
+				if not pool.is_empty():
+					failure = failure or pool.size() != 1 or int(pool[0].age) != wash_ticks
+					wash_ticks += 1
 			for shot in state.projectiles:
 				top_phase = maxi(top_phase, (int(shot.age)-1)/6)
+				if int(shot.life) == 2 and distance == 40700 and DisplayServer.get_name() == "headless":
+					last_crest = model.core.snapshot()
+					last_center = int(shot.x)
 			await process_frame
 		var health := int(model.state().players[1].health)
 		if not saw_drawing or (branch == 30 and (not saw_active or not saw_landing or (defended and not guarded))):
@@ -98,7 +117,11 @@ func run() -> void:
 			failure = failure or health != 1000
 		else:
 			failure = failure or health >= 1000
-		if distance == 40700: failure = failure or top_phase != 4
+		if character == 4:
+			var whiff := distance == 40700
+			failure = failure or (whiff and (top_phase != 4 or wash_ticks != 9)) or (not whiff and wash_ticks != 0)
+			failure = failure or water_contact == whiff or guarded != defended
+			if whiff and DisplayServer.get_name() == "headless": check_last_crest(last_crest, last_center)
 		print(take[0], " / final HP ", health, " / cel ", saw_drawing, " / guard ", guarded, " / crest ", top_phase)
 	sound.silence()
 	arena.queue_free()
@@ -108,3 +131,23 @@ func run() -> void:
 	await process_frame
 	print("Fillet and Shark kit presentation: %d failures" % int(failure))
 	quit(1 if failure else 0)
+
+# Replay a clean expiry, then replace the same prediction with a last-tick hit.
+func check_last_crest(snapshot: PackedByteArray, center: int) -> void:
+	if snapshot.is_empty() or not model.core.restore(snapshot):
+		failure = true
+		return
+	for tick in 12:
+		model.step(0, 0)
+		var wash := model.cues.tidebreak_wash_at(model.frame())
+		if tick >= 1 and tick <= 9:
+			if wash.size() != 1 or int(wash[0].age) != tick - 1: failure = true
+		elif not wash.is_empty(): failure = true
+	if not model.core.restore(snapshot):
+		failure = true
+		return
+	model.core.preview_place(1, center, 0, 0)
+	for _tick in 25:
+		model.step(0, 0)
+		if not model.cues.tidebreak_wash_at(model.frame()).is_empty(): failure = true
+	if int(model.state().players[1].health) >= 1000: failure = true

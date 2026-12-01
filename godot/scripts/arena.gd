@@ -1,7 +1,6 @@
 extends Control
 
-const TIDEBREAK_FX := preload("res://assets/fighters/carving-arc-tidebreak/tidebreak.webp")
-const CREST_CELS := [2, 2, 3, 4, 5, 1]
+const TidebreakEffect := preload("res://scripts/tidebreak_effect.gd")
 
 var model: CombatModel
 var view := {}
@@ -194,29 +193,39 @@ func draw_impacts() -> void:
 	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
 	for cue in impact_cues:
 		if int(cue.character) != 4 or int(cue.move) != 15 or (int(cue.flags) & 1) == 0: continue
-		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 6, 7]: continue
-		var age := int(cue.age)
-		if age >= 9: continue
-		# Place the broken crest at the contact even when the first wave hits immediately.
-		var facing := int(cue.facing)
-		var floor_point: Vector2 = project.call(Vector2(cue.x - facing * 1800, 0))
-		var unit := sx * camera_zoom
-		impact_layer.draw_set_transform(floor_point, 0.0, Vector2(facing, 1) * unit)
-		var cel := 2 if age < 2 else (3 if age < 5 else (4 if age < 7 else 5))
-		impact_layer.draw_texture_rect_region(TIDEBREAK_FX, Rect2(-40, -94, 80, 94), crest_region(cel), Color(1, 1, 1, 1.0 - age / 12.0))
-		impact_layer.draw_set_transform(Vector2.ZERO)
+		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 5, 6, 7, 12]: continue
+		var move := model.move(4, 15)
+		var base_y := float(move.projectileOffsetY) - float(move.projectileHeight) * 0.5
+		var dimensions := Vector2(move.projectileWidth, move.projectileHeight) * 0.01
+		TidebreakEffect.draw_contact(impact_layer, pitch_point(cue.x, base_y), sx * camera_zoom, cue, dimensions, (float(cue.y) - base_y) * 0.01)
 	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
 	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
 	SuperAnimation.draw_front(impact_layer, sprites, view, sx * camera_zoom)
 
-func crest_region(cel: int) -> Rect2:
-	return Rect2((cel % 3) * 252, (cel / 3) * 188, 252, 188)
+func pitch_point(x: float, y: float) -> Vector2:
+	var sx := size.x / 1000.0
+	return screen_point(Vector2(x * 0.01 * sx, ArenaStage.floor_line(size) - y * 0.01 * sx))
 
 func draw_projectiles() -> void:
 	if view.is_empty() or int(view.wallBreakTime) > 0: return
 	var sx := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
+	var unit := sx * camera_zoom
+	for pool in model.cues.tidebreak_wash_at(int(view.frame)):
+		TidebreakEffect.draw_runout(self, pitch_point(pool.x, pool.y - pool.height * 0.5), unit, pool)
+	for fighter in view.players:
+		if int(fighter.character) != 4 or int(fighter.move) != 15 or model.action_type(4, 15) != 17: continue
+		var move := model.move(4, 15)
+		var remaining := int(move.startup) - int(fighter.age)
+		if remaining < 1 or remaining > 4 or int(fighter.age) < int(move.projectileSpawnFrame): continue
+		var x := float(fighter.x) + int(fighter.facing) * float(move.projectileOffsetX)
+		var y := float(fighter.y) + float(move.projectileOffsetY) - float(move.projectileHeight) * 0.5
+		TidebreakEffect.draw_scoop(self, pitch_point(x, y), fighter.facing, unit, remaining, Vector2(move.projectileWidth, move.projectileHeight) * 0.01)
 	for q in view.get("projectiles", []):
+		var character := int(view.players[int(q.owner)].character)
+		if character == 4 and int(q.move) == 15 and model.action_type(character, 15) == 17:
+			TidebreakEffect.draw_wave(self, pitch_point(q.x, q.y - q.height * 0.5), unit, q)
+			continue
 		var from := screen_point(Vector2((q.x - q.width * 0.5) / 100.0 * sx, floor_y - (q.y + q.height * 0.5) / 100.0 * sx))
 		var extent := Vector2(q.width, q.height) / 100.0 * sx * camera_zoom
 		# Flip around the collision rectangle's center. A negative draw-rect width
@@ -225,13 +234,7 @@ func draw_projectiles() -> void:
 		var target := Rect2(-extent*0.5,extent)
 		var source := Rect2(797, 350, 708, 390) if int(q.kind) == 2 else Rect2(28, 326, 695, 432)
 		var art: Texture2D = PROJECTILE_ART
-		var character := int(view.players[int(q.owner)].character)
-		var custom := {}
-		if character == 4 and int(q.move) == 15 and model.action_type(character, 15) == 17:
-			art = TIDEBREAK_FX
-			source = crest_region(CREST_CELS[maxi(0, int(q.age) - 1) % CREST_CELS.size()])
-		else:
-			custom = FighterArt.projectile_art(character, int(q.move), int(q.life), int(q.age))
+		var custom := FighterArt.projectile_art(character, int(q.move), int(q.life), int(q.age))
 		if not custom.is_empty():
 			var path: String = FighterArt.DIRECTORY + custom.file
 			if not FighterArt.textures.has(custom.file): FighterArt.textures[custom.file] = load(path)
