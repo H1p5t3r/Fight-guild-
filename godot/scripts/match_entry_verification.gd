@@ -27,11 +27,9 @@ func wait_for_phase(phase: String) -> void:
 func verify_entrance_roster() -> void:
 	var texts := {}
 	var clip_ids := {}
-	var bank := ZIPReader.new()
 	var probe: FighterEntrance = game.match_entry.entrance
 	var effects_enabled := probe.audio_settings.enabled
 	probe.audio_settings.enabled = false
-	check(bank.open(FighterEntrance.BANK)==OK,"Missing exported guide recording bank")
 	for first in FighterEntrance.NAMES.size():
 		for second in FighterEntrance.NAMES.size():
 			var chosen := [first, second]
@@ -49,9 +47,11 @@ func verify_entrance_roster() -> void:
 					check(not texts.has(text) and not clip_ids.has(clip), "Repeated line or recording ID for " + clip)
 					texts[text] = true
 					clip_ids[clip] = true
-					check(bank.file_exists(clip+".ogg") and FighterEntrance.recordings.has(clip),"Missing speech "+clip)
-					var stream := probe.recorded(clip)
-					check(stream!=null and stream.get_length()>0,"Undecodable recording "+clip)
+					var times: Dictionary = FighterEntrance.caption_timing[clip]
+					check(int(times.frames)>0 and str(times.accents).length()>0,"Missing caption timing for "+clip)
+					var recording := verify_recording_slot(probe,clip)
+					var duration := maxi(52,ceili(recording.get_length()*60.0)) if recording else int(times.frames)
+					check(probe.durations[side]==duration,"Incorrect turn duration for "+clip)
 				probe.stop()
 		var name_id: String = FighterEntrance.NAMES[first]
 		var drawings: Dictionary = FighterEntrance.art.fighters[name_id]
@@ -61,11 +61,25 @@ func verify_entrance_roster() -> void:
 		for path in FighterEntrance.asset_paths([first,first]):
 			check(ResourceLoader.exists(path), "Missing exported entrance asset " + path)
 	for call_id in ["stands","guilds","round-1","round-2","round-3","release"]:
-		check(probe.recorded("announcer-"+call_id)!=null,"Undecodable announcer call "+call_id)
+		verify_recording_slot(probe,"announcer-"+call_id)
 	probe.stop()
 	probe.audio_settings.enabled = effects_enabled
-	bank.close()
 	check(clip_ids.size() == 216, "The roster should have 72 complete exchanges including mirrors")
+
+func verify_recording_slot(probe: FighterEntrance, id: String) -> AudioStream:
+	var stream := probe.recorded(id)
+	var path := FighterEntrance.DIRECTORY+"voices/"+id+".ogg"
+	if ResourceLoader.exists(path):
+		check(stream!=null and stream.resource_path==path and stream.get_length()>0,"Invalid supplied recording "+id)
+	else:
+		check(stream==null,"An empty recording slot produced audio for "+id)
+	return stream
+
+func verify_playback(player: AudioStreamPlayer, expected: AudioStream, cue: String) -> void:
+	if expected == null:
+		check(not player.playing and player.stream==null,"Empty recording slot played during "+cue)
+	else:
+		check(player.stream==expected,"Incorrect recording for "+cue)
 
 func run(runtime: SceneTree, subject: Control) -> int:
 	tree = runtime
@@ -98,7 +112,8 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	for turn in 3:
 		var t := shot.speech_ticks[turn]
 		entry._process(t/60.0-entry.elapsed+.0001)
-		check(shot.speaker_turn==turn and shot.voice.stream==shot.recorded(shot.ids[turn]),"Incorrect recorded speaker on turn "+str(turn))
+		check(shot.speaker_turn==turn and not shot.exchange[turn].is_empty(),"Missing dialogue caption on turn "+str(turn))
+		verify_playback(shot.voice,shot.recorded(shot.ids[turn]),shot.ids[turn])
 		check(shot.field==field and marks==[shot.mark(0),shot.mark(1)],"Composition changed for a speaker")
 		if turn==1:
 			check(t>=shot.entries[1]+shot.arrival_length(1),"B spoke before finishing entrance")
@@ -113,15 +128,18 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	check(not entry.music_allowed and shot.speaker_turn==-1,"Music or dialogue overlapped the joint finish")
 	entry._process(shot.end_tick/60.0-entry.elapsed+.0001)
 	check(shot.visible and not shot.feet[0].playing and not shot.feet[1].playing and not shot.voice.playing,"The two settled bodies or Foley did not park")
-	check(entry.music_allowed and game.fighter_music.current_character>=0 and shot.announcer.stream==shot.recorded("announcer-stands"),"Theme and announcer missed the first shared cue")
+	check(entry.music_allowed and game.fighter_music.current_character>=0,"Theme missed the first countdown cue")
 	check(entry.past_exchanges.get("smoke-fillet",-1) == 1-first_variant, "A rematch would immediately repeat its exchange")
 	check(entry.phase == "opening" and entry.beat == 0, "First opening phrase is missing")
 	for beat in 3:
 		check(entry.phase == "opening" and entry.beat == beat, "Opening order is not phrase, phrase, numbered call")
+		var cue: String = ["stands","guilds","round-1"][beat]
+		verify_playback(shot.announcer,shot.recorded("announcer-"+cue),cue)
 		game._physics_process(1.0 / 60.0)
 		check(game.model.state_hash() == before, "Opening changed health, timer or combat buffers")
 		entry._process(float(MatchCeremony.script().beatSeconds[beat]) + 0.01)
 	check(game.screen == "play" and entry.phase == "release" and game.model.frame() == 0, "Release call did not unlock frame zero")
+	verify_playback(shot.announcer,shot.recorded("announcer-release"),"release")
 	check(game.input_release_required and game.read_input(0) == 0, "Held intro button leaked into combat")
 	check(game.play_root.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_INHERITED, "Match controls stayed disabled after entry")
 	game.arena.refresh(game.model,game.model.state(),false,false)
@@ -170,7 +188,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	game.motion.instant = true
 	game.finish_menu_motion()
 	await tree.process_frame
-	print("Godot match entry: ", failures, " failures; real loading, locked field, three voiced turns, simultaneous finish, music/announcer cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, peer readiness/generations")
+	print("Godot match entry: ", failures, " failures; real loading, locked field, three captioned turns, optional recordings, simultaneous finish, music/countdown cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, peer readiness/generations")
 	return failures
 
 func knockout_data(model: CombatModel, fighters: Array) -> Dictionary:

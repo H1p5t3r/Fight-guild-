@@ -1,217 +1,223 @@
-﻿Actor,Opponent,Turn,Recording filename,Spoken line,Preceding line,Following line,Delivery
-Anvil,Anvil,Opening,anvil-anvil-a-p1.ogg,You put that dent in my shield?,,Aye. You can put one in mine.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Anvil,Opening,anvil-anvil-b-p1.ogg,Funny. I remember being taller.,,"Stand up straight, then.","Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Anvil,Rejoinder,anvil-anvil-a-p1-return.ogg,I'll put it somewhere new.,Aye. You can put one in mine.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Anvil,Rejoinder,anvil-anvil-b-p1-return.ogg,There. That do you?,"Stand up straight, then.",,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Anvil,Reply,anvil-anvil-a-p2.ogg,Aye. You can put one in mine.,You put that dent in my shield?,I'll put it somewhere new.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Anvil,Reply,anvil-anvil-b-p2.ogg,"Stand up straight, then.",Funny. I remember being taller.,There. That do you?,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Opening,anvil-fillet-a-p1.ogg,"Let me hear those edges, lass.",,Listen close. I only do it once.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Opening,anvil-fillet-b-p1.ogg,I set the rivets in those grips.,,Good work. Neither's slipped yet.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Rejoinder,anvil-fillet-a-p1-return.ogg,Aye. No burr on those.,Listen close. I only do it once.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Rejoinder,anvil-fillet-b-p1-return.ogg,I'd hear about it if they did.,Good work. Neither's slipped yet.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Reply,fillet-anvil-a-p2.ogg,No. That's a clean pair.,You hear a flaw in either blade?,Good. I did them myself.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Fillet,Reply,fillet-anvil-b-p2.ogg,Kept the shield where I want it.,You've left your whole front open.,Then I'll go round.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Opening,anvil-hammer-a-p1.ogg,"Hear that rattle in your haft, Mason?",,I do. Fixed it with your last rivet.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Opening,anvil-hammer-b-p1.ogg,Leave the chalk. Show me your feet.,,Watch the line under your left boot.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Rejoinder,anvil-hammer-a-p1-return.ogg,Last one? I'll make you another.,I do. Fixed it with your last rivet.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Rejoinder,anvil-hammer-b-p1-return.ogg,Clever. I felt it give.,Watch the line under your left boot.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Reply,hammer-anvil-a-p2.ogg,Only to folk who think it's free.,Still giving away that opening?,Nothing's free on this pitch.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Hammer,Reply,hammer-anvil-b-p2.ogg,Then you know which end to hold.,My first chisel had your mark on it.,The other end still bears your thumbprint.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Opening,anvil-shark-a-p1.ogg,That hook of yours needs a file.,,After the match. I like your price.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Opening,anvil-shark-b-p1.ogg,Got a boot to stop that ball?,,One for the ball. One for turning.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Rejoinder,anvil-shark-a-p1-return.ogg,A fish buys the filing.,After the match. I like your price.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Rejoinder,anvil-shark-b-p1-return.ogg,Let's see that second boot.,One for the ball. One for turning.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Reply,shark-anvil-a-p2.ogg,Take one more step and see.,Shield edge-on. You're letting me through?,One step's all I need.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Shark,Reply,shark-anvil-b-p2.ogg,"You're looking at it, skipper.",Ever made an anchor light enough to carry?,Hope you've got a long chain.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Opening,anvil-smoke-a-p1.ogg,I know that smell. Forge run hot?,,"Cold, actually. Watch where the vapour settles.","Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Opening,anvil-smoke-b-p1.ogg,Your coat's halfway across the line already.,,My coat has always been impatient.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Rejoinder,anvil-smoke-a-p1-return.ogg,Down by my boots. Neat trick.,"Cold, actually. Watch where the vapour settles.",,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Rejoinder,anvil-smoke-b-p1-return.ogg,"Gets that from you, I reckon.",My coat has always been impatient.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Reply,smoke-anvil-a-p2.ogg,Turn it sideways. After you.,Your shield sends the vapour back to me.,How very courteous of you.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Smoke,Reply,smoke-anvil-b-p2.ogg,Hot enough to curl that hood.,"How hot was the last pour, Anvil?",That explains the singed hem.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Opening,anvil-tapper-a-p1.ogg,You still pouring into that leaky mug?,,Only leaks when I lend it to you.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Opening,anvil-tapper-b-p1.ogg,"Set it down, lad. I'll mind it.",,Last time you welded the handle shut.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Rejoinder,anvil-tapper-a-p1-return.ogg,I drink faster than it leaks.,Only leaks when I lend it to you.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Rejoinder,anvil-tapper-b-p1-return.ogg,"Hasn't come off since, has it?",Last time you welded the handle shut.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Reply,tapper-anvil-a-p2.ogg,Bring it in when it stops.,"Hear that? Mug rings true, thanks to you.",I'll bring it back full.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Anvil,Tapper,Reply,tapper-anvil-b-p2.ogg,Win first. I'll fix it for free.,One small dent. Can you take it out?,Best price I've heard all week.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
-Hammer,Anvil,Opening,hammer-anvil-a-p1.ogg,Still giving away that opening?,,Only to folk who think it's free.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Anvil,Opening,hammer-anvil-b-p1.ogg,My first chisel had your mark on it.,,Then you know which end to hold.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Anvil,Rejoinder,hammer-anvil-a-p1-return.ogg,Nothing's free on this pitch.,Only to folk who think it's free.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Anvil,Rejoinder,hammer-anvil-b-p1-return.ogg,The other end still bears your thumbprint.,Then you know which end to hold.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Anvil,Reply,anvil-hammer-a-p2.ogg,I do. Fixed it with your last rivet.,"Hear that rattle in your haft, Mason?",Last one? I'll make you another.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Anvil,Reply,anvil-hammer-b-p2.ogg,Watch the line under your left boot.,Leave the chalk. Show me your feet.,Clever. I felt it give.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Opening,hammer-fillet-a-p1.ogg,That's a mason's rhythm you're tapping.,,Yours takes three strokes. Mine takes one.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Opening,hammer-fillet-b-p1.ogg,"Mind the new facing stones, Fillet.",,Mind who you leave between them.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Rejoinder,hammer-fillet-a-p1-return.ogg,One stroke still leaves a mark.,Yours takes three strokes. Mine takes one.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Rejoinder,hammer-fillet-b-p1-return.ogg,Fair. I'll take the middle.,Mind who you leave between them.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Reply,fillet-hammer-a-p2.ogg,Kept it. Tells me where I dropped guard.,Your right glove still has my chalk mark.,You'll want it a little higher.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Fillet,Reply,fillet-hammer-b-p2.ogg,Two blades. One steady hand.,One knock. Tell me what you hear.,Mind the other hand.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Opening,hammer-hammer-a-p1.ogg,Who's calling the line today?,,You call it. I'll hold it.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Opening,hammer-hammer-b-p1.ogg,We chalked the same hand.,,Then we'd better shake with the other.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Rejoinder,hammer-hammer-a-p1-return.ogg,Good. Straight through the middle.,You call it. I'll hold it.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Rejoinder,hammer-hammer-b-p1-return.ogg,After the whistle. Left hands.,Then we'd better shake with the other.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Reply,hammer-hammer-a-p2.ogg,You call it. I'll hold it.,Who's calling the line today?,Good. Straight through the middle.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Hammer,Reply,hammer-hammer-b-p2.ogg,Then we'd better shake with the other.,We chalked the same hand.,After the whistle. Left hands.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Opening,hammer-shark-a-p1.ogg,You crossed my chalk before the whistle.,,Only the ball. Look at my boots.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Opening,hammer-shark-b-p1.ogg,That quay of yours is slipping seaward.,,Come by after. Bring the maul.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Rejoinder,hammer-shark-a-p1-return.ogg,Boots are clear. Play on.,Only the ball. Look at my boots.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Rejoinder,hammer-shark-b-p1-return.ogg,Tide goes out at six. I'll be there.,Come by after. Bring the maul.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Reply,shark-hammer-a-p2.ogg,That's where your work begins.,Your chalk runs out at the water.,"Watch the waterline, then.",Measured and practical. Land the dry observation without selling the joke.
-Hammer,Shark,Reply,shark-hammer-b-p2.ogg,Show me the crack after the whistle.,Need a mason down at the docks.,Follow me when we're done.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Opening,hammer-smoke-a-p1.ogg,Fog's hiding the boundary stone.,,Then you'll have to trust your level.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Opening,hammer-smoke-b-p1.ogg,How far does that cloud carry?,,Stand where you are. Let's find out.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Rejoinder,hammer-smoke-a-p1-return.ogg,I set that stone myself.,Then you'll have to trust your level.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Rejoinder,hammer-smoke-b-p1-return.ogg,Fine. On the mark.,Stand where you are. Let's find out.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Reply,smoke-hammer-a-p2.ogg,Was hoping it'd show the goal line.,Your chalk shows the draught beautifully.,Give it a moment. It will.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Smoke,Reply,smoke-hammer-b-p2.ogg,Someone has to lay your touchline.,Stone dust. You've been up since dawn.,I do appreciate a level surface.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Opening,hammer-tapper-a-p1.ogg,Keep your barrel off my fresh stonework.,,"Built a lovely bar top, though.",Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Opening,hammer-tapper-b-p1.ogg,That crate's an inch off level.,,Brew tastes fine from this end.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Rejoinder,hammer-tapper-a-p1-return.ogg,Bar top costs extra.,"Built a lovely bar top, though.",,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Rejoinder,hammer-tapper-b-p1-return.ogg,Your mug's walking sideways.,Brew tastes fine from this end.,,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Reply,tapper-hammer-a-p2.ogg,My apprentices will be relieved.,You laid this pitch? My mug sits level.,First pint's theirs after the match.,Measured and practical. Land the dry observation without selling the joke.
-Hammer,Tapper,Reply,tapper-hammer-b-p2.ogg,You called this floor a crate yesterday.,Lift that maul off my good floor.,Today it's got customers.,Measured and practical. Land the dry observation without selling the joke.
-Smoke,Anvil,Opening,smoke-anvil-a-p1.ogg,Your shield sends the vapour back to me.,,Turn it sideways. After you.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Anvil,Opening,smoke-anvil-b-p1.ogg,"How hot was the last pour, Anvil?",,Hot enough to curl that hood.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Anvil,Rejoinder,smoke-anvil-a-p1-return.ogg,How very courteous of you.,Turn it sideways. After you.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Anvil,Rejoinder,smoke-anvil-b-p1-return.ogg,That explains the singed hem.,Hot enough to curl that hood.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Anvil,Reply,anvil-smoke-a-p2.ogg,"Cold, actually. Watch where the vapour settles.",I know that smell. Forge run hot?,Down by my boots. Neat trick.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Anvil,Reply,anvil-smoke-b-p2.ogg,My coat has always been impatient.,Your coat's halfway across the line already.,"Gets that from you, I reckon.","Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Opening,smoke-fillet-a-p1.ogg,Steel fogs before skin. Watch your knives.,,I can hear where you are.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Opening,smoke-fillet-b-p1.ogg,"One blade's still warm, Fillet.",,You keep track of both. Good.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Rejoinder,smoke-fillet-a-p1-return.ogg,Then I'll tread more softly.,I can hear where you are.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Rejoinder,smoke-fillet-b-p1-return.ogg,Only one clouds the glass.,You keep track of both. Good.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Reply,fillet-smoke-a-p2.ogg,Hold it up. See the wind change?,Your mist puts a film on the steel.,I see it. The left one's cleared.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Fillet,Reply,fillet-smoke-b-p2.ogg,You heard the cork. That was enough.,Hard to see your hands in that.,Cork landed behind you.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Opening,smoke-hammer-a-p1.ogg,Your chalk shows the draught beautifully.,,Was hoping it'd show the goal line.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Opening,smoke-hammer-b-p1.ogg,Stone dust. You've been up since dawn.,,Someone has to lay your touchline.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Rejoinder,smoke-hammer-a-p1-return.ogg,Give it a moment. It will.,Was hoping it'd show the goal line.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Rejoinder,smoke-hammer-b-p1-return.ogg,I do appreciate a level surface.,Someone has to lay your touchline.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Reply,hammer-smoke-a-p2.ogg,Then you'll have to trust your level.,Fog's hiding the boundary stone.,I set that stone myself.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Hammer,Reply,hammer-smoke-b-p2.ogg,Stand where you are. Let's find out.,How far does that cloud carry?,Fine. On the mark.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Opening,smoke-shark-a-p1.ogg,You can read a current through this?,,Watch the flag. Your fog comes second.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Opening,smoke-shark-b-p1.ogg,You held your breath before I arrived.,,Grew up on the quay. Old habit.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Rejoinder,smoke-shark-a-p1-return.ogg,There. The flag just turned.,Watch the flag. Your fog comes second.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Rejoinder,smoke-shark-b-p1-return.ogg,That makes two of us.,Grew up on the quay. Old habit.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Reply,shark-smoke-a-p2.ogg,Good. You noticed the crosswind.,That fog rolls the wrong way.,Felt it on my cheek first.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Shark,Reply,shark-smoke-b-p2.ogg,You usually watch the ball anyway.,"Can't see your boots in there, Smoke.",That's how you lose sight of me.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Opening,smoke-smoke-a-p1.ogg,Same mixture. Why does yours drift left?,,You're standing in my draught.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Opening,smoke-smoke-b-p1.ogg,I labelled that vial yesterday.,,Then you'll know why I switched the cork.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Rejoinder,smoke-smoke-a-p1-return.ogg,Ah. That explains the lean.,You're standing in my draught.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Rejoinder,smoke-smoke-b-p1-return.ogg,I wondered where my blue one went.,Then you'll know why I switched the cork.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Reply,smoke-smoke-a-p2.ogg,You're standing in my draught.,Same mixture. Why does yours drift left?,Ah. That explains the lean.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Smoke,Reply,smoke-smoke-b-p2.ogg,Then you'll know why I switched the cork.,I labelled that vial yesterday.,I wondered where my blue one went.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Opening,smoke-tapper-a-p1.ogg,I could make your cellar perfectly still.,,Leave the draught. It's half the flavour.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Opening,smoke-tapper-b-p1.ogg,Is that my measuring cup on your belt?,,It measures a pint. Near enough.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Rejoinder,smoke-tapper-a-p1-return.ogg,That explains your winter ale.,Leave the draught. It's half the flavour.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Rejoinder,smoke-tapper-b-p1-return.ogg,My measurements disagree.,It measures a pint. Near enough.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Reply,tapper-smoke-a-p2.ogg,It's looking for the coldest spot.,Your green stuff's creeping under my barrel.,Cellar door's round the back.,"Curious and precise. Offer the rival an observation, like an experiment shared."
-Smoke,Tapper,Reply,tapper-smoke-b-p2.ogg,Stay for the last experiment.,Cloud like that used to mean closing time.,"One more, then. Make it quick.","Curious and precise. Offer the rival an observation, like an experiment shared."
-Tapper,Anvil,Opening,tapper-anvil-a-p1.ogg,"Hear that? Mug rings true, thanks to you.",,Bring it in when it stops.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Anvil,Opening,tapper-anvil-b-p1.ogg,One small dent. Can you take it out?,,Win first. I'll fix it for free.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Anvil,Rejoinder,tapper-anvil-a-p1-return.ogg,I'll bring it back full.,Bring it in when it stops.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Anvil,Rejoinder,tapper-anvil-b-p1-return.ogg,Best price I've heard all week.,Win first. I'll fix it for free.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Anvil,Reply,anvil-tapper-a-p2.ogg,Only leaks when I lend it to you.,You still pouring into that leaky mug?,I drink faster than it leaks.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Anvil,Reply,anvil-tapper-b-p2.ogg,Last time you welded the handle shut.,"Set it down, lad. I'll mind it.","Hasn't come off since, has it?","Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Opening,tapper-fillet-a-p1.ogg,Leave the good bar top out of this.,,I remember. That scratch was already there.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Opening,tapper-fillet-b-p1.ogg,Two knives and one empty place setting.,,"Save me the end seat, Tapper.","Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Rejoinder,tapper-fillet-a-p1-return.ogg,Funny. It's got your initials.,I remember. That scratch was already there.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Rejoinder,tapper-fillet-b-p1-return.ogg,Yours till closing.,"Save me the end seat, Tapper.",,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Reply,fillet-tapper-a-p2.ogg,Gives a friend time to sit down.,You always pause before lifting that mug.,Save the chair. I'll stand.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Fillet,Reply,fillet-tapper-b-p2.ogg,Aye. You nicked the old one.,"That's a new brass rim, Tapper.","Kept my edge, though.","Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Opening,tapper-hammer-a-p1.ogg,You laid this pitch? My mug sits level.,,My apprentices will be relieved.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Opening,tapper-hammer-b-p1.ogg,Lift that maul off my good floor.,,You called this floor a crate yesterday.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Rejoinder,tapper-hammer-a-p1-return.ogg,First pint's theirs after the match.,My apprentices will be relieved.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Rejoinder,tapper-hammer-b-p1-return.ogg,Today it's got customers.,You called this floor a crate yesterday.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Reply,hammer-tapper-a-p2.ogg,"Built a lovely bar top, though.",Keep your barrel off my fresh stonework.,Bar top costs extra.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Hammer,Reply,hammer-tapper-b-p2.ogg,Brew tastes fine from this end.,That crate's an inch off level.,Your mug's walking sideways.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Opening,tapper-shark-a-p1.ogg,Lose that ball and you're buying a round.,,Keep the mug handy. I won't.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Opening,tapper-shark-b-p1.ogg,"Fresh off the boat, skipper?",,Straight off. Saved you a place on deck.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Rejoinder,tapper-shark-a-p1-return.ogg,"Always do, skipper.",Keep the mug handy. I won't.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Rejoinder,tapper-shark-b-p1-return.ogg,Save me the rail. I get seasick.,Straight off. Saved you a place on deck.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Reply,shark-tapper-a-p2.ogg,"Ball knocks it over, I send you the bill.",Set that mug well back from touch.,Put it on the tide's account.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Shark,Reply,shark-tapper-b-p2.ogg,Depends how long you keep that ball.,Same time at the bar after?,"I'll keep the table, then.","Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Opening,tapper-smoke-a-p1.ogg,Your green stuff's creeping under my barrel.,,It's looking for the coldest spot.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Opening,tapper-smoke-b-p1.ogg,Cloud like that used to mean closing time.,,Stay for the last experiment.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Rejoinder,tapper-smoke-a-p1-return.ogg,Cellar door's round the back.,It's looking for the coldest spot.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Rejoinder,tapper-smoke-b-p1-return.ogg,"One more, then. Make it quick.",Stay for the last experiment.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Reply,smoke-tapper-a-p2.ogg,Leave the draught. It's half the flavour.,I could make your cellar perfectly still.,That explains your winter ale.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Smoke,Reply,smoke-tapper-b-p2.ogg,It measures a pint. Near enough.,Is that my measuring cup on your belt?,My measurements disagree.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Opening,tapper-tapper-a-p1.ogg,"That's my stool you're saving, friend.",,Then why's my name underneath?,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Opening,tapper-tapper-b-p1.ogg,Two landlords. Who's keeping the tab?,,Loser does the books tonight.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Rejoinder,tapper-tapper-a-p1-return.ogg,Turn it over. Mine's on top.,Then why's my name underneath?,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Rejoinder,tapper-tapper-b-p1-return.ogg,Right. I've brought a pencil.,Loser does the books tonight.,,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Reply,tapper-tapper-a-p2.ogg,Then why's my name underneath?,"That's my stool you're saving, friend.",Turn it over. Mine's on top.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Tapper,Tapper,Reply,tapper-tapper-b-p2.ogg,Loser does the books tonight.,Two landlords. Who's keeping the tab?,Right. I've brought a pencil.,"Warm, grounded publican. Speak across a bar to someone you already know."
-Shark,Anvil,Opening,shark-anvil-a-p1.ogg,Shield edge-on. You're letting me through?,,Take one more step and see.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Anvil,Opening,shark-anvil-b-p1.ogg,Ever made an anchor light enough to carry?,,"You're looking at it, skipper.",Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Anvil,Rejoinder,shark-anvil-a-p1-return.ogg,One step's all I need.,Take one more step and see.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Anvil,Rejoinder,shark-anvil-b-p1-return.ogg,Hope you've got a long chain.,"You're looking at it, skipper.",,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Anvil,Reply,anvil-shark-a-p2.ogg,After the match. I like your price.,That hook of yours needs a file.,A fish buys the filing.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Anvil,Reply,anvil-shark-b-p2.ogg,One for the ball. One for turning.,Got a boot to stop that ball?,Let's see that second boot.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Opening,shark-fillet-a-p1.ogg,Could hear those blades from the quay.,,Good. I wanted your attention.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Opening,shark-fillet-b-p1.ogg,"You're eyeing my line, Fillet.",,There's slack by your left boot.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Rejoinder,shark-fillet-a-p1-return.ogg,You've got it. Both hands.,Good. I wanted your attention.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Rejoinder,shark-fillet-b-p1-return.ogg,Left that there for you.,There's slack by your left boot.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Reply,fillet-shark-a-p2.ogg,I can feel the seam through my sole.,Foot on the ball. Eyes on my knives.,Let's see you turn on it.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Fillet,Reply,fillet-shark-b-p2.ogg,Then mind the sound of my boots.,I know the sound of that hook.,"Boots tell me more, anyway.",Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Opening,shark-hammer-a-p1.ogg,Your chalk runs out at the water.,,That's where your work begins.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Opening,shark-hammer-b-p1.ogg,Need a mason down at the docks.,,Show me the crack after the whistle.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Rejoinder,shark-hammer-a-p1-return.ogg,"Watch the waterline, then.",That's where your work begins.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Rejoinder,shark-hammer-b-p1-return.ogg,Follow me when we're done.,Show me the crack after the whistle.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Reply,hammer-shark-a-p2.ogg,Only the ball. Look at my boots.,You crossed my chalk before the whistle.,Boots are clear. Play on.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Hammer,Reply,hammer-shark-b-p2.ogg,Come by after. Bring the maul.,That quay of yours is slipping seaward.,Tide goes out at six. I'll be there.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Opening,shark-shark-a-p1.ogg,Ball under your boot or mine?,,Yours. Mine's already moving.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Opening,shark-shark-b-p1.ogg,Which of us has the tide?,,Listen. It's just turned.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Rejoinder,shark-shark-a-p1-return.ogg,Then I'll take the moving one.,Yours. Mine's already moving.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Rejoinder,shark-shark-b-p1-return.ogg,Heard it. My side now.,Listen. It's just turned.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Reply,shark-shark-a-p2.ogg,Yours. Mine's already moving.,Ball under your boot or mine?,Then I'll take the moving one.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Shark,Reply,shark-shark-b-p2.ogg,Listen. It's just turned.,Which of us has the tide?,Heard it. My side now.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Opening,shark-smoke-a-p1.ogg,That fog rolls the wrong way.,,Good. You noticed the crosswind.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Opening,shark-smoke-b-p1.ogg,"Can't see your boots in there, Smoke.",,You usually watch the ball anyway.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Rejoinder,shark-smoke-a-p1-return.ogg,Felt it on my cheek first.,Good. You noticed the crosswind.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Rejoinder,shark-smoke-b-p1-return.ogg,That's how you lose sight of me.,You usually watch the ball anyway.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Reply,smoke-shark-a-p2.ogg,Watch the flag. Your fog comes second.,You can read a current through this?,There. The flag just turned.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Smoke,Reply,smoke-shark-b-p2.ogg,Grew up on the quay. Old habit.,You held your breath before I arrived.,That makes two of us.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Opening,shark-tapper-a-p1.ogg,Set that mug well back from touch.,,"Ball knocks it over, I send you the bill.",Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Opening,shark-tapper-b-p1.ogg,Same time at the bar after?,,Depends how long you keep that ball.,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Rejoinder,shark-tapper-a-p1-return.ogg,Put it on the tide's account.,"Ball knocks it over, I send you the bill.",,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Rejoinder,shark-tapper-b-p1-return.ogg,"I'll keep the table, then.",Depends how long you keep that ball.,,Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Reply,tapper-shark-a-p2.ogg,Keep the mug handy. I won't.,Lose that ball and you're buying a round.,"Always do, skipper.",Economical and level. Keep your attention on the rival as the ball moves.
-Shark,Tapper,Reply,tapper-shark-b-p2.ogg,Straight off. Saved you a place on deck.,"Fresh off the boat, skipper?",Save me the rail. I get seasick.,Economical and level. Keep your attention on the rival as the ball moves.
-Fillet,Anvil,Opening,fillet-anvil-a-p1.ogg,You hear a flaw in either blade?,,No. That's a clean pair.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Anvil,Opening,fillet-anvil-b-p1.ogg,You've left your whole front open.,,Kept the shield where I want it.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Anvil,Rejoinder,fillet-anvil-a-p1-return.ogg,Good. I did them myself.,No. That's a clean pair.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Anvil,Rejoinder,fillet-anvil-b-p1-return.ogg,Then I'll go round.,Kept the shield where I want it.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Anvil,Reply,anvil-fillet-a-p2.ogg,Listen close. I only do it once.,"Let me hear those edges, lass.",Aye. No burr on those.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Anvil,Reply,anvil-fillet-b-p2.ogg,Good work. Neither's slipped yet.,I set the rivets in those grips.,I'd hear about it if they did.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Opening,fillet-fillet-a-p1.ogg,Your left blade answered mine first.,,You tipped your wrist. I heard it.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Opening,fillet-fillet-b-p1.ogg,"You keep them sharp, I hope.",,Listen to the note. There's your answer.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Rejoinder,fillet-fillet-a-p1-return.ogg,Only to see if you'd hear.,You tipped your wrist. I heard it.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Rejoinder,fillet-fillet-b-p1-return.ogg,Same pitch. Different hands.,Listen to the note. There's your answer.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Reply,fillet-fillet-a-p2.ogg,You tipped your wrist. I heard it.,Your left blade answered mine first.,Only to see if you'd hear.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Fillet,Reply,fillet-fillet-b-p2.ogg,Listen to the note. There's your answer.,"You keep them sharp, I hope.",Same pitch. Different hands.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Opening,fillet-hammer-a-p1.ogg,Your right glove still has my chalk mark.,,Kept it. Tells me where I dropped guard.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Opening,fillet-hammer-b-p1.ogg,One knock. Tell me what you hear.,,Two blades. One steady hand.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Rejoinder,fillet-hammer-a-p1-return.ogg,You'll want it a little higher.,Kept it. Tells me where I dropped guard.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Rejoinder,fillet-hammer-b-p1-return.ogg,Mind the other hand.,Two blades. One steady hand.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Reply,hammer-fillet-a-p2.ogg,Yours takes three strokes. Mine takes one.,That's a mason's rhythm you're tapping.,One stroke still leaves a mark.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Hammer,Reply,hammer-fillet-b-p2.ogg,Mind who you leave between them.,"Mind the new facing stones, Fillet.",Fair. I'll take the middle.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Opening,fillet-shark-a-p1.ogg,Foot on the ball. Eyes on my knives.,,I can feel the seam through my sole.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Opening,fillet-shark-b-p1.ogg,I know the sound of that hook.,,Then mind the sound of my boots.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Rejoinder,fillet-shark-a-p1-return.ogg,Let's see you turn on it.,I can feel the seam through my sole.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Rejoinder,fillet-shark-b-p1-return.ogg,"Boots tell me more, anyway.",Then mind the sound of my boots.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Reply,shark-fillet-a-p2.ogg,Good. I wanted your attention.,Could hear those blades from the quay.,You've got it. Both hands.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Shark,Reply,shark-fillet-b-p2.ogg,There's slack by your left boot.,"You're eyeing my line, Fillet.",Left that there for you.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Opening,fillet-smoke-a-p1.ogg,Your mist puts a film on the steel.,,Hold it up. See the wind change?,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Opening,fillet-smoke-b-p1.ogg,Hard to see your hands in that.,,You heard the cork. That was enough.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Rejoinder,fillet-smoke-a-p1-return.ogg,I see it. The left one's cleared.,Hold it up. See the wind change?,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Rejoinder,fillet-smoke-b-p1-return.ogg,Cork landed behind you.,You heard the cork. That was enough.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Reply,smoke-fillet-a-p2.ogg,I can hear where you are.,Steel fogs before skin. Watch your knives.,Then I'll tread more softly.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Smoke,Reply,smoke-fillet-b-p2.ogg,You keep track of both. Good.,"One blade's still warm, Fillet.",Only one clouds the glass.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Opening,fillet-tapper-a-p1.ogg,You always pause before lifting that mug.,,Gives a friend time to sit down.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Opening,fillet-tapper-b-p1.ogg,"That's a new brass rim, Tapper.",,Aye. You nicked the old one.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Rejoinder,fillet-tapper-a-p1-return.ogg,Save the chair. I'll stand.,Gives a friend time to sit down.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Rejoinder,fillet-tapper-b-p1-return.ogg,"Kept my edge, though.",Aye. You nicked the old one.,,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Reply,tapper-fillet-a-p2.ogg,I remember. That scratch was already there.,Leave the good bar top out of this.,Funny. It's got your initials.,"Low, alert and exact. Let the single knife note do some of the talking."
-Fillet,Tapper,Reply,tapper-fillet-b-p2.ogg,"Save me the end seat, Tapper.",Two knives and one empty place setting.,Yours till closing.,"Low, alert and exact. Let the single knife note do some of the talking."
+﻿Actor,Opponent,Turn,Suggested MP4 filename,Line,Preceding line,Following line,Delivery
+Anvil,Anvil,Opening,anvil-anvil-a-p1.mp4,You put that dent in my shield?,,Aye. You can put one in mine.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Anvil,Opening,anvil-anvil-b-p1.mp4,Funny. I remember being taller.,,"Stand up straight, then.","Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Anvil,Rejoinder,anvil-anvil-a-p1-return.mp4,I'll put it somewhere new.,Aye. You can put one in mine.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Anvil,Rejoinder,anvil-anvil-b-p1-return.mp4,There. That do you?,"Stand up straight, then.",,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Anvil,Reply,anvil-anvil-a-p2.mp4,Aye. You can put one in mine.,You put that dent in my shield?,I'll put it somewhere new.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Anvil,Reply,anvil-anvil-b-p2.mp4,"Stand up straight, then.",Funny. I remember being taller.,There. That do you?,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Opening,anvil-fillet-a-p1.mp4,"Let me hear those edges, lass.",,Listen close. I only do it once.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Opening,anvil-fillet-b-p1.mp4,I set the rivets in those grips.,,Good work. Neither's slipped yet.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Rejoinder,anvil-fillet-a-p1-return.mp4,Aye. No burr on those.,Listen close. I only do it once.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Rejoinder,anvil-fillet-b-p1-return.mp4,I'd hear about it if they did.,Good work. Neither's slipped yet.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Reply,fillet-anvil-a-p2.mp4,No. That's a clean pair.,You hear a flaw in either blade?,Good. I did them myself.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Fillet,Reply,fillet-anvil-b-p2.mp4,Kept the shield where I want it.,You've left your whole front open.,Then I'll go round.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Opening,anvil-hammer-a-p1.mp4,"Hear that rattle in your haft, Mason?",,I do. Fixed it with your last rivet.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Opening,anvil-hammer-b-p1.mp4,Leave the chalk. Show me your feet.,,Watch the line under your left boot.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Rejoinder,anvil-hammer-a-p1-return.mp4,Last one? I'll make you another.,I do. Fixed it with your last rivet.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Rejoinder,anvil-hammer-b-p1-return.mp4,Clever. I felt it give.,Watch the line under your left boot.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Reply,hammer-anvil-a-p2.mp4,Only to folk who think it's free.,Still giving away that opening?,Nothing's free on this pitch.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Hammer,Reply,hammer-anvil-b-p2.mp4,Then you know which end to hold.,My first chisel had your mark on it.,The other end still bears your thumbprint.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Opening,anvil-shark-a-p1.mp4,That hook of yours needs a file.,,After the match. I like your price.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Opening,anvil-shark-b-p1.mp4,Got a boot to stop that ball?,,One for the ball. One for turning.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Rejoinder,anvil-shark-a-p1-return.mp4,A fish buys the filing.,After the match. I like your price.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Rejoinder,anvil-shark-b-p1-return.mp4,Let's see that second boot.,One for the ball. One for turning.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Reply,shark-anvil-a-p2.mp4,Take one more step and see.,Shield edge-on. You're letting me through?,One step's all I need.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Shark,Reply,shark-anvil-b-p2.mp4,"You're looking at it, skipper.",Ever made an anchor light enough to carry?,Hope you've got a long chain.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Opening,anvil-smoke-a-p1.mp4,I know that smell. Forge run hot?,,"Cold, actually. Watch where the vapour settles.","Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Opening,anvil-smoke-b-p1.mp4,Your coat's halfway across the line already.,,My coat has always been impatient.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Rejoinder,anvil-smoke-a-p1-return.mp4,Down by my boots. Neat trick.,"Cold, actually. Watch where the vapour settles.",,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Rejoinder,anvil-smoke-b-p1-return.mp4,"Gets that from you, I reckon.",My coat has always been impatient.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Reply,smoke-anvil-a-p2.mp4,Turn it sideways. After you.,Your shield sends the vapour back to me.,How very courteous of you.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Smoke,Reply,smoke-anvil-b-p2.mp4,Hot enough to curl that hood.,"How hot was the last pour, Anvil?",That explains the singed hem.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Opening,anvil-tapper-a-p1.mp4,You still pouring into that leaky mug?,,Only leaks when I lend it to you.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Opening,anvil-tapper-b-p1.mp4,"Set it down, lad. I'll mind it.",,Last time you welded the handle shut.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Rejoinder,anvil-tapper-a-p1-return.mp4,I drink faster than it leaks.,Only leaks when I lend it to you.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Rejoinder,anvil-tapper-b-p1-return.mp4,"Hasn't come off since, has it?",Last time you welded the handle shut.,,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Reply,tapper-anvil-a-p2.mp4,Bring it in when it stops.,"Hear that? Mug rings true, thanks to you.",I'll bring it back full.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Anvil,Tapper,Reply,tapper-anvil-b-p2.mp4,Win first. I'll fix it for free.,One small dent. Can you take it out?,Best price I've heard all week.,"Veteran smith. Size up the work, then the person. Allow a quiet smile."
+Hammer,Anvil,Opening,hammer-anvil-a-p1.mp4,Still giving away that opening?,,Only to folk who think it's free.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Anvil,Opening,hammer-anvil-b-p1.mp4,My first chisel had your mark on it.,,Then you know which end to hold.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Anvil,Rejoinder,hammer-anvil-a-p1-return.mp4,Nothing's free on this pitch.,Only to folk who think it's free.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Anvil,Rejoinder,hammer-anvil-b-p1-return.mp4,The other end still bears your thumbprint.,Then you know which end to hold.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Anvil,Reply,anvil-hammer-a-p2.mp4,I do. Fixed it with your last rivet.,"Hear that rattle in your haft, Mason?",Last one? I'll make you another.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Anvil,Reply,anvil-hammer-b-p2.mp4,Watch the line under your left boot.,Leave the chalk. Show me your feet.,Clever. I felt it give.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Opening,hammer-fillet-a-p1.mp4,That's a mason's rhythm you're tapping.,,Yours takes three strokes. Mine takes one.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Opening,hammer-fillet-b-p1.mp4,"Mind the new facing stones, Fillet.",,Mind who you leave between them.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Rejoinder,hammer-fillet-a-p1-return.mp4,One stroke still leaves a mark.,Yours takes three strokes. Mine takes one.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Rejoinder,hammer-fillet-b-p1-return.mp4,Fair. I'll take the middle.,Mind who you leave between them.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Reply,fillet-hammer-a-p2.mp4,Kept it. Tells me where I dropped guard.,Your right glove still has my chalk mark.,You'll want it a little higher.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Fillet,Reply,fillet-hammer-b-p2.mp4,Two blades. One steady hand.,One knock. Tell me what you hear.,Mind the other hand.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Opening,hammer-hammer-a-p1.mp4,Who's calling the line today?,,You call it. I'll hold it.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Opening,hammer-hammer-b-p1.mp4,We chalked the same hand.,,Then we'd better shake with the other.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Rejoinder,hammer-hammer-a-p1-return.mp4,Good. Straight through the middle.,You call it. I'll hold it.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Rejoinder,hammer-hammer-b-p1-return.mp4,After the whistle. Left hands.,Then we'd better shake with the other.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Reply,hammer-hammer-a-p2.mp4,You call it. I'll hold it.,Who's calling the line today?,Good. Straight through the middle.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Hammer,Reply,hammer-hammer-b-p2.mp4,Then we'd better shake with the other.,We chalked the same hand.,After the whistle. Left hands.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Opening,hammer-shark-a-p1.mp4,You crossed my chalk before the whistle.,,Only the ball. Look at my boots.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Opening,hammer-shark-b-p1.mp4,That quay of yours is slipping seaward.,,Come by after. Bring the maul.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Rejoinder,hammer-shark-a-p1-return.mp4,Boots are clear. Play on.,Only the ball. Look at my boots.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Rejoinder,hammer-shark-b-p1-return.mp4,Tide goes out at six. I'll be there.,Come by after. Bring the maul.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Reply,shark-hammer-a-p2.mp4,That's where your work begins.,Your chalk runs out at the water.,"Watch the waterline, then.",Measured and practical. Land the dry observation without selling the joke.
+Hammer,Shark,Reply,shark-hammer-b-p2.mp4,Show me the crack after the whistle.,Need a mason down at the docks.,Follow me when we're done.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Opening,hammer-smoke-a-p1.mp4,Fog's hiding the boundary stone.,,Then you'll have to trust your level.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Opening,hammer-smoke-b-p1.mp4,How far does that cloud carry?,,Stand where you are. Let's find out.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Rejoinder,hammer-smoke-a-p1-return.mp4,I set that stone myself.,Then you'll have to trust your level.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Rejoinder,hammer-smoke-b-p1-return.mp4,Fine. On the mark.,Stand where you are. Let's find out.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Reply,smoke-hammer-a-p2.mp4,Was hoping it'd show the goal line.,Your chalk shows the draught beautifully.,Give it a moment. It will.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Smoke,Reply,smoke-hammer-b-p2.mp4,Someone has to lay your touchline.,Stone dust. You've been up since dawn.,I do appreciate a level surface.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Opening,hammer-tapper-a-p1.mp4,Keep your barrel off my fresh stonework.,,"Built a lovely bar top, though.",Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Opening,hammer-tapper-b-p1.mp4,That crate's an inch off level.,,Brew tastes fine from this end.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Rejoinder,hammer-tapper-a-p1-return.mp4,Bar top costs extra.,"Built a lovely bar top, though.",,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Rejoinder,hammer-tapper-b-p1-return.mp4,Your mug's walking sideways.,Brew tastes fine from this end.,,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Reply,tapper-hammer-a-p2.mp4,My apprentices will be relieved.,You laid this pitch? My mug sits level.,First pint's theirs after the match.,Measured and practical. Land the dry observation without selling the joke.
+Hammer,Tapper,Reply,tapper-hammer-b-p2.mp4,You called this floor a crate yesterday.,Lift that maul off my good floor.,Today it's got customers.,Measured and practical. Land the dry observation without selling the joke.
+Smoke,Anvil,Opening,smoke-anvil-a-p1.mp4,Your shield sends the vapour back to me.,,Turn it sideways. After you.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Anvil,Opening,smoke-anvil-b-p1.mp4,"How hot was the last pour, Anvil?",,Hot enough to curl that hood.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Anvil,Rejoinder,smoke-anvil-a-p1-return.mp4,How very courteous of you.,Turn it sideways. After you.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Anvil,Rejoinder,smoke-anvil-b-p1-return.mp4,That explains the singed hem.,Hot enough to curl that hood.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Anvil,Reply,anvil-smoke-a-p2.mp4,"Cold, actually. Watch where the vapour settles.",I know that smell. Forge run hot?,Down by my boots. Neat trick.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Anvil,Reply,anvil-smoke-b-p2.mp4,My coat has always been impatient.,Your coat's halfway across the line already.,"Gets that from you, I reckon.","Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Opening,smoke-fillet-a-p1.mp4,Steel fogs before skin. Watch your knives.,,I can hear where you are.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Opening,smoke-fillet-b-p1.mp4,"One blade's still warm, Fillet.",,You keep track of both. Good.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Rejoinder,smoke-fillet-a-p1-return.mp4,Then I'll tread more softly.,I can hear where you are.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Rejoinder,smoke-fillet-b-p1-return.mp4,Only one clouds the glass.,You keep track of both. Good.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Reply,fillet-smoke-a-p2.mp4,Hold it up. See the wind change?,Your mist puts a film on the steel.,I see it. The left one's cleared.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Fillet,Reply,fillet-smoke-b-p2.mp4,You heard the cork. That was enough.,Hard to see your hands in that.,Cork landed behind you.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Opening,smoke-hammer-a-p1.mp4,Your chalk shows the draught beautifully.,,Was hoping it'd show the goal line.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Opening,smoke-hammer-b-p1.mp4,Stone dust. You've been up since dawn.,,Someone has to lay your touchline.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Rejoinder,smoke-hammer-a-p1-return.mp4,Give it a moment. It will.,Was hoping it'd show the goal line.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Rejoinder,smoke-hammer-b-p1-return.mp4,I do appreciate a level surface.,Someone has to lay your touchline.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Reply,hammer-smoke-a-p2.mp4,Then you'll have to trust your level.,Fog's hiding the boundary stone.,I set that stone myself.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Hammer,Reply,hammer-smoke-b-p2.mp4,Stand where you are. Let's find out.,How far does that cloud carry?,Fine. On the mark.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Opening,smoke-shark-a-p1.mp4,You can read a current through this?,,Watch the flag. Your fog comes second.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Opening,smoke-shark-b-p1.mp4,You held your breath before I arrived.,,Grew up on the quay. Old habit.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Rejoinder,smoke-shark-a-p1-return.mp4,There. The flag just turned.,Watch the flag. Your fog comes second.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Rejoinder,smoke-shark-b-p1-return.mp4,That makes two of us.,Grew up on the quay. Old habit.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Reply,shark-smoke-a-p2.mp4,Good. You noticed the crosswind.,That fog rolls the wrong way.,Felt it on my cheek first.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Shark,Reply,shark-smoke-b-p2.mp4,You usually watch the ball anyway.,"Can't see your boots in there, Smoke.",That's how you lose sight of me.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Opening,smoke-smoke-a-p1.mp4,Same mixture. Why does yours drift left?,,You're standing in my draught.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Opening,smoke-smoke-b-p1.mp4,I labelled that vial yesterday.,,Then you'll know why I switched the cork.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Rejoinder,smoke-smoke-a-p1-return.mp4,Ah. That explains the lean.,You're standing in my draught.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Rejoinder,smoke-smoke-b-p1-return.mp4,I wondered where my blue one went.,Then you'll know why I switched the cork.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Reply,smoke-smoke-a-p2.mp4,You're standing in my draught.,Same mixture. Why does yours drift left?,Ah. That explains the lean.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Smoke,Reply,smoke-smoke-b-p2.mp4,Then you'll know why I switched the cork.,I labelled that vial yesterday.,I wondered where my blue one went.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Opening,smoke-tapper-a-p1.mp4,I could make your cellar perfectly still.,,Leave the draught. It's half the flavour.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Opening,smoke-tapper-b-p1.mp4,Is that my measuring cup on your belt?,,It measures a pint. Near enough.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Rejoinder,smoke-tapper-a-p1-return.mp4,That explains your winter ale.,Leave the draught. It's half the flavour.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Rejoinder,smoke-tapper-b-p1-return.mp4,My measurements disagree.,It measures a pint. Near enough.,,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Reply,tapper-smoke-a-p2.mp4,It's looking for the coldest spot.,Your green stuff's creeping under my barrel.,Cellar door's round the back.,"Curious and precise. Offer the rival an observation, like an experiment shared."
+Smoke,Tapper,Reply,tapper-smoke-b-p2.mp4,Stay for the last experiment.,Cloud like that used to mean closing time.,"One more, then. Make it quick.","Curious and precise. Offer the rival an observation, like an experiment shared."
+Tapper,Anvil,Opening,tapper-anvil-a-p1.mp4,"Hear that? Mug rings true, thanks to you.",,Bring it in when it stops.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Anvil,Opening,tapper-anvil-b-p1.mp4,One small dent. Can you take it out?,,Win first. I'll fix it for free.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Anvil,Rejoinder,tapper-anvil-a-p1-return.mp4,I'll bring it back full.,Bring it in when it stops.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Anvil,Rejoinder,tapper-anvil-b-p1-return.mp4,Best price I've heard all week.,Win first. I'll fix it for free.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Anvil,Reply,anvil-tapper-a-p2.mp4,Only leaks when I lend it to you.,You still pouring into that leaky mug?,I drink faster than it leaks.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Anvil,Reply,anvil-tapper-b-p2.mp4,Last time you welded the handle shut.,"Set it down, lad. I'll mind it.","Hasn't come off since, has it?","Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Opening,tapper-fillet-a-p1.mp4,Leave the good bar top out of this.,,I remember. That scratch was already there.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Opening,tapper-fillet-b-p1.mp4,Two knives and one empty place setting.,,"Save me the end seat, Tapper.","Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Rejoinder,tapper-fillet-a-p1-return.mp4,Funny. It's got your initials.,I remember. That scratch was already there.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Rejoinder,tapper-fillet-b-p1-return.mp4,Yours till closing.,"Save me the end seat, Tapper.",,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Reply,fillet-tapper-a-p2.mp4,Gives a friend time to sit down.,You always pause before lifting that mug.,Save the chair. I'll stand.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Fillet,Reply,fillet-tapper-b-p2.mp4,Aye. You nicked the old one.,"That's a new brass rim, Tapper.","Kept my edge, though.","Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Opening,tapper-hammer-a-p1.mp4,You laid this pitch? My mug sits level.,,My apprentices will be relieved.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Opening,tapper-hammer-b-p1.mp4,Lift that maul off my good floor.,,You called this floor a crate yesterday.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Rejoinder,tapper-hammer-a-p1-return.mp4,First pint's theirs after the match.,My apprentices will be relieved.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Rejoinder,tapper-hammer-b-p1-return.mp4,Today it's got customers.,You called this floor a crate yesterday.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Reply,hammer-tapper-a-p2.mp4,"Built a lovely bar top, though.",Keep your barrel off my fresh stonework.,Bar top costs extra.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Hammer,Reply,hammer-tapper-b-p2.mp4,Brew tastes fine from this end.,That crate's an inch off level.,Your mug's walking sideways.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Opening,tapper-shark-a-p1.mp4,Lose that ball and you're buying a round.,,Keep the mug handy. I won't.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Opening,tapper-shark-b-p1.mp4,"Fresh off the boat, skipper?",,Straight off. Saved you a place on deck.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Rejoinder,tapper-shark-a-p1-return.mp4,"Always do, skipper.",Keep the mug handy. I won't.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Rejoinder,tapper-shark-b-p1-return.mp4,Save me the rail. I get seasick.,Straight off. Saved you a place on deck.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Reply,shark-tapper-a-p2.mp4,"Ball knocks it over, I send you the bill.",Set that mug well back from touch.,Put it on the tide's account.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Shark,Reply,shark-tapper-b-p2.mp4,Depends how long you keep that ball.,Same time at the bar after?,"I'll keep the table, then.","Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Opening,tapper-smoke-a-p1.mp4,Your green stuff's creeping under my barrel.,,It's looking for the coldest spot.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Opening,tapper-smoke-b-p1.mp4,Cloud like that used to mean closing time.,,Stay for the last experiment.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Rejoinder,tapper-smoke-a-p1-return.mp4,Cellar door's round the back.,It's looking for the coldest spot.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Rejoinder,tapper-smoke-b-p1-return.mp4,"One more, then. Make it quick.",Stay for the last experiment.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Reply,smoke-tapper-a-p2.mp4,Leave the draught. It's half the flavour.,I could make your cellar perfectly still.,That explains your winter ale.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Smoke,Reply,smoke-tapper-b-p2.mp4,It measures a pint. Near enough.,Is that my measuring cup on your belt?,My measurements disagree.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Opening,tapper-tapper-a-p1.mp4,"That's my stool you're saving, friend.",,Then why's my name underneath?,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Opening,tapper-tapper-b-p1.mp4,Two landlords. Who's keeping the tab?,,Loser does the books tonight.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Rejoinder,tapper-tapper-a-p1-return.mp4,Turn it over. Mine's on top.,Then why's my name underneath?,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Rejoinder,tapper-tapper-b-p1-return.mp4,Right. I've brought a pencil.,Loser does the books tonight.,,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Reply,tapper-tapper-a-p2.mp4,Then why's my name underneath?,"That's my stool you're saving, friend.",Turn it over. Mine's on top.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Tapper,Tapper,Reply,tapper-tapper-b-p2.mp4,Loser does the books tonight.,Two landlords. Who's keeping the tab?,Right. I've brought a pencil.,"Warm, grounded publican. Speak across a bar to someone you already know."
+Shark,Anvil,Opening,shark-anvil-a-p1.mp4,Shield edge-on. You're letting me through?,,Take one more step and see.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Anvil,Opening,shark-anvil-b-p1.mp4,Ever made an anchor light enough to carry?,,"You're looking at it, skipper.",Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Anvil,Rejoinder,shark-anvil-a-p1-return.mp4,One step's all I need.,Take one more step and see.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Anvil,Rejoinder,shark-anvil-b-p1-return.mp4,Hope you've got a long chain.,"You're looking at it, skipper.",,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Anvil,Reply,anvil-shark-a-p2.mp4,After the match. I like your price.,That hook of yours needs a file.,A fish buys the filing.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Anvil,Reply,anvil-shark-b-p2.mp4,One for the ball. One for turning.,Got a boot to stop that ball?,Let's see that second boot.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Opening,shark-fillet-a-p1.mp4,Could hear those blades from the quay.,,Good. I wanted your attention.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Opening,shark-fillet-b-p1.mp4,"You're eyeing my line, Fillet.",,There's slack by your left boot.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Rejoinder,shark-fillet-a-p1-return.mp4,You've got it. Both hands.,Good. I wanted your attention.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Rejoinder,shark-fillet-b-p1-return.mp4,Left that there for you.,There's slack by your left boot.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Reply,fillet-shark-a-p2.mp4,I can feel the seam through my sole.,Foot on the ball. Eyes on my knives.,Let's see you turn on it.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Fillet,Reply,fillet-shark-b-p2.mp4,Then mind the sound of my boots.,I know the sound of that hook.,"Boots tell me more, anyway.",Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Opening,shark-hammer-a-p1.mp4,Your chalk runs out at the water.,,That's where your work begins.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Opening,shark-hammer-b-p1.mp4,Need a mason down at the docks.,,Show me the crack after the whistle.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Rejoinder,shark-hammer-a-p1-return.mp4,"Watch the waterline, then.",That's where your work begins.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Rejoinder,shark-hammer-b-p1-return.mp4,Follow me when we're done.,Show me the crack after the whistle.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Reply,hammer-shark-a-p2.mp4,Only the ball. Look at my boots.,You crossed my chalk before the whistle.,Boots are clear. Play on.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Hammer,Reply,hammer-shark-b-p2.mp4,Come by after. Bring the maul.,That quay of yours is slipping seaward.,Tide goes out at six. I'll be there.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Opening,shark-shark-a-p1.mp4,Ball under your boot or mine?,,Yours. Mine's already moving.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Opening,shark-shark-b-p1.mp4,Which of us has the tide?,,Listen. It's just turned.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Rejoinder,shark-shark-a-p1-return.mp4,Then I'll take the moving one.,Yours. Mine's already moving.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Rejoinder,shark-shark-b-p1-return.mp4,Heard it. My side now.,Listen. It's just turned.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Reply,shark-shark-a-p2.mp4,Yours. Mine's already moving.,Ball under your boot or mine?,Then I'll take the moving one.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Shark,Reply,shark-shark-b-p2.mp4,Listen. It's just turned.,Which of us has the tide?,Heard it. My side now.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Opening,shark-smoke-a-p1.mp4,That fog rolls the wrong way.,,Good. You noticed the crosswind.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Opening,shark-smoke-b-p1.mp4,"Can't see your boots in there, Smoke.",,You usually watch the ball anyway.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Rejoinder,shark-smoke-a-p1-return.mp4,Felt it on my cheek first.,Good. You noticed the crosswind.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Rejoinder,shark-smoke-b-p1-return.mp4,That's how you lose sight of me.,You usually watch the ball anyway.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Reply,smoke-shark-a-p2.mp4,Watch the flag. Your fog comes second.,You can read a current through this?,There. The flag just turned.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Smoke,Reply,smoke-shark-b-p2.mp4,Grew up on the quay. Old habit.,You held your breath before I arrived.,That makes two of us.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Opening,shark-tapper-a-p1.mp4,Set that mug well back from touch.,,"Ball knocks it over, I send you the bill.",Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Opening,shark-tapper-b-p1.mp4,Same time at the bar after?,,Depends how long you keep that ball.,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Rejoinder,shark-tapper-a-p1-return.mp4,Put it on the tide's account.,"Ball knocks it over, I send you the bill.",,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Rejoinder,shark-tapper-b-p1-return.mp4,"I'll keep the table, then.",Depends how long you keep that ball.,,Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Reply,tapper-shark-a-p2.mp4,Keep the mug handy. I won't.,Lose that ball and you're buying a round.,"Always do, skipper.",Economical and level. Keep your attention on the rival as the ball moves.
+Shark,Tapper,Reply,tapper-shark-b-p2.mp4,Straight off. Saved you a place on deck.,"Fresh off the boat, skipper?",Save me the rail. I get seasick.,Economical and level. Keep your attention on the rival as the ball moves.
+Fillet,Anvil,Opening,fillet-anvil-a-p1.mp4,You hear a flaw in either blade?,,No. That's a clean pair.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Anvil,Opening,fillet-anvil-b-p1.mp4,You've left your whole front open.,,Kept the shield where I want it.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Anvil,Rejoinder,fillet-anvil-a-p1-return.mp4,Good. I did them myself.,No. That's a clean pair.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Anvil,Rejoinder,fillet-anvil-b-p1-return.mp4,Then I'll go round.,Kept the shield where I want it.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Anvil,Reply,anvil-fillet-a-p2.mp4,Listen close. I only do it once.,"Let me hear those edges, lass.",Aye. No burr on those.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Anvil,Reply,anvil-fillet-b-p2.mp4,Good work. Neither's slipped yet.,I set the rivets in those grips.,I'd hear about it if they did.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Opening,fillet-fillet-a-p1.mp4,Your left blade answered mine first.,,You tipped your wrist. I heard it.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Opening,fillet-fillet-b-p1.mp4,"You keep them sharp, I hope.",,Listen to the note. There's your answer.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Rejoinder,fillet-fillet-a-p1-return.mp4,Only to see if you'd hear.,You tipped your wrist. I heard it.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Rejoinder,fillet-fillet-b-p1-return.mp4,Same pitch. Different hands.,Listen to the note. There's your answer.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Reply,fillet-fillet-a-p2.mp4,You tipped your wrist. I heard it.,Your left blade answered mine first.,Only to see if you'd hear.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Fillet,Reply,fillet-fillet-b-p2.mp4,Listen to the note. There's your answer.,"You keep them sharp, I hope.",Same pitch. Different hands.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Opening,fillet-hammer-a-p1.mp4,Your right glove still has my chalk mark.,,Kept it. Tells me where I dropped guard.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Opening,fillet-hammer-b-p1.mp4,One knock. Tell me what you hear.,,Two blades. One steady hand.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Rejoinder,fillet-hammer-a-p1-return.mp4,You'll want it a little higher.,Kept it. Tells me where I dropped guard.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Rejoinder,fillet-hammer-b-p1-return.mp4,Mind the other hand.,Two blades. One steady hand.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Reply,hammer-fillet-a-p2.mp4,Yours takes three strokes. Mine takes one.,That's a mason's rhythm you're tapping.,One stroke still leaves a mark.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Hammer,Reply,hammer-fillet-b-p2.mp4,Mind who you leave between them.,"Mind the new facing stones, Fillet.",Fair. I'll take the middle.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Opening,fillet-shark-a-p1.mp4,Foot on the ball. Eyes on my knives.,,I can feel the seam through my sole.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Opening,fillet-shark-b-p1.mp4,I know the sound of that hook.,,Then mind the sound of my boots.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Rejoinder,fillet-shark-a-p1-return.mp4,Let's see you turn on it.,I can feel the seam through my sole.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Rejoinder,fillet-shark-b-p1-return.mp4,"Boots tell me more, anyway.",Then mind the sound of my boots.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Reply,shark-fillet-a-p2.mp4,Good. I wanted your attention.,Could hear those blades from the quay.,You've got it. Both hands.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Shark,Reply,shark-fillet-b-p2.mp4,There's slack by your left boot.,"You're eyeing my line, Fillet.",Left that there for you.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Opening,fillet-smoke-a-p1.mp4,Your mist puts a film on the steel.,,Hold it up. See the wind change?,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Opening,fillet-smoke-b-p1.mp4,Hard to see your hands in that.,,You heard the cork. That was enough.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Rejoinder,fillet-smoke-a-p1-return.mp4,I see it. The left one's cleared.,Hold it up. See the wind change?,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Rejoinder,fillet-smoke-b-p1-return.mp4,Cork landed behind you.,You heard the cork. That was enough.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Reply,smoke-fillet-a-p2.mp4,I can hear where you are.,Steel fogs before skin. Watch your knives.,Then I'll tread more softly.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Smoke,Reply,smoke-fillet-b-p2.mp4,You keep track of both. Good.,"One blade's still warm, Fillet.",Only one clouds the glass.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Opening,fillet-tapper-a-p1.mp4,You always pause before lifting that mug.,,Gives a friend time to sit down.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Opening,fillet-tapper-b-p1.mp4,"That's a new brass rim, Tapper.",,Aye. You nicked the old one.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Rejoinder,fillet-tapper-a-p1-return.mp4,Save the chair. I'll stand.,Gives a friend time to sit down.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Rejoinder,fillet-tapper-b-p1-return.mp4,"Kept my edge, though.",Aye. You nicked the old one.,,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Reply,tapper-fillet-a-p2.mp4,I remember. That scratch was already there.,Leave the good bar top out of this.,Funny. It's got your initials.,"Low, alert and exact. Let the single knife note do some of the talking."
+Fillet,Tapper,Reply,tapper-fillet-b-p2.mp4,"Save me the end seat, Tapper.",Two knives and one empty place setting.,Yours till closing.,"Low, alert and exact. Let the single knife note do some of the talking."
+Announcer,,Countdown,announcer-stands.mp4,The stands hunger for legends.,,Let the guilds give them names.,Stadium address. Give each call a clear finish.
+Announcer,,Countdown,announcer-guilds.mp4,Let the guilds give them names.,The stands hunger for legends.,Scrum call,Stadium address. Give each call a clear finish.
+Announcer,,Countdown,announcer-round-1.mp4,First Scrum!,Let the guilds give them names.,Break the line!,Stadium address. Give each call a clear finish.
+Announcer,,Countdown,announcer-round-2.mp4,Second Scrum!,Let the guilds give them names.,Break the line!,Stadium address. Give each call a clear finish.
+Announcer,,Countdown,announcer-round-3.mp4,Final Down!,Let the guilds give them names.,Break the line!,Stadium address. Give each call a clear finish.
+Announcer,,Countdown,announcer-release.mp4,Break the line!,Scrum call,,Stadium address. Give each call a clear finish.

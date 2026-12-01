@@ -5,24 +5,21 @@ const DIRECTORY := "res://assets/entrances/"
 const NAMES := ["anvil", "hammer", "smoke", "tapper", "shark", "fillet"]
 const SPEAKERS := [0, 1, 0]
 const WALK_TICKS := 72
-const BANK := DIRECTORY + "voices/guide-cast.zip"
 static var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pitch_entrances.json"))
 static var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_dialogue.json"))
-static var recordings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_recordings.json"))
+static var caption_timing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_caption_timing.json"))
 var assets := {}
 var audio_settings: CombatAudio
 var feet: Array[AudioStreamPlayer] = []
 var voice := AudioStreamPlayer.new()
 var announcer := AudioStreamPlayer.new()
-var bank := ZIPReader.new()
-var bank_open := false
 var streams := {}
 var chosen := [0, 1]
 var exchange: Array = []
 var ids: Array[String] = []
 var speech_ticks: Array[int] = []
 var durations: Array[int] = []
-var syllables: Array = []
+var gesture_timing: Array[PackedFloat32Array] = []
 var entries := [0, 0]
 var finish_tick := 0
 var end_tick := 0
@@ -84,20 +81,14 @@ func asset(file: String) -> Resource:
 	return assets[path]
 
 func recorded(id: String) -> AudioStream:
-	if streams.has(id): return streams[id]
-	var path := DIRECTORY+"voices/"+id+".ogg"
-	var stream: AudioStream
-	if ResourceLoader.exists(path):
-		stream = load(path)
-	else:
-		if not bank_open: bank_open = bank.open(BANK) == OK
-		if bank_open and bank.file_exists(id+".ogg"):
-			stream = AudioStreamOggVorbis.load_from_buffer(bank.read_file(id+".ogg"))
-	streams[id] = stream
-	return stream
+	if not streams.has(id):
+		var path := DIRECTORY + "voices/" + id + ".ogg"
+		streams[id] = load(path) if ResourceLoader.exists(path) else null
+	return streams[id]
 
 func play_sound(player: AudioStreamPlayer, stream: AudioStream, offset: float, db: float) -> void:
 	player.stop()
+	player.stream = null
 	if stream == null or offset >= stream.get_length(): return
 	if audio_settings != null and (not audio_settings.enabled or audio_settings.volume <= 0.0): return
 	player.stream = stream
@@ -115,9 +106,6 @@ func stop() -> void:
 	announcer.stream = null
 	streams.clear()
 	assets.clear()
-	if bank_open:
-		bank.close()
-		bank_open = false
 	headline = ""
 	note = ""
 	hide()
@@ -139,22 +127,22 @@ func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	note = ""
 	ids.clear()
 	durations.clear()
-	syllables.clear()
+	gesture_timing.clear()
 	for turn in 3:
 		var id := clip_id(pair,take,turn)
 		var stream := recorded(id)
 		ids.append(id)
-		var frames := ceili(stream.get_length()*60.0) if stream else int(recordings[id].frames)
+		var timing: Dictionary = caption_timing[id]
+		var frames := ceili(stream.get_length()*60.0) if stream else int(timing.frames)
 		durations.append(maxi(frames,52))
-		# Meter the guide performance at 20 Hz. A replacement recording runs on
-		# its own clock and receives evenly spaced, full-body speaking accents.
-		var guide := not ResourceLoader.exists(DIRECTORY+"voices/"+id+".ogg")
-		var envelope: String = recordings[id].mouth if guide else ""
+		# The caption has its own duration and acting accents. A delivered
+		# recording sets its own duration when it occupies this cue.
+		var accents: String = timing.accents if stream == null else ""
 		var cumulative := PackedFloat32Array([0.0])
 		for t in durations[-1]:
-			var talking := envelope.is_empty() or (int(t/3) < envelope.length() and envelope[int(t/3)] == "1")
-			cumulative.append(cumulative[-1] + (1.0 if talking else .42))
-		syllables.append(cumulative)
+			var accented := accents.is_empty() or (int(t/3) < accents.length() and accents[int(t/3)] == "1")
+			cumulative.append(cumulative[-1] + (1.0 if accented else .42))
+		gesture_timing.append(cumulative)
 	entries[0] = 0
 	speech_ticks.assign([arrival_length(0) + 5, 0, 0])
 	entries[1] = speech_ticks[0] + durations[0] + 10
@@ -233,7 +221,7 @@ func addressed_frame(side: int, time: int) -> int:
 			last = start_at
 			break
 		else:
-			var clock: PackedFloat32Array = syllables[turn]
+			var clock: PackedFloat32Array = gesture_timing[turn]
 			var cycles := maxi(1,roundi(durations[turn]/float(clips.speak[1])))
 			var progress := clock[time-start_at]/clock[-1]
 			return int(clips.speak[0]) + floori(progress*cycles*int(clips.speak[1]))%int(clips.speak[1])
