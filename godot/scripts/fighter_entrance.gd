@@ -26,6 +26,8 @@ var finish_tick := 0
 var end_tick := 0
 var guard_tick := 0
 var guard_origin := 0
+var countdown_target := 0
+var countdown_progress := 0.0
 var guard_blend := 1.0
 var embedded := [false,false]
 var tick := -1
@@ -75,6 +77,7 @@ static func asset_paths(pair: Array) -> Array[String]:
 			paths.append(DIRECTORY+"pitch/%s-%02d.webp" % [actor,page])
 		for suffix in ["-in.wav","-out.wav"]: paths.append(DIRECTORY+"pitch/"+actor+suffix)
 	if 2 in pair:
+		paths.append(FighterArt.DIRECTORY+str(FighterArt.sheet(2,"idle_smoke").file))
 		paths.append(DIRECTORY+"pitch/smoke-bank.webp")
 		paths.append(DIRECTORY+"pitch/smoke-step.wav")
 	if 5 in pair: paths.append(DIRECTORY+"pitch/fillet-steel.wav")
@@ -183,6 +186,8 @@ func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	tick = -1
 	guard_tick = 0
 	guard_origin = 0
+	countdown_target = 0
+	countdown_progress = 0.0
 	guard_blend = 1.0
 	embedded.assign([false,false])
 	speaker_turn = -1
@@ -201,14 +206,15 @@ func countdown_pose(beat: int, seconds: float) -> void:
 	# Fit whole guard cycles between the PA cue and release. The last rendered
 	# stance lands on the exact neutral key that starts the simulation.
 	var beats: Array = MatchCeremony.script().beatSeconds
-	var clock := seconds
+	var clock := minf(seconds,float(beats[beat]))
 	var total := 0.0
 	for i in beats.size():
 		total += float(beats[i])
 		if i < beat: clock += float(beats[i])
 	var period := clip_length(0,"guard")
-	var target := roundi((guard_origin+total*60)/period)*period
-	guard_tick = floori(lerpf(guard_origin,target,clampf(clock/total,0,1)))
+	countdown_target = roundi((guard_origin+total*60)/period)*period
+	countdown_progress = clampf(clock/total,0,1)
+	guard_tick = floori(lerpf(guard_origin,countdown_target,countdown_progress))
 	guard_blend = 1.0-smoothstep(total-.75,total,clock)
 	queue_redraw()
 
@@ -403,6 +409,50 @@ func draw_steel(side: int, time: int) -> void:
 		draw_line(glint,glint+ray*.35,Color(.94,.86,.72,(1.0-u)*.8),1.5,true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
+func stance_clock(info: Dictionary, finish_age: int) -> int:
+	# Each fighter reaches guard on her own drawing. Carry that phase through
+	# peer waiting and the opening calls, landing on phase zero at release.
+	var lead := maxi(0,finish_age-int(info.blocking.guard_start))
+	if countdown_progress <= 0.0: return guard_tick+lead
+	var period := int(info.clips.guard[1])
+	var offset := wrapi(lead,-floori(period*.5),ceili(period*.5))
+	return floori(lerpf(guard_origin+lead,countdown_target+lead-offset,countdown_progress))
+
+func smoke_height(info: Dictionary, finish_age: int, clock: int) -> float:
+	var height := 24.0*smoothstep(float(info.blocking.lift),float(info.blocking.aloft),finish_age)
+	if finish_age < int(info.blocking.guard_start): return height
+	var half_period := float(info.clips.guard[1])*.5
+	# Ease off the higher entrance crest once. Join the natural gameplay hover
+	# at its first crest, with zero vertical velocity on both sides of the join.
+	if clock < half_period:
+		return lerpf(height,float(info.blocking.guard_hover),smoothstep(0.0,half_period,clock))
+	var loop: Dictionary = PoseTransitions.catalog(2).idle.stand
+	return PoseTransitions.hover_lift(loop,clock)*float(art.unit)
+
+func draw_guard_vapor(home: Transform2D) -> void:
+	# The ground vapor has its own eight-drawing clock and stays at floor
+	# level as Smoke floats. Arrive at its first gameplay exposure on release.
+	var effect: Dictionary = FighterArt.sheet(2,"idle_smoke")
+	var idle: Dictionary = FighterArt.sheet(2,"idle")
+	var render_height: float = idle.frames[0].get("render_body_height",idle.body_height)
+	var space := home.scaled_local(Vector2.ONE*150.0*float(art.unit)/render_height)
+	var presentation: Dictionary = effect.presentations.idle
+	var interval := int(presentation.get("frame_ticks",effect.frame_ticks))
+	var ticks := posmod(guard_tick-countdown_target,interval*effect.frames.size())
+	for layer in 2:
+		var drawing := FighterArt.smoke_drawing(2,"idle_smoke",effect,presentation,idle.body_height,ticks,layer)
+		var tex: Texture2D = drawing.texture
+		draw_set_transform_matrix(space*Transform2D(0,drawing.scale,0,drawing.position))
+		draw_texture_rect(tex,Rect2(drawing.offset,tex.get_size()),false,Color(1,1,1,drawing.opacity*(1.0-guard_blend)))
+
+func draw_stance(id: int, clock: int, ink: Color) -> void:
+	var catalog := PoseTransitions.catalog(id)
+	var key := int(PoseTransitions.idle_key(catalog.idle.stand,clock)[1])
+	var frame: Array = catalog.frames[key]
+	var texture := PoseTransitions.drawing(id,key)
+	var factor := float(art.unit)/float(catalog.scale)
+	draw_texture_rect(texture,Rect2(-Vector2(frame[5],frame[6])*factor,texture.get_size()*factor),false,ink)
+
 func draw_actor(side: int) -> void:
 	var index := addressed_frame(side,tick)
 	if index < 0: return
@@ -433,11 +483,12 @@ func draw_actor(side: int) -> void:
 	var shadow := PackedVector2Array()
 	for i in 36: shadow.append(Vector2(cos(i*TAU/36.0)*77,sin(i*TAU/36.0)*5))
 	draw_colored_polygon(shadow,Color("15202b55"))
+	var settled := info.has("blocking") and finish_age >= int(info.blocking.guard_start)
+	var clock := stance_clock(info,finish_age) if settled else 0
 	var lift := 0.0
 	if id == 2:
-		lift = 24.0*smoothstep(float(info.blocking.lift),float(info.blocking.aloft),finish_age)*guard_blend
-		if tick >= end_tick:
-			lift += float(info.blocking.guard_hover)*.5*(1.0-cos(guard_tick*TAU/float(info.clips.guard[1])))
+		lift = smoke_height(info,finish_age,clock)
+		if guard_blend < 1.0: draw_guard_vapor(body_space)
 		draw_wisp(side,lift,false)
 	draw_set_transform_matrix(body_space.translated_local(Vector2(0,-lift)))
 	var region := Rect2(frame[1],frame[2],frame[3],frame[4])
@@ -446,7 +497,10 @@ func draw_actor(side: int) -> void:
 	if id == 2:
 		ink = Color(.24,.25,.29).lerp(Color.WHITE,smoothstep(9,51,local))
 		if side == 1: ink.a = smoothstep(5,18,local)
-	draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
+	if settled:
+		draw_stance(id,clock,ink)
+	else:
+		draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
 	draw_set_transform_matrix(prop_space)
 	var contact := local-WALK_TICKS-60
 	if id==1 and contact>=0 and contact<36 and not reduced:

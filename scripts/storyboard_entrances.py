@@ -26,23 +26,66 @@ OLD_ANKLES = {'smoke': (67,39,-31,78,26,-58), 'fillet': (65,-5,-61,66,-5,-67)}
 TRAIL_ANKLES = {'smoke': (-107,-96), 'fillet': (-76,-85)}
 
 
-def body_keys(name, group, source, read, resize, paste, root, stature):
+def board_cells(name, group, source, read):
     kind = group+'-board'
     update = source if source and (source/f'{name}-{kind}.png').is_file() else None
-    cells = read(name,kind,update)
-    # Both rows of a walk describe the same height. The crouching flourish
-    # is measured against its standing drawing so its hip drop survives.
-    if group in ('draw','draw-pass'):
-        heights = [cells[0].height]*6
-    elif group in ('walk','stride','passing','plant','sweep'):
+    return read(name,kind,update)
+
+
+def talking_mouths(name, cells):
+    # Marks on the original full-resolution paintings: lip corner on the
+    # listening head, donor mouth corner, and local width/height registration.
+    # Keep the ink of the eye, nose, chin and hood on the listening drawing.
+    from PIL import ImageFilter
+    base = cells[0]
+    if name == 'smoke':
+        corner, box, tilt = (149,49.5), (139,45,151,55), -.06
+        marks = [(3,162,47.5,1.20,1.40),(4,160.5,49,1.18,1.05),(3,162,47.5,1.18,.93)]
+    else:
+        corner, box, tilt = (171,70.5), (161,66,174,77), .27
+        marks = [(3,169,60.5,1.30,2.70),(3,169,60.5,1.22,1.22),(3,169,60.5,1.24,1.75)]
+    l,t,r,b = box
+    # Feather inside the cheek. Preserve the profile contour and source alpha
+    # even where the drawing behind the open mouth has a different jaw angle.
+    neutral = base.crop(box)
+    skin = neutral.convert('RGB')
+    xx,yy = np.meshgrid(np.arange(l,r),np.arange(t,b))
+    mask = np.clip(np.minimum.reduce([xx-l,r-1-xx,yy-t,b-1-yy])/1.5,0,1)
+    inside = np.array(base.getchannel('A').filter(ImageFilter.MinFilter(3)).crop(box))
+    cx,cy = corner
+    mouths = []
+    for key,lip_x,lip_y,sx,sy in marks:
+        warp = (sx,0,lip_x+(l-cx)*sx,-tilt*sy,sy,lip_y+(t-cy-(l-cx)*tilt)*sy)
+        paint = cells[key].transform((r-l,b-t),Image.Transform.AFFINE,warp,Image.Resampling.BICUBIC)
+        coverage = mask*inside
+        if name == 'fillet':
+            # Her open-mouth drawing tilts the chin upward. Stop at the lower
+            # lip so compressing a vowel cannot sample a second jaw line.
+            donor_y = lip_y+(yy-cy-(xx-cx)*tilt)*sy
+            coverage = coverage*np.clip(70-donor_y,0,1)
+        layer = Image.composite(paint.convert('RGB'),skin,
+                                Image.fromarray(np.uint8(coverage))).convert('RGBA')
+        layer.putalpha(neutral.getchannel('A'))
+        drawing = base.copy()
+        drawing.paste(layer,(l,t))
+        mouths.append(drawing)
+    return mouths
+
+
+def body_keys(name, group, source, read, resize, paste, root, stature):
+    cells = board_cells(name,group,source,read)
+    # Keep the illustrated scale consistent within each row of the gait.
+    if group in ('walk','stride','passing','plant'):
         heights = [np.median([im.height for im in cells[r:r+3]]) for r in (0,3) for _ in range(3)]
     else:
         heights = [np.median([im.height for im in cells])]*6
+    if group in ('ground','hold'):
+        cells[3:] = talking_mouths(name,cells)
     drawings,grips,placements = [],[],[]
     for i,(cell,height) in enumerate(zip(cells,heights,strict=True)):
         c = resize(cell,stature/height)
         alpha = np.asarray(c.getchannel('A'))
-        if group in ('walk','stride','passing','plant','sweep','finish'):
+        if group in ('walk','stride','passing','plant'):
             head = np.nonzero(alpha[round(c.height*.045):round(c.height*.14)]>185)[1]
             anchor = float(np.median(head)) + (1 if name=='smoke' else 0)
         else:
@@ -60,15 +103,13 @@ def body_keys(name, group, source, read, resize, paste, root, stature):
 
 def costume_holds(name, holds, root):
     # Each patch is ink from the alternate costume drawing. The mask is static
-    # in character space; only the loose ends and the speaking face can change.
+    # in character space, covering only the loose ends of fabric and hair.
     from PIL import ImageDraw
     regions = {
         'smoke': [[(-167,-285),(-46,-285),(-41,-259),(-47,-214),(-56,-181),(-167,-181)],
                   [(-161,-115),(-51,-115),(-49,-92),(-45,-72),(-47,-18),(-161,-18)]],
         'fillet': [[(-10,-144),(15,-144),(19,-113),(22,-80),(17,-51),(-16,-51),(-19,-96)]],
     }
-    face = [(-32,-284),(23,-284),(25,-254),(9,-245),(-16,-245)]
-    if name=='smoke': face = [(-12,-285),(22,-285),(21,-256),(4,-249),(-7,-258)]
     def drawing(key, polygons):
         mask = Image.new('L',holds[0].size)
         pen = ImageDraw.Draw(mask)
@@ -76,33 +117,80 @@ def costume_holds(name, holds, root):
             pen.polygon([(root[0]+x,root[1]+y) for x,y in polygon],fill=255)
         return Image.composite(holds[key],holds[0],mask)
     breeze = [holds[0],drawing(1,regions[name]),drawing(2,regions[name])]
-    speech = [holds[0],drawing(3,[face]),drawing(4,[face]),drawing(5,[face])]
+    speech = [holds[0],*holds[3:]]
     return breeze,speech
 
 
-def guard_settle(name, source, read, resize, paste, start, guard):
-    kind = 'settle-board'
-    update = source if source and (source/f'{name}-{kind}.png').is_file() else None
-    cells = read(name,kind,update)
-    def measure(image):
-        l,t,r,b = image.getchannel('A').getbbox()
-        ink = np.asarray(image.getchannel('A'))[t:b,l:r]
-        if name == 'smoke':
-            band = ink[round((b-t)*.045):round((b-t)*.14)]
-            anchor = np.median(np.nonzero(band>185)[1])
-        else:
-            boots = np.nonzero(ink[round((b-t)*.925):]>190)[1]
-            anchor = (np.percentile(boots,3)+np.percentile(boots,97))*.5
-        return np.array([l+anchor,b,b-t])
-    first,last = measure(start),measure(guard)
+def rear_sole(image):
+    # The back shoe is the leftmost of the two on Fillet's right-facing art.
+    alpha = np.asarray(image.getchannel('A'))
+    y,x = np.nonzero(alpha>160)
+    rear = (x < x.min()+.42*(x.max()-x.min())) & (y > y.max()-.15*(y.max()-y.min()))
+    floor = y[rear].max()
+    return np.array([np.median(x[rear & (y>=floor-5)]),floor])
+
+
+def register_recovery(cel, eye, sole_target, eye_target, canvas):
+    # Two anatomical registration pegs give a rigid turn and one uniform
+    # scale. The leg can straighten while the rear shoe stays on its mark.
+    sole = rear_sole(cel)
+    source = np.asarray(eye)-sole
+    target = np.asarray(eye_target)-sole_target
+    dot = np.dot(source,target)
+    cross = source[0]*target[1]-source[1]*target[0]
+    inverse = np.array([[dot,cross],[-cross,dot]])/np.dot(target,target)
+    offset = sole-inverse@sole_target
+    matrix = np.column_stack((inverse/2,offset)).ravel()
+    ink = cel.transform((canvas.width*2,canvas.height*2),Image.Transform.AFFINE,
+                        matrix,Image.Resampling.BICUBIC)
+    return ink.resize(canvas.size,Image.Resampling.LANCZOS)
+
+
+def finish_performance(name, source, read, resize, paste, home, neutral, root, stature):
+    recover = board_cells(name,'settle',source,read)
+    if name == 'fillet':
+        draw = board_cells(name,'draw',source,read)
+        extension = board_cells(name,'draw-pass',source,read)
+        first, plant = rear_sole(home), rear_sole(neutral)
+        # Follow the drawing of each blade through the unsheathing, then
+        # carry both forward from the extended hand into the low guard.
+        steps = [(cel,stature/draw[0].height) for cel in draw[:4]]
+        steps += [(cel,stature/extension[0].height) for cel in extension[4:]]
+        poses = []
+        for (cel,scale),weight in zip(steps,(0,.12,.35,.62,1,1),strict=True):
+            ink = resize(cel,scale)
+            target = first+(plant-first)*weight
+            poses.append(paste(ink,*(target-rear_sole(ink))))
+        # In the recovery the pupil eases back from the lowest lunge to its
+        # position in the gameplay drawing. The back foot bears her weight.
+        eyes = [(315,51),(305,52),(296,49),(289,55),(279,53),(276,54)]
+        offsets = [(20,7),(14,4),(9,2),(5,1),(2,0),(0,0)]
+        guard_eye = np.asarray(root)+[57,-211]
+        for cel,eye,offset in zip(recover,eyes,offsets,strict=True):
+            ink = register_recovery(cel,eye,plant,guard_eye+offset,home)
+            poses.append(paste(ink,*(plant-rear_sole(ink))))
+        return [(home,7),*zip(poses,(5,6,5,5,5,5,3,3,3,4,4,5),strict=True)]
+    sweep = board_cells(name,'sweep',source,read)
+    # Pupil marks on the six dismissal drawings followed by the six floating
+    # drawings. A lifting toe and a trailing hood are both moving extremities.
+    # Register on the face so the 60 Hz stage lift carries the body intact.
+    pins = [(141,36),(172,36),(205,36),(205,35),(178,33),(196,34),
+            (184,28),(167,28),(160,28),(173,28),(157,27),(148,28)]
+    # Pitch coordinates relative to the entrance mark, in ink pixels.
+    from_eye = np.array([6,-283])
+    to_eye = np.array([-3,-280])
+    root = np.array(root)
+    ratios = [stature/np.median([c.height for c in row]) for row in (sweep[:3],sweep[3:])]
+    scales = [ratios[0]]*3+[ratios[1]]*3+[stature/recover[-1].height]*6
+    phases = (0,.04,.1,.18,.31,.5,.63,.74,.85,.93,.98,1)
     poses = []
-    for i,cell in enumerate(cells):
-        u = (i+1)/(len(cells)+1)
-        x,floor,height = first+(last-first)*u
-        drawing = resize(cell,height/cell.height)
-        anchor,base,_ = measure(drawing)
-        poses.append(paste(drawing,x-anchor,floor-base))
-    return poses
+    for cel,pin,scale,phase in zip(sweep+recover,pins,scales,phases,strict=True):
+        ink = resize(cel,scale)
+        target = root+from_eye+(to_eye-from_eye)*phase
+        # Use the actual resize factors, including integer dimension rounding.
+        anchor = np.array(pin)*np.array(ink.size)/cel.size
+        poses.append(paste(ink,*(target-anchor)))
+    return [(home,7),*zip(poses,(6,5,6,10,9,8,3,3,3,3,4,5),strict=True)]
 
 
 def planted_lower_body(drawing, base, root):
@@ -212,21 +300,11 @@ def paint_board(name,index,source,read,resize,paste,guard,expose,root,stature):
     expose('idle',[(breeze[0],39),(breeze[1],9),(breeze[2],9),(breeze[1],11),(breeze[0],30)])
     expose('speak',[(speech[0],6),(speech[1],5),(speech[2],7),(speech[1],3),(speech[0],12),
                     (speech[3],6),(speech[2],5),(speech[1],4),(speech[0],12)])
-    if name=='smoke':
-        sweep,_,_ = group('sweep')
-        gesture,_,_ = group('finish')
-        finish = [(breeze[0],7),(sweep[0],5),(sweep[1],5),(gesture[1],2),(sweep[2],2),
-                  (sweep[3],6),(gesture[3],5),(gesture[2],3),(sweep[4],6),(gesture[4],5),
-                  (sweep[5],6),(gesture[5],4)]
-    else:
-        draw,_,_ = group('draw')
-        passes,_,_ = group('draw-pass')
-        finish = [(breeze[0],7),(passes[0],4),(draw[1],4),(passes[1],3),(draw[2],2),
-                  (passes[2],3),(draw[3],2),(passes[3],3),(draw[4],3),(passes[4],4),
-                  (draw[5],4),(passes[5],7)]
     neutral = guard(index)
-    recover = guard_settle(name,source,read,resize,paste,finish[-1][0],neutral)
-    expose('finish',finish+list(zip(recover,(2,2,2,3,3,4)))+[(neutral,9)])
+    finish = finish_performance(name,source,read,resize,paste,breeze[0],neutral,root,stature)
+    duration = 81 if name == 'smoke' else 71
+    blocking['guard_start'] = sum(ticks for _,ticks in finish)
+    expose('finish',finish+[(neutral,duration-blocking['guard_start'])])
     return blocking
 
 

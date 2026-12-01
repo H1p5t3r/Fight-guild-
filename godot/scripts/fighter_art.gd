@@ -142,6 +142,17 @@ static func projectile_art(character: int, move: int, life: int, age: int = 0) -
 		return {"file": effect.file, "region": effect.frames[index].region}
 	return effect
 
+static func smoke_drawing(character: int, phase: String, effect: Dictionary, presentation: Dictionary, body_height: float, ticks: int, layer: int) -> Dictionary:
+	var interval := int(presentation.get("frame_ticks",effect.frame_ticks))
+	var index: int = (ticks/interval+layer)%effect.frames.size()
+	var blend := float(ticks%interval)/interval
+	var pivot: Array = effect.frames[index].pivot
+	var scale_xy := Vector2(presentation.scale[0],presentation.scale[1])*body_height/float(effect.body_height)
+	if presentation.get("flip_x",false): scale_xy.x *= -1
+	return {"texture":texture(character,phase,index), "offset":-Vector2(pivot[0],pivot[1]), "scale":scale_xy,
+		"position":Vector2(presentation.offset[0],-presentation.offset[1])*body_height/150.0,
+		"opacity":float(effect.opacity)*(blend if layer else 1.0-blend)}
+
 static func apply_idle_smoke(sprite: Sprite2D, character: int, phase: String, pose: int, ticks: int) -> void:
 	var fighter: Dictionary = catalog().fighters[character]
 	var movement: Dictionary = fighter.get("movement_smoke", {})
@@ -163,19 +174,14 @@ static func apply_idle_smoke(sprite: Sprite2D, character: int, phase: String, po
 			sprite.add_child(vapor)
 		vapor.visible = enabled
 		if not enabled: continue
-		var interval: int = presentation.get("frame_ticks", effect.frame_ticks)
-		var index: int = (ticks / interval + layer) % effect.frames.size()
-		var blend := float(ticks % interval) / interval
 		var info := sheet(character, phase)
 		var body_height: float = info.frames[pose].get("body_height", info.body_height)
-		var factor: float = body_height / effect.body_height
-		var pivot: Array = effect.frames[index].pivot
-		vapor.texture = texture(character, effect_phase, index)
-		vapor.offset = -Vector2(pivot[0], pivot[1])
-		vapor.scale = Vector2(presentation.scale[0], presentation.scale[1]) * factor
-		if presentation.get("flip_x", false): vapor.scale.x *= -1
-		vapor.position = Vector2(presentation.offset[0], -presentation.offset[1]) * body_height / 150.0
-		vapor.modulate = Color(1, 1, 1, float(effect.opacity) * (blend if layer else 1.0 - blend))
+		var drawing := smoke_drawing(character,effect_phase,effect,presentation,body_height,ticks,layer)
+		vapor.texture = drawing.texture
+		vapor.offset = drawing.offset
+		vapor.scale = drawing.scale
+		vapor.position = drawing.position
+		vapor.modulate = Color(1,1,1,drawing.opacity)
 
 static func phase_names(character: int) -> Array[String]:
 	var result: Array[String] = []

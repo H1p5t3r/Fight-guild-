@@ -71,6 +71,7 @@ func verify_entrance_roster() -> void:
 	for call_id in ["stands","guilds","round-1","round-2","round-3","release"]:
 		verify_recording_slot(probe,"announcer-"+call_id)
 	probe.stop()
+	verify_guard_handoff(probe)
 	probe.audio_settings.enabled = effects_enabled
 	check(clip_ids.size() == 216, "The roster should have 72 complete exchanges including mirrors")
 
@@ -127,6 +128,35 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 			check(probe.addressed_frame(side,probe.finish_tick-1)<finish_pose and probe.addressed_frame(side,probe.finish_tick)==finish_pose,"Fillet drew before the shared cue for "+key)
 	if probe.chosen == [5,5]:
 		check(probe.steel_floor_world(0)>probe.steel_floor_world(1),"The mirror steels landed in the same place")
+
+func verify_guard_handoff(probe: FighterEntrance) -> void:
+	var beats: Array = MatchCeremony.script().beatSeconds
+	for pair in [[2,5],[5,2]]:
+		probe.start(pair,0,false)
+		# Exercise both a local start and a peer arriving partway through guard.
+		probe.guard_origin = 0 if pair[0] == 2 else 37
+		probe.guard_tick = probe.guard_origin
+		var age := probe.end_tick-probe.finish_tick
+		var previous := []
+		for id: int in pair:
+			var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[id]]
+			previous.append(probe.guard_origin+age-int(info.blocking.guard_start))
+		for beat in beats.size():
+			for tick in range(ceili(float(beats[beat])*60.0)+1):
+				probe.countdown_pose(beat,tick/60.0)
+				for side in 2:
+					var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[pair[side]]]
+					var now := probe.stance_clock(info,age)
+					check(now>=int(previous[side]) and now-int(previous[side])<=2,
+						"Guard moved backward or skipped an exposure during the countdown")
+					previous[side] = now
+		for side in 2:
+			var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[pair[side]]]
+			check(int(previous[side])%int(info.clips.guard[1])==0,"Guard missed the playable stance")
+			if pair[side] == 2:
+				check(is_zero_approx(probe.smoke_height(info,age,previous[side])),
+					"Smoke jumped vertically at frame zero")
+		probe.stop()
 
 func verify_recording_slot(probe: FighterEntrance, id: String) -> AudioStream:
 	var stream := probe.recorded(id)

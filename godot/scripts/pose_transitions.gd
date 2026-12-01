@@ -39,6 +39,10 @@ static func drawing(character: int, key: int) -> AtlasTexture:
 		idle_textures[identity] = atlas
 	return idle_textures[identity]
 
+static func hover_lift(loop: Dictionary, ticks: int) -> float:
+	var phase := float(maxi(ticks,0)%int(loop.period))/float(loop.period)
+	return float(loop.hover_height)*(.5-.5*cos(TAU*phase))
+
 static func idle(sprite: Sprite2D, character: int, mode: String, ticks: int, world_scale: float, facing: int, break_tick: int = -1) -> void:
 	if not enabled: return
 	var data := catalog(character)
@@ -52,9 +56,7 @@ static func idle(sprite: Sprite2D, character: int, mode: String, ticks: int, wor
 	if loop.has("hover_height"):
 		# The sole skims the floor at the loop seam. Lift the registered ink
 		# in world units, with the combat root and ground vapor still at floor level.
-		var phase := float(maxi(clock,0)%int(loop.period))/float(loop.period)
-		var lift := 0.5-0.5*cos(TAU*phase)
-		sprite.offset.y -= float(loop.hover_height)*lift*float(data.scale)
+		sprite.offset.y -= hover_lift(loop,clock)*float(data.scale)
 	sprite.scale = Vector2(facing,1)*world_scale/float(data.scale)
 	rescale_layers(sprite,old_scale)
 	sprite.set_meta("idle_cel",key)
