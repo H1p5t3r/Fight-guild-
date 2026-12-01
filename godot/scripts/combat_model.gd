@@ -69,6 +69,9 @@ func step(a: int, b: int, training: bool = false) -> void:
 	var previous_pair := [core.read_value(-1,22),core.read_value(-1,23)]
 	var previous_projectiles:=[]
 	for i in 16:previous_projectiles.append(core.read_value(-2-i,0))
+	var prior_motion := []
+	for player in 2:
+		prior_motion.append(Vector3i(core.read_value(player, 5), core.read_value(player, 40), core.read_value(player, 70)))
 	core.step(a, b, training)
 	locomotion.capture(before, movement_frozen, core, previous_x, [movement(core.read_value(0, 13)), movement(core.read_value(1, 13))])
 	if core.has_method("feedback_events"):
@@ -77,9 +80,14 @@ func step(a: int, b: int, training: bool = false) -> void:
 		for p in 2:
 			held.append(core.read_value(p, 64) != 0) # counterSlowHeld, on the resolved tick
 			receiving.append(CombatReactions.receiving({"stun": core.read_value(p, 6), "guarding": core.read_value(p, 7), "reaction": core.read_value(p, 31), "pairRecovery": core.read_value(p, 92)}))
-		var super_audio:=SuperAnimation.audio_events(core,previous_pair[0],previous_pair[1])
-		super_audio.append_array(SuperAnimation.cast_audio(core,previous_projectiles))
-		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, super_audio)
+		var audio_events := SuperAnimation.audio_events(core,previous_pair[0],previous_pair[1])
+		audio_events.append_array(SuperAnimation.cast_audio(core,previous_projectiles))
+		for player in 2:
+			var sound := CombatCues.motion_sound(core, player, prior_motion[player])
+			if not sound.is_empty():
+				audio_events.append({"kind":13, "actor":player, "character":core.read_value(player, 13),
+					"move":-1, "serial":before, "strength":0, "motion_sound":sound})
+		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, audio_events)
 
 func frame() -> int:
 	return core.read_value(-1, 0)

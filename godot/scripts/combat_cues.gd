@@ -13,6 +13,18 @@ func reset() -> void:
 	latest = -1
 	epoch += 1
 
+# Compare resolved simulation ticks. A held age during hitstop, a second
+# render of the same tick, and restoring a mid-action snapshot stay silent.
+static func motion_sound(core: FightCore, player: int, prior: Vector3i) -> String:
+	var burst := core.read_value(player, 118)
+	if burst and prior.x == CombatModel.BURST_STARTUP - 1 and core.read_value(player, 5) == CombatModel.BURST_STARTUP:
+		return "burst_gold" if burst == 2 else "burst_blue"
+	if core.read_value(player, 70) > prior.z and core.read_value(player, 41) > 0:
+		return "air_dash"
+	if not prior.y and core.read_value(player, 40) and core.read_value(player, 1) == 0:
+		return "run_start"
+	return ""
+
 func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [false, false], receiving: Array = [true, true], audio_events: Array = []) -> void:
 	# A replay replaces the predicted future, including contacts that disappeared.
 	if frame <= latest:
@@ -49,7 +61,7 @@ func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [
 		if cue.kind in [1, 3, 4] and receiving[receiver]: reactions[receiver] = cue.duplicate()
 	# Enough for trades and overlapping projectiles; bounded even with zero hitstop.
 	if active.size() > 32: active = active.slice(active.size() - 32)
-	# Cosmetic super sounds share confirmation and rollback history, but never
+	# Cosmetic sounds share confirmation and rollback history, but never
 	# create a hit spark, reaction, damage event or simulation field.
 	events.append_array(audio_events)
 	frames[frame] = {"events": events, "active": active, "reactions": reactions, "releases": releases}

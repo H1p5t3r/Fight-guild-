@@ -1198,16 +1198,28 @@ func show_sound_settings() -> void:
 	var sound_picker := OptionButton.new()
 	sound_picker.accessibility_name = "Effect to preview"
 	sound_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for title in ["Light punch", "Heavy knife", "Block", "Faultless Defense", "Guard break", "Armor", "Counter"]: sound_picker.add_item(title)
+	var samples := [
+		["Light punch",1,3,0,0], ["Heavy knife",1,5,3,3],
+		["Block",2,5,3,2], ["Faultless Defense",6,5,3,2],
+		["Guard break",5,5,3,3], ["Armor",7,0,3,3], ["Counter",3,5,3,3],
+		["Punish",4,5,3,2], ["Shield",1,0,3,3], ["Stone maul",1,1,3,3],
+		["Brewer's staff",1,3,3,3], ["Fishing hook",1,4,7,2],
+		["Vapour",1,2,15,2], ["Wall break",11,0,-1,3],
+		["Burst startup",14,0,-1,0], ["Blue Burst release",13,0,-1,0,"burst_blue"],
+		["Gold Burst release",13,0,-1,0,"burst_gold"], ["Run startup",13,0,-1,0,"run_start"],
+		["Air dash",13,0,-1,0,"air_dash"]]
+	for sample in samples: sound_picker.add_item(sample[0])
 	sound_picker.selected = 1
 	preview_row.add_child(sound_picker)
 	var preview := Button.new()
 	preview.text = "Preview effect"
 	preview_row.add_child(preview)
 	preview.pressed.connect(func():
-		var option := sound_picker.selected
-		combat_audio.play_cue({"kind": [1, 1, 2, 6, 5, 7, 3][option], "character": 5,
-			"move": 0 if option == 0 else 3, "serial": combat_audio.played + 1, "actor": 0, "strength": 0 if option == 0 else 3}))
+		var sample: Array = samples[sound_picker.selected]
+		var cue := {"kind":sample[1], "character":sample[2], "move":sample[3], "strength":sample[4],
+			"serial":combat_audio.played + 1, "actor":0}
+		if sample.size() > 5: cue.motion_sound = sample[5]
+		combat_audio.play_cue(cue))
 	add_child(dialog)
 	dialog.confirmed.connect(func(): close_dialog(dialog))
 	dialog.canceled.connect(func(): close_dialog(dialog))

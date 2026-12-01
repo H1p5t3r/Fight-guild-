@@ -36,6 +36,8 @@ func verify_air(character: int, direction: int, backward: bool) -> void:
 		var travel := frame if backward else maxi(0, frame - 17)
 		check(model.core.read_value(0, 0) == anchor_x + travel*direction*speed, "Wrong horizontal travel on F%d" % frame)
 		check(model.core.read_value(0, 1) == anchor_y, "Dash lost altitude before completion")
+		var audible := model.cues.events_at(model.frame()-1).any(func(c: Dictionary) -> bool: return c.get("motion_sound") == "air_dash")
+		check(audible == (frame == 1), "Air wake must sound only at accepted startup")
 		if frame == 1:
 			check(gait().wake.x == anchor_x and gait().wake.direction == direction, "Incorrect launch anchor or facing")
 	var recorded := gait().duplicate(true)
@@ -54,6 +56,7 @@ func verify_air(character: int, direction: int, backward: bool) -> void:
 	check(model.core.restore(before), "Rollback correction snapshot rejected")
 	model.step(0, 0)
 	check(not gait().has("wake"), "Corrected dash left a predicted streak")
+	check(not model.cues.events_at(model.frame()-1).any(func(c: Dictionary) -> bool: return c.has("motion_sound")), "Corrected dash retained predicted audio")
 
 func run() -> void:
 	var batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/current.json"))
@@ -69,6 +72,7 @@ func run() -> void:
 		model.step(512, 0)
 		var run := bool(model.core.read_value(0, 40))
 		check(gait().has("dust") == run, "Run-start cloud disagrees with accepted action")
+		check(model.cues.events_at(model.frame()-1).any(func(c: Dictionary) -> bool: return c.get("motion_sound") == "run_start") == run, "Run foley missed the dust frame")
 		for tick in 24: model.step(512, 0)
 		check(not gait().has("dust"), "Holding run repeatedly emitted dust")
 		model.step(0, 0)

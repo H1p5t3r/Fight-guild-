@@ -35,21 +35,53 @@ func check_burst_feedback() -> void:
 	check(emitted.size() == 1 and emitted[0].kind == 14 and model.cues.visible_at(1).is_empty(), "Burst activation leaked a strike spark")
 	if not emitted.is_empty():
 		var sound := CombatAudio.layers(emitted[0])
-		check(sound.size() == 1 and ResourceLoader.exists(CombatAudio.DIRECTORY + str(sound[0].file)), "Missing Burst release sound")
+		check(sound.size() == 1 and sound[0].file == "burst_intake.wav" and ResourceLoader.exists(CombatAudio.DIRECTORY + str(sound[0].file)), "Missing Burst startup intake")
 	var before := model.core.snapshot()
 	for tick in CombatModel.BURST_STARTUP - 1: model.step(0, 0)
+	var release := model.cues.events_at(model.frame()-1).filter(func(c: Dictionary) -> bool: return c.get("motion_sound") == "burst_gold")
+	check(release.size() == 1 and CombatAudio.layers(release[0])[0].file == "burst_gold.wav", "Gold ring missed the active tick")
 	var resolved := model.state_hash()
 	check(model.state().players[0].momentum == 10000 and model.state().players[1].health == 1000, "Clean Gold reward missing")
 	check(model.core.restore(before), "Mid-Burst snapshot rejected")
 	for tick in CombatModel.BURST_STARTUP - 1: model.step(0, 0)
 	check(model.state_hash() == resolved, "Mid-Burst replay diverged")
+	var replayed := model.cues.events_at(model.frame()-1).filter(func(c: Dictionary) -> bool: return c.get("motion_sound") == "burst_gold")
+	check(replayed == release, "Rollback duplicated or changed the ring")
 	model.reset([3, 5], [false, false], true)
 	check(model.state().players[0].burstCharge == 0, "Next Scrum refilled spent Burst")
 	model.core.preview_begin(1, CombatModel.MOVE_IDS.find("6P+K"))
 	check(model.state().burstLocked, "A live throw failed to expose its lockout to the HUD")
 
+func check_motion_feedback() -> void:
+	var model := CombatModel.new()
+	model.reset([4, 1])
+	model.core.preview_place(0, 10000, 0, 0)
+	model.core.preview_place(1, 90000, 0, 0)
+	model.step(256 | 16, 0)
+	for tick in 34: model.step(0, 0)
+	var heard := []
+	for frame in model.frame():
+		for cue in model.cues.events_at(frame):
+			if cue.has("motion_sound"): heard.append([frame, cue.motion_sound])
+	check(heard == [[7, "burst_gold"]], "A whiffed Burst must release exactly once on F8")
+	model.reset([4, 1])
+	model.core.preview_place(0, 47000, 0, 0)
+	model.core.preview_place(1, 53500, 0, 0)
+	model.core.preview_begin(1, 0)
+	for tick in 45:
+		model.step(0, 0)
+		if model.core.read_value(0, 6) > 0: break
+	model.step(256 | 16, 0)
+	for tick in 50: model.step(0, 0)
+	var rings := 0
+	for frame in model.frame():
+		for cue in model.cues.events_at(frame):
+			if cue.get("motion_sound") == "burst_blue": rings += 1
+	check(rings == 1, "Blue Burst should release once across hitstop and recovery")
+
 func run() -> void:
 	check_burst_feedback()
+	check_motion_feedback()
 	var model := fixture()
 	var audio := Recorder.new()
 	root.add_child(audio)
@@ -94,6 +126,10 @@ func run() -> void:
 	check(heavy == CombatAudio.layers(cue), "Sound variation is not deterministic")
 	cue.serial += 1
 	check(heavy[0].file != CombatAudio.layers(cue)[0].file and heavy[0].pitch != CombatAudio.layers(cue)[0].pitch, "Consecutive attacks still use identical variation")
+	cue.frame = 26
+	var first_contact: String = CombatAudio.layers(cue)[0].file
+	cue.frame = 43
+	check(CombatAudio.layers(cue)[0].file != first_contact, "Two contacts of the same attack repeated the same sample")
 	cue.kind = 3
 	check(CombatAudio.layers(cue).size() == 2 and CombatAudio.layers(cue)[1].key == "hit_cut", "Counter replaced the weapon impact")
 	cue.kind = 8
@@ -108,6 +144,12 @@ func run() -> void:
 					check(ResourceLoader.exists(CombatAudio.DIRECTORY + str(layer.file)), "Missing varied sound: " + str(layer.file))
 	check(CombatAudio.sound_for({"kind":1,"character":0,"move":31}) == "hit_shield", "Anvil's shield still sounds like a hammer")
 	check(CombatAudio.sound_for({"kind":1,"character":2,"move":12}) == "hit_fire", "Flashpoint uses the gas sound")
+	check(CombatAudio.sound_for({"kind":1,"character":3,"move":3}) == "hit_staff", "Staff lost its wood and brass contact")
+	check(CombatAudio.sound_for({"kind":1,"character":5,"move":0}) == "hit_cut", "Fillet's knife jab sounds like a fist")
+	cue.kind = 4
+	cue.character = 3
+	cue.move = 3
+	check(CombatAudio.layers(cue).any(func(layer: Dictionary) -> bool: return layer.key == "punish"), "Punish lost its short second tap")
 	# Exercise real pooled playback as well as the confirmation recorder.
 	var mixer := CombatAudio.new(); root.add_child(mixer)
 	cue = {"kind":3, "character":5, "move":3, "serial":0, "actor":0, "strength":3}
@@ -129,8 +171,6 @@ func run() -> void:
 	await process_frame
 	check(game.has_open_dialog(), "Sound menu did not open")
 	check(game.menus.buttons.has("sound"), "Home sound button missing")
-	game.queue_free()
 	audio.queue_free()
-	await process_frame
 	print("Feedback history, confirmation, hitstop, sound assets and menu: ", "PASS" if failures == 0 else "FAIL")
-	quit(1 if failures else 0)
+	await game.quit_game(1 if failures else 0)

@@ -42,7 +42,7 @@ export class CombatAudio {
     const key=soundFor(cue,this.pack.audio.manifest),buffer=this.buffers.get(key);if(!buffer)return;
     if(this.sources.size>=16){const oldest=this.sources.values().next().value;oldest.stop();this.sources.delete(oldest);}
     const source=this.context.createBufferSource(),gain=this.context.createGain();source.buffer=buffer;
-    source.playbackRate.value=.97+((cue.serial*7+cue.actor*3)%7)*.01;
+    source.playbackRate.value=.97+((cue.serial*13+cue.actor*3+(cue.frame??0)*2)%7)*.01;
     gain.gain.value=.65*10**((-14+cue.strength*.6-(cue.kind===8?5:cue.kind===9&&!cue.strength?6:0))/20);
     source.connect(gain);gain.connect(this.limiter);source.onended=()=>this.sources.delete(source);
     this.sources.add(source);source.start();this.played++;

@@ -60,7 +60,6 @@ func _ready() -> void:
 	title_card.add_child(illustration)
 	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(foley)
-	foley.stream = preload("res://assets/ui/main-event/coin-toss/opening.wav")
 	skip_hint.text = "Enter   ·   Skip"
 	skip_hint.add_theme_font_override("font",TYPE)
 	skip_hint.add_theme_font_size_override("font_size",17)
@@ -89,6 +88,7 @@ func set_mode(index: int) -> void:
 func open_title() -> void:
 	if motion.reduced or motion.instant or not is_visible_in_tree(): return
 	foley.stop()
+	foley.stream = preload("res://assets/ui/main-event/coin-toss/opening.wav")
 	title_time = 0
 	landing_time = 0
 	landing = false
@@ -100,6 +100,10 @@ func open_title() -> void:
 	skip_hint.hide()
 	opening_started.emit()
 	foley.play()
+
+func _exit_tree() -> void:
+	foley.stop()
+	foley.stream = null
 
 func set_sound(enabled: bool, volume: float) -> void:
 	foley.bus = &"Combat" if AudioServer.get_bus_index(&"Combat") >= 0 else &"Master"

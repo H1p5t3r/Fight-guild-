@@ -2,7 +2,7 @@
 
 The [v3 revision record](super-animation-v3.md) tracks the subsequent full-body
 crescent and model-consistency pass. This document preserves the original v2
-production and videos below.
+production and videos below. The current game uses new foley mixes for all 45 super beats. [Current sound reel and recording credits](project-g-sound.md).
 
 All twelve supers were finished **one at a time**, with a native review and branch
 push for each. The selected fighter designs, approved choreography and current

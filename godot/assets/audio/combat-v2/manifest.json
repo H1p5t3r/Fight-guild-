@@ -1,429 +1,527 @@
 {
-  "format": 2,
-  "author": "Fight Guild",
-  "source": "Original deterministic synthesis; no external recordings or samples",
-  "generator": "scripts/generate-combat-audio-v2.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
     {
       "file": "hit_body.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -18.78,
-      "sha256": "d20cc42dd554591f405f1b118c56c6b10d6cc78396337ee7bb25791e207630b1"
+      "seconds": 0.215,
+      "peakDb": -3.5,
+      "rmsDb": -15.62,
+      "sha256": "a1f30177d3d000ba5fece3f081e799cbe27f9f7201c4926b858ad96516e9a0ee"
     },
     {
       "file": "hit_body_2.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -18.72,
-      "sha256": "61d62beaf4ebc29ef017f69b5321e5a7e405d193655589846ceb7799747036b1"
+      "seconds": 0.215,
+      "peakDb": -3.84,
+      "rmsDb": -17.35,
+      "sha256": "eb6df9a6fd662f4eca1688c4523199ac1236bdfa533da7ff630074a22f930972"
     },
     {
       "file": "hit_body_3.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -18.46,
-      "sha256": "11f47d53af02f2129449adad449d3252491ad2c764331bad4fc33745f10ef725"
+      "seconds": 0.215,
+      "peakDb": -4.18,
+      "rmsDb": -16.13,
+      "sha256": "a3121ba2b28a774116f23430ec9ccb4f19ead412155ec74239e26495ce1f2336"
     },
     {
       "file": "hit_cut.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -18.17,
-      "sha256": "cd69942f8ae56b9adfb554e80f4c0faa3ec9e09aa2b66d727cb51efb8f98167d"
+      "seconds": 0.225,
+      "peakDb": -3.5,
+      "rmsDb": -18.16,
+      "sha256": "8149d93b31608336cf57ff2bcbf6dca6498ad0893a15167c2be46af2fe47bd81"
     },
     {
       "file": "hit_cut_2.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -18.05,
-      "sha256": "7323c21ea7854ca7971657ceb0001117990dc3035f65b4c1c523a27e3c153f36"
+      "seconds": 0.225,
+      "peakDb": -3.84,
+      "rmsDb": -18.07,
+      "sha256": "3e3cdb5d79f1e72ffd97864f6cca7ecb3f6de6c2ea3680d99719c6370701274e"
     },
     {
       "file": "hit_cut_3.wav",
-      "seconds": 0.19,
-      "peakDb": -4.01,
-      "rmsDb": -17.91,
-      "sha256": "f0d9192eaa928cb031e435531cc22e2d4cf2ee4fd68cf26d16383275563658c1"
+      "seconds": 0.225,
+      "peakDb": -4.18,
+      "rmsDb": -17.41,
+      "sha256": "bde1f89bc993693d83b752cb586bfd339f56aaf778ab1acd23df918c8fb025d0"
     },
     {
       "file": "hit_spear.wav",
-      "seconds": 0.24,
-      "peakDb": -4.01,
-      "rmsDb": -18.77,
-      "sha256": "f9c3a279c633f8ada454b3a3b39f5db6e2b8ec24f1eba8cb520352b792987bdc"
+      "seconds": 0.27,
+      "peakDb": -3.5,
+      "rmsDb": -15.46,
+      "sha256": "32af94597c6a1a7564a517fc49f99fc97daceea48002787c065714ea6fb60799"
     },
     {
       "file": "hit_spear_2.wav",
-      "seconds": 0.24,
-      "peakDb": -4.01,
-      "rmsDb": -18.71,
-      "sha256": "3373cf9fc09b29fdcd3c1f83720937ee9548d49299459cc5b2e6f55f0401f266"
+      "seconds": 0.27,
+      "peakDb": -3.84,
+      "rmsDb": -15.73,
+      "sha256": "35c50208cc1fc141dfaea59fb3373ee5b26536befbbf6b980460a042d5ee32cb"
     },
     {
       "file": "hit_spear_3.wav",
-      "seconds": 0.24,
-      "peakDb": -4.01,
-      "rmsDb": -18.65,
-      "sha256": "b19d16ddf11c2e997f939294c940cf7d98c2f58c577534989e7c5bb7fea0ecec"
+      "seconds": 0.27,
+      "peakDb": -4.18,
+      "rmsDb": -15.58,
+      "sha256": "083d1ff2ffe8d46861816bab37d9f85597b7d1fc579fba6d68328e32236fc3d3"
+    },
+    {
+      "file": "hit_staff.wav",
+      "seconds": 0.29,
+      "peakDb": -3.5,
+      "rmsDb": -19.52,
+      "sha256": "b8a1a27764ac84d011d4020d50284c6cf79c5c6104ba17e4a2fdbbf5d7e8a0a6"
+    },
+    {
+      "file": "hit_staff_2.wav",
+      "seconds": 0.29,
+      "peakDb": -3.84,
+      "rmsDb": -18.86,
+      "sha256": "3c69968e54460a26139a114cbe01c995c81f62a79fbf7080c4ef86dd7ce79c3c"
+    },
+    {
+      "file": "hit_staff_3.wav",
+      "seconds": 0.29,
+      "peakDb": -4.18,
+      "rmsDb": -20.38,
+      "sha256": "4237f3fb4f9eaf4b8a862c37e66fc5a8b62e8ff665e53a8422f5f7e8d717a0c4"
     },
     {
       "file": "hit_hammer.wav",
-      "seconds": 0.34,
-      "peakDb": -4.01,
-      "rmsDb": -18.13,
-      "sha256": "48b61afed2998b183cee36ea344a80f5b22bdbad7c14235c8ad5ab46b59dd872"
+      "seconds": 0.39,
+      "peakDb": -3.5,
+      "rmsDb": -14.52,
+      "sha256": "1157e4c326d89f3dac7ed229c0c4afbe8d106a26cdcb2cc4a89b610c95cea5de"
     },
     {
       "file": "hit_hammer_2.wav",
-      "seconds": 0.34,
-      "peakDb": -4.01,
-      "rmsDb": -17.98,
-      "sha256": "234025e5cabd1e6d97ea40db6b0799d3499a26b857d71757328ca894b4a4840c"
+      "seconds": 0.39,
+      "peakDb": -3.84,
+      "rmsDb": -15.06,
+      "sha256": "313af87906e40846ea9d698abe20eb7c755ce573441299e00738647907894dd8"
     },
     {
       "file": "hit_hammer_3.wav",
-      "seconds": 0.34,
-      "peakDb": -4.01,
-      "rmsDb": -18.18,
-      "sha256": "2ef4312d0dd752ccbdfc10d5835501abe0aa37f74cde550044f1807a1d7332f8"
+      "seconds": 0.39,
+      "peakDb": -4.18,
+      "rmsDb": -15.37,
+      "sha256": "dbe86ca78b7ff0b905b102a1e3dd5ded0603745a2fcf07a897f024f0d0e32422"
     },
     {
       "file": "hit_shield.wav",
-      "seconds": 0.29,
-      "peakDb": -4.01,
-      "rmsDb": -17.99,
-      "sha256": "26c2b2e4814acee2b89cc3899c401ba9554bddc3547132502d78cfa4381ce993"
+      "seconds": 0.34,
+      "peakDb": -3.5,
+      "rmsDb": -16.63,
+      "sha256": "8eb98c78a8b2e69f7bb05be5292c0f5513361f640472b95f9db19f0aa1dbffc9"
     },
     {
       "file": "hit_shield_2.wav",
-      "seconds": 0.29,
-      "peakDb": -4.01,
-      "rmsDb": -18.05,
-      "sha256": "0321eec8218be8f02b69edf7c25474c9ca596e22992a0c517024e60b31f5c592"
+      "seconds": 0.34,
+      "peakDb": -3.84,
+      "rmsDb": -16.84,
+      "sha256": "588e35a7160585d2579a8c21b3824e1da80fceec9e0e24f86ae2228c65bb4395"
     },
     {
       "file": "hit_shield_3.wav",
-      "seconds": 0.29,
-      "peakDb": -4.01,
-      "rmsDb": -17.84,
-      "sha256": "3950038f388b66b3bc629232c067f8a1868da037bf6c3192dd6304c0552ff8a2"
+      "seconds": 0.34,
+      "peakDb": -4.18,
+      "rmsDb": -16.26,
+      "sha256": "5da2ee3143971a1fea5b44cf946382bd6062e7a6a54eef3783729705487779c5"
     },
     {
       "file": "hit_gas.wav",
-      "seconds": 0.32,
-      "peakDb": -4.01,
-      "rmsDb": -14.22,
-      "sha256": "1a52045b886985d8dcf7ef3544002957b0176770425eda295392a24672267c60"
+      "seconds": 0.34,
+      "peakDb": -3.5,
+      "rmsDb": -14.31,
+      "sha256": "70d8663b89bf0cc2de8bef3543edb3d183c9f962102a2cdee63437037fb5be95"
     },
     {
       "file": "hit_gas_2.wav",
-      "seconds": 0.32,
-      "peakDb": -4.01,
-      "rmsDb": -14.2,
-      "sha256": "21f238f2d95e87bcf830db3cf287cc3f45c7fc2c5d6d5e88bd6ca32e565ecc89"
+      "seconds": 0.34,
+      "peakDb": -3.84,
+      "rmsDb": -14.69,
+      "sha256": "a0d5a5893758e1afc7e7332e28abf97b8df0d4ab59883b2d7266528c0596659a"
     },
     {
       "file": "hit_gas_3.wav",
-      "seconds": 0.32,
-      "peakDb": -4.01,
-      "rmsDb": -14.23,
-      "sha256": "fb55954403dfbd8402caa7cf02da39651026fa9fea1da397243fa31927b6c933"
+      "seconds": 0.34,
+      "peakDb": -4.18,
+      "rmsDb": -14.99,
+      "sha256": "b882d7c2a9aa3f248dc84a6311571ffa72137fb72542652a74024d0ff2f2f0ac"
     },
     {
       "file": "hit_fire.wav",
-      "seconds": 0.33,
-      "peakDb": -4.01,
-      "rmsDb": -15.61,
-      "sha256": "0053df62cc2098672ed1176c6f2bc7e117d0c96cbc00256271e29e8c9f6817a8"
+      "seconds": 0.39,
+      "peakDb": -3.5,
+      "rmsDb": -12.96,
+      "sha256": "cb1ff76c860ce68f7f0959f7dcdcff137d210298b0160c3742ddcae87fcb050d"
     },
     {
       "file": "hit_fire_2.wav",
-      "seconds": 0.33,
-      "peakDb": -4.01,
-      "rmsDb": -15.8,
-      "sha256": "982bcfaac7e5e125e713d2ed486ff25c0aa30ffb253c44e39c6f58aaf88c7175"
+      "seconds": 0.39,
+      "peakDb": -3.84,
+      "rmsDb": -14.15,
+      "sha256": "2e48db9157fcff005b46b909e7c0e73f002b8ed1c47d6270ec6e5ad050ad7439"
     },
     {
       "file": "hit_fire_3.wav",
-      "seconds": 0.33,
-      "peakDb": -4.01,
-      "rmsDb": -15.7,
-      "sha256": "2385330b6518e501b04c34cadfd857bf62b132330b5a71a5b90a06662fdee39b"
+      "seconds": 0.39,
+      "peakDb": -4.18,
+      "rmsDb": -14.51,
+      "sha256": "0156e04e002bb0bbf0f1ddf4fb6bbeca3b8520dd984f789ace5af60c843f55a2"
     },
     {
       "file": "hit_stone.wav",
-      "seconds": 0.3,
-      "peakDb": -4.01,
-      "rmsDb": -15.94,
-      "sha256": "8cc977c00cb9694e58fa6e661bcfe3ba98414422087750ff7a4df8b6fbe67f6e"
+      "seconds": 0.33,
+      "peakDb": -3.5,
+      "rmsDb": -18.17,
+      "sha256": "bc92f7be279724a7de869c75cf1dd1965b498410806d8c2df3842f79139a714d"
     },
     {
       "file": "hit_stone_2.wav",
-      "seconds": 0.3,
-      "peakDb": -4.01,
-      "rmsDb": -16.1,
-      "sha256": "e924bb5cb42716bf76d6d19b7ab072bd4427ab5bb4c62f0fb10a2b3df89bedac"
+      "seconds": 0.33,
+      "peakDb": -3.84,
+      "rmsDb": -18.93,
+      "sha256": "a6646a8d141328b54a4b4ad39b345dc25c06211ad57b1a1bc5627b577fc1c72a"
     },
     {
       "file": "hit_stone_3.wav",
-      "seconds": 0.3,
-      "peakDb": -4.01,
-      "rmsDb": -16.05,
-      "sha256": "09738ed8888cd706380617fa20050f600b6cb77bc29ddc23e0291cf13f1d3af1"
+      "seconds": 0.33,
+      "peakDb": -4.18,
+      "rmsDb": -18.65,
+      "sha256": "24dcd4c8823ad05bad8065b94e5f1e505e3c97741c1700fbbe54c52e9fc58c98"
     },
     {
       "file": "swing_body.wav",
-      "seconds": 0.11,
-      "peakDb": -4.01,
-      "rmsDb": -17.01,
-      "sha256": "9a9852b88c8d6dbc5c0c020b22c80258ed4e50d2f847a9586c4442b876358144"
+      "seconds": 0.16,
+      "peakDb": -5.7,
+      "rmsDb": -17.4,
+      "sha256": "791774d23893a4fbc286ad038d8cb00330f3749fffe8657d839dc8edf540b495"
     },
     {
       "file": "swing_body_2.wav",
-      "seconds": 0.11,
-      "peakDb": -4.01,
-      "rmsDb": -15.96,
-      "sha256": "8f744b39d352b52e92f9e07534b256644c4ec0fbd084f3bc69b076e7da6f1391"
+      "seconds": 0.16,
+      "peakDb": -6.04,
+      "rmsDb": -18.61,
+      "sha256": "0020e60fa12f95540cd87d3f56e8dc798b925b84be2fa1da5722b52e30efdb01"
     },
     {
       "file": "swing_cut.wav",
-      "seconds": 0.11,
-      "peakDb": -4.01,
-      "rmsDb": -13.52,
-      "sha256": "8ad4449c807116b1a3310f147492cdbe16c4359e206daa78c755f82388825ad1"
+      "seconds": 0.19,
+      "peakDb": -5.7,
+      "rmsDb": -20.42,
+      "sha256": "1d9c6f233969bf0db7a1d902f57140976b15a36add310bf511c288323f6e678a"
     },
     {
       "file": "swing_cut_2.wav",
-      "seconds": 0.11,
-      "peakDb": -4.01,
-      "rmsDb": -13.63,
-      "sha256": "73c7abc77556bfe97c6f5c8889cb98a8f638b576eb2d706ca344fa54cf8ea069"
+      "seconds": 0.19,
+      "peakDb": -6.04,
+      "rmsDb": -20.88,
+      "sha256": "b602ce7d1b1ab32fc0ef7ac7997109835de9e6c545e9279fb8160882152437fa"
     },
     {
       "file": "swing_spear.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.21,
-      "sha256": "725bbb343c09688a1bde9e1acef456678ed8a67e2a1f1af3db073d1c27599c1f"
+      "seconds": 0.22,
+      "peakDb": -5.7,
+      "rmsDb": -20.43,
+      "sha256": "13b48344e770bf2a9295e9ea7b0d65781d3eaae3d352357fb2da6e9198829091"
     },
     {
       "file": "swing_spear_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.22,
-      "sha256": "460ab68ef7c131ba5cfa5fff3a4748a07aa1f93493044b78e21e377289fac368"
+      "seconds": 0.22,
+      "peakDb": -6.04,
+      "rmsDb": -20.3,
+      "sha256": "0ff7bfd3e36609ae85ca17cb0187f1125b2b1ec45a7f6bd0e310609037ef8c67"
+    },
+    {
+      "file": "swing_staff.wav",
+      "seconds": 0.27,
+      "peakDb": -5.7,
+      "rmsDb": -20.52,
+      "sha256": "fe945fa5b0e74af5b0d7502fde6db75ec6ee17c58c7bc1d7eefd06ea08baff91"
+    },
+    {
+      "file": "swing_staff_2.wav",
+      "seconds": 0.27,
+      "peakDb": -6.04,
+      "rmsDb": -19.7,
+      "sha256": "a1da9911da507d66411e71dc88e41f319ee458956b687354af7195e111760504"
     },
     {
       "file": "swing_hammer.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -17.34,
-      "sha256": "a2460c45bd452efb0203700d40afd212cd120b2eed2e91a4c81a39a673449988"
+      "seconds": 0.3,
+      "peakDb": -5.7,
+      "rmsDb": -18.23,
+      "sha256": "54a919619afdfe9c12b2f79afc0fafdc81636cb9b633f5cb201145bc55d274fb"
     },
     {
       "file": "swing_hammer_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -17.06,
-      "sha256": "d1e4c76c04edfe0227e86ae0c10c1ccfdd3acdcc5515e826f144b216a906553c"
+      "seconds": 0.3,
+      "peakDb": -6.04,
+      "rmsDb": -19.18,
+      "sha256": "17d580e0f4d5f6b9921898aa1490a7b0351bc0eef35213e54010fbd790642887"
     },
     {
       "file": "swing_shield.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.35,
-      "sha256": "a9d71a88465c572cfd927038198dc71d92396757126fb6dbdc8c50c5c87aca7f"
+      "seconds": 0.25,
+      "peakDb": -5.7,
+      "rmsDb": -18.71,
+      "sha256": "39f91bddc8bc5c41d049fccf565e086f3bee67c549fb89c0f4bda90808da389f"
     },
     {
       "file": "swing_shield_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.22,
-      "sha256": "78bd7894e0f181f86cc45ed6da6568e2d9af73a64e74952da7781eca6ec9ea82"
+      "seconds": 0.25,
+      "peakDb": -6.04,
+      "rmsDb": -17.77,
+      "sha256": "bbb4b7b58f39fedcf615f907a938376e32277179e2421d71d8d2ed4fc86b6c36"
     },
     {
       "file": "swing_gas.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -17.01,
-      "sha256": "50c148bdec24421056b7e730492e96a29de5c5046309b5845f9b1e104740cd20"
+      "seconds": 0.32,
+      "peakDb": -5.7,
+      "rmsDb": -16.52,
+      "sha256": "d626402b3afb1ef67aa8760c06b95a376ec3ddd0e6846e9bec0083ee65de523a"
     },
     {
       "file": "swing_gas_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -17.22,
-      "sha256": "9f1698a4e08556a6dd802f264a56307192a1d001688313c68ca9fa7d2935c0cd"
+      "seconds": 0.32,
+      "peakDb": -6.04,
+      "rmsDb": -16.97,
+      "sha256": "3f8375e5706cccc82df1d097eb33ed60ed4f400a44066d46cdc95c9247720fb1"
     },
     {
       "file": "swing_fire.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -15.51,
-      "sha256": "4659493331f10059878cdd21b2c008baba254b7837447290837b87d1282f9b9b"
+      "seconds": 0.31,
+      "peakDb": -5.7,
+      "rmsDb": -18.76,
+      "sha256": "b8c23ae23ffefef78517acbd007cb918aa9e20c76339e32b1a0709b7c1dd777e"
     },
     {
       "file": "swing_fire_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -15.4,
-      "sha256": "3a3b499eba70c25c9c6fa97c682cc7955a798c159a212b4fbe09ad7a1cbbfa97"
+      "seconds": 0.31,
+      "peakDb": -6.04,
+      "rmsDb": -18.78,
+      "sha256": "6f9dbc028a1d43acc0eb51879d99715e6815a62a5f63854c6e00f5356a354f9c"
     },
     {
       "file": "swing_stone.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.3,
-      "sha256": "9781b29bd645a554bad7451f04fb227716045abd5d6695e52064b90cd1d2e1f7"
+      "seconds": 0.24,
+      "peakDb": -5.7,
+      "rmsDb": -18.96,
+      "sha256": "4572805bb2138c3458fce37dd1e8873e766a96dfc6515138457b8e1ba0fa83e4"
     },
     {
       "file": "swing_stone_2.wav",
-      "seconds": 0.17,
-      "peakDb": -4.01,
-      "rmsDb": -16.55,
-      "sha256": "1fab61e65cabb9fbf0ce3884facc63392fae31c50d6e6e475bce40d7eec802ca"
+      "seconds": 0.24,
+      "peakDb": -6.04,
+      "rmsDb": -18.81,
+      "sha256": "ba1bafc17f310a15246a6c3c94690c45fc26ecbed857864a6b0d862d69b9b29f"
     },
     {
       "file": "block.wav",
-      "seconds": 0.21,
-      "peakDb": -4.01,
-      "rmsDb": -18.09,
-      "sha256": "d82953f583b4be37c0cff2d3702b5737f133c3a47f805ff5af80903e2f642dbd"
+      "seconds": 0.2,
+      "peakDb": -3.5,
+      "rmsDb": -16.31,
+      "sha256": "c4a061582f1c02c0002df9dda7a9d228652a6d232e6d8f05f51c3fb4d97c21d7"
     },
     {
       "file": "block_2.wav",
-      "seconds": 0.21,
-      "peakDb": -4.01,
-      "rmsDb": -18.1,
-      "sha256": "d4f8e665cac74b7d778789ab83eff7ebaa0925804b9f7becca461d410f59fcd9"
+      "seconds": 0.2,
+      "peakDb": -3.84,
+      "rmsDb": -16.4,
+      "sha256": "2f53281c38a3f4248e4e707d3b88759de2538d0e2cf33e02e4abad4a7eae96d0"
     },
     {
       "file": "faultless.wav",
-      "seconds": 0.3,
-      "peakDb": -4.01,
-      "rmsDb": -18.81,
-      "sha256": "dcc382ee5e7426ec3629a693640ce39e935c595547248af7b77aa0abd819adc2"
+      "seconds": 0.37,
+      "peakDb": -3.5,
+      "rmsDb": -17.02,
+      "sha256": "1f4944775f1afddafe69a4ce37349772fadba2b8357d13d849cd48e4d9cde826"
     },
     {
       "file": "faultless_2.wav",
-      "seconds": 0.3,
-      "peakDb": -4.01,
-      "rmsDb": -18.72,
-      "sha256": "b5c257d0c28eb7d06ff95081464dbcc718ae8c974452071429e0d8bcfcbe23fa"
+      "seconds": 0.37,
+      "peakDb": -3.84,
+      "rmsDb": -16.82,
+      "sha256": "29916a533e5e7a412896cae12100b1c5afeee27f7445bbde9f6f09526712a41d"
     },
     {
       "file": "guard_break.wav",
-      "seconds": 0.42,
-      "peakDb": -4.01,
-      "rmsDb": -16.21,
-      "sha256": "3b82f76237e64efcb8f6917b1e3c2a1b99faa35c2b0bd68df91149b045e64625"
+      "seconds": 0.48,
+      "peakDb": -3.5,
+      "rmsDb": -19.38,
+      "sha256": "52ad9a544b328ac3741cf19f83a2575327c07ca084141fe9eedd0992350cfc0b"
     },
     {
       "file": "guard_break_2.wav",
-      "seconds": 0.42,
-      "peakDb": -4.01,
-      "rmsDb": -16.11,
-      "sha256": "1b4bf0b884b1eb3fa5055f352f31ebdb209fe08b87fb8fb273a347c81f92b8ae"
+      "seconds": 0.48,
+      "peakDb": -3.84,
+      "rmsDb": -19.36,
+      "sha256": "08400c9b9656bef1fba68d7d75f98d5300874c5cdbeafe301936425da37a35b8"
     },
     {
       "file": "armor.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -18.01,
-      "sha256": "aed605a258baea48438943a9a87f6b6a7b37044adcf6e95276347a07d857b06e"
+      "seconds": 0.3,
+      "peakDb": -3.5,
+      "rmsDb": -14.34,
+      "sha256": "6d09e227db761ec7e331f5ba046927101be024dabd69c494cfe87bc5a5ba2e4d"
     },
     {
       "file": "armor_2.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -18.2,
-      "sha256": "bef4122caf0c33290420bda5826e06ea4ade1fb299b5c1c31544242e68c365f3"
+      "seconds": 0.3,
+      "peakDb": -3.84,
+      "rmsDb": -15.11,
+      "sha256": "b8de4b8819705d11963c8330366d4945de1146231e25a30d2ba9b50ad33c37ea"
     },
     {
       "file": "counter.wav",
-      "seconds": 0.37,
-      "peakDb": -4.01,
-      "rmsDb": -19.18,
-      "sha256": "adf442f98316d034442f88d5e12652bd3e90110938888b4d7aa8b84d850c5898"
+      "seconds": 0.32,
+      "peakDb": -3.5,
+      "rmsDb": -13.37,
+      "sha256": "ed110162ce391acbae143109118dc5680c14da094fa924526006e5528bf3d475"
     },
     {
       "file": "counter_2.wav",
-      "seconds": 0.37,
-      "peakDb": -4.01,
-      "rmsDb": -18.89,
-      "sha256": "fb700dabff9ed858a040c3e420e4efe6ff8ceb512820917b763e3cddc771bc57"
+      "seconds": 0.32,
+      "peakDb": -3.84,
+      "rmsDb": -13.82,
+      "sha256": "44eae90083e0aacce4da40409259cba135d174fffa9203719b1f7f6e3de442e6"
+    },
+    {
+      "file": "punish.wav",
+      "seconds": 0.18,
+      "peakDb": -5.0,
+      "rmsDb": -18.91,
+      "sha256": "0ff898f2540356102492f9dfd210be915d6c4f6f288a834f9520f0fbfd565d38"
+    },
+    {
+      "file": "punish_2.wav",
+      "seconds": 0.18,
+      "peakDb": -5.34,
+      "rmsDb": -19.16,
+      "sha256": "1eced4e05a8b36ce4457ab8e6db7df4af1cc054cfaf8fed00a6c072e7decb43c"
     },
     {
       "file": "heavy.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -17.98,
-      "sha256": "a35f1ed4b75e001fdf08a9f03eb963d4a6908a15a7f90f8efc1e7c8b7ef180e7"
+      "seconds": 0.36,
+      "peakDb": -3.5,
+      "rmsDb": -11.7,
+      "sha256": "8dba86499b6bc9e6cc165bbe44648407c2509dc59879ebfb3fdc3efecf1c3e5a"
     },
     {
       "file": "heavy_2.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -18.41,
-      "sha256": "34fb310754323de62cad568f448b66024c4f94bb090560229afab8006aebf766"
+      "seconds": 0.36,
+      "peakDb": -3.84,
+      "rmsDb": -13.58,
+      "sha256": "afe3eae8e2adcc22aadbeaea5e2a1bdb7fb2a474f03db31143819d2bbdf1955f"
     },
     {
       "file": "land.wav",
-      "seconds": 0.18,
-      "peakDb": -4.01,
-      "rmsDb": -18.7,
-      "sha256": "0ac596fcb09e5fd9a26bfc2d5e82ba984e044f67e089a7814e45c7a74a93495c"
+      "seconds": 0.23,
+      "peakDb": -5.7,
+      "rmsDb": -17.93,
+      "sha256": "78ea6eea80d2b8e9aaaa63b4eb95c3a2baa433c5e3dcbf3b718e0c60d9deae82"
     },
     {
       "file": "land_2.wav",
-      "seconds": 0.18,
-      "peakDb": -4.01,
-      "rmsDb": -18.61,
-      "sha256": "9a19b4684e294934cde00d33040ceb396fb69308b16037d5ff3024ee708c9c45"
+      "seconds": 0.23,
+      "peakDb": -6.04,
+      "rmsDb": -18.84,
+      "sha256": "3c994fab806a1c7333779685ff79320564f37cf8c05d6aa3d0fb73bd1c1b2335"
     },
     {
       "file": "wall.wav",
-      "seconds": 0.34,
-      "peakDb": -4.01,
-      "rmsDb": -18.39,
-      "sha256": "802101a9b23724d0adf357b28e72d7dad3c3639cca3adebe0fe04736724b0adf"
+      "seconds": 0.35,
+      "peakDb": -3.5,
+      "rmsDb": -18.34,
+      "sha256": "25dccbd69abfaa9120f994091b9b31ba53e199d3e46e55826368b3a2e1c8e69a"
     },
     {
       "file": "wall_2.wav",
-      "seconds": 0.34,
-      "peakDb": -4.01,
-      "rmsDb": -18.65,
-      "sha256": "59fc71a670697279185d98aeb987850439ef8fbc56e018eb3fe1c94547ee4702"
+      "seconds": 0.35,
+      "peakDb": -3.84,
+      "rmsDb": -18.95,
+      "sha256": "a8dfe08283c9796f91c0d46771a7aa50889f9288e16ae237fee18e168ea9c9c6"
     },
     {
       "file": "wall_break.wav",
-      "seconds": 0.52,
-      "peakDb": -4.01,
-      "rmsDb": -16.45,
-      "sha256": "d699837838d693023d105084ccb241aaeaf817fa47477a8462846751c00ea83e"
+      "seconds": 0.83,
+      "peakDb": -2.1,
+      "rmsDb": -13.99,
+      "sha256": "b5131d2c23d474e957c28d54896abd5436a4534cea8cd9aabb12c83aa3f9c3c5"
     },
     {
       "file": "wall_break_2.wav",
-      "seconds": 0.52,
-      "peakDb": -4.01,
-      "rmsDb": -16.52,
-      "sha256": "1bb0af9049486942ed4b22a64d1ddd2821a6b6797da472c788167614530fcd3d"
+      "seconds": 0.83,
+      "peakDb": -2.44,
+      "rmsDb": -14.21,
+      "sha256": "4e8bd55bc3e9060896e4434e876c06a435e94d40212ce917f24d942c9373cd79"
     },
     {
       "file": "clash.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -18.34,
-      "sha256": "f5427c1e6ab28a7e8b36e83f4280291d0d94d2d06a3d2cf928cd48580285fc54"
+      "seconds": 0.34,
+      "peakDb": -3.5,
+      "rmsDb": -17.2,
+      "sha256": "9406f4c11aab94ff5bdf24585ebbd22bca9dd024d856a87c444afa0fb2af3e50"
     },
     {
       "file": "clash_2.wav",
-      "seconds": 0.27,
-      "peakDb": -4.01,
-      "rmsDb": -18.42,
-      "sha256": "0b5dc3f8015373a0c8712ae492a2d114ba3220c76044b8d4a9063ece5215f34a"
+      "seconds": 0.34,
+      "peakDb": -3.84,
+      "rmsDb": -17.39,
+      "sha256": "7fc94a932d8a63c8740069cf5236f6f03c46a6bd41da09649d2e6e83fb0885b5"
+    },
+    {
+      "file": "burst_intake.wav",
+      "seconds": 0.13,
+      "peakDb": -5.7,
+      "rmsDb": -20.08,
+      "sha256": "137d977cba13d9392e222aa5f140c2e07c502f4cae7f26b26d89f02e564d0458"
+    },
+    {
+      "file": "burst_blue.wav",
+      "seconds": 0.52,
+      "peakDb": -2.1,
+      "rmsDb": -13.66,
+      "sha256": "79823d1876275c0fcee054aa92f3198f15e219bc16af9effe9e401d37f9dcdba"
+    },
+    {
+      "file": "burst_gold.wav",
+      "seconds": 0.57,
+      "peakDb": -2.1,
+      "rmsDb": -14.0,
+      "sha256": "6e8105812d3090e90f5cc5e4e31fe2a2cbb127710e681017f5eae5a5f6b82a20"
+    },
+    {
+      "file": "run_start.wav",
+      "seconds": 0.25,
+      "peakDb": -5.7,
+      "rmsDb": -18.97,
+      "sha256": "ea7f18763cf661edbb89a493be7e9a329dedfece320d966654b262e8ad61ea42"
+    },
+    {
+      "file": "run_start_2.wav",
+      "seconds": 0.25,
+      "peakDb": -6.04,
+      "rmsDb": -18.98,
+      "sha256": "abb0e6083214421c9792e2c40823759d2210c0f107e59c651f45fcbc9f92e910"
+    },
+    {
+      "file": "air_dash.wav",
+      "seconds": 0.28,
+      "peakDb": -5.7,
+      "rmsDb": -20.22,
+      "sha256": "cdec83a10143ff9d57a636fd2cc9586c5d180b9a4eec194fee80824765478b57"
+    },
+    {
+      "file": "air_dash_2.wav",
+      "seconds": 0.28,
+      "peakDb": -6.04,
+      "rmsDb": -20.91,
+      "sha256": "6b78f701d26050b7e2bb5d6d7a174e908aa4317205d1a8f59524be03566ce603"
     }
   ]
 }

@@ -58,7 +58,7 @@ Momentum has **three equal sections**, with continuous gain and separately edita
 
 Combos now appear as large background numerals on the attacker's current side. **Attack loop** and **Guard → reversal** training dummies help test counter hits, recovery punishes and first-frame reversals. Counter freeze, defender-only slowdown, bonuses and reversal eligibility are editable per move. Medium/large counters use oversized italic callouts, and large counters briefly push the camera in. See [combo and timing rules](docs/combat-feedback.md).
 
-Native combat uses **Ink Snap II**: sharp contact flashes, distinct block/FD/shattered-guard/armor effects, subtle attack-release accents and 60 original material-based sound samples. Heavy hits have a low accent; confirmed impacts cut their swing tails. Watch the [gameplay effects review with audio](exports/FightGuild-Combat-Effects-2026-11-25.mp4). Sound settings let you audition hits and defense. The move-editor website remains paused; this pass is for Godot.
+Native combat uses the Ink Snap contact flashes and the Project G foley mix. All six fighters have material-specific strikes. Block, Faultless Defense, Burst, dashes and wall breaks each have their own cues. Open **Sound → Preview effect** to audition them. [Native gameplay and sound review](exports/Project-G-Sound-Mix.mp4) · [Mix details and pre-fight intro options](docs/project-g-sound.md).
 
 Persistent [status effects](docs/status-effects.md) make bleed readable with crimson wound marks and droplets, and tethering with a braided line, hook seal and directional pull pulses. HUD tags show stored bleed damage and distinguish attachment from reeling. Watch the [native status review](exports/FightGuild-Bleed-and-Tether-2026-11-26.mp4).
 

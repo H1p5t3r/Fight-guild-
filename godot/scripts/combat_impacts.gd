@@ -52,16 +52,12 @@ static func family(cue: Dictionary) -> String:
 	# dagger end of Shark's hook. Smoke's elemental releases and projectiles
 	# retain the material carried by the original event.
 	if int(cue.kind) in [1,4] and int(cue.character)!=2 and (int(cue.get("flags",0))&1)==0:
-		var recipe := AttackMotion.recipe_for(int(cue.character),int(cue.move))
-		var part: String = recipe.get("kind","")
-		var finishes: Array = recipe.get("grab_surfaces", [])
-		if part == "grip" and not finishes.is_empty():
-			part = str(finishes.back().get("kind", part))
+		var part := AttackMotion.striking_surface(int(cue.character), int(cue.move))
 		if part == "hook": return "pierce"
 		if part in ["knife","short_blade"]: return "cut"
 		if part in ["boot","fist","head","staff","shield","hammer"]: return "blunt"
 	var sound := CombatAudio.sound_for(cue).trim_prefix("hit_")
-	return {"body": "blunt", "hammer": "blunt", "shield": "blunt", "stone": "blunt", "spear": "pierce"}.get(sound, sound)
+	return {"body": "blunt", "hammer": "blunt", "staff": "blunt", "shield": "blunt", "stone": "blunt", "spear": "pierce"}.get(sound, sound)
 
 static func drawing(cue: Dictionary) -> Dictionary:
 	var kind := int(cue.kind)

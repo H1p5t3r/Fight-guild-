@@ -1,21 +1,30 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-air-is-mine-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
       "file": "air_is_mine_release.wav",
       "seconds": 0.48,
-      "sha256": "e4464026c52b1527fddd415e775eb83792e2fd861480ef3a1e74d01fc2eb54dc"
+      "peakDb": -3.4,
+      "rmsDb": -15.46,
+      "sha256": "8c6b0dc44f4dd1ec0e7365b6fd42b3ce1cca752a41132da8e8287c906fa0bf32"
     },
     {
       "file": "air_is_mine_bloom.wav",
       "seconds": 0.85,
-      "sha256": "ef62d1947f370a3a38bfc4210c67dfce636cfa1a1359100184a2ef9644cfe781"
+      "peakDb": -3.4,
+      "rmsDb": -17.39,
+      "sha256": "ee1d6f61548b1f8309e42b4b9a8114e3996e20353d51bd227e56abea7fe80b96"
     },
     {
       "file": "air_is_mine_pulse.wav",
-      "seconds": 0.3,
-      "sha256": "2a337aff9409cccd6e4d81783a0e042c43536cd2fde4422897655098d0aa97f3"
+      "seconds": 0.37,
+      "peakDb": -3.4,
+      "rmsDb": -15.79,
+      "sha256": "bcc14b7e6f38f69f23b978a377eaef620999d1534853b36ec8a63b94a28d4f22"
     }
   ]
 }
