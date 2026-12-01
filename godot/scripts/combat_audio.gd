@@ -86,6 +86,9 @@ static func sound_for(cue: Dictionary) -> String:
 	return "swing_" + family if kind == 8 else "hit_" + family
 
 static func layers(cue: Dictionary) -> Array:
+	if int(cue.kind) == 14:
+		var pitch := 1.10 if int(cue.strength) == 2 else 0.86
+		return [{"key":"burst", "file":"faultless.wav", "gain":-8.0, "pitch":pitch, "priority":4}]
 	if cue.has("sound"):
 		return [{"key":"super_motion","file":str(cue.sound),"gain":-9.0,"pitch":1.0,"priority":3}]
 	if SuperAnimation.enabled and int(cue.character)==0 and int(cue.move)==16 and int(cue.kind) in [1,3,4]:

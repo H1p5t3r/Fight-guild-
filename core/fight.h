@@ -11,7 +11,7 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=9; // Attack cancels retain presses made during contact hitstop.
+constexpr unsigned RULES_REVISION=10; // Universal Burst and its rollback state.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int SUPER_COST=6667, SUPER_FREEZE_TICKS=54;
@@ -36,6 +36,8 @@ constexpr int MAX_HIT_VELOCITY = 10000;
 constexpr int MAX_WALL_BOUNCE_VELOCITY = 18000;
 enum Input { Left=1, Right=2, Down=4, Up=8, P=16, K=32, S=64, Hs=128, D=256,
              Dash=512, Simple=1024, Faultless=2048 };
+enum BurstKind { NoBurst, BlueBurst, GoldBurst };
+constexpr int BURST_MAX = 3600, BURST_DURATION = 27, BURST_STARTUP = 5;
 enum Kind { Normal, Command, Special, Drive, Throw };
 // WallDamage is a retired save-compatibility slot. Collision speed determines wall damage.
 // Smear slots are reserved for schema compatibility; transition smearing is removed.
@@ -62,8 +64,9 @@ constexpr int HIT_TRAVEL_TICKS = 6; // Existing hit-distance budgets now travel 
 struct Box { int left, bottom, right, top; };
 // Per-step presentation output. Deliberately outside State/configuration/hash:
 // consumers rebuild it on resimulation and only play confirmed audio online.
+// The presentation layer reserves kind 13 for authored super motion sounds.
 enum CueKind { HitCue=1, BlockCue, CounterCue, PunishCue, GuardBreakCue, FaultlessCue,
-               ArmorCue, SwingCue, LandCue, WallCue, WallBreakCue, ClashCue };
+               ArmorCue, SwingCue, LandCue, WallCue, WallBreakCue, ClashCue, BurstCue=14 };
 constexpr int CUE_FIELDS=12, MAX_CUES=64;
 struct Cue { int v[CUE_FIELDS]; }; // frame, kind, actor, character, move, serial, x, y, facing, strength, flags, variant
 enum CueFlags { CueProjectile=1, CueLegs=2, CueChest=4, CueHead=6, CueRegionMask=6, CueAirborne=8 };
@@ -141,6 +144,8 @@ struct Fighter {
     int gait_distance, gait_phase;
     int combo_decay, launch_percent, push_percent, hit_crouching;
     int drive_used, drive_neutral, drive_source, drive_distance, drive_speed, drive_bonus;
+    int burst_charge=BURST_MAX, burst_kind=NoBurst, burst_time=0;
+    int burst_push=0, burst_contact_lock=0;
     int carried_armor; // At most one unspent upper-body hit from shield stance.
     ComboAttack combo_attacks[COMBO_ATTACK_SLOTS];
     Sample history[HISTORY];
@@ -207,7 +212,7 @@ public:
     Mobility mobility[CHARACTER_COUNT]{};
     Rules rules{};
     void defaults();
-    void reset(int character0, int character1, int simple0, int simple1);
+    void reset(int character0, int character1, int simple0, int simple1, bool carry_burst=false);
     void step(int input0, int input1, bool training=false);
     bool motion_matches(const Fighter& f, int frame, int motion) const;
     unsigned checksum() const;
@@ -260,6 +265,13 @@ private:
     bool tech_input(Fighter& f);
     void clear_pair_motion(Fighter& f, bool keep_combo=false);
     void place_pair(int owner,int owner_x,int victim_x,int owner_y=0,int victim_y=0);
+    bool seals_burst(int character, int move) const;
+    bool burst_locked() const;
+    int burst_request(const Fighter& f) const;
+    void clear_for_burst(Fighter& fighter);
+    void start_bursts(const int requests[2]);
+    void burst_pulse(int player);
+    void tick_burst_push(int player);
     void pay_faultless(Fighter& f);
     Move effective_move(const Fighter& fighter) const;
     bool faultless_requested(const Fighter& fighter) const;

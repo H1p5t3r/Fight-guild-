@@ -31,6 +31,8 @@ const HIT_OVERRIDES := ["damage", "hitstun", "blockstun", "hitstop"]
 const HURT_PHASES := ["windup", "active", "recovery"]
 const HURT_REGIONS := ["legs", "torsoArms", "head", "extension"]
 const HURT_FIELDS := 17
+const BURST_MAX := 3600
+const BURST_DURATION := 27
 const MOMENTUM_MAX := 10000
 const INPUT_MASK := 4095
 const BUTTONS := ["P", "K", "S", "Hs", "D"]
@@ -45,15 +47,15 @@ const TUNING_RULES := ["fdAirDrain", "fdLevelCost", "cornerPushTransfer", "wallM
 const COMBO_RULES := ["comboPhysics", "decayPushStep", "decayPushCap", "decayLaunchStep", "decayLaunchFloor", "groundHitDrag", "crouchHitDrag", "airHitDrag", "launchCarry", "decayGravityAfter", "decayGravityStep"]
 const JUMP_RULES := ["prejumpFrames", "emptyLandingFrames"]
 const RULE_COUNT := 49 # Input, Momentum, recovery/walls, tuning, jump, then combo rules.
-const STATE_FIELDS := ["x", "y", "facing", "health", "move", "age", "stun", "guarding", "contact", "combo", "event", "lastMove", "raw", "character", "simple", "momentum", "faultless", "blockReaction", "blockAge", "blockAdvantage", "guardBreak", "throwInvulnerable", "comboDisplay", "comboTime", "comboAge", "hitNotice", "hitNoticeTime", "reversalTime", "reversalInputAge", "posePhase", "poseIndex", "reaction", "knockdown", "recoveryTime", "comboReceived", "gravityPercent", "wallDamage", "wallSplatTime", "positiveTime", "vx", "running", "dashTicks", "pullTime", "pullOwner", "weaponBackX", "weaponBackY", "weaponTipX", "weaponTipY", "weaponVisible", "carryVx", "carryTime", "landingTime", "throwGrace", "cancelMask", "inputAge", "lastDamage", "damageScale", "starterProration", "comboScale", "counterTier", "repeatGravity", "lastBaseDamage", "prejumpTime", "counterSlowTime", "counterSlowHeld", "knockbackLeft", "hitGroups", "vy", "dashKind", "dashAge", "airDashUsed", "airJumpUsed", "teleported", "contactCount","variant","tetherSource","tetherUsed","bleedSource","bleedTime","bleedClock","greyLife","stance","guardButton","armorLeft","groundBounce","wallBounce","crumpleTime","grabTime","grabOwner","idleTime","dashPause","attackSerial","pairRecovery","captureFailed","contactTicks","coastPending","coastMode","dashSpeed","displayMove","displayAge","tetherTime","tetherChase","linePullTime","linePullHeld", "comboDecay", "pushPercent", "launchPercent", "hitCrouching","driveUsed","driveNeutral","driveBonus","driveDistance","driveSpeed","driveAutoDistance","carriedArmor","armorAvailable","dashDirection"]
+const STATE_FIELDS := ["x", "y", "facing", "health", "move", "age", "stun", "guarding", "contact", "combo", "event", "lastMove", "raw", "character", "simple", "momentum", "faultless", "blockReaction", "blockAge", "blockAdvantage", "guardBreak", "throwInvulnerable", "comboDisplay", "comboTime", "comboAge", "hitNotice", "hitNoticeTime", "reversalTime", "reversalInputAge", "posePhase", "poseIndex", "reaction", "knockdown", "recoveryTime", "comboReceived", "gravityPercent", "wallDamage", "wallSplatTime", "positiveTime", "vx", "running", "dashTicks", "pullTime", "pullOwner", "weaponBackX", "weaponBackY", "weaponTipX", "weaponTipY", "weaponVisible", "carryVx", "carryTime", "landingTime", "throwGrace", "cancelMask", "inputAge", "lastDamage", "damageScale", "starterProration", "comboScale", "counterTier", "repeatGravity", "lastBaseDamage", "prejumpTime", "counterSlowTime", "counterSlowHeld", "knockbackLeft", "hitGroups", "vy", "dashKind", "dashAge", "airDashUsed", "airJumpUsed", "teleported", "contactCount","variant","tetherSource","tetherUsed","bleedSource","bleedTime","bleedClock","greyLife","stance","guardButton","armorLeft","groundBounce","wallBounce","crumpleTime","grabTime","grabOwner","idleTime","dashPause","attackSerial","pairRecovery","captureFailed","contactTicks","coastPending","coastMode","dashSpeed","displayMove","displayAge","tetherTime","tetherChase","linePullTime","linePullHeld", "comboDecay", "pushPercent", "launchPercent", "hitCrouching","driveUsed","driveNeutral","driveBonus","driveDistance","driveSpeed","driveAutoDistance","carriedArmor","armorAvailable","dashDirection", "burstCharge", "burstKind", "burstTime"]
 var extension_art: Array = ExtensionData.default_art.duplicate(true)
 var core := FightCore.new()
 var cues := CombatCues.new()
 var locomotion := CombatLocomotion.new()
 var config: PackedInt32Array = core.configuration()
 
-func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false]) -> void:
-	core.reset(characters[0], characters[1], false, false)
+func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false], carry_burst: bool = false) -> void:
+	core.reset(characters[0], characters[1], false, false, carry_burst)
 	cues.reset()
 	locomotion.reset()
 
@@ -90,6 +92,7 @@ func state() -> Dictionary:
 	result.superFreezeTime = core.read_value(-1, 28)
 	result.superFreezeDuration = core.read_value(-1, 29)
 	result.superFreezeActor = core.read_value(-1, 30)
+	result.burstLocked = bool(core.read_value(-1, 31))
 	for p in 2:
 		var fighter := {}
 		for i in STATE_FIELDS.size():

@@ -757,7 +757,7 @@ func begin_match_entry(repeated: bool = false) -> void:
 
 func next_scrum() -> void:
 	round_number = match_score.next_number()
-	reset_round()
+	reset_round(true)
 	begin_match_entry(true)
 
 func finish_scrum(state: Dictionary) -> void:
@@ -1462,13 +1462,13 @@ func tick_super_freeze_preview() -> void:
 	var fighter: Dictionary = model.state().players[super_preview_player]
 	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration)
 
-func reset_round() -> void:
+func reset_round(carry_burst: bool = false) -> void:
 	cancel_super_freeze_preview()
 	lab.stop()
 	lab.clear_trace()
 	if connection.active: return
 	round_resolved = false
-	model.reset(characters)
+	model.reset(characters, [false, false], carry_burst)
 	if mode.selected == 0:
 		for p in 2: model.core.set_training_momentum(p, [0, 5000, 10000][training_momentum.selected])
 	held.clear()

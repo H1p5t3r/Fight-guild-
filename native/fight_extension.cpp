@@ -16,7 +16,7 @@ protected:
         ClassDB::bind_method(D_METHOD("preview_status", "player", "status", "value"), &FightCore::preview_status);
         ClassDB::bind_method(D_METHOD("preview_place", "player", "x", "y", "momentum"), &FightCore::preview_place);
         ClassDB::bind_method(D_METHOD("preview_begin", "player", "move"), &FightCore::preview_begin);
-        ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1"), &FightCore::reset);
+        ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1", "carry_burst"), &FightCore::reset, DEFVAL(false));
         ClassDB::bind_method(D_METHOD("step", "input0", "input1", "training"), &FightCore::step, DEFVAL(false));
         ClassDB::bind_method(D_METHOD("feedback_events"), &FightCore::feedback_events);
         ClassDB::bind_method(D_METHOD("read_value", "player", "field"), &FightCore::read_value);
@@ -37,14 +37,14 @@ public:
     int preview_status(int p,int status,int value) { return simulation.preview_status(p,status,value); }
     int preview_place(int p,int x,int y,int momentum) { return simulation.preview_place(p,x,y,momentum); }
     int preview_begin(int p,int move) { return simulation.preview_begin(p,move); }
-    void reset(int a,int b,bool simple_a,bool simple_b) { simulation.reset(a,b,simple_a,simple_b); }
+    void reset(int a,int b,bool simple_a,bool simple_b,bool carry_burst) { simulation.reset(a,b,simple_a,simple_b,carry_burst); }
     void step(int a,int b,bool training) {
         simulation.step(a,b,training);
         if(!training) return;
         auto& world=simulation.world;
         bool recover=!world.hitstop&&!world.pair.kind&&!world.super_time&&!world.wall_break_time;
         for(const auto& f:world.players)
-            recover=recover&&f.move<0&&!f.stun&&!f.y&&f.reaction==fight::Free&&!f.pair_recovery;
+            recover=recover&&f.move<0&&!f.stun&&!f.y&&f.reaction==fight::Free&&!f.pair_recovery&&!f.burst_time;
         for(auto& f:world.players) {
             if(recover) f.health=1000;
             else if(!f.health) f.health=1;
@@ -114,6 +114,9 @@ public:
             if(f.character<0||f.character>=fight::CHARACTER_COUNT||f.move< -1||f.move>=fight::MOVE_COUNT
                 ||f.simple<0||f.simple>1||(f.facing!=1&&f.facing!= -1)
                 ||f.age<0||f.age>420||f.stun<0||f.stun>fight::MAX_STUN
+                ||f.burst_charge<0||f.burst_charge>fight::BURST_MAX||f.burst_time<0||f.burst_time>fight::BURST_DURATION
+                ||f.burst_kind<fight::NoBurst||f.burst_kind>fight::GoldBurst||((f.burst_time==0)!=(f.burst_kind==fight::NoBurst))
+                ||f.burst_push < -21000||f.burst_push>21000||f.burst_contact_lock<0||f.burst_contact_lock>1
                 ||f.momentum<0||f.momentum>fight::MOMENTUM_MAX||f.faultless<0||f.faultless>1
                 ||f.movement_remainder<0||f.movement_remainder>=100
                 ||f.block_reaction<0||f.block_reaction>fight::BrokenGuard

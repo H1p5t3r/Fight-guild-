@@ -181,7 +181,9 @@ static void test_faultless() {
     fresh(); step(Left|P|S,0);
     CHECK(!world.players[0].faultless&&world.players[0].move==-1); // Empty-meter chord still guards.
     fresh(); world.players[0].momentum=1000; step(Left|P|D,0);
-    CHECK(!world.players[0].faultless&&world.players[0].move==13); // D does not count toward the chord.
+    CHECK(!world.players[0].faultless&&world.players[0].burst_kind==GoldBurst); // D + attack reserves Burst.
+    fresh(); step(Left|D,0);
+    CHECK(!world.players[0].burst_time&&world.players[0].move==13); // D alone still performs Drive.
     fresh(); world.players[0].momentum=1000; step(Right|Faultless,0);
     CHECK(!world.players[0].faultless); // Holding toward is not a guard.
     fresh(); world.players[0].momentum=1000; step(Left|Right|Faultless,0);

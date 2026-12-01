@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 python scripts/generate-combat-data.py --check --native-only
 python tests/combat_data_test.py
+"${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -pedantic core/fight.cpp tests/burst_test.cpp -o build/burst-tests
+./build/burst-tests
 "${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -pedantic core/fight.cpp tests/supers_test.cpp -o build/supers-tests
 ./build/supers-tests
 "${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -pedantic core/fight.cpp tests/feedback_test.cpp -o build/feedback-tests

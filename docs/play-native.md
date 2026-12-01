@@ -60,6 +60,7 @@ side selection can swap the two keyboard layouts. See [control setup](input-cont
 | S | L | Numpad 3 | Top face button |
 | Hs | I | Numpad 5 | Right face button |
 | D | O | Numpad 6 | Right shoulder |
+| Burst (D plus any attack) | O + J, K, L or I | Numpad 6 + 1, 2, 3 or 5 | Right shoulder + any face button |
 | Run / dash macro | Space | Numpad 0 | Left shoulder |
 | Faultless Defense (hold away too) | Q | Numpad Enter | Right trigger |
 
@@ -68,6 +69,8 @@ Specials and supers require their motion plus attack button. Directions are rela
 Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds through approaching, attacking and defending; FD and supers spend it. Each super costs two segments (66.67%) and triggers the screen-rip freeze. Its three equal HUD sections fill continuously to 100%; the divisions do not alter gain or costs. Select **Start Momentum: 50%** in training to try it immediately. FD prevents chip damage and adds pushback. Empty meter falls back to ordinary guard. Negative Penalty is deferred.
 
 Block animations distinguish negative/even attacks, plus-on-block pressure and guard break. Enable **Guard break on block** for a move to test its exposed stance: backdash inputs during the stun are discarded and blockstun grab protection is absent. See [Momentum and defense](momentum-defense.md).
+
+With a full Burst gauge, press **D + P/K/S/Hs** during hitstun or blockstun to escape. In neutral the same input triggers Gold Burst. A clean Gold hit fills your Momentum. Both fighters lose access to Burst during supers, wall stick, wall break and grabs. Release the chord and press it again once the lock ends.
 
 Combos show a large number behind the fighters on the attacker's current side. **COUNTER** means startup/active interruption; **PUNISH** means a hit during recovery; **REVERSAL** means an eligible move started on the first actionable frame after stun. Try **Attack loop** or **Guard → reversal** for practice. [Combo and timing rules](combat-feedback.md) cover the editable +4 hitstun/+3 hitstop counter defaults and five-frame reversal input buffer. Reversal timing does not grant invulnerability.
 

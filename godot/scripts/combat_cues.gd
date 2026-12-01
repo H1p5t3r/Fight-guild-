@@ -37,7 +37,7 @@ func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [
 		var cue := {"age": 0, "screen_age": 0, "id": "%d:%d:%d" % [epoch, frame, offset / KEYS.size()]}
 		for field in KEYS.size(): cue[KEYS[field]] = values[offset + field]
 		events.append(cue)
-		if cue.kind != 8 and cue.kind != 9: active.append(cue.duplicate())
+		if cue.kind not in [8, 9, 14]: active.append(cue.duplicate())
 		if cue.kind == 8:
 			releases = releases.filter(func(old: Dictionary) -> bool: return old.actor != cue.actor)
 			if cue.strength >= 2: releases.append(cue.duplicate())

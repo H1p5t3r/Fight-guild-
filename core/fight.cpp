@@ -13,6 +13,10 @@ static int clamp(int v,int lo,int hi) { return max(lo,min(v,hi)); }
 static int abs(int v) { return v<0?-v:v; }
 static int button_bit(int b) { return P<<b; }
 
+static bool burst_chord(int raw) {
+    return (raw & D) && (raw & (P|K|S|Hs));
+}
+
 #include "feedback.inc"
 
 void Simulation::defaults() {
@@ -26,7 +30,8 @@ void Simulation::defaults() {
     for(int c=0;c<CHARACTER_COUNT;++c) { mobility[c]=STARTER_MOBILITY[c]; character_extensions[c]=STARTER_CHARACTER_EXTENSIONS[c]; }
 }
 
-void Simulation::reset(int c0,int c1,int,int) {
+void Simulation::reset(int c0,int c1,int,int,bool carry_burst) {
+    const int charge[2]={world.players[0].burst_charge,world.players[1].burst_charge};
     cue_count=0;
     world=State{};
     world.remaining=99*60;
@@ -40,6 +45,7 @@ void Simulation::reset(int c0,int c1,int,int) {
         f.x=p?58000:42000;
         f.facing=p?-1:1;
         f.health=1000;
+        if(carry_burst) f.burst_charge=charge[p];
         f.move=f.last_move=-1;
         f.pull_owner=f.grab_owner=-1;
         f.combo_proration=f.combo_scale=f.damage_scale=100; f.input_age=-1;
@@ -74,6 +80,7 @@ static int direction(int raw,int facing) {
     return 5+x*facing+y*3; // SOCD: opposite directions neutralize.
 }
 bool Simulation::faultless_requested(const Fighter& f) const {
+    if(burst_chord(f.raw)) return false;
     int horizontal=((f.raw&Right)!=0)-((f.raw&Left)!=0);
     if(horizontal*f.facing!=-1) return false;
     int buttons=f.raw&(P|K|S|Hs);
@@ -94,7 +101,7 @@ int Simulation::air_backdash_lock(const Fighter& f) const {
 }
 void Simulation::update_faultless(Fighter& f) {
     bool request=!world.pair.kind&&faultless_requested(f);
-    f.faultless=request&&!f.stance&&mobility[f.character].v[FdEnabled]&&f.momentum>0&&f.move<0&&f.reaction==Free&&!f.landing_time&&!f.pair_recovery&&!f.prejump_time&&!(f.dash&&f.dash_pause)&&f.dash_age>=air_backdash_lock(f)&&!(extended(f)&&f.dash&&!f.dash_air&&f.dash_backwards&&f.dash_age<character_extensions[f.character].v[CBackdashLock])&&(f.stun==0||f.guarding);
+    f.faultless=request&&!f.burst_time&&!f.stance&&mobility[f.character].v[FdEnabled]&&f.momentum>0&&f.move<0&&f.reaction==Free&&!f.landing_time&&!f.pair_recovery&&!f.prejump_time&&!(f.dash&&f.dash_pause)&&f.dash_age>=air_backdash_lock(f)&&!(extended(f)&&f.dash&&!f.dash_air&&f.dash_backwards&&f.dash_age<character_extensions[f.character].v[CBackdashLock])&&(f.stun==0||f.guarding);
     // Reserve the chord even with an empty meter: it falls back to ordinary guard.
     // It cannot become a buffered attack, dash or jump when the shield is released.
     if(request) f.history[world.frame%HISTORY].consumed|=P|K|S|Hs|D|Dash;
@@ -1041,7 +1048,7 @@ bool Simulation::overlaps(const Fighter& a,const Fighter& b) const {
     return false;
 }
 bool Simulation::blocks(const Fighter& attacker,const Fighter& defender,bool was_stunned,bool was_landing) const {
-    if((defender.dash&&defender.dash_air&&defender.dash_age<=air_backdash_lock(defender))||(extended(defender)&&defender.dash&&!defender.dash_air&&defender.dash_backwards&&defender.dash_age<=character_extensions[defender.character].v[CBackdashLock])||defender.pair_recovery||defender.stance||defender.reaction!=Free||effective_move(attacker).v[Category]==Throw) return false;
+    if(defender.burst_time||(defender.dash&&defender.dash_air&&defender.dash_age<=air_backdash_lock(defender))||(extended(defender)&&defender.dash&&!defender.dash_air&&defender.dash_backwards&&defender.dash_age<=character_extensions[defender.character].v[CBackdashLock])||defender.pair_recovery||defender.stance||defender.reaction!=Free||effective_move(attacker).v[Category]==Throw) return false;
     if(guard_point(defender,effective_move(attacker))) return true;
     if(defender.move>=0||defender.prejump_time||defender.landing_time||was_landing||((defender.stun||was_stunned)&&!defender.guarding)) return false;
     int away=attacker.x<defender.x?Right:Left;
@@ -1184,7 +1191,7 @@ void Simulation::finish_wall_break() {
         Fighter& f=world.players[p];
         f=Fighter{};
         f.character=saved.character; f.simple=saved.simple;
-        f.health=saved.health; f.momentum=saved.momentum;
+        f.health=saved.health; f.momentum=saved.momentum; f.burst_charge=saved.burst_charge;
         f.positive_time=p==actor?rules.positive_frames:saved.positive_time;
         f.x=(p==actor)==(side>0)?42000:58000;
         f.facing=f.x<50000?1:-1;
@@ -1201,22 +1208,30 @@ void Simulation::finish_wall_break() {
     world.wall_health[0]=world.wall_health[1]=rules.wall_threshold;
 }
 
+#include "burst.inc"
+
 void Simulation::step(int raw0,int raw1,bool training) {
     cue_count=0;
     // Cinematic presentation follows real simulation ticks, including the impact freeze.
     if(world.impact_time>0&&!world.super_time) --world.impact_time;
     int raw[2]={raw0&INPUT_MASK&~Simple,raw1&INPUT_MASK&~Simple};
+    int bursts[2]={NoBurst,NoBurst};
     for(int p=0;p<2;++p) {
         Fighter& f=world.players[p];
         if(f.move<0&&!world.pair.kind&&(!extended(f)||(f.y==0&&!f.dash&&!f.prejump_time&&!f.pair_recovery&&f.reaction==Free&&!f.stun))) f.facing=f.x<=world.players[1-p].x?1:-1;
         f.raw=raw[p];
         Sample& h=f.history[world.frame%HISTORY];
         h={world.frame,direction(raw[p],f.facing),raw[p]&~f.previous,raw[p],0};
+        if(burst_chord(f.raw)) {
+            h.consumed |= P|K|S|Hs|D;
+            if(!burst_chord(f.previous)) bursts[p]=burst_request(f);
+        }
         // A backdash pressed during guard break cannot escape through the input buffer.
         if(f.guard_break&&f.stun>0&&h.direction%3==1) h.consumed|=Dash|Left|Right;
         f.previous=raw[p];
     }
     if(world.winner>=0) { ++world.frame; return; }
+    if((bursts[0]||bursts[1])&&burst_locked()) bursts[0]=bursts[1]=NoBurst;
     if(world.super_time>0) {
         if(--world.super_time==0)world.super_actor=-1;
         ++world.frame;return;
@@ -1236,6 +1251,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
     }
     for(auto& f:world.players) update_faultless(f);
     if(world.hitstop>0) {
+        start_bursts(bursts);
         for(auto& f:world.players) {
             pay_faultless(f);
             if(f.move<0&&f.display_move>=0) f.display_tick=world.frame;
@@ -1314,7 +1330,8 @@ void Simulation::step(int raw0,int raw1,bool training) {
         if(f.carry_time>0) --f.carry_time;
         f.teleported=0;
         f.display_move=-1;
-        control(f);pay_faultless(f);
+        if(!f.burst_time&&!bursts[p]) control(f);
+        pay_faultless(f);
         if(f.move>=0&&f.age+1==effective_move(f).v[Startup]) {
             const auto m=effective_move(f);
             if(m.v[Category]!=Throw&&m.v[ActionType]!=1&&m.v[ActionType]!=ShieldStance&&m.v[ActionType]!=RushBrake&&m.v[Mechanic]!=4&&m.v[Mechanic]!=5)
@@ -1340,6 +1357,13 @@ void Simulation::step(int raw0,int raw1,bool training) {
         auto& f=world.players[p];const auto& other=world.players[1-p];
         if(extended(f)&&f.move>=0&&extension(f)[XContactKind]==CommandCapture&&(other.y>0||other.prejump_time))f.capture_failed=1;
     }
+    // Both opponents have selected their commands. A same-tick super or grab owns its lockout.
+    start_bursts(bursts);
+    for(int p=0;p<2;++p) {
+        auto& f=world.players[p];
+        if(f.burst_time==BURST_DURATION-BURST_STARTUP+1) burst_pulse(p);
+    }
+    for(int p=0;p<2;++p) tick_burst_push(p);
     tick_grabs(advances);
     Fighter& a=world.players[0]; Fighter& b=world.players[1];
     for(int p=0;p<2;++p) if(advances[p]&&world.players[p].move>=0) trigger_tether(world.players[p]);
@@ -1362,6 +1386,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
     bool blocked[2]={false,false};
     for(int p=0;p<2;++p) {
         Fighter& f=world.players[p]; Fighter& other=world.players[1-p];
+        if(burst_invulnerable(other)) continue;
         if(f.move>=0&&(effective_move(f).v[Mechanic]==4||effective_move(f).v[Mechanic]==5)) continue;
         if(advances[p]&&active(f)&&!f.hit_done&&!prior_pair_lock[p]) {
             const auto m=effective_move(f);
@@ -1491,6 +1516,12 @@ void Simulation::step(int raw0,int raw1,bool training) {
     if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture)--world.remaining;
     if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture&&world.wall_break_time==0&&(world.remaining<=0||a.health==0||b.health==0))
         world.winner=a.health==b.health?2:a.health>b.health?0:1;
+    for(auto& f:world.players) {
+        if(f.burst_time>0) {
+            if(--f.burst_time==0) f.burst_kind=NoBurst;
+        } else f.burst_charge=min(BURST_MAX,f.burst_charge+1);
+        if((!f.stun&&f.reaction==Free)||f.reaction==Downed||f.reaction==Waking) f.burst_contact_lock=0;
+    }
     if(world.winner>=0){clear_owned_status(0);clear_owned_status(1);}
     ++world.frame;
 }
@@ -1615,7 +1646,7 @@ void Simulation::update_projectiles() {
     for(int i=0;i<MAX_PROJECTILES;++i) {
         auto& q=world.projectiles[i]; if(!q.life||q.cooldown) continue;
         auto& defender=world.players[1-q.owner]; const auto& m=moves[q.character][q.move];
-        if(defender.reaction==Downed||defender.reaction==Waking||defender.reaction==Captured||defender.grab_time
+        if(burst_invulnerable(defender)||defender.reaction==Downed||defender.reaction==Waking||defender.reaction==Captured||defender.grab_time
             ||(semi_airborne(defender)&&m.v[HitLevel]==1)) continue;
         bool hit=false;
         long long first=1000001;int nearest=2147483647;
@@ -1763,6 +1794,9 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
         int scale=!prior_combo?100:max(m.v[MinimumDamage],other.combo_proration*other.combo_scale/100);
         int damage=blocked?(fd?0:m.v[ChipDamage]):m.v[Damage]>0?max(1,m.v[Damage]*scale/100):0;
         if(!blocked) damage+=cash;
+        if(!blocked) other.burst_charge=min(BURST_MAX,other.burst_charge+2*min(other.health,damage));
+        other.burst_contact_lock=throwing||seals_burst(f.character,move);
+        other.burst_kind=NoBurst; other.burst_time=other.burst_push=0;
         f.last_damage=damage; f.damage_scale=blocked?100:scale; f.last_base_damage=m.v[Damage];
         if(!blocked) other.combo_scale=max(0,other.combo_scale-m.v[ComboScaling]);
         other.health=max(0,other.health-damage);
@@ -1922,6 +1956,7 @@ int Simulation::get(int player,int field) const {
         case 22:return world.pair.kind;case 23:return world.pair.clock;case 24:return world.pair.owner;case 25:return world.pair.move;
         case 26:return world.pair.ticks;case 27:return world.pair.facing;
         case 28:return world.super_time;case 29:return world.super_duration;case 30:return world.super_actor;
+        case 31:return burst_locked();
         default:return 0; }
     }
     if(player>1) return 0;
@@ -1974,6 +2009,7 @@ int Simulation::get(int player,int field) const {
         case 110:return f.move>=0?f.drive_bonus:0;case 111:return f.drive_distance;
         case 112:return f.drive_speed;
         case 116:return f.dash_direction;
+        case 117:return f.burst_charge;case 118:return f.burst_kind;case 119:return f.burst_time;
         case 114:return f.carried_armor;
         case 115: {
             if(f.move<0||f.reaction!=Free||f.stun)return 0;

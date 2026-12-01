@@ -21,7 +21,35 @@ func fixture() -> CombatModel:
 	model.reset([5, 4])
 	return model
 
+func check_burst_feedback() -> void:
+	var model := CombatModel.new()
+	model.reset([3, 5])
+	model.core.preview_place(0, 44000, 0, 0)
+	model.core.preview_place(1, 54000, 0, 0)
+	var initial := model.state()
+	check(not initial.burstLocked and initial.players[0].burstCharge == CombatModel.BURST_MAX, "Full Burst unavailable at round start")
+	model.step(256 | 16, 0)
+	var state := model.state()
+	check(state.players[0].burstKind == 2 and state.players[0].burstTime == CombatModel.BURST_DURATION - 1 and state.players[0].burstCharge == 0, "Gold Burst unavailable in native match state")
+	var emitted := model.cues.events_at(0)
+	check(emitted.size() == 1 and emitted[0].kind == 14 and model.cues.visible_at(1).is_empty(), "Burst activation leaked a strike spark")
+	if not emitted.is_empty():
+		var sound := CombatAudio.layers(emitted[0])
+		check(sound.size() == 1 and ResourceLoader.exists(CombatAudio.DIRECTORY + str(sound[0].file)), "Missing Burst release sound")
+	var before := model.core.snapshot()
+	for tick in 4: model.step(0, 0)
+	var resolved := model.state_hash()
+	check(model.state().players[0].momentum == 10000 and model.state().players[1].health == 1000, "Clean Gold reward missing")
+	check(model.core.restore(before), "Mid-Burst snapshot rejected")
+	for tick in 4: model.step(0, 0)
+	check(model.state_hash() == resolved, "Mid-Burst replay diverged")
+	model.reset([3, 5], [false, false], true)
+	check(model.state().players[0].burstCharge == 0, "Next Scrum refilled spent Burst")
+	model.core.preview_begin(1, CombatModel.MOVE_IDS.find("6P+K"))
+	check(model.state().burstLocked, "A live throw failed to expose its lockout to the HUD")
+
 func run() -> void:
+	check_burst_feedback()
 	var model := fixture()
 	var audio := Recorder.new()
 	root.add_child(audio)

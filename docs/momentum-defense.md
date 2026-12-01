@@ -23,6 +23,20 @@ A whiffed normal earns nothing. Knockback, move-authored advance, walking into a
 
 Values are integer hundredths of a percent internally. Fractional movement gain carries an integer remainder in the snapshot. The editor exposes basic rates under **Momentum & Faultless Defense**, and air drain / attack-level cost under **Defense, landing & wall tuning**. Changes reset the local round, save with the move set and participate in the online compatibility fingerprint.
 
+## Burst
+
+Both fighters start each match with a full Burst gauge. Press **D plus any one of P, K, S or Hs** to spend it. The input follows the player's remapped buttons.
+
+| When you press | Result |
+| --- | --- |
+| Hitstun, air reel, crumple or blockstun | Blue Burst breaks the combo. A clean pulse pushes the attacker away. The input works during ordinary hitstop. |
+| Neutral, grounded or airborne | Gold Burst fills the user's Momentum to 100% on a clean hit. An opponent who guards it or stays out of range denies the reward. |
+| Super, wall stick, wall break or grab | Both players are locked out. Charge is retained. A held chord needs a fresh press after the lock. |
+
+Both versions deal zero damage and guard normally. The pulse reaches 210 pixels on action frame 5. The user is invulnerable through that frame and recovers for 22 more frames. Knockback transfers excess distance to the Burst user at the edge of the stage.
+
+At 60 Hz an empty gauge recharges in 60 seconds of live combat time. It also earns two charge units per point of damage taken, up to a full gauge of 3,600 units. The gauge carries between Scrums. Starting a new match or resetting training refills it.
+
 ## Faultless Defense
 
 Hold away plus **Q** (P1), **numpad Enter** (P2), or **right trigger** (gamepad). Holding away plus two of **P/K/S/Hs** also activates it, except grounded **4P+K**, which now performs back throw; Drive does not count toward the two-button chord. Use down-back for lows. Air guard has no high/low distinction in this prototype.

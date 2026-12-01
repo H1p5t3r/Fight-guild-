@@ -47,7 +47,7 @@ static void live_wall_bounce() {
         b.vx=outward*200;b.bounce_wall=1200;b.bounce_ground=700;
         s->step(0,0);
         CHECK(b.reaction==AirReel&&b.vx==-outward*1200);
-        CHECK(s->world.wall_health[side]==800&&b.bounce_wall==0&&b.bounce_ground==700);
+        CHECK(s->world.wall_health[side]==s->rules.wall_threshold-200&&b.bounce_wall==0&&b.bounce_ground==700);
     }
 }
 static void break_transition() {

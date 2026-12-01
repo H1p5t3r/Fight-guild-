@@ -224,7 +224,7 @@ func prepare_match(characters: Array, new_match: bool = true) -> void:
 	waiting_ticks = 0
 	remote_winner = -1
 	result_probe.load_data(model.data())
-	model.reset(characters)
+	model.reset(characters, [false, false], not new_match)
 	phase = "intro"
 	phase_elapsed = 0.0
 	local_ready = false
