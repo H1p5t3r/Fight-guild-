@@ -14,7 +14,7 @@ The native reel follows the match-day coin from the wrist flick to the table, na
 
 ## Pre-fight entrances
 
-The six selected entrances play in versus matches with captioned dialogue, footsteps and prop sounds. The current animation pass is the reference for the forthcoming storyboards. The original book and 3.5-second sound sketches preserve the other options. [Watch all six fighters in three live match entrances](../exports/Project-G-Fighter-Entrances.mp4) · [Recording and animation notes](character-entrances.md)
+The six selected entrances play in versus matches with captioned dialogue, footsteps and prop sounds. Smoke and Fillet now use their entrance storyboards. The smoke retreat and lift, honing strokes, spinning steel, floor contact and double draw have their own sound cues. The original book and 3.5-second sound sketches preserve the other options. [Watch all six fighters, with Smoke and Fillet opening in both orders](../exports/Project-G-Fighter-Entrances.mp4) · [Recording and animation notes](character-entrances.md)
 
 | Fighter | A · Personal ritual | B · On the pitch | C · The challenge | Selected concept |
 | --- | --- | --- | --- | --- |

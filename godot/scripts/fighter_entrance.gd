@@ -11,6 +11,7 @@ static var caption_timing: Dictionary = JSON.parse_string(FileAccess.get_file_as
 var assets := {}
 var audio_settings: CombatAudio
 var feet: Array[AudioStreamPlayer] = []
+var footsteps: Array[AudioStreamPlayer] = []
 var voice := AudioStreamPlayer.new()
 var announcer := AudioStreamPlayer.new()
 var streams := {}
@@ -25,6 +26,8 @@ var finish_tick := 0
 var end_tick := 0
 var guard_tick := 0
 var guard_origin := 0
+var guard_blend := 1.0
+var embedded := [false,false]
 var tick := -1
 var speaker_turn := -1
 var reduced := false
@@ -39,7 +42,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	feet.assign([AudioStreamPlayer.new(), AudioStreamPlayer.new()])
-	for player: AudioStreamPlayer in [feet[0], feet[1], voice, announcer]:
+	footsteps.assign([AudioStreamPlayer.new(), AudioStreamPlayer.new()])
+	for player: AudioStreamPlayer in feet + footsteps + [voice, announcer]:
 		if AudioServer.get_bus_index("Combat") >= 0: player.bus = "Combat"
 		add_child(player)
 	resized.connect(frame_field)
@@ -70,7 +74,10 @@ static func asset_paths(pair: Array) -> Array[String]:
 		for page in int(art.fighters[actor].pages):
 			paths.append(DIRECTORY+"pitch/%s-%02d.webp" % [actor,page])
 		for suffix in ["-in.wav","-out.wav"]: paths.append(DIRECTORY+"pitch/"+actor+suffix)
-	if 2 in pair: paths.append(DIRECTORY+"fog.webp")
+	if 2 in pair:
+		paths.append(DIRECTORY+"pitch/smoke-bank.webp")
+		paths.append(DIRECTORY+"pitch/smoke-step.wav")
+	if 5 in pair: paths.append(DIRECTORY+"pitch/fillet-steel.wav")
 	if 3 in pair: paths.append(DIRECTORY+"crate.webp")
 	if 4 in pair: paths.append(DIRECTORY+"ball.webp")
 	return paths
@@ -96,7 +103,7 @@ func play_sound(player: AudioStreamPlayer, stream: AudioStream, offset: float, d
 	player.play(maxf(offset,0.0))
 
 func stop_actors() -> void:
-	for player: AudioStreamPlayer in feet + [voice]:
+	for player: AudioStreamPlayer in feet + footsteps + [voice]:
 		player.stop()
 		player.stream = null
 
@@ -116,8 +123,31 @@ func notify_call(id: String) -> void:
 func clip_length(side: int, clip: String) -> int:
 	return int(art.fighters[NAMES[chosen[side]]].clips[clip][1])
 
+func approach_length(side: int) -> int:
+	if chosen[side] == 2:
+		var block: Dictionary = art.fighters.smoke.blocking
+		if side == 0:
+			return int(block.first_words) + durations[0] - clip_length(side,"arrive")
+		return int(block.walk_ticks)
+	return WALK_TICKS
+
 func arrival_length(side: int) -> int:
-	return WALK_TICKS + clip_length(side,"arrive")
+	return approach_length(side) + clip_length(side,"arrive")
+
+func walk_beat(side: int, age: int) -> int:
+	var period := clip_length(side,"walk")
+	if chosen[side] == 5:
+		return floori(age*2.0*period/(approach_length(side)-clip_length(side,"step_in")))%period
+	if chosen[side] != 2: return posmod(age,period)
+	# Take complete strides before planting. A longer recording adds steps.
+	var length := approach_length(side)
+	var steps := smoke_cycles(side)
+	return floori(maxi(age,0)*steps*float(period)/length)%period
+
+func smoke_cycles(side: int) -> int:
+	# A measured two-step covers the visible bank-to-mark distance. Particularly
+	# long supplied takes can add a second cycle without stretching a single pose.
+	return maxi(1,roundi(approach_length(side)/145.0))
 
 func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	chosen = pair.duplicate()
@@ -144,7 +174,8 @@ func start(pair: Array, take: int, reduce_motion: bool) -> void:
 			cumulative.append(cumulative[-1] + (1.0 if accented else .42))
 		gesture_timing.append(cumulative)
 	entries[0] = 0
-	speech_ticks.assign([arrival_length(0) + 5, 0, 0])
+	var opening_line := int(art.fighters.smoke.blocking.first_words) if pair[0] == 2 else arrival_length(0) + 5
+	speech_ticks.assign([opening_line, 0, 0])
 	entries[1] = speech_ticks[0] + durations[0] + 10
 	speech_ticks[1] = int(entries[1]) + arrival_length(1) + 5
 	speech_ticks[2] = speech_ticks[1] + durations[1] + 13
@@ -153,6 +184,8 @@ func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	tick = -1
 	guard_tick = 0
 	guard_origin = 0
+	guard_blend = 1.0
+	embedded.assign([false,false])
 	speaker_turn = -1
 	accessibility_name = "%s and %s enter the pitch." % [CombatModel.CHARACTERS[pair[0]],CombatModel.CHARACTERS[pair[1]]]
 	frame_field()
@@ -177,6 +210,7 @@ func countdown_pose(beat: int, seconds: float) -> void:
 	var period := clip_length(0,"guard")
 	var target := roundi((guard_origin+total*60)/period)*period
 	guard_tick = floori(lerpf(guard_origin,target,clampf(clock/total,0,1)))
+	guard_blend = 1.0-smoothstep(total-.75,total,clock)
 	queue_redraw()
 
 func advance(seconds: float) -> void:
@@ -186,6 +220,20 @@ func advance(seconds: float) -> void:
 		var name_id: String = NAMES[chosen[side]]
 		if tick < entries[side] and entries[side] <= next and next < entries[side]+arrival_length(side):
 			play_sound(feet[side],asset("pitch/"+name_id+"-in.wav"),(next-entries[side])/60.0,-1.5)
+		if chosen[side] == 5:
+			if next >= steel_event(side,"stick"): embedded[side] = true
+			var start_at: int = entries[side]+approach_length(side)
+			if tick < start_at and start_at <= next and next < start_at+clip_length(side,"arrive"):
+				play_sound(feet[side],asset("pitch/fillet-steel.wav"),(next-start_at)/60.0,-1.0)
+		if chosen[side] == 2:
+			var age: int = next-entries[side]
+			var previous_age: int = tick-entries[side]
+			var duration := approach_length(side)
+			var contacts := 2*smoke_cycles(side)
+			var foot := floori(age*float(contacts)/duration)
+			if age >= 0 and age <= duration and foot > floori(previous_age*float(contacts)/duration):
+				footsteps[side].pitch_scale = .97 if foot%2 == 0 else 1.045
+				play_sound(footsteps[side],asset("pitch/smoke-step.wav"),0,-5.0)
 		if tick < finish_tick and finish_tick <= next and next < finish_tick+clip_length(side,"finish"):
 			play_sound(feet[side],asset("pitch/"+name_id+"-out.wav"),(next-finish_tick)/60.0,-2.5)
 	speaker_turn = -1
@@ -204,8 +252,12 @@ func addressed_frame(side: int, time: int) -> int:
 	var age: int = time-entries[side]
 	if age < 0: return -1
 	var clips: Dictionary = info.clips
-	if age < WALK_TICKS: return int(clips.walk[0])+age%int(clips.walk[1])
-	if age < arrival_length(side): return int(clips.arrive[0])+age-WALK_TICKS
+	var approach := approach_length(side)
+	if age < approach:
+		if chosen[side] == 5 and age >= approach-int(clips.step_in[1]):
+			return int(clips.step_in[0])+age-approach+int(clips.step_in[1])
+		return int(clips.walk[0])+walk_beat(side,age)
+	if age < arrival_length(side): return int(clips.arrive[0])+age-approach
 	if time >= finish_tick: return int(clips.finish[0])+mini(time-finish_tick,int(clips.finish[1])-1)
 	# Listening and speaking share a physical anchor. Fit whole loops into each
 	# conversational gap, so a line or a joint finish never pops to another pose.
@@ -233,6 +285,85 @@ func addressed_frame(side: int, time: int) -> int:
 func mark(side: int) -> Vector2:
 	return Vector2(size.x*(.5+(frame_zero.players[side].x/100000.0-float(field.center))*float(field.zoom)),ArenaStage.floor_line(size)+float(field.lift))
 
+func screen_unit() -> float:
+	return size.x/1000.0*float(field.zoom)/float(art.unit)
+
+func actor_space(side: int) -> Transform2D:
+	var unit := screen_unit()
+	return Transform2D(0.0,Vector2(unit if side == 0 else -unit,unit),0,mark(side))
+
+func travel_offset(side: int, time: int) -> float:
+	var duration := approach_length(side)
+	if duration == 0: return 0.0
+	if chosen[side] == 5: duration -= clip_length(side,"step_in")
+	var walk := clampf((time-entries[side])/float(duration),0,1)
+	var travel := (walk if walk < .80 else .80+(walk-.80)*(1.0-(walk-.80)/.40))/.90
+	var outside := -((mark(side).x if side == 0 else size.x-mark(side).x)/screen_unit()+150.0)
+	if chosen[side] == 2 or (chosen[side] == 5 and side == 0):
+		# The opener is already in sight at the wing. Smoke starts inside her bank.
+		var edge := mark(side).x if side == 0 else size.x-mark(side).x
+		outside = minf(-45.0,58.0-edge/screen_unit())
+	return outside*(1.0-travel)
+
+func steel_event(side: int, event: String) -> int:
+	return int(entries[side])+approach_length(side)+int(art.fighters.fillet.blocking[event])
+
+func steel_floor_world(side: int) -> float:
+	var other := 1-side
+	var facing := 1.0 if side == 0 else -1.0
+	var clearance := float(art.front_boot[NAMES[chosen[other]]])+14.0
+	return frame_zero.players[other].x - facing*clearance*100.0/float(art.unit)
+
+func steel_floor(side: int) -> Vector2:
+	var facing := 1.0 if side == 0 else -1.0
+	return Vector2((steel_floor_world(side)-frame_zero.players[side].x)*float(art.unit)*facing/100.0,0)
+
+func held_steel(side: int, time: int) -> Transform2D:
+	var frame := addressed_frame(side,time)
+	var trace: Array = art.fighters.fillet.blocking.grips
+	var grip: Array = trace[frame]
+	return Transform2D(deg_to_rad(float(grip[2])),Vector2(grip[0]+travel_offset(side,time),grip[1]))
+
+func steel_pose(side: int, time: int) -> Transform2D:
+	var release := steel_event(side,"release")
+	if time < release: return held_steel(side,time)
+	var stick := steel_event(side,"stick")
+	var ground := steel_floor(side)
+	var angle := EntranceHoningSteel.PLANTED
+	if time >= stick:
+		var age := float(time-stick)
+		angle += .19*sin(age*.69)*exp(-age*.14)
+		return EntranceHoningSteel.planted_grip(ground,angle)
+	# Fly by the balance point. At impact the point meets the floor exactly.
+	var launch := held_steel(side,release)
+	var start_angle := launch.get_rotation()
+	var planted := EntranceHoningSteel.planted_grip(ground)
+	var u := (time-release)/float(stick-release)
+	var start_center := launch*Vector2(EntranceHoningSteel.BALANCE,0)
+	var end_center := planted*Vector2(EntranceHoningSteel.BALANCE,0)
+	var angle_delta := fposmod(angle-start_angle,TAU)+TAU
+	var turn := start_angle+angle_delta*u
+	var center := start_center.lerp(end_center,u)
+	center.y -= 4.0*69.0*u*(1.0-u)
+	return Transform2D(turn,center-Vector2.RIGHT.rotated(turn)*EntranceHoningSteel.BALANCE)
+
+func draw_steel(side: int, time: int) -> void:
+	if chosen[side] != 5 or time < entries[side]: return
+	if time >= end_tick and not embedded[side]: return
+	var pose := steel_pose(side,time)
+	var home := actor_space(side)
+	EntranceHoningSteel.draw_rod(self,home*pose,time < steel_event(side,"release"))
+	var impact := time-steel_event(side,"stick")
+	if reduced or impact < 0 or impact >= 15: return
+	var tip := steel_floor(side)
+	draw_set_transform_matrix(home)
+	for k in 5:
+		var u := impact/15.0
+		var ray := Vector2(-1,-.3).rotated(.43*k)*(6.0+k*1.2)
+		var glint := tip+ray*(.4+u)+Vector2(0,5*u*u)
+		draw_line(glint,glint+ray*.35,Color(.94,.86,.72,(1.0-u)*.8),1.5,true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
 func draw_actor(side: int) -> void:
 	var index := addressed_frame(side,tick)
 	if index < 0: return
@@ -243,18 +374,10 @@ func draw_actor(side: int) -> void:
 		var guard: Array = info.clips.guard
 		index = int(guard[0])+guard_tick%int(guard[1])
 	var frame: Array = info.frames[index]
-	var direction := 1.0 if side == 0 else -1.0
-	var unit := size.x/1000.0*float(field.zoom)/float(art.unit)
-	var origin := mark(side)
 	var local: int = tick-entries[side]
 	var finish_age := tick-finish_tick
-	var home := Transform2D(0.0,Vector2(direction*unit,unit),0.0,origin)
-	# Each visible stride advances with its foot contacts and decelerates on the
-	# last plant. Props are fixed to the floor, independently of the walker.
-	var walk := clampf(local/float(WALK_TICKS),0.0,1.0)
-	var travel := (walk if walk < .80 else .80 + (walk-.80)*(1.0-(walk-.80)/.40))/.90
-	var outside := -((origin.x if side == 0 else size.x-origin.x)/unit+150.0)
-	var shift := outside*(1.0-travel)
+	var home := actor_space(side)
+	var shift := travel_offset(side,tick)
 	var prop_space := home.translated_local(Vector2(-float(info.rear_offset),0)).scaled_local(Vector2.ONE*float(info.source_scale))
 	draw_set_transform_matrix(prop_space)
 	if id == 3 and finish_age < 53:
@@ -271,13 +394,18 @@ func draw_actor(side: int) -> void:
 	var shadow := PackedVector2Array()
 	for i in 36: shadow.append(Vector2(cos(i*TAU/36.0)*77,sin(i*TAU/36.0)*5))
 	draw_colored_polygon(shadow,Color("15202b55"))
-	if id==2 and finish_age<45:
-		var vapor_index := floori(local/12.0)%6
-		var fog_rect := Rect2((vapor_index%3)*320,int(vapor_index/3)*160,320,160)
-		draw_texture_rect_region(asset("fog.webp"),Rect2(-120,-56,200,68),fog_rect,Color(1,1,1,.36*(1.0-smoothstep(12,45,finish_age))))
+	var lift := 0.0
+	if id == 2:
+		lift = 24.0*smoothstep(float(info.blocking.lift),float(info.blocking.aloft),finish_age)*guard_blend
+		draw_wisp(side,lift,false)
+	draw_set_transform_matrix(body_space.translated_local(Vector2(0,-lift)))
 	var region := Rect2(frame[1],frame[2],frame[3],frame[4])
 	var pos := -Vector2(frame[5],frame[6])
-	draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region)
+	var ink := Color.WHITE
+	if id == 2:
+		ink = Color(.24,.25,.29).lerp(Color.WHITE,smoothstep(9,51,local))
+		if side == 1: ink.a = smoothstep(5,18,local)
+	draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
 	draw_set_transform_matrix(prop_space)
 	var contact := local-WALK_TICKS-60
 	if id==1 and contact>=0 and contact<36 and not reduced:
@@ -286,12 +414,62 @@ func draw_actor(side: int) -> void:
 			var spread := Vector2(sin(i*4.31)*37, -13.0-fmod(i*9.7,39))
 			var motes := Vector2(201,-335)+spread*(.15+1.4*u)+Vector2(u*u*9,u*u*20)
 			draw_circle(motes,1.2+fmod(i*1.7,2.6),Color(.93,.91,.82,(1.0-u)*.65),true,-1,true)
-	if id==5 and absi(contact)<5 and not reduced:
-		var strength := 1.0-absi(contact)/5.0
-		var diamond := PackedVector2Array()
-		for point in [Vector2(-11,2),Vector2(-2,-1),Vector2(-1,-11),Vector2(2,-2),Vector2(12,-3),Vector2(2,1),Vector2(2,9),Vector2(-1,2)]:
-			diamond.append(Vector2(142,-243)+point*strength)
-		draw_colored_polygon(diamond,Color("fff6ce"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if id == 2: draw_wisp(side,lift,true)
+
+func draw_bank(side: int, front: bool) -> void:
+	if chosen[side] != 2 or tick < entries[side]: return
+	var info: Dictionary = art.fighters.smoke.blocking
+	var age: int = tick-entries[side]
+	var finish_age := tick-finish_tick
+	var clear := smoothstep(float(info.dismiss),float(info.clear),finish_age)
+	if clear >= 1.0: return
+	var born := smoothstep(0,18,age) if side == 1 else 1.0
+	var time := age*(.46 if reduced else 1.0)
+	var breath := time/33.0+(1.4 if front else 0.0)
+	# The first three drawings circulate in place. The last three are the
+	# illustrator's dissipating bank and play once, on the dismissing hand.
+	var rolling_phase := 1.0-cos(breath)
+	var phase := lerpf(rolling_phase,5.0,clear)
+	var frame := floori(phase)
+	var mix := smoothstep(0,1,phase-frame)
+	var tex: Texture2D = asset("pitch/smoke-bank.webp")
+	var cell := Vector2(tex.get_width()/3.0,tex.get_height()/2.0)
+	var destination := Rect2(-309,-376,385,380)
+	var opacity := born*(1.0-clear)
+	if front:
+		# The nearer curl covers her boots at the reveal, then her walk clears it.
+		destination = Rect2(-297,-294,257,298)
+		opacity *= .92
+	destination.position.x -= clear*(207.0 if front else 253.0)
+	destination.position.y += clear*48.0+sin(breath*.9)*2.0
+	destination.size.y *= 1.0-clear*.14
+	draw_set_transform_matrix(actor_space(side))
+	for layer_index in 2:
+		var k := (frame+layer_index)%6
+		var alpha := opacity*minf(1.0,1.65*((1.0-mix) if layer_index == 0 else mix))
+		if alpha > .002:
+			draw_texture_rect_region(tex,destination,Rect2(Vector2(k%3,int(k/3))*cell,cell),Color(1,1,1,alpha))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func draw_wisp(side: int, lift: float, front: bool) -> void:
+	var age := tick-finish_tick
+	var start_at := int(art.fighters.smoke.blocking.lift)
+	if age < start_at: return
+	var opacity := smoothstep(start_at,start_at+22,age)*guard_blend
+	var movement := float(age+guard_tick)*(.025 if reduced else .048)
+	draw_set_transform_matrix(actor_space(side).translated_local(Vector2(0,-lift)))
+	for strand in 2:
+		var points := PackedVector2Array()
+		for edge in 2:
+			for n in 25:
+				var t := (n if edge == 0 else 24-n)/24.0
+				var theta := (0.0 if front else PI)+t*PI
+				var width := pow(sin(t*PI),.8)*(1.4 if strand == 0 else 1.0)
+				var x := cos(theta)*(88.0+strand*8.0+sin(movement+strand)*6.0)
+				var y := -118.0-strand*69.0+sin(theta)*(8.0+strand*2.0)-x*.13+sin(movement+theta+strand)*6.0
+				points.append(Vector2(x,y+(width if edge == 0 else -width)))
+		draw_colored_polygon(points,Color(.78,.83,.73,(.56 if front else .32)*opacity))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func draw_caption(turn: int) -> void:
@@ -317,8 +495,11 @@ func draw_caption(turn: int) -> void:
 func _draw() -> void:
 	if not visible or field.is_empty(): return
 	ArenaStage.draw(self,false,stage,field.center,field.zoom,field.lift)
-	draw_actor(0)
-	draw_actor(1)
+	for side in 2: draw_bank(side,false)
+	for side in 2:
+		draw_actor(side)
+		draw_bank(side,true)
+	for side in 2: draw_steel(side,tick)
 	if speaker_turn >= 0: draw_caption(speaker_turn)
 	var u := minf(size.x/1280.0,size.y/720.0)
 	if not headline.is_empty():

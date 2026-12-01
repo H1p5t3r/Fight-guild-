@@ -21,6 +21,7 @@ var hud_layer: Control
 var burst_scoreboard: BurstScoreboard
 var burst_cues := []
 var feedback := CombatFeedback.new()
+var entrance_steels: Array[Vector2] = []
 var camera_center := 0.5
 var stage_zoom := 1.0
 var stage_lift := 0.0
@@ -228,6 +229,14 @@ func _draw() -> void:
 	draw_set_transform(accent_offset, 0.0, Vector2.ONE * camera_accent)
 	ArenaStage.draw(self, show_boxes, int(view.get("stage", 0)), camera_center, stage_zoom, stage_lift)
 	draw_set_transform(Vector2.ZERO)
+	# Carry the floor prop across the cut at its pitch coordinate as live play begins.
+	var age := int(view.get("frame",0))
+	if age < 42:
+		var unit := size.x/1000.0*camera_zoom/2.0
+		for steel: Vector2 in entrance_steels:
+			var tip := screen_point(Vector2(steel.x/100000.0*size.x,ArenaStage.floor_line(size)))
+			var home := Transform2D(0,Vector2(steel.y*unit,unit),0,tip)
+			EntranceHoningSteel.draw_rod(self,home*EntranceHoningSteel.planted_grip(Vector2.ZERO),false,1.0-smoothstep(15,42,age))
 	ArenaStage.draw_boundaries(self, int(view.get("stage", 0)), camera_zoom, camera_offset)
 	var sx := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)

@@ -2,7 +2,7 @@ extends SceneTree
 
 # Capture the same selector, scene, audio buses, countdown and frame-zero handoff
 # players receive. The log gives the editor exact in/out movie frames per matchup.
-const PAIRS := [[0,1],[2,5],[4,3]]
+const PAIRS := [[2,5],[5,2],[0,1],[4,3]]
 var game: Control
 
 func _initialize() -> void:
@@ -18,6 +18,7 @@ func run() -> void:
 	var stills := args.has("--stills")
 	var folder := args[args.find("--stills")+1] if stills else ""
 	var pairs: Array = PAIRS
+	if args.has("--storyboards"): pairs = [[2,5],[5,2]]
 	if args.has("--pair"):
 		var argument := args[args.find("--pair")+1].split(",")
 		pairs = [[int(argument[0]),int(argument[1])]]
@@ -38,6 +39,15 @@ func run() -> void:
 		if stills:
 			entry.set_process(false)
 			var samples := [40,shot.speech_ticks[0]+22,shot.entries[1]+40,shot.speech_ticks[1]+16,shot.speech_ticks[2]+21,shot.finish_tick+22,shot.end_tick-1]
+			for side in 2:
+				var arrival: int = shot.entries[side]+shot.approach_length(side)
+				if pair[side] == 5:
+					var release := shot.steel_event(side,"release")
+					var stick := shot.steel_event(side,"stick")
+					samples.append_array([arrival+20,release-1,release+9,roundi((release+stick)*.5),stick,stick+8,shot.finish_tick+44])
+				if pair[side] == 2:
+					samples.append_array([shot.entries[side]+9,arrival-9,arrival+20,shot.finish_tick+42,shot.finish_tick+69])
+			samples.sort()
 			for sample_tick: int in samples:
 				entry.elapsed = sample_tick/60.0
 				shot.advance(entry.elapsed)

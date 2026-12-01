@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Bake the full-body pre-fight performance into one registered drawing per 60 Hz tick.
 
-Requires Pillow, NumPy, SciPy and opencv-python-headless (4.12). Pass --sources
-to archive revised walk/listen sheets. The archived artwork is the default.
+Requires Pillow, NumPy, SciPy and opencv-python-headless (4.12). The default
+uses archived artwork. Use --board-sources to register revised storyboard
+drawings, or --sources for the other fighters’ walk and listening sheets.
 """
 import argparse
 import importlib.util
@@ -11,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from project_sfx import RATE, layer, put, write_wav
+from storyboard_entrances import paint_board, smoke_bank, storyboard_foley
 
 import cv2
 import numpy as np
@@ -272,10 +274,8 @@ class Pages:
 
 
 def bake(job):
-    index,name,source = job
+    index,name,source,board_source = job
     factor = STATURE[index]*UNIT/OLD[name]['height']
-    olds = original(index,name,factor)
-    walk,hold = register_keys(index,name,source,olds,factor)
     pages = Pages(name)
     clips = {}
     def clip(label,keys,durations,end=False,landmarks=None):
@@ -285,32 +285,47 @@ def bake(job):
             for frame in sample_pairs(a,b,count,marks): pages.append(frame)
         if end: pages.append(keys[-1])
         clips[label]=[start,len(pages.frames)-start]
-    marks = [gait_points(im,name,i) for i,im in enumerate(walk)]
-    clip('walk',walk+[walk[0]],[6]*6,landmarks=marks+[marks[0]])
-    ritual = [olds[i] for i in FIRST[index]]
-    clip('arrive',[walk[0]]+ritual+[hold[0]],[12]+[8]*(len(ritual)-1)+[12])
-    clip('idle', [hold[0],hold[1],hold[2],hold[0]], [19,17,24])
-    # A spoken accent always enters and leaves through the shared listening key.
-    clip('speak',[hold[0],hold[3],hold[4],hold[5],hold[0]], [9,12,12,12])
-    keys = [olds[i] for i in LAST[index]]
-    clip('finish',[hold[0]]+keys+[guard(index)],[10]+[7]*(len(keys)-1)+[15],True)
+    blocking = None
+    if name in ('smoke','fillet'):
+        blocking = paint_board(name,index,board_source,source_keys,scaled,paste,guard,clip,
+                               (ROOT_X,GROUND),STATURE[index]*UNIT)
+    else:
+        olds = original(index,name,factor)
+        walk,hold = register_keys(index,name,source,olds,factor)
+        marks = [gait_points(im,name,i) for i,im in enumerate(walk)]
+        clip('walk',walk+[walk[0]],[6]*6,landmarks=marks+[marks[0]])
+        ritual = [olds[i] for i in FIRST[index]]
+        clip('arrive',[walk[0]]+ritual+[hold[0]],[12]+[8]*(len(ritual)-1)+[12])
+        clip('idle', [hold[0],hold[1],hold[2],hold[0]], [19,17,24])
+        # A spoken accent always enters and leaves through the shared listening key.
+        clip('speak',[hold[0],hold[3],hold[4],hold[5],hold[0]], [9,12,12,12])
+        keys = [olds[i] for i in LAST[index]]
+        clip('finish',[hold[0]]+keys+[guard(index)],[10]+[7]*(len(keys)-1)+[15],True)
     loop = json.loads((GAME/f'assets/fighters/pose-transitions/{index}.json').read_text())['idle']['stand']
     phases = [phase for phase,_ in loop['keys']]
     guards = [guard(index,phase) for phase in phases]
     clip('guard',guards+[guards[0]],np.diff(phases+[loop['period']]).tolist())
     pages.flush()
     print(name, len(pages.frames),'drawings,', pages.page, 'pages',flush=True)
-    return name,{'pages':pages.page,'clips':clips,'frames':pages.frames,'source_scale':round(factor,6),
+    for path in OUT.glob(f'{name}-[0-9][0-9].webp'):
+        if int(path.stem.rsplit('-',1)[1])>=pages.page:
+            path.unlink()
+            path.with_suffix('.webp.import').unlink(missing_ok=True)
+    return name, {**({'blocking':blocking} if blocking is not None else {}),'pages':pages.page,'clips':clips,'frames':pages.frames,'source_scale':round(factor,6),
                  'rear_offset':round(CENTER[index]*factor,3)}
 
 
-def bake_foley():
+def bake_foley(fighters=NAMES):
     roster = json.loads((ROOT/'art/character-intros/options.json').read_text())
     # Original contact times and their newly animated contact ticks after arrival.
     contact = ((1.05,52), (1.15,60), (1.36,64), (1.17,52), (1.06,60), (1.11,60))
     split = (2.15,2.18,1.8,2.03,1.77,2.08)
     foot = ('iron','slab','wash','wood','sand','cloth')
     for i,(name,fighter,letter) in enumerate(zip(NAMES,roster,'CABABC')):
+        if name not in fighters: continue
+        if name in ('smoke','fillet'):
+            storyboard_foley(name,OUT)
+            continue
         option = next(record for record in fighter['options'] if record['letter']==letter)
         rng = np.random.default_rng(1807+i)
         enter = np.zeros(round(3.25*RATE))
@@ -334,10 +349,28 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources',type=Path,help='Fresh transparent PNG sheets; also archive the cleaned keys.')
     parser.add_argument('--jobs',type=int,default=2)
+    parser.add_argument('--board-sources',type=Path,help='Re-register the Smoke and Fillet storyboard drawings.')
+    parser.add_argument('--fighters',nargs='+',choices=NAMES,default=list(NAMES))
     args=parser.parse_args()
     OUT.mkdir(exist_ok=True,parents=True)
-    bake_foley()
+    bake_foley(args.fighters)
+    if 'smoke' in args.fighters: smoke_bank(ART,OUT,args.board_sources,register)
+    manifest_path = GAME/'data/pitch_entrances.json'
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {'fps':60,'unit':UNIT,'fighters':{}}
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        roster=dict(pool.map(bake,[(i,n,args.sources) for i,n in enumerate(NAMES)]))
-    (GAME/'data/pitch_entrances.json').write_text(json.dumps({'fps':60,'unit':UNIT,'fighters':roster},
-                                                               separators=(',',':'))+'\n')
+        jobs = [(i,n,args.sources,args.board_sources) for i,n in enumerate(NAMES) if n in args.fighters]
+        manifest['fighters'].update(dict(pool.map(bake,jobs)))
+    # Clear the furthest forward boot at the landing mark, even if the rival hasn't entered.
+    front_boot = {}
+    for index,name in enumerate(NAMES):
+        info = manifest['fighters'][name]
+        edges = []
+        for motion in ('idle','guard'):
+            p,x,y,w,h,px,py = info['frames'][info['clips'][motion][0]]
+            with Image.open(OUT/f'{name}-{p:02d}.webp') as page:
+                alpha = np.array(page.crop((x,y,x+w,y+h)).getchannel('A'))
+            cols = np.nonzero(alpha[max(0,h-19):,:]>176)[1]
+            if len(cols): edges.append(int(max(cols))-px)
+        front_boot[name] = max(0,*edges)
+    manifest['front_boot'] = front_boot
+    manifest_path.write_text(json.dumps(manifest,separators=(',',':'))+'\n')

@@ -59,7 +59,7 @@ The surface fixture shows normal, hover, pressed, focus and disabled artwork tog
 
 ## Match entrance
 
-`MatchEntry` loads the selected artwork and presents both full-body fighters in one fixed view of the pitch. The first fighter enters, delivers a captioned line and listens while the second enters. The second replies, the first answers and their finishing gestures start together. The first on-screen countdown call cues the match theme. “Break the line!” opens the live controls. [Entrance art, sound and recording cues](character-entrances.md)
+`MatchEntry` loads the selected artwork and presents both full-body fighters in one fixed view of the pitch. The first fighter gets the opening line and listens while the second enters. Smoke can deliver her opening line on the walk. Fillet completes her walk, honing stroke and throw before her line. The second replies, the first answers and their finishing gestures start together. The first on-screen countdown call cues the match theme. “Break the line!” opens the live controls. [Entrance art, sound and recording cues](character-entrances.md)
 
 Each line has a timed caption. The two opening phrases last 3 seconds each, the Scrum call lasts 1.8 seconds, and the release call lasts 1.65 seconds. Intermissions hold for 3.5 seconds. Full-motion loading has a 1.95-second minimum for an initial match and a 900 ms minimum between Scrums; slow resource preparation extends it until the artwork is ready.
 

@@ -40,6 +40,7 @@ func verify_entrance_roster() -> void:
 				probe.start(chosen,variant,false)
 				check(probe.entries[1]>probe.speech_ticks[0]+probe.durations[0] and probe.speech_ticks[1]>probe.entries[1]+probe.arrival_length(1) and probe.speech_ticks[2]>probe.speech_ticks[1]+probe.durations[1],"Overlapping exchange for "+key)
 				check(probe.finish_tick>probe.speech_ticks[2]+probe.durations[2] and probe.end_tick<45*60,"Invalid finish or peer deadline for "+key)
+				verify_storyboards(probe,key)
 				check(exchanges[variant].size() == 3, "Missing reply for " + key)
 				for side in exchanges[variant].size():
 					var text: String = exchanges[variant][side]
@@ -60,11 +61,51 @@ func verify_entrance_roster() -> void:
 		check(drawings.frames.size() >= 270 and FighterEntrance.art.fps==60, "Incomplete whole-body animation for "+name_id)
 		for path in FighterEntrance.asset_paths([first,first]):
 			check(ResourceLoader.exists(path), "Missing exported entrance asset " + path)
+	probe.start([5,2],0,false)
+	probe.finish()
+	check(not probe.embedded[0],"Skipping the first frame created a planted steel")
+	probe.start([2,5],0,false)
+	probe.advance((probe.steel_event(1,"stick")+3)/60.0)
+	probe.finish()
+	check(probe.embedded[1],"A steel that reached the floor disappeared on skip")
 	for call_id in ["stands","guilds","round-1","round-2","round-3","release"]:
 		verify_recording_slot(probe,"announcer-"+call_id)
 	probe.stop()
 	probe.audio_settings.enabled = effects_enabled
 	check(clip_ids.size() == 216, "The roster should have 72 complete exchanges including mirrors")
+
+func verify_storyboards(probe: FighterEntrance, key: String) -> void:
+	for side in 2:
+		var character: int = probe.chosen[side]
+		var entry: int = probe.entries[side]
+		var arrive: int = entry+probe.arrival_length(side)
+		var line: int = probe.speech_ticks[side]
+		if character == 2:
+			if side == 0:
+				check(entry < line and line < probe.approach_length(side) and arrive == line+probe.durations[0],"Smoke should plant as her opening words end for "+key)
+				check(probe.travel_offset(side,line)<probe.travel_offset(side,arrive),"Smoke spoke without crossing the pitch for "+key)
+			else:
+				check(line>arrive,"Smoke should be grounded before her reply for "+key)
+			var motion: Dictionary = FighterEntrance.art.fighters.smoke.blocking
+			check(int(motion.dismiss)<int(motion.lift) and int(motion.clear)<int(motion.aloft),"Smoke's cloud outlasted her rise")
+		elif character == 5:
+			check(probe.travel_offset(side,entry)<0 and is_zero_approx(probe.travel_offset(side,arrive)),"Fillet did not enter before the honing stroke for "+key)
+			var release := probe.steel_event(side,"release")
+			var stick := probe.steel_event(side,"stick")
+			check(release>entry and release<stick and stick<arrive and arrive<line,"Fillet delivered her line before planting the steel for "+key)
+			var at_hand := probe.held_steel(side,release)
+			var in_flight := probe.steel_pose(side,release)
+			check(at_hand.origin.distance_to(in_flight.origin)<.01,"The steel jumped off Fillet's hand for "+key)
+			var tip := probe.steel_floor(side)
+			var impact := probe.steel_pose(side,stick)*Vector2(EntranceHoningSteel.TIP,0)
+			var settled := probe.steel_pose(side,probe.finish_tick+50)*Vector2(EntranceHoningSteel.TIP,0)
+			check(tip.distance_to(impact)<.01 and tip.distance_to(settled)<.01,"The steel drifted during the flourish for "+key)
+			var x := probe.steel_floor_world(side)
+			check(x>minf(probe.frame_zero.players[0].x,probe.frame_zero.players[1].x) and x<maxf(probe.frame_zero.players[0].x,probe.frame_zero.players[1].x),"The steel landed on the wrong side of a fighter for "+key)
+			var finish_pose := int(FighterEntrance.art.fighters.fillet.clips.finish[0])
+			check(probe.addressed_frame(side,probe.finish_tick-1)<finish_pose and probe.addressed_frame(side,probe.finish_tick)==finish_pose,"Fillet drew before the shared cue for "+key)
+	if probe.chosen == [5,5]:
+		check(probe.steel_floor_world(0)>probe.steel_floor_world(1),"The mirror steels landed in the same place")
 
 func verify_recording_slot(probe: FighterEntrance, id: String) -> AudioStream:
 	var stream := probe.recorded(id)
@@ -146,6 +187,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	for side in 2:
 		var native_root: Vector2 = game.arena.sprites[side].global_position
 		check((shot.global_position+shot.mark(side)).distance_to(native_root)<2.0,"Pitch mark moved at gameplay handoff")
+	check(game.arena.entrance_steels.size()==1,"The embedded steel did not cross the handoff to the live pitch")
 	check(shot.guard_tick%shot.clip_length(0,"guard")==0,"Countdown left the shared guard seam")
 	key(KEY_J, false)
 	game._physics_process(1.0 / 60.0)

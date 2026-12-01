@@ -753,6 +753,7 @@ func wait_for_match_entry() -> void:
 	await wait_for_menu_motion()
 
 func begin_match_entry(repeated: bool = false) -> void:
+	arena.entrance_steels.clear()
 	round_resolved = false
 	entry_accept_released = not Input.is_action_pressed("ui_accept")
 	show_screen("entry")
@@ -782,6 +783,12 @@ func finish_scrum(state: Dictionary) -> void:
 		match_entry.begin_intermission(int(state.winner), match_score.wins, MatchCeremony.round_call(match_score.next_number()))
 
 func release_match() -> void:
+	arena.entrance_steels.clear()
+	var shot := match_entry.entrance
+	if shot.visible:
+		for side in 2:
+			if shot.embedded[side]:
+				arena.entrance_steels.append(Vector2(shot.steel_floor_world(side),1.0 if side == 0 else -1.0))
 	match_entry.release()
 	held.clear()
 	show_screen("play")
@@ -1483,6 +1490,7 @@ func tick_super_freeze_preview() -> void:
 	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration)
 
 func reset_round(carry_burst: bool = false) -> void:
+	arena.entrance_steels.clear()
 	cancel_super_freeze_preview()
 	lab.stop()
 	lab.clear_trace()
