@@ -11,7 +11,7 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=10; // Universal Burst and its rollback state.
+constexpr unsigned RULES_REVISION=11; // Blocked Burst has a shared extended recovery.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int SUPER_COST=6667, SUPER_FREEZE_TICKS=54;
@@ -37,7 +37,9 @@ constexpr int MAX_WALL_BOUNCE_VELOCITY = 18000;
 enum Input { Left=1, Right=2, Down=4, Up=8, P=16, K=32, S=64, Hs=128, D=256,
              Dash=512, Simple=1024, Faultless=2048 };
 enum BurstKind { NoBurst, BlueBurst, GoldBurst };
-constexpr int BURST_MAX = 3600, BURST_DURATION = 27, BURST_STARTUP = 5;
+constexpr int BURST_MAX = 3600, BURST_STARTUP = 8, BURST_RECOVERY = 22;
+constexpr int BURST_BLOCK_RECOVERY = 51, BURST_BLOCKSTUN = 6, BURST_AIR_LANDING = 30;
+constexpr int BURST_DURATION = BURST_STARTUP + BURST_RECOVERY;
 enum Kind { Normal, Command, Special, Drive, Throw };
 // WallDamage is a retired save-compatibility slot. Collision speed determines wall damage.
 // Smear slots are reserved for schema compatibility; transition smearing is removed.
@@ -145,7 +147,7 @@ struct Fighter {
     int combo_decay, launch_percent, push_percent, hit_crouching;
     int drive_used, drive_neutral, drive_source, drive_distance, drive_speed, drive_bonus;
     int burst_charge=BURST_MAX, burst_kind=NoBurst, burst_time=0;
-    int burst_push=0, burst_contact_lock=0;
+    int burst_push=0, burst_contact_lock=0, burst_air_blocked=0;
     int carried_armor; // At most one unspent upper-body hit from shield stance.
     ComboAttack combo_attacks[COMBO_ATTACK_SLOTS];
     Sample history[HISTORY];

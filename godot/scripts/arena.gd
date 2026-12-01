@@ -256,7 +256,12 @@ func _draw() -> void:
 			if diagnostics: label("%s · %df" % [model.move_name(fighter.character, fighter.move), fighter.age], Vector2(px + 28, py - 10), 12)
 		elif diagnostics:
 			var status := "HITSTUN" if fighter.stun else "READY"
-			if fighter.guarding:
+			if fighter.burstTime:
+				status = "BURST · %s" % TrainingLab.phase(model, fighter)
+				if fighter.burstAirBlocked and fighter.y == 0: status += " · %df" % fighter.burstTime
+			elif fighter.guarding and view.players[1-p].burstAirBlocked:
+				status = "AIR BURST · %df after landing" % CombatModel.BURST_AIR_LANDING
+			elif fighter.guarding:
 				status = "GUARD BREAK" if fighter.guardBreak else "BLOCK · attacker %+df" % fighter.blockAdvantage
 			elif fighter.faultless: status = "FAULTLESS"
 			elif fighter.reaction == 1: status = "AIR REEL · %d%% gravity" % fighter.gravityPercent

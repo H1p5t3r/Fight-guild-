@@ -114,8 +114,14 @@ public:
             if(f.character<0||f.character>=fight::CHARACTER_COUNT||f.move< -1||f.move>=fight::MOVE_COUNT
                 ||f.simple<0||f.simple>1||(f.facing!=1&&f.facing!= -1)
                 ||f.age<0||f.age>420||f.stun<0||f.stun>fight::MAX_STUN
-                ||f.burst_charge<0||f.burst_charge>fight::BURST_MAX||f.burst_time<0||f.burst_time>fight::BURST_DURATION
+                ||f.burst_charge<0||f.burst_charge>fight::BURST_MAX||f.burst_time<0||f.burst_time>fight::BURST_BLOCK_RECOVERY
                 ||f.burst_kind<fight::NoBurst||f.burst_kind>fight::GoldBurst||((f.burst_time==0)!=(f.burst_kind==fight::NoBurst))
+                ||f.burst_air_blocked<0||f.burst_air_blocked>1
+                ||(f.burst_air_blocked && (f.age<fight::BURST_STARTUP||f.age>fight::BURST_STARTUP+fight::BURST_BLOCK_RECOVERY
+                    ||f.move>=0||f.burst_time<1||f.burst_time>(f.y>0?fight::BURST_AIR_LANDING+1:fight::BURST_AIR_LANDING)
+                    ||(f.y>0 && f.burst_time!=fight::BURST_AIR_LANDING+1)))
+                ||(f.burst_time && !f.burst_air_blocked && (f.move>=0 || (f.age+f.burst_time!=fight::BURST_DURATION
+                    && (f.age<fight::BURST_STARTUP || f.age+f.burst_time!=fight::BURST_STARTUP+fight::BURST_BLOCK_RECOVERY))))
                 ||f.burst_push < -21000||f.burst_push>21000||f.burst_contact_lock<0||f.burst_contact_lock>1
                 ||f.momentum<0||f.momentum>fight::MOMENTUM_MAX||f.faultless<0||f.faultless>1
                 ||f.movement_remainder<0||f.movement_remainder>=100

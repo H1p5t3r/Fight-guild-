@@ -387,7 +387,7 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 		ticks(CombatBurst.IMPACT_TICK - 1)
 		var burst_sprite: Sprite2D = game.arena.sprites[0]
 		var burst_art := burst_sprite.texture as AtlasTexture
-		check(burst_sprite.get_meta("burst_cel", -1) == 2 and burst_art != null and burst_art.atlas != null,
+		check(burst_sprite.get_meta("burst_cel", -1) == 3 and burst_art != null and burst_art.atlas != null,
 			"Missing packaged Burst release for " + CombatModel.CHARACTERS[character])
 		check(game.arena.burst_cues.size() == 1 and game.arena.burst_scoreboard.charge_columns[0] == 0,
 			"Packaged Burst lost its pressure ring or lamp state")

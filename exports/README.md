@@ -13,7 +13,7 @@
 
 | Topic | Watch | Supporting material |
 | --- | --- | --- |
-| Burst | [Defensive and Gold Burst for all six fighters](Project-G-Burst-Showcase.mp4) | [Meter, lockouts and controls](../docs/momentum-defense.md#burst) |
+| Burst | [All six startups, releases and block punishes](Project-G-Burst-Showcase.mp4) | [Frame data](../docs/momentum-defense.md#burst) · [Shark’s guard and Burst drawings](Project-G-Shark-Burst-Frames.jpg) |
 | Supers | [All twelve supers, revision 03](FightGuild-All-Supers-Animated-V3-2026-11-26.mp4) | [Individual reviews, timing and source art](../docs/super-animation-v3.md) |
 | Combos | [November 25 showcase](FightGuild-Combo-Showcase-2026-11-25.mp4) | [Routes, inputs and individual fighter videos](../docs/combo-showcase-2026-11-25.md) |
 | Combat effects | [Hit and block effects](FightGuild-Combat-Effects-2026-11-25.mp4) | [Combat and character screenshots](screenshots/combat/) |

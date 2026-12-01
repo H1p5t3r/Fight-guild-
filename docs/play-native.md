@@ -72,6 +72,8 @@ Block animations distinguish negative/even attacks, plus-on-block pressure and g
 
 When every lamp in **BURST!** is lit below your health, press **D + P/K/S/Hs** during hitstun or blockstun to escape. In neutral the same input triggers Gold Burst. A clean Gold hit fills your Momentum. A red X covers both scoreboards during supers, wall stick, wall break and grabs. Release the chord and press it again once the lock ends.
 
+Watch the fighter curl up. The ring hits on frame 8 for every fighter. Block a grounded Burst and you can act **45 frames earlier**. Block an airborne Burst and you can punish the descent and **30 frames after landing**. See the [Burst frame data](momentum-defense.md#burst).
+
 Combos show a large number behind the fighters on the attacker's current side. **COUNTER** means startup/active interruption; **PUNISH** means a hit during recovery; **REVERSAL** means an eligible move started on the first actionable frame after stun. Try **Attack loop** or **Guard → reversal** for practice. [Combo and timing rules](combat-feedback.md) cover the editable +4 hitstun/+3 hitstop counter defaults and five-frame reversal input buffer. Reversal timing does not grant invulnerability.
 
 ## Fillet and Shark signatures

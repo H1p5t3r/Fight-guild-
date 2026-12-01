@@ -57,7 +57,7 @@ void Simulation::clear_pair_motion(Fighter& f,bool keep_combo) {
     f.pull_time=f.grab_time=f.legacy_throw_gate_paid=0;f.pull_owner=f.grab_owner=-1;f.armor_left=f.carried_armor=0;
     f.bounce_ground=f.bounce_wall=f.crumple_time=f.root_y=f.coast_pending=f.coast_mode=0;
     f.pair_recovery=f.pair_grace_pending=f.throw_grace=f.air_action=f.air_dash_used=f.air_jump_used=0;
-    f.burst_kind=NoBurst; f.burst_time=f.burst_push=f.burst_contact_lock=0;
+    f.burst_kind=NoBurst; f.burst_time=f.burst_push=f.burst_contact_lock=f.burst_air_blocked=0;
     f.display_move=-1;
 }
 void Simulation::place_pair(int owner,int ax,int bx,int ay,int by) {

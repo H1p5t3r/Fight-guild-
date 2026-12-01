@@ -52,7 +52,7 @@ static void gold(int owner, bool block, bool miss) {
         check(target.health == 1000 && source.health == 1000, "pulse deals zero damage");
         check((target.stun > 0) == !miss && bool(target.guarding) == block, "block, hit and whiff resolve distinctly");
         if(!miss) check(sim.cue_count && sim.cues[0].v[1] == (block ? BlockCue : HitCue), "contact cue matches the result");
-        for(int i=0; i<55; ++i) tick(owner, chord);
+        for(int i=0; i<60; ++i) tick(owner, chord);
         check(source.burst_kind == NoBurst && source.burst_charge > 0 && source.burst_charge < 60, "one spend per held chord");
         if(!miss && !block)
             check(std::abs(target.x-source.x) >= 30000, "clean contact creates space on both sides");
@@ -181,6 +181,107 @@ static void punish_and_corner() {
     check(sim.world.wall_health[1] == wall && !sim.world.wall_break_time, "Burst push cannot damage or break the wall");
 }
 
+// Try a fresh normal on each successive tick from the same contact state.
+// Restoring the probe keeps buffering or a prior probe's attack from changing the measured frame.
+static int first_normal(const State& contact, int player) {
+    sim.world = contact;
+    for(int frame=1; frame<=150; ++frame) {
+        const State idle = sim.world;
+        tick(player,P);
+        if(sim.world.players[player].move>=0) return frame;
+        sim.world = idle;
+        sim.step(0,0);
+    }
+    return -1;
+}
+
+static void blocked_timing(int character, int owner, bool blue, int height, bool corner) {
+    reset(character);
+    auto& source = sim.world.players[owner];
+    auto& defender = sim.world.players[1-owner];
+    const int direction = owner==0 ? 1 : -1;
+    const int back = owner==0 ? Left : Right;
+    const int block = Down | (owner==0 ? Right : Left);
+    source.x = corner ? (owner==0 ? 88600 : 11400) : 49000;
+    defender.x = source.x + direction*6100;
+    source.stun = blue ? 12 : 0;
+    source.y = height;
+    for(int frame=1; frame<=8; ++frame) {
+        tick(owner,frame==1 ? chord : 0,block);
+        check(source.age==frame && source.burst_kind==(blue ? BlueBurst : GoldBurst), "shared startup clock");
+        check(bool(defender.guarding)==(frame==8), "one first contact on action frame 8");
+    }
+    check(defender.stun==6 && sim.world.hitstop==5, "six frames of blockstun and five shared freeze frames");
+    const State contact = sim.world;
+    const int defense_ready = first_normal(contact,1-owner);
+    const int source_ready = first_normal(contact,owner);
+    check(defense_ready==12 && source_ready>defense_ready, "defender has the first real action after block");
+    sim.world = contact;
+    if(height==0) {
+        check(!source.burst_air_blocked && source.burst_time==51 && defender.block_advantage==-45, "ground block carries the universal recovery");
+        check(source_ready-defense_ready==45, "grounded Burst is exactly minus 45 between first legal attacks");
+    } else {
+        check(source.burst_air_blocked && source.y>0, "air penalty selected on the contact frame");
+        int landing = 0;
+        while(source.y>0 && landing<120) {
+            tick(owner,back|Faultless|Dash,0);
+            ++landing;
+            check(!source.faultless && !source.dash && source.move<0 && source.burst_time>0, "descent stays punishable");
+        }
+        check(source.y==0 && source.burst_time==30 && !source.landing_time, "landing begins 30 full frames of Burst recovery");
+        check(source_ready==landing+31, "first fresh attack is the tick after all 30 landing frames");
+        const State landed = sim.world;
+        for(int i=0;i<30;++i) {
+            tick(owner,back|Faultless|Dash,0);
+            check(!source.faultless && !source.dash && !source.guarding && source.move<0, "landing penalty forbids guard, dash and cancels");
+        }
+        check(!source.burst_air_blocked && source.burst_kind==NoBurst, "air penalty clears on the last recovery tick");
+        const auto resolved_hash=sim.checksum();
+        sim.world=landed;
+        for(int i=0;i<30;++i) tick(owner,back|Faultless|Dash,0);
+        check(sim.checksum()==resolved_hash, "mid-landing replay restores the same result");
+    }
+    // Press an actual heavy, after waiting long enough to recognize the bait.
+    sim.world=contact;
+    if(height) while(source.y>0) tick(owner,back,0);
+    else for(int i=1;i<defense_ready+5;++i) tick(owner,back,0);
+    while(defender.stun || sim.world.hitstop) tick(owner,back,0);
+    tick(owner,back,Hs);
+    check(defender.move>=0, "punisher's heavy was accepted");
+    for(int i=0;i<35 && source.health==1000;++i) tick(owner,back);
+    check(source.health<1000 && defender.event==PunishHit && !source.burst_time && !source.burst_air_blocked,
+        "a real heavy punishes Burst through held back and clears its recovery");
+}
+
+static void airborne_boundaries() {
+    reset(4);
+    auto& source=sim.world.players[0];
+    auto& target=sim.world.players[1];
+    source.y=100;
+    tick(0,chord,Down|Right);
+    for(int i=1;i<BURST_STARTUP;++i) tick(0,0,Down|Right);
+    check(source.y==0 && !source.burst_air_blocked && target.block_advantage==-45,
+        "touching down before contact selects the grounded penalty");
+    reset(4);
+    source.y=target.y=180000;
+    tick(0,chord,Right);
+    for(int i=1;i<BURST_STARTUP;++i) tick(0,0,Right);
+    check(source.burst_air_blocked && target.guarding,"air-to-air block starts descent recovery");
+    while(sim.world.hitstop) tick(0);
+    for(int i=0;source.y>0 && i<240;++i) {
+        check(source.burst_time==31 && source.burst_air_blocked,"high-altitude recovery cannot expire in flight");
+        tick(0,Dash|Up);
+    }
+    check(!source.y && source.burst_time==30 && !source.prejump_time && !source.landing_time,"high fall grants exactly one landing penalty");
+    const State saved=sim.world;
+    check(first_normal(saved,0)==31,"high air block still allows the first action on landing tick 31");
+    reset(3);
+    source.stance=1;
+    tick(0,chord,Down|Right);
+    for(int i=1;i<BURST_STARTUP;++i) tick(0,0,Down|Right);
+    check(source.burst_time==51 && target.block_advantage==-45,"Tapper's stance uses the same block timing");
+}
+
 int main() {
     sim.defaults();
     for(int owner : {0,1}) {
@@ -190,5 +291,10 @@ int main() {
     lockouts();
     gauge_and_priority();
     punish_and_corner();
+    for(int character=0;character<CHARACTER_COUNT;++character)
+        for(int owner : {0,1}) for(bool blue : {false,true})
+            for(int height : {0, 5200, 17500}) for(bool corner : {false,true})
+                blocked_timing(character,owner,blue,height,corner);
+    airborne_boundaries();
     std::printf("Burst: %d checks passed\n",checks);
 }

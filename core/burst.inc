@@ -1,5 +1,5 @@
 static bool burst_invulnerable(const Fighter& fighter) {
-    return fighter.burst_time >= BURST_DURATION - BURST_STARTUP + 1;
+    return fighter.burst_time > 0 && fighter.age < BURST_STARTUP;
 }
 
 bool Simulation::seals_burst(int character, int move) const {
@@ -76,11 +76,20 @@ void Simulation::burst_pulse(int p) {
         && (holding_back || (rules.block_carryover && target.guarding && !target.guard_break));
     if(!blocking) clear_owned_status(1-p);
     clear_for_burst(target);
-    target.stun = blocking ? 6 : 28;
+    target.stun = blocking ? BURST_BLOCKSTUN : 28;
     target.guarding = blocking;
     target.block_reaction = blocking ? StableBlock : NoBlock;
-    target.burst_push = side * (blocking ? 1800 : 21000);
-    if(!blocking) {
+    target.burst_push = side * (blocking ? 400 : 21000);
+    if(blocking) {
+        f.burst_air_blocked = f.y > 0;
+        if(f.burst_air_blocked) {
+            // Hold this clock through descent. Touchdown consumes the extra tick.
+            f.burst_time = BURST_AIR_LANDING + 1;
+        } else {
+            f.burst_time = BURST_BLOCK_RECOVERY + 1;
+            target.block_advantage = BURST_BLOCKSTUN - BURST_BLOCK_RECOVERY;
+        }
+    } else {
         target.stance = 0;
         if(f.burst_kind == GoldBurst) f.momentum = MOMENTUM_MAX;
     }

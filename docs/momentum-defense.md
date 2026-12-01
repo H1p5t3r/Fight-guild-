@@ -35,7 +35,16 @@ Amber scoreboard bulbs light across **BURST!** beneath each health rail. A red X
 | Neutral, grounded or airborne | Gold Burst fills the user's Momentum to 100% on a clean hit. An opponent who guards it or stays out of range denies the reward. |
 | Super, wall stick, wall break or grab | Both players are locked out. Charge is retained. A held chord needs a fresh press after the lock. |
 
-Both versions deal zero damage and guard normally. The pulse reaches 210 pixels on action frame 5. The user is invulnerable through that frame and recovers for 22 more frames. Knockback transfers excess distance to the Burst user at the edge of the stage.
+All six fighters use the same timing for Defensive and Gold Burst. Frames 2–6 show the fighter curled inward. Frame 7 starts the release. The pulse is active for one frame on frame 8, reaches 210 pixels, and deals zero damage. Invulnerability lasts through frame 8. Hitstop pauses both players’ action clocks.
+
+| Outcome | Recovery for the Burst user | Result |
+| --- | --- | --- |
+| Clean hit | 22 frames after the pulse | The opponent takes 28 frames of hitstun and 210 pixels of knockback. Excess push at the wall transfers to the Burst user. |
+| Whiff | 22 frames after the pulse | The user can be punished throughout recovery. |
+| Blocked with the Burst user grounded | 51 frames after the pulse | Six frames of blockstun give the defender a **45-frame advantage**. Block pushback is four pixels. |
+| Blocked with the Burst user airborne | The entire descent, then 30 full grounded recovery frames | The defender can hit the user during descent or after touchdown. The user can act on the next tick after the 30 grounded frames. |
+
+The user's position on frame 8 determines the block penalty. Training shows grounded block advantage, airborne recovery and the remaining landing frames. A strike into vulnerable Burst recovery registers as a punish.
 
 At 60 Hz an empty gauge recharges in 60 seconds of live combat time. It also earns two charge units per point of damage taken, up to a full gauge of 3,600 units. The gauge carries between Scrums. Starting a new match or resetting training refills it.
 

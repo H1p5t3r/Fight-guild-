@@ -46,6 +46,7 @@ func _draw() -> void:
 		if item.get("slowTime", 0): details += " · ½ SPEED %df" % item.slowTime
 		if item.gap >= 0: details += " · gap %df" % item.gap
 		if item.advantage != null: details += " · attacker %+df" % item.advantage
+		if item.get("airBurstBlock", false): details += " · attacker recovers %df after landing" % CombatModel.BURST_AIR_LANDING
 		text(details, Vector2(10, 103+p*62))
 		var windows: Array[String] = []
 		for group in 4:

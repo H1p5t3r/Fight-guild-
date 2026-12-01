@@ -1112,7 +1112,7 @@ void Simulation::land(Fighter& f) {
         f.y=f.vy=f.vx=0; f.age=effective_move(f).v[Startup]-1+effective_move(f).v[Active];
         f.landing_time=f.air_action=f.air_dash_used=f.air_jump_used=0; return;
     }
-    if(f.reaction==Free)
+    if(f.reaction==Free&&!f.burst_time)
         f.landing_time=f.air_action?(f.move>=0?(extended(f)?max(rules.air_landing_frames,effective_move(f).v[LandingRecovery]):effective_move(f).v[LandingRecovery]):rules.air_landing_frames):rules.empty_landing_frames;
     f.coast_pending=f.coast_mode=0;
     f.air_action=f.air_dash_used=f.air_jump_used=f.dash=f.dash_pause=f.running=0;
@@ -1361,7 +1361,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
     start_bursts(bursts);
     for(int p=0;p<2;++p) {
         auto& f=world.players[p];
-        if(f.burst_time==BURST_DURATION-BURST_STARTUP+1) burst_pulse(p);
+        if(f.burst_time && f.age+1==BURST_STARTUP) burst_pulse(p);
     }
     for(int p=0;p<2;++p) tick_burst_push(p);
     tick_grabs(advances);
@@ -1429,7 +1429,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
                 int phase=tick<interrupted.v[Startup]?1:tick<interrupted.v[Startup]+interrupted.v[Active]?2:4;
                 contacts[p]=throwing?PunishHit:(interrupted.v[CounterVulnerable]&phase)?CounterHit:phase==4?PunishHit:NormalHit;
             }
-            else if(!blocked[p]&&(other.landing_time||prior_landing[1-p])) contacts[p]=PunishHit;
+            else if(!blocked[p]&&(other.burst_time||other.landing_time||prior_landing[1-p])) contacts[p]=PunishHit;
         }
     }
     // Simultaneous throws clash. A simultaneous strike beats a throw; no player-index bias.
@@ -1518,7 +1518,10 @@ void Simulation::step(int raw0,int raw1,bool training) {
         world.winner=a.health==b.health?2:a.health>b.health?0:1;
     for(auto& f:world.players) {
         if(f.burst_time>0) {
-            if(--f.burst_time==0) f.burst_kind=NoBurst;
+            f.age=min(f.age+1,BURST_STARTUP+BURST_BLOCK_RECOVERY);
+            if(!(f.burst_air_blocked && f.y>0) && --f.burst_time==0) {
+                f.burst_kind=NoBurst; f.burst_air_blocked=f.age=0;
+            }
         } else f.burst_charge=min(BURST_MAX,f.burst_charge+1);
         if((!f.stun&&f.reaction==Free)||f.reaction==Downed||f.reaction==Waking) f.burst_contact_lock=0;
     }
@@ -1682,7 +1685,7 @@ void Simulation::update_projectiles() {
             int tick=defender.age+(defender.slow_held?0:1);
             int phase=tick<target.v[Startup]?1:tick<target.v[Startup]+target.v[Active]?2:4;
             contacts[i]=(target.v[CounterVulnerable]&phase)?CounterHit:phase==4?PunishHit:NormalHit;
-        } else if(!blocked&&defender.landing_time) contacts[i]=PunishHit;
+        } else if(!blocked&&(defender.burst_time||defender.landing_time)) contacts[i]=PunishHit;
         combos[i]=(defender.stun&&!defender.guarding)||defender.reaction==AirReel||defender.reaction==WallSplat||defender.reaction==Reeled;
         reactions[i]=defender.reaction;
     }
@@ -1751,6 +1754,8 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
         if(other.bleed_source)other.grey_life=min(other.grey_life,max(0,other.health-1));
         world.hitstop=max(world.hitstop,m.v[Hitstop]); return;
     }
+    if(other.burst_time) other.age=0;
+    other.burst_kind=NoBurst; other.burst_time=other.burst_push=other.burst_air_blocked=0;
     if(!blocked&&!super_finish&&m.v[ActionType]==SuperStrike) {
         start_super_pair(p,move,m,contact,prior_combo,prior_reaction,facing,serial);
         return;
@@ -1796,7 +1801,6 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
         if(!blocked) damage+=cash;
         if(!blocked) other.burst_charge=min(BURST_MAX,other.burst_charge+2*min(other.health,damage));
         other.burst_contact_lock=throwing||seals_burst(f.character,move);
-        other.burst_kind=NoBurst; other.burst_time=other.burst_push=0;
         f.last_damage=damage; f.damage_scale=blocked?100:scale; f.last_base_damage=m.v[Damage];
         if(!blocked) other.combo_scale=max(0,other.combo_scale-m.v[ComboScaling]);
         other.health=max(0,other.health-damage);
@@ -2010,6 +2014,7 @@ int Simulation::get(int player,int field) const {
         case 112:return f.drive_speed;
         case 116:return f.dash_direction;
         case 117:return f.burst_charge;case 118:return f.burst_kind;case 119:return f.burst_time;
+        case 120:return f.burst_air_blocked;
         case 114:return f.carried_armor;
         case 115: {
             if(f.move<0||f.reaction!=Free||f.stun)return 0;
