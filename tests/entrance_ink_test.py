@@ -11,7 +11,8 @@ GAME = Path(__file__).resolve().parents[1] / 'godot'
 FIGHTERS = json.loads((GAME / 'data/pitch_entrances.json').read_text())['fighters']
 # Bounds of the painted lip area relative to the actor's ground mark. Include
 # antialiasing from the one downsample between the source sheet and pitch art.
-MOUTH = {'smoke': (1, -279, 15, -266), 'fillet': (9, -258, 24, -244)}
+MOUTH = {'smoke': (1,-279,15,-266), 'fillet': (9,-258,24,-244),
+         'tapper': (-1,-271,12,-260), 'hammer': (35,-280,49,-269)}
 
 
 @lru_cache(None)
@@ -41,9 +42,11 @@ def back_foot(name, frame):
 
 class EntranceInkTest(unittest.TestCase):
     def test_talking_only_changes_the_painted_mouth(self):
-        for name, (left, top, right, bottom) in MOUTH.items():
-            speech = clip(name, 'speak')
-            neutral = clip(name, 'idle')[0]
+        performances = [(n,'speak','idle',box) for n,box in MOUTH.items()]
+        performances.append(('hammer','empty_speak','empty_idle',(29,-274,42,-263)))
+        for name, speaking, idle, (left, top, right, bottom) in performances:
+            speech = clip(name, speaking)
+            neutral = clip(name, idle)[0]
             self.assertEqual((speech[0], speech[-1]), (neutral, neutral), name)
             base = ink(name, neutral)
             expressions = set()
@@ -74,6 +77,36 @@ class EntranceInkTest(unittest.TestCase):
         start = FIGHTERS['fillet']['blocking']['guard_start']
         for frame in set(clip('fillet', 'finish')[start - 22:]):
             np.testing.assert_allclose(back_foot('fillet', frame), back_foot('fillet', neutral), atol=1)
+
+    def test_staff_travels_through_a_full_turn_and_clears_each_smear(self):
+        block = FIGHTERS['tapper']['blocking']
+        angles = block['spin_angles']
+        self.assertGreater(angles[-1] - min(angles), 360)
+        self.assertAlmostEqual(angles[-1] % 360, 319)
+        finish, clean = (clip('tapper', k) for k in ('finish', 'finish_clean'))
+        accents = [i for i in range(len(finish)) if finish[i] != clean[i]]
+        self.assertGreaterEqual(len(accents), 5)
+        for i in accents:
+            self.assertEqual(finish[i+1], clean[i])
+        for name in ('tapper','hammer'):
+            catch = FIGHTERS[name]['blocking']['guard_start']
+            frames = clip(name,'finish')
+            np.testing.assert_allclose(back_foot(name,frames[catch-1]),back_foot(name,frames[catch]),atol=1)
+
+    def test_planted_maul_stays_on_its_mark_through_dialogue_and_reach(self):
+        name = 'hammer'
+        x,y = FIGHTERS[name]['blocking']['park_floor']
+        def base(frame):
+            px,py = frame[5:]
+            # Inside the steel, clear of its antialiased edge over different boots.
+            return ink(name,frame).crop((px+x-22,py+y-36,px+x+22,py+y-5)).tobytes()
+        target = base(clip(name,'idle')[0])
+        parked = FIGHTERS[name]['blocking']['park']
+        frames = clip(name,'arrive')[parked:]+clip(name,'finish')[:36]
+        for key in ('idle','speak','throw','empty_idle','empty_speak'):
+            frames += clip(name,key)
+        for frame in set(frames):
+            self.assertEqual(base(frame),target)
 
 
 if __name__ == '__main__':

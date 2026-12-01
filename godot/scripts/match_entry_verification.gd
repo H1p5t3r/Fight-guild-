@@ -99,6 +99,30 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 						var hand_delta := probe.held_steel(side,t).origin-probe.held_steel(side,t-1).origin
 						check(hand_delta.distance_to(Vector2(dx,0)) < .01,"Held steel moved away from its glove")
 			check(held>0 and exposures.size()>=6,"Missing drawn walk poses or solid contact holds in "+key)
+		if character in [1,3]:
+			var actor: String = FighterEntrance.NAMES[character]
+			var info: Dictionary = FighterEntrance.art.fighters[actor]
+			var drop := probe.discard_tick(side)
+			var launch := probe.discard_pose(side,0)
+			var next := probe.discard_pose(side,1)
+			check(next.origin.x<launch.origin.x and next.origin.y<launch.origin.y,
+				"The discarded prop must leave backward and upward for "+key)
+			check(probe.travel_offset(side,entry)<0 and is_zero_approx(probe.travel_offset(side,arrive)),
+				"The captain drifted off the conversation mark for "+key)
+			check(probe.addressed_frame(side,probe.finish_tick)==int(info.clips.finish[0]),
+				"The captain's finish missed the shared cue for "+key)
+			if character==1:
+				check(drop==line+probe.durations[side],"Hammer released the bag outside his first line ending in "+key)
+				var toss: Array = info.clips.throw
+				check(probe.addressed_frame(side,drop)==int(toss[0])+int(info.blocking.throw_release),
+					"The pouch left on a different drawing in "+key)
+				if side==0:
+					var returned := probe.addressed_frame(side,probe.speech_ticks[2]+19)
+					var empty: Array = info.clips.empty_speak
+					check(returned>=int(empty[0]) and returned<int(empty[0])+int(empty[1]),
+						"Hammer recovered his discarded bag on the return line in "+key)
+			else:
+				check(drop>entry and drop<arrive and arrive<line,"Tapper spoke before throwing his stein in "+key)
 		if character == 2:
 			if side == 0:
 				check(entry < line and line < probe.approach_length(side) and arrive == line+probe.durations[0],"Smoke should plant as her opening words end for "+key)
@@ -131,7 +155,7 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 
 func verify_guard_handoff(probe: FighterEntrance) -> void:
 	var beats: Array = MatchCeremony.script().beatSeconds
-	for pair in [[2,5],[5,2]]:
+	for pair in [[2,5],[5,2],[3,1],[1,3]]:
 		probe.start(pair,0,false)
 		# Exercise both a local start and a peer arriving partway through guard.
 		probe.guard_origin = 0 if pair[0] == 2 else 37

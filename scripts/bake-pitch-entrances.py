@@ -12,6 +12,7 @@ import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from guild_captain_entrances import captain_foley, paint_captain
 from project_sfx import RATE, layer, put, write_wav
 from storyboard_entrances import paint_board, smoke_bank, storyboard_foley
 
@@ -313,7 +314,10 @@ def bake(job):
         clips[label] = [start, len(pages.frames) - start]
 
     blocking = None
-    if name in ('smoke','fillet'):
+    if name in ('hammer','tapper'):
+        blocking = paint_captain(name,index,board_source,source_keys,guard,expose,register,
+                                 ART,OUT,(ROOT_X,GROUND),CANVAS)
+    elif name in ('smoke','fillet'):
         blocking = paint_board(name,index,board_source,source_keys,scaled,paste,guard,expose,
                                (ROOT_X,GROUND),STATURE[index]*UNIT)
     else:
@@ -358,6 +362,9 @@ def bake_foley(fighters=NAMES):
     foot = ('iron','slab','wash','wood','sand','cloth')
     for i,(name,fighter,letter) in enumerate(zip(NAMES,roster,'CABABC')):
         if name not in fighters: continue
+        if name in ('hammer','tapper'):
+            captain_foley(name,OUT)
+            continue
         if name in ('smoke','fillet'):
             storyboard_foley(name,OUT)
             continue
@@ -384,7 +391,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources',type=Path,help='Fresh transparent PNG sheets; also archive the cleaned keys.')
     parser.add_argument('--jobs',type=int,default=2)
-    parser.add_argument('--board-sources',type=Path,help='Re-register the Smoke and Fillet storyboard drawings.')
+    parser.add_argument('--board-sources',type=Path,help='Re-register source sheets for the storyboard entrances.')
     parser.add_argument('--fighters',nargs='+',choices=NAMES,default=list(NAMES))
     args=parser.parse_args()
     OUT.mkdir(exist_ok=True,parents=True)

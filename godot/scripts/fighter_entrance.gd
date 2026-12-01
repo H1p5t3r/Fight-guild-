@@ -81,7 +81,10 @@ static func asset_paths(pair: Array) -> Array[String]:
 		paths.append(DIRECTORY+"pitch/smoke-bank.webp")
 		paths.append(DIRECTORY+"pitch/smoke-step.wav")
 	if 5 in pair: paths.append(DIRECTORY+"pitch/fillet-steel.wav")
-	if 3 in pair: paths.append(DIRECTORY+"crate.webp")
+	if 1 in pair:
+		paths.append(DIRECTORY+"pitch/hammer-bag.webp")
+		paths.append(DIRECTORY+"pitch/hammer-toss.wav")
+	if 3 in pair: paths.append(DIRECTORY+"pitch/tapper-stein.webp")
 	if 4 in pair: paths.append(DIRECTORY+"ball.webp")
 	return paths
 
@@ -138,6 +141,7 @@ func approach_length(side: int) -> int:
 			return int(art.fighters.smoke.blocking.first_words) + durations[0] - clip_length(side,"arrive")
 		return walk_ticks(side) + clip_length(side,"gather")
 	if chosen[side] == 5: return walk_ticks(side) + clip_length(side,"step_in")
+	if chosen[side] in [1,3]: return walk_ticks(side)
 	return WALK_TICKS
 
 func arrival_length(side: int) -> int:
@@ -225,6 +229,10 @@ func advance(seconds: float) -> void:
 		var name_id: String = NAMES[chosen[side]]
 		if tick < entries[side] and entries[side] <= next and next < entries[side]+arrival_length(side):
 			play_sound(feet[side],asset("pitch/"+name_id+"-in.wav"),(next-entries[side])/60.0,-1.5)
+		if chosen[side] == 1:
+			var toss := discard_tick(side)
+			if tick < toss and toss <= next and next-toss < 12:
+				play_sound(footsteps[side],asset("pitch/hammer-toss.wav"),(next-toss)/60.0,-2)
 		if chosen[side] == 5:
 			if next >= steel_event(side,"stick"): embedded[side] = true
 			var start_at: int = entries[side]+approach_length(side)
@@ -280,7 +288,17 @@ func addressed_frame(side: int, time: int) -> int:
 			return int(clips.step_in[0])+age-walk_ticks(side)
 		return int(clips.walk[0])+age%int(clips.walk[1])
 	if age < arrival_length(side): return int(clips.arrive[0])+age-approach
-	if time >= finish_tick: return int(clips.finish[0])+mini(time-finish_tick,int(clips.finish[1])-1)
+	if time >= finish_tick:
+		var ending: Array = clips.finish_clean if reduced and clips.has("finish_clean") else clips.finish
+		return int(ending[0])+mini(time-finish_tick,int(ending[1])-1)
+	var idle: Array = clips.idle
+	var speak: Array = clips.speak
+	if chosen[side] == 1:
+		var age_throw := time-discard_tick(side)+int(info.blocking.throw_release)
+		if age_throw >= 0:
+			if age_throw < int(clips.throw[1]): return int(clips.throw[0])+age_throw
+			idle = clips.empty_idle
+			speak = clips.empty_speak
 	# Listening and speaking share a physical anchor. Fit whole loops into each
 	# conversational gap, so a line or a joint finish never pops to another pose.
 	var first: int = entries[side]+arrival_length(side)
@@ -295,18 +313,18 @@ func addressed_frame(side: int, time: int) -> int:
 			last = start_at
 			break
 		else:
-			if chosen[side] in [2,5]:
-				# One facial accent in a line. Her shoulders, belt and boots stay put.
-				var accent := clampi(time-start_at-mini(12,durations[turn]/8),0,int(clips.speak[1])-1)
-				return int(clips.speak[0])+accent
+			if info.has("blocking"):
+				# A spoken accent changes only the registered mouth ink.
+				var accent := clampi(time-start_at-mini(12,durations[turn]/8),0,int(speak[1])-1)
+				return int(speak[0])+accent
 			var clock: PackedFloat32Array = gesture_timing[turn]
-			var cycles := maxi(1,roundi(durations[turn]/float(clips.speak[1])))
+			var cycles := maxi(1,roundi(durations[turn]/float(speak[1])))
 			var progress := clock[time-start_at]/clock[-1]
-			return int(clips.speak[0]) + floori(progress*cycles*int(clips.speak[1]))%int(clips.speak[1])
+			return int(speak[0]) + floori(progress*cycles*int(speak[1]))%int(speak[1])
 	var span := maxi(1,last-first)
-	if span < 15: return int(clips.idle[0])
-	var cycles := maxi(1,roundi(span/float(clips.idle[1])))
-	return int(clips.idle[0]) + floori((time-first)*cycles*float(clips.idle[1])/span)%int(clips.idle[1])
+	if span < 15: return int(idle[0])
+	var cycles := maxi(1,roundi(span/float(idle[1])))
+	return int(idle[0]) + floori((time-first)*cycles*float(idle[1])/span)%int(idle[1])
 
 func mark(side: int) -> Vector2:
 	return Vector2(size.x*(.5+(frame_zero.players[side].x/100000.0-float(field.center))*float(field.zoom)),ArenaStage.floor_line(size)+float(field.lift))
@@ -319,6 +337,9 @@ func actor_space(side: int) -> Transform2D:
 	return Transform2D(0.0,Vector2(unit if side == 0 else -unit,unit),0,mark(side))
 
 func travel_offset(side: int, time: int) -> float:
+	if chosen[side] in [1,3]:
+		var walk: Array = art.fighters[NAMES[chosen[side]]].blocking.walk_root
+		return float(walk[clampi(time-int(entries[side]),0,walk.size()-1)])
 	if chosen[side] in [2,5]:
 		var block: Dictionary = art.fighters[NAMES[chosen[side]]].blocking
 		var age := maxi(0,time-int(entries[side]))
@@ -469,9 +490,6 @@ func draw_actor(side: int) -> void:
 	var shift := travel_offset(side,tick)
 	var prop_space := home.translated_local(Vector2(-float(info.rear_offset),0)).scaled_local(Vector2.ONE*float(info.source_scale))
 	draw_set_transform_matrix(prop_space)
-	if id == 3 and finish_age < 53:
-		var crate_alpha := 1.0-smoothstep(37,53,finish_age)
-		draw_texture_rect(asset("crate.webp"),Rect2(243,-75,106,77),false,Color(1,1,1,crate_alpha))
 	if id == 4 and local >= WALK_TICKS and finish_age < 47:
 		var ball_x := lerpf(560,164,1.0-pow(1.0-clampf((local-WALK_TICKS)/60.0,0,1),1.3))
 		ball_x -= 393.0*smoothstep(1,46,finish_age)
@@ -501,16 +519,48 @@ func draw_actor(side: int) -> void:
 		draw_stance(id,clock,ink)
 	else:
 		draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
-	draw_set_transform_matrix(prop_space)
-	var contact := local-WALK_TICKS-60
-	if id==1 and contact>=0 and contact<36 and not reduced:
-		for i in 17:
-			var u := contact/36.0
-			var spread := Vector2(sin(i*4.31)*37, -13.0-fmod(i*9.7,39))
-			var motes := Vector2(201,-335)+spread*(.15+1.4*u)+Vector2(u*u*9,u*u*20)
-			draw_circle(motes,1.2+fmod(i*1.7,2.6),Color(.93,.91,.82,(1.0-u)*.65),true,-1,true)
+	if id in [1,3]: draw_discard(side)
+	if id == 1 and not reduced: draw_chalk(side)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if id == 2: draw_wisp(side,lift,true)
+
+func discard_tick(side: int) -> int:
+	if chosen[side] == 1:
+		# Each Hammer has one pouch. His first line determines its release,
+		# including the responding player and either side of a mirror.
+		return speech_ticks[side]+durations[side]
+	return int(entries[side])+approach_length(side)+int(art.fighters.tapper.blocking.release)
+
+func discard_pose(side: int, age: int) -> Transform2D:
+	var hammer: bool = chosen[side]==1
+	var point: Array = art.fighters[NAMES[chosen[side]]].blocking.launch
+	var origin := Vector2(point[0],point[1])
+	var velocity := Vector2(-9.3,-7.1) if hammer else Vector2(-11.4,-5.7)
+	var where := origin+velocity*age+Vector2.DOWN*(.19*age*age)
+	var tumble := (-.115 if hammer else -.175)*age
+	return Transform2D(tumble,where)
+
+func draw_discard(side: int) -> void:
+	var age := tick-discard_tick(side)
+	if age < 0 or age >= 60: return
+	var hammer: bool = chosen[side]==1
+	var extent: Array = art.fighters[NAMES[chosen[side]]].blocking.prop_size
+	var prop_size := Vector2(extent[0],extent[1])
+	var file := "pitch/hammer-bag.webp" if hammer else "pitch/tapper-stein.webp"
+	draw_set_transform_matrix(actor_space(side)*discard_pose(side,age))
+	draw_texture_rect(asset(file),Rect2(-prop_size*.5,prop_size),false)
+
+func draw_chalk(side: int) -> void:
+	var block: Dictionary = art.fighters.hammer.blocking
+	var age := tick-int(entries[side])-approach_length(side)-int(block.chalk)
+	if age < 0 or age >= 44: return
+	var hand := Vector2(block.chalk_point[0],block.chalk_point[1])
+	var u := age/44.0
+	draw_set_transform_matrix(actor_space(side))
+	for i in 18:
+		var spread := Vector2(cos(i*2.4)*(12+i%5*3),-13-fmod(i*7.9,27))
+		var mote := hand+spread*(.08+u*1.65)+Vector2(-9*u,35*u*u)
+		draw_circle(mote,1.0+fmod(i*1.3,2.3),Color(.94,.90,.77,(1.0-u)*.67),true,-1,true)
 
 func draw_bank(side: int, front: bool) -> void:
 	if chosen[side] != 2 or tick < entries[side]: return

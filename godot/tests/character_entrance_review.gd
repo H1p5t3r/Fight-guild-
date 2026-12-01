@@ -2,7 +2,7 @@ extends SceneTree
 
 # Capture the same selector, scene, audio buses, countdown and frame-zero handoff
 # players receive. The log gives the editor exact in/out movie frames per matchup.
-const PAIRS := [[2,5],[5,2],[0,1],[4,3]]
+const PAIRS := [[3,1],[1,3],[2,5],[5,2],[0,4]]
 var game: Control
 
 func _initialize() -> void:
@@ -18,6 +18,7 @@ func run() -> void:
 	var stills := args.has("--stills")
 	var folder := args[args.find("--stills")+1] if stills else ""
 	var pairs: Array = PAIRS
+	if args.has("--captains"): pairs = [[3,1],[1,3]]
 	if args.has("--storyboards"): pairs = [[2,5],[5,2]]
 	if args.has("--pair"):
 		var argument := args[args.find("--pair")+1].split(",")
