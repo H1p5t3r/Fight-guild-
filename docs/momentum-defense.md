@@ -27,6 +27,8 @@ Values are integer hundredths of a percent internally. Fractional movement gain 
 
 Both fighters start each match with a full Burst gauge. Press **D plus any one of P, K, S or Hs** to spend it. The input follows the player's remapped buttons.
 
+Amber scoreboard bulbs light across **BURST!** beneath each health rail. A red X covers the unlit word whenever both players are locked out. On release, pressure rings expand from the fighter's torso. A defensive Burst uses the fighter's material colors and a Gold Burst lights the same material in gold.
+
 | When you press | Result |
 | --- | --- |
 | Hitstun, air reel, crumple or blockstun | Blue Burst breaks the combo. A clean pulse pushes the attacker away. The input works during ordinary hitstop. |

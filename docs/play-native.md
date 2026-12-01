@@ -70,7 +70,7 @@ Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds thro
 
 Block animations distinguish negative/even attacks, plus-on-block pressure and guard break. Enable **Guard break on block** for a move to test its exposed stance: backdash inputs during the stun are discarded and blockstun grab protection is absent. See [Momentum and defense](momentum-defense.md).
 
-With a full Burst gauge, press **D + P/K/S/Hs** during hitstun or blockstun to escape. In neutral the same input triggers Gold Burst. A clean Gold hit fills your Momentum. Both fighters lose access to Burst during supers, wall stick, wall break and grabs. Release the chord and press it again once the lock ends.
+When every lamp in **BURST!** is lit below your health, press **D + P/K/S/Hs** during hitstun or blockstun to escape. In neutral the same input triggers Gold Burst. A clean Gold hit fills your Momentum. A red X covers both scoreboards during supers, wall stick, wall break and grabs. Release the chord and press it again once the lock ends.
 
 Combos show a large number behind the fighters on the attacker's current side. **COUNTER** means startup/active interruption; **PUNISH** means a hit during recovery; **REVERSAL** means an eligible move started on the first actionable frame after stun. Try **Attack loop** or **Guard → reversal** for practice. [Combo and timing rules](combat-feedback.md) cover the editable +4 hitstun/+3 hitstop counter defaults and five-frame reversal input buffer. Reversal timing does not grant invulnerability.
 

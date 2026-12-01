@@ -93,6 +93,7 @@ static func drawing(cue: Dictionary) -> Dictionary:
 		elif name=="block": extent=maxf(81,extent*.88)
 		elif name=="counter": extent*=1.20
 		elif name=="guard_break": extent=maxf(119,extent)
+		if int(cue.move) == -1 and kind in [1, 2]: extent *= 0.61
 		alpha = .98 if key<2 else .88 if key==2 else .70*float(duration-tick)/4.0
 		if name in ["fire","gas","armor"]:
 			# Preserve element identity and metal clashes using their painted cels.

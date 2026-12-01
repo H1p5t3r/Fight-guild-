@@ -244,6 +244,7 @@ func build_interface() -> void:
 	left.add_child(arena)
 	super_freeze = SuperFreeze.new()
 	arena.add_child(super_freeze)
+	arena.move_child(arena.burst_scoreboard, -1)
 	arena.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed: release_focus_from_ui())
 	inputs = row(left)

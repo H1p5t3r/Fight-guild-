@@ -18,6 +18,8 @@ var release_cues: Array = []
 var status_cues: Array = []
 var overhead_cues: Array = []
 var hud_layer: Control
+var burst_scoreboard: BurstScoreboard
+var burst_cues := []
 var feedback := CombatFeedback.new()
 var camera_center := 0.5
 var stage_zoom := 1.0
@@ -65,6 +67,11 @@ func _ready() -> void:
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
 			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training))
+	burst_scoreboard = BurstScoreboard.new()
+	burst_scoreboard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	burst_scoreboard.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(burst_scoreboard)
+	burst_scoreboard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 static func foreground_player(state: Dictionary) -> int:
 	var cinematic := SuperAnimation.foreground(state)
@@ -74,6 +81,8 @@ static func foreground_player(state: Dictionary) -> int:
 func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bool) -> void:
 	model = simulation
 	view = state
+	burst_cues.clear()
+	burst_scoreboard.present(view)
 	show_boxes = boxes
 	paused = frozen
 	feedback.refresh(view, size)
@@ -110,6 +119,8 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		var fighter: Dictionary = view.players[p]
 		var sprite := sprites[p]
 		var character := int(fighter.character)
+		CombatBurst.warm(character)
+		var bursting := int(fighter.get("burstTime", 0)) > 0
 		sprite.set_meta("super_role", "")
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
@@ -126,7 +137,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 			if not presentation.is_empty():
 				phase = str(presentation.phase)
 				pose = int(presentation.pose)
-		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel else int(fighter.idleTime))
+		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel or bursting else int(fighter.idleTime))
 		if not travel:
 			var movement_move := model.move(character, fighter.move) if attack.is_empty() and character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
 			CombatMovement.apply(sprite, fighter, model.movement(character), scale_x * camera_zoom, model.locomotion.at(int(view.frame), p), movement_move)
@@ -152,9 +163,14 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	if not travel: SuperAnimation.present(sprites, model, view, scale_x * camera_zoom)
 	for p in 2:
 		var world_scale := scale_x * camera_zoom
-		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel,model.locomotion.at(int(view.frame),p))
-		AttackMotion.update(sprites[p], model, view, p, world_scale, travel)
+		var bursting := not travel and int(view.players[p].get("burstTime", 0)) > 0
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting,model.locomotion.at(int(view.frame),p))
+		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting)
 		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
+		if bursting:
+			burst_cues.append(CombatBurst.present(sprites[p], view.players[p], world_scale))
+		else:
+			sprites[p].set_meta("burst_cel", -1)
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
 	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
@@ -168,6 +184,7 @@ func draw_impacts() -> void:
 	var project := func(point: Vector2) -> Vector2:
 		return screen_point(Vector2(point.x / 100.0 * sx, ArenaStage.floor_line(size) - point.y / 100.0 * sx))
 	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
+	CombatBurst.draw_rings(impact_layer, burst_cues, sx * camera_zoom, true, feedback.reduced_motion)
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
 	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
@@ -218,6 +235,7 @@ func _draw() -> void:
 		return
 	draw_ground_shadows()
 	draw_projectiles()
+	CombatBurst.draw_rings(self, burst_cues, sx * camera_zoom, false, feedback.reduced_motion)
 	SuperAnimation.draw_behind(self, sprites, view, sx * camera_zoom)
 	var project := func(point: Vector2) -> Vector2:
 		return screen_point(Vector2(point.x / 100.0 * sx, floor_y - point.y / 100.0 * sx))

@@ -378,6 +378,19 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 			phase = presented.get("phase", FighterArt.PHASES[int(fighter.posePhase)])
 			pose = int(presented.get("pose", fighter.poseIndex))
 			check(fighter.age >= game.model.move(character, slots[b]).startup and visual.get_meta("phase") == phase and visual.get_meta("pose") == pose and visual.texture != anticipation, "Attack did not change to its timed active image")
+		game.reset_round()
+		key(KEY_O, true)
+		key(KEY_J, true)
+		ticks(1)
+		key(KEY_J, false)
+		key(KEY_O, false)
+		ticks(CombatBurst.IMPACT_TICK - 1)
+		var burst_sprite: Sprite2D = game.arena.sprites[0]
+		var burst_art := burst_sprite.texture as AtlasTexture
+		check(burst_sprite.get_meta("burst_cel", -1) == 2 and burst_art != null and burst_art.atlas != null,
+			"Missing packaged Burst release for " + CombatModel.CHARACTERS[character])
+		check(game.arena.burst_cues.size() == 1 and game.arena.burst_scoreboard.charge_columns[0] == 0,
+			"Packaged Burst lost its pressure ring or lamp state")
 	game.menus.selection.choose_fighter(0, 0)
 	game.confirm_selection()
 	game.reset_round()
@@ -428,7 +441,7 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 		await RenderingServer.frame_post_draw
 		var path: String = args[args.find("--screenshot") + 1]
 		check(tree.root.get_texture().get_image().save_png(path) == OK, "Could not save native screenshot")
-	print("Godot playable scene: ", failures, " failures; combat, counter/punish/reversal, combo display/side-switch, editing, FD, block clips, rollback")
+	print("Godot playable scene: ", failures, " failures; combat, counter/punish/reversal, combo display/side-switch, editing, FD, block clips, six Burst releases, rollback")
 	await game.quit_game(1 if failures else 0)
 
 func verify_recovery_editor() -> void:

@@ -79,6 +79,7 @@ func consume(model: CombatModel, through: int, audible: bool) -> void:
 
 static func sound_for(cue: Dictionary) -> String:
 	var kind := int(cue.kind)
+	if kind == 1 and int(cue.move) == -1: return "hit_body" # Universal Burst pulse.
 	var fixed: Dictionary = manifest.kinds
 	if fixed.has(str(kind)): return str(fixed[str(kind)])
 	var character: Dictionary = manifest.characters[int(cue.character)]
