@@ -51,7 +51,7 @@ func verify_entrance_roster() -> void:
 					var times: Dictionary = FighterEntrance.caption_timing[clip]
 					check(int(times.frames)>0 and str(times.accents).length()>0,"Missing caption timing for "+clip)
 					var recording := verify_recording_slot(probe,clip)
-					var duration := maxi(52,ceili(recording.get_length()*60.0)) if recording else int(times.frames)
+					var duration := maxi(52,ceili(recording.get_length()*60.0-.0001)) if recording else int(times.frames)
 					check(probe.durations[side]==duration,"Incorrect turn duration for "+clip)
 				probe.stop()
 		var name_id: String = FighterEntrance.NAMES[first]
@@ -61,6 +61,22 @@ func verify_entrance_roster() -> void:
 		check(drawings.frames.size() >= 270 and FighterEntrance.art.fps==60, "Incomplete whole-body animation for "+name_id)
 		for path in FighterEntrance.asset_paths([first,first]):
 			check(ResourceLoader.exists(path), "Missing exported entrance asset " + path)
+	# A supplied recording can end on a video tick or a single audio sample
+	# beyond it. Round only the latter one up and still meet the last knee tap.
+	for samples in [11000,11001]:
+		var cue := FighterEntrance.clip_id([4,0],0,0)
+		var supplied := AudioStreamWAV.new()
+		supplied.format = AudioStreamWAV.FORMAT_8_BITS
+		supplied.mix_rate = 12000
+		var pcm := PackedByteArray()
+		pcm.resize(samples)
+		supplied.data = pcm
+		probe.streams[cue] = supplied
+		probe.start([4,0],0,true)
+		check(probe.durations[0]==(55 if samples==11000 else 56),"Supplied recording missed its exact 60 Hz boundary")
+		check(is_equal_approx(probe.keep_clock(0,probe.finish_tick),round(probe.keep_clock(0,probe.finish_tick))),
+			"Recorded line length interrupted the last knee touch")
+		probe.stop()
 	probe.start([5,2],0,false)
 	probe.finish()
 	check(not probe.embedded[0],"Skipping the first frame created a planted steel")
@@ -81,6 +97,19 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 		var entry: int = probe.entries[side]
 		var arrive: int = entry+probe.arrival_length(side)
 		var line: int = probe.speech_ticks[side]
+		if character == 0:
+			var info: Dictionary = FighterEntrance.art.fighters.anvil
+			check(probe.addressed_frame(side,0)==int(info.clips.walk[0]),
+				"Anvil must already be crouched beside the shield for "+key)
+			if side==1:
+				check(probe.addressed_frame(side,entry-1)==probe.addressed_frame(side,0),
+					"Waiting Anvil started his boot adjustment during the opening line for "+key)
+			check(is_zero_approx(probe.travel_offset(side,0)) and is_zero_approx(probe.travel_offset(side,arrive)),
+				"Anvil left his mark while standing up for "+key)
+			check(probe.addressed_frame(side,probe.finish_tick)==int(info.clips.finish[0]),
+				"Anvil took his shield before the shared cue for "+key)
+		elif character == 4:
+			verify_keep_ups(probe,side,key)
 		if character in [2,5]:
 			var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[character]]
 			var exposures := {}
@@ -153,9 +182,54 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 	if probe.chosen == [5,5]:
 		check(probe.steel_floor_world(0)>probe.steel_floor_world(1),"The mirror steels landed in the same place")
 
+func verify_keep_ups(probe: FighterEntrance,side: int,key: String) -> void:
+	var info: Dictionary = FighterEntrance.art.fighters.shark
+	var block: Dictionary = info.blocking
+	var entry: int = probe.entries[side]
+	var first := entry+probe.arrival_length(side)
+	var knee := Vector2(block.knee[0],block.knee[1])
+	check(side==0 or probe.addressed_frame(side,entry-1)==-1,"Shark appeared before his entrance in "+key)
+	var previous_x := -INF
+	for age in probe.approach_length(side)+int(block.scoop)+1:
+		var ground := probe.ball_pose(side,entry+age).origin
+		check(ground.x>=previous_x and is_equal_approx(ground.y,-float(block.radius)),
+			"The ball left Shark's ground dribble in "+key)
+		previous_x = ground.x
+	for contact: Array in block.toe_lift:
+		var scoop_tick := entry+probe.approach_length(side)+int(contact[0])
+		check(probe.ball_pose(side,scoop_tick).origin.distance_to(Vector2(contact[1],contact[2]))<.01,
+			"Ball slipped off the lifting toe in "+key)
+	check(probe.ball_pose(side,first).origin.distance_to(knee)<.01,"Toe flick missed the first knee contact in "+key)
+	var peak := knee.y
+	var contacts := 0
+	var previous := knee
+	for t in range(first,probe.finish_tick):
+		var phase := probe.keep_clock(side,t)
+		var ball := probe.ball_pose(side,t).origin
+		var pose: Array = info.clips[probe.shark_expression(side,t)]
+		var drawable := probe.addressed_frame(side,t)
+		check(drawable==int(pose[0])+posmod(floori(phase*int(pose[1])+.00001),int(pose[1])),
+			"Shark's dialogue changed the juggling phase for "+key)
+		check(ball.distance_to(previous)<9.0 and ball.y<=knee.y+.01,
+			"The ball jumped or dropped through the knee for "+key)
+		previous = ball
+		peak = minf(peak,ball.y)
+		if t==first or floori(phase)>floori(probe.keep_clock(side,t-1)): contacts+=1
+	check(contacts>=2 and knee.y-peak>58,"Shark did not keep the ball up throughout the exchange for "+key)
+	check(probe.addressed_frame(side,probe.finish_tick)==int(info.clips.finish[0])
+		and probe.ball_pose(side,probe.finish_tick).origin.distance_to(knee)<.01,
+		"Shark's last setup touch missed the shared finish in "+key)
+	var kick := probe.finish_tick+int(block.kick)
+	var launch := probe.ball_pose(side,kick).origin
+	check(launch.distance_to(Vector2(block.kick_point[0],block.kick_point[1]))<.01,"Ball separated from kicking boot in "+key)
+	var ground_roll := probe.ball_pose(side,kick+32).origin
+	var gap := absf(probe.frame_zero.players[1-side].x-probe.frame_zero.players[side].x)*float(FighterEntrance.art.unit)/100
+	check(ground_roll.x>gap+float(FighterEntrance.art.front_boot[FighterEntrance.NAMES[probe.chosen[1-side]]])
+		and is_equal_approx(ground_roll.y,-float(block.radius)),"Shark's pass did not clear the opponent's boots in "+key)
+
 func verify_guard_handoff(probe: FighterEntrance) -> void:
 	var beats: Array = MatchCeremony.script().beatSeconds
-	for pair in [[2,5],[5,2],[3,1],[1,3]]:
+	for pair in [[2,5],[5,2],[3,1],[1,3],[4,0],[0,4]]:
 		probe.start(pair,0,false)
 		# Exercise both a local start and a peer arriving partway through guard.
 		probe.guard_origin = 0 if pair[0] == 2 else 37

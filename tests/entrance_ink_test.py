@@ -12,7 +12,8 @@ FIGHTERS = json.loads((GAME / 'data/pitch_entrances.json').read_text())['fighter
 # Bounds of the painted lip area relative to the actor's ground mark. Include
 # antialiasing from the one downsample between the source sheet and pitch art.
 MOUTH = {'smoke': (1,-279,15,-266), 'fillet': (9,-258,24,-244),
-         'tapper': (-1,-271,12,-260), 'hammer': (35,-280,49,-269)}
+         'tapper': (-1,-271,12,-260), 'hammer': (35,-280,49,-269),
+         'anvil': (4,-313,35,-294)}
 
 
 @lru_cache(None)
@@ -66,7 +67,7 @@ class EntranceInkTest(unittest.TestCase):
             self.assertEqual(len(expressions), 4, name)
 
     def test_guard_uses_the_registered_native_pose(self):
-        for name in MOUTH:
+        for name in (*MOUTH,'shark'):
             finish = clip(name, 'finish')
             start = FIGHTERS[name]['blocking']['guard_start']
             neutral = clip(name, 'guard')[0]
@@ -92,6 +93,50 @@ class EntranceInkTest(unittest.TestCase):
             catch = FIGHTERS[name]['blocking']['guard_start']
             frames = clip(name,'finish')
             np.testing.assert_allclose(back_foot(name,frames[catch-1]),back_foot(name,frames[catch]),atol=1)
+
+    def test_keep_ups_preserve_the_head_boot_and_mouth_at_every_knee_phase(self):
+        name = 'shark'
+        neutral = clip(name,'idle')
+        def registered(frame):
+            result = Image.new('RGBA',(600,410))
+            result.paste(ink(name,frame),(285-frame[5],398-frame[6]))
+            return result
+        first = registered(neutral[0])
+        head = (135,94,334,155)
+        sole = (188,365,226,399)
+        for i,frame in enumerate(neutral):
+            base = registered(frame)
+            self.assertEqual(base.crop(head).tobytes(),first.crop(head).tobytes())
+            self.assertEqual(base.crop(sole).tobytes(),first.crop(sole).tobytes())
+            shapes = {base.tobytes()}
+            for expression in ('speak','speak_mid','speak_wide'):
+                speaking = registered(clip(name,expression)[i])
+                self.assertEqual(speaking.getchannel('A').tobytes(),base.getchannel('A').tobytes())
+                left,top,right,bottom = ImageChops.difference(speaking.convert('RGB'),base.convert('RGB')).getbbox()
+                self.assertTrue(257<=left<right<=274 and 119<=top<bottom<=134,expression)
+                shapes.add(speaking.tobytes())
+            self.assertEqual(len(shapes),4)
+        self.assertGreaterEqual(len(set(neutral)),6)
+
+    def test_shield_stays_lodged_until_the_breakout_and_feet_land_on_guard(self):
+        name = 'anvil'
+        block = FIGHTERS[name]['blocking']
+        floor_x,floor_y = block['floor']
+        def shield_tip(frame):
+            px,py = frame[5:]
+            box = (px+floor_x-6,py+floor_y-34,px+floor_x+6,py+floor_y-5)
+            return ink(name,frame).crop(box).tobytes()
+        held = shield_tip(clip(name,'walk')[0])
+        self.assertGreater(sum(held),0)
+        frames = clip(name,'finish')
+        for key in ('walk','arrive','idle','speak'):
+            for cel in set(clip(name,key)): self.assertEqual(shield_tip(cel),held,key)
+        for cel in set(frames[:block['unlodge']]): self.assertEqual(shield_tip(cel),held)
+        self.assertNotEqual(shield_tip(frames[block['unlodge']]),held)
+        for actor in ('shark','anvil'):
+            contact = FIGHTERS[actor]['blocking']['guard_start']
+            end = clip(actor,'finish')
+            np.testing.assert_allclose(back_foot(actor,end[contact-1]),back_foot(actor,end[contact]),atol=1)
 
     def test_planted_maul_stays_on_its_mark_through_dialogue_and_reach(self):
         name = 'hammer'

@@ -2,7 +2,7 @@ extends SceneTree
 
 # Capture the same selector, scene, audio buses, countdown and frame-zero handoff
 # players receive. The log gives the editor exact in/out movie frames per matchup.
-const PAIRS := [[3,1],[1,3],[2,5],[5,2],[0,4]]
+const PAIRS := [[4,0],[0,4],[3,1],[1,3],[2,5],[5,2]]
 var game: Control
 
 func _initialize() -> void:
@@ -18,6 +18,7 @@ func run() -> void:
 	var stills := args.has("--stills")
 	var folder := args[args.find("--stills")+1] if stills else ""
 	var pairs: Array = PAIRS
+	if args.has("--shark-anvil"): pairs = [[4,0],[0,4]]
 	if args.has("--captains"): pairs = [[3,1],[1,3]]
 	if args.has("--storyboards"): pairs = [[2,5],[5,2]]
 	if args.has("--pair"):
@@ -42,6 +43,12 @@ func run() -> void:
 			var samples := [40,shot.speech_ticks[0]+22,shot.entries[1]+40,shot.speech_ticks[1]+16,shot.speech_ticks[2]+21,shot.finish_tick+22,shot.end_tick-1]
 			for side in 2:
 				var arrival: int = shot.entries[side]+shot.approach_length(side)
+				if pair[side] == 0:
+					var pull := shot.finish_tick+int(FighterEntrance.art.fighters.anvil.blocking.unlodge)
+					samples.append_array([0,shot.entries[side]+24,arrival+8,pull-2,pull+3,pull+12])
+				if pair[side] == 4:
+					var kick := shot.finish_tick+int(FighterEntrance.art.fighters.shark.blocking.kick)
+					samples.append_array([shot.entries[side]+22,arrival+11,arrival+28,kick-5,kick,kick+15,kick+31])
 				if pair[side] == 5:
 					var release := shot.steel_event(side,"release")
 					var stick := shot.steel_event(side,"stick")

@@ -4,7 +4,6 @@ extends Control
 const DIRECTORY := "res://assets/entrances/"
 const NAMES := ["anvil", "hammer", "smoke", "tapper", "shark", "fillet"]
 const SPEAKERS := [0, 1, 0]
-const WALK_TICKS := 72
 static var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pitch_entrances.json"))
 static var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_dialogue.json"))
 static var caption_timing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_caption_timing.json"))
@@ -85,7 +84,9 @@ static func asset_paths(pair: Array) -> Array[String]:
 		paths.append(DIRECTORY+"pitch/hammer-bag.webp")
 		paths.append(DIRECTORY+"pitch/hammer-toss.wav")
 	if 3 in pair: paths.append(DIRECTORY+"pitch/tapper-stein.webp")
-	if 4 in pair: paths.append(DIRECTORY+"ball.webp")
+	if 4 in pair:
+		paths.append(DIRECTORY+"ball.webp")
+		paths.append(DIRECTORY+"pitch/shark-knee.wav")
 	return paths
 
 func asset(file: String) -> Resource:
@@ -141,8 +142,7 @@ func approach_length(side: int) -> int:
 			return int(art.fighters.smoke.blocking.first_words) + durations[0] - clip_length(side,"arrive")
 		return walk_ticks(side) + clip_length(side,"gather")
 	if chosen[side] == 5: return walk_ticks(side) + clip_length(side,"step_in")
-	if chosen[side] in [1,3]: return walk_ticks(side)
-	return WALK_TICKS
+	return walk_ticks(side)
 
 func arrival_length(side: int) -> int:
 	return approach_length(side) + clip_length(side,"arrive")
@@ -169,7 +169,9 @@ func start(pair: Array, take: int, reduce_motion: bool) -> void:
 		var stream := recorded(id)
 		ids.append(id)
 		var timing: Dictionary = caption_timing[id]
-		var frames := ceili(stream.get_length()*60.0) if stream else int(timing.frames)
+		# get_length returns a float. A recording ending on an exact tick
+		# can round a fraction of a sample past it when converted to seconds.
+		var frames := ceili(stream.get_length()*60.0-.0001) if stream else int(timing.frames)
 		durations.append(maxi(frames,52))
 		# The caption has its own duration and acting accents. A delivered
 		# recording sets its own duration when it occupies this cue.
@@ -229,6 +231,13 @@ func advance(seconds: float) -> void:
 		var name_id: String = NAMES[chosen[side]]
 		if tick < entries[side] and entries[side] <= next and next < entries[side]+arrival_length(side):
 			play_sound(feet[side],asset("pitch/"+name_id+"-in.wav"),(next-entries[side])/60.0,-1.5)
+		if chosen[side] == 4:
+			var first: int = entries[side]+arrival_length(side)
+			if next>=first and next<finish_tick and next-tick<=4:
+				var bounce := floori(keep_clock(side,next))
+				if tick<first or bounce>floori(keep_clock(side,tick)):
+					footsteps[side].pitch_scale = [1.0,1.045,.974][bounce%3]
+					play_sound(footsteps[side],asset("pitch/shark-knee.wav"),0,-1.8)
 		if chosen[side] == 1:
 			var toss := discard_tick(side)
 			if tick < toss and toss <= next and next-toss < 12:
@@ -269,7 +278,9 @@ func advance(seconds: float) -> void:
 func addressed_frame(side: int, time: int) -> int:
 	var info: Dictionary = art.fighters[NAMES[chosen[side]]]
 	var age: int = time-entries[side]
-	if age < 0: return -1
+	if age < 0:
+		if chosen[side] == 0 and time >= 0: return int(info.clips.walk[0])
+		return -1
 	var clips: Dictionary = info.clips
 	var approach := approach_length(side)
 	if age < approach:
@@ -291,6 +302,11 @@ func addressed_frame(side: int, time: int) -> int:
 	if time >= finish_tick:
 		var ending: Array = clips.finish_clean if reduced and clips.has("finish_clean") else clips.finish
 		return int(ending[0])+mini(time-finish_tick,int(ending[1])-1)
+	if chosen[side] == 4:
+		var pose := shark_expression(side,time)
+		var loop: Array = clips[pose]
+		var phase := floori(keep_clock(side,time)*int(loop[1])+0.00001)
+		return int(loop[0])+posmod(phase,int(loop[1]))
 	var idle: Array = clips.idle
 	var speak: Array = clips.speak
 	if chosen[side] == 1:
@@ -313,14 +329,14 @@ func addressed_frame(side: int, time: int) -> int:
 			last = start_at
 			break
 		else:
-			if info.has("blocking"):
-				# A spoken accent changes only the registered mouth ink.
-				var accent := clampi(time-start_at-mini(12,durations[turn]/8),0,int(speak[1])-1)
-				return int(speak[0])+accent
-			var clock: PackedFloat32Array = gesture_timing[turn]
-			var cycles := maxi(1,roundi(durations[turn]/float(speak[1])))
-			var progress := clock[time-start_at]/clock[-1]
-			return int(speak[0]) + floori(progress*cycles*int(speak[1]))%int(speak[1])
+			# A spoken accent changes only the registered mouth ink.
+			var offset := maxi(0,time-start_at-mini(12,durations[turn]/8))
+			if chosen[side] == 0:
+				var accents: PackedFloat32Array = gesture_timing[turn]
+				var syllable := time-start_at
+				if accents[syllable+1]-accents[syllable]<.7: offset = 0
+				return int(speak[0])+offset%int(speak[1])
+			return int(speak[0])+mini(offset,int(speak[1])-1)
 	var span := maxi(1,last-first)
 	if span < 15: return int(idle[0])
 	var cycles := maxi(1,roundi(span/float(idle[1])))
@@ -337,7 +353,8 @@ func actor_space(side: int) -> Transform2D:
 	return Transform2D(0.0,Vector2(unit if side == 0 else -unit,unit),0,mark(side))
 
 func travel_offset(side: int, time: int) -> float:
-	if chosen[side] in [1,3]:
+	if chosen[side] == 0: return 0.0
+	if chosen[side] in [1,3,4]:
 		var walk: Array = art.fighters[NAMES[chosen[side]]].blocking.walk_root
 		return float(walk[clampi(time-int(entries[side]),0,walk.size()-1)])
 	if chosen[side] in [2,5]:
@@ -354,12 +371,115 @@ func travel_offset(side: int, time: int) -> float:
 		if chosen[side] == 2:
 			return float(block.arrive_root[mini(age-approach_length(side),block.arrive_root.size()-1)])
 		return 0.0
-	var duration := approach_length(side)
-	if duration == 0: return 0.0
-	var walk := clampf((time-entries[side])/float(duration),0,1)
-	var travel := (walk if walk < .80 else .80+(walk-.80)*(1.0-(walk-.80)/.40))/.90
-	var outside := -((mark(side).x if side == 0 else size.x-mark(side).x)/screen_unit()+150.0)
-	return outside*(1.0-travel)
+	return 0.0
+
+# Count whole keep-ups across the entire conversation. The last repetition
+# always meets the knee on the shared cue, even with a different recorded line.
+func keep_clock(side: int, time: int) -> float:
+	var first: int = entries[side]+arrival_length(side)
+	var span := maxi(1,finish_tick-first)
+	var cycles := maxi(1,roundi(float(span)/clip_length(side,"idle")))
+	return (time-first)*float(cycles)/span
+
+func shark_expression(side: int, time: int) -> String:
+	for turn in 3:
+		var age := time-speech_ticks[turn]
+		if SPEAKERS[turn]!=side or age<0 or age>=durations[turn]: continue
+		var accents: PackedFloat32Array = gesture_timing[turn]
+		if accents[age+1]-accents[age]<.7: return "idle"
+		return ["idle","speak","speak_wide","speak_mid","speak","idle"][int(age/3)%6]
+	return "idle"
+
+func ball_pose(side: int, time: int) -> Transform2D:
+	var block: Dictionary = art.fighters.shark.blocking
+	var age: int = maxi(0,time-int(entries[side]))
+	var scoop := approach_length(side)+int(block.scoop)
+	var first := arrival_length(side)
+	var ground := Vector2(float(block.ground_x),-float(block.radius))
+	var knee := Vector2(block.knee[0],block.knee[1])
+	var kick := Vector2(block.kick_point[0],block.kick_point[1])
+	var spin := 0.0
+	var center := ground
+	if age<scoop:
+		# Each pair of points is a measured toe contact in stage coordinates.
+		var taps: Array = block.dribble
+		for i in range(1,taps.size()):
+			var stop: Array = taps[i]
+			if age>int(stop[0]): continue
+			var start_at: Array = taps[i-1]
+			var u := float(age-int(start_at[0]))/(int(stop[0])-int(start_at[0]))
+			center.x = lerpf(float(start_at[1]),float(stop[1]),u+.42*u*(1.0-u))
+			break
+		spin = center.x/float(block.radius)
+	elif age<first:
+		var lift: Array = block.toe_lift
+		var last: Array = lift.back()
+		var local := age-approach_length(side)
+		if local<int(last[0]):
+			for i in range(1,lift.size()):
+				var next: Array = lift[i]
+				if local>int(next[0]): continue
+				var prior: Array = lift[i-1]
+				var u := float(local-int(prior[0]))/(int(next[0])-int(prior[0]))
+				center = Vector2(prior[1],prior[2]).lerp(Vector2(next[1],next[2]),u)
+				break
+		else:
+			var u := (local-int(last[0]))/float(clip_length(side,"arrive")-int(last[0]))
+			center = Vector2(last[1],last[2]).lerp(knee,u)-Vector2.DOWN*(4.0*62*u*(1.0-u))
+		spin = ground.x/float(block.radius)+(age-scoop)*.12
+	else:
+		var finish_age := time-finish_tick
+		spin = ground.x/float(block.radius)+(first-scoop)*.12
+		spin += (mini(time,finish_tick)-int(entries[side])-first)*.086
+		if finish_age<0:
+			var u := fposmod(keep_clock(side,time),1.0)
+			center = knee+Vector2(7*sin(u*TAU),-4.0*61*u*(1.0-u))
+		elif finish_age<int(block.kick):
+			var u := finish_age/float(block.kick)
+			center = knee.lerp(kick,u)-Vector2.DOWN*(4.0*71*u*(1.0-u))
+			spin += finish_age*.12
+		else:
+			var since := finish_age-int(block.kick)
+			var gap := absf(frame_zero.players[1-side].x-frame_zero.players[side].x)*float(art.unit)/100
+			var speed := maxf(17.0,(gap+105-kick.x)/18.0)
+			center = kick+Vector2(speed*since,0)
+			if since<=10:
+				var u := since/10.0
+				center.y = lerpf(kick.y,ground.y,u)-4.0*14*u*(1.0-u)
+			else:
+				var u := clampf((since-10)/8.0,0,1)
+				center.y = ground.y-4.0*6*u*(1.0-u)
+			spin += float(block.kick)*.12+(center.x-kick.x)/float(block.radius)
+	return Transform2D(spin,center)
+
+func draw_ball(side: int) -> void:
+	if tick<entries[side] or tick>=end_tick: return
+	var pose := ball_pose(side,tick)
+	var radius := float(art.fighters.shark.blocking.radius)
+	var home := actor_space(side)
+	var proximity := clampf(1.0-(-pose.origin.y-radius)/270.0,0,1)
+	draw_set_transform_matrix(home*Transform2D(0,Vector2(1.0,.22),0,Vector2(pose.origin.x,-1)))
+	draw_circle(Vector2.ZERO,radius*(.4+.6*proximity),Color(.08,.105,.12,.09+.23*proximity),true,-1,true)
+	draw_set_transform_matrix(home*pose)
+	draw_texture_rect(asset("ball.webp"),Rect2(-radius,-radius,2*radius,2*radius),false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func draw_loose_turf(side: int) -> void:
+	var block: Dictionary = art.fighters.anvil.blocking
+	var elapsed := tick-finish_tick-int(block.unlodge)
+	if reduced or elapsed<0 or elapsed>=22: return
+	var floor_mark := Vector2(block.floor[0],block.floor[1])
+	draw_set_transform_matrix(actor_space(side))
+	for i in 7:
+		var t := elapsed-i%4
+		if t<0: continue
+		var dx := (i%2*2-1)*(.45+.19*i)
+		var chip := floor_mark+Vector2((i-3)*2.5+dx*t,minf(0,-9-i%3*3-(1.25+i%4*.37)*t+.16*t*t))
+		var scale_factor := 1.0-smoothstep(13,22,elapsed)
+		var extent := Vector2(2.6-i%2,.0)*scale_factor
+		var bottom := Vector2(.7,2.4)*scale_factor
+		draw_colored_polygon(PackedVector2Array([chip-extent,chip+extent,chip+bottom]),Color("695143") if i%2 else Color("ac8b63"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func steel_event(side: int, event: String) -> int:
 	return int(entries[side])+approach_length(side)+int(art.fighters.fillet.blocking[event])
@@ -488,20 +608,12 @@ func draw_actor(side: int) -> void:
 	var finish_age := tick-finish_tick
 	var home := actor_space(side)
 	var shift := travel_offset(side,tick)
-	var prop_space := home.translated_local(Vector2(-float(info.rear_offset),0)).scaled_local(Vector2.ONE*float(info.source_scale))
-	draw_set_transform_matrix(prop_space)
-	if id == 4 and local >= WALK_TICKS and finish_age < 47:
-		var ball_x := lerpf(560,164,1.0-pow(1.0-clampf((local-WALK_TICKS)/60.0,0,1),1.3))
-		ball_x -= 393.0*smoothstep(1,46,finish_age)
-		var radius := 67.0
-		draw_set_transform_matrix(prop_space*Transform2D((ball_x-164.0)/radius,Vector2(ball_x,1.0-radius)))
-		draw_texture_rect(asset("ball.webp"),Rect2(-radius,-radius,2*radius,2*radius),false,Color(1,1,1,1.0-smoothstep(32,47,finish_age)))
 	var body_space := home.translated_local(Vector2(shift,0))
 	draw_set_transform_matrix(body_space)
 	var shadow := PackedVector2Array()
 	for i in 36: shadow.append(Vector2(cos(i*TAU/36.0)*77,sin(i*TAU/36.0)*5))
 	draw_colored_polygon(shadow,Color("15202b55"))
-	var settled := info.has("blocking") and finish_age >= int(info.blocking.guard_start)
+	var settled := finish_age >= int(info.blocking.guard_start)
 	var clock := stance_clock(info,finish_age) if settled else 0
 	var lift := 0.0
 	if id == 2:
@@ -519,6 +631,7 @@ func draw_actor(side: int) -> void:
 		draw_stance(id,clock,ink)
 	else:
 		draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
+	if id == 0: draw_loose_turf(side)
 	if id in [1,3]: draw_discard(side)
 	if id == 1 and not reduced: draw_chalk(side)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -640,10 +753,16 @@ func draw_caption(turn: int) -> void:
 func _draw() -> void:
 	if not visible or field.is_empty(): return
 	ArenaStage.draw(self,false,stage,field.center,field.zoom,field.lift)
-	for side in 2: draw_bank(side,false)
+	for side in 2:
+		draw_bank(side,false)
+		if chosen[side]==4 and tick>finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(side)
 	for side in 2:
 		draw_actor(side)
 		draw_bank(side,true)
+	# Keep the close dribble visible in front of both fighters' equipment.
+	# The earlier layer carries the outgoing pass behind the opposing boots.
+	for side in 2:
+		if chosen[side]==4 and tick<=finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(side)
 	for side in 2: draw_steel(side,tick)
 	if speaker_turn >= 0: draw_caption(speaker_turn)
 	var u := minf(size.x/1280.0,size.y/720.0)
