@@ -3,288 +3,337 @@ extends Control
 
 const DIRECTORY := "res://assets/entrances/"
 const NAMES := ["anvil", "hammer", "smoke", "tapper", "shark", "fillet"]
-const ART_PATH := "res://data/entrance_art.json"
-const LINES_PATH := "res://data/entrance_dialogue.json"
-# Frame numbers are at 60 Hz. The long exposures leave the gesture and its answer readable.
-const EXPOSURES := [
-	[[0,0],[6,6],[13,1],[22,7],[32,8],[46,2],[58,9],[64,3],[117,9],[130,8],[137,4],[146,10],[153,11],[161,5]],
-	[[0,0],[7,6],[13,1],[28,7],[42,8],[52,2],[64,9],[69,3],[108,9],[122,4],[135,10],[146,11],[153,5]],
-	[[0,0],[7,6],[15,1],[24,7],[36,2],[48,8],[62,9],[74,3],[99,9],[111,10],[125,4],[142,11],[155,5]],
-	[[0,0],[10,6],[22,1],[44,7],[70,2],[76,3],[87,8],[94,9],[121,8],[129,3],[135,10],[142,4],[150,11],[161,5]],
-	[[0,0],[10,6],[23,1],[31,7],[43,2],[52,8],[59,9],[64,3],[112,4],[123,7],[132,10],[144,11],[152,5]],
-	[[0,0],[10,6],[23,7],[34,1],[44,8],[55,2],[61,9],[67,3],[118,9],[130,8],[136,1],[142,10],[148,4],[157,11],[166,5]]
-]
-const FACE_PATH := "res://data/entrance_faces.json"
-static var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ART_PATH))
-static var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LINES_PATH))
-static var faces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FACE_PATH))
-static var assets := {}
+const SPEAKERS := [0, 1, 0]
+const WALK_TICKS := 72
+const BANK := DIRECTORY + "voices/guide-cast.zip"
+static var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pitch_entrances.json"))
+static var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_dialogue.json"))
+static var recordings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/entrance_recordings.json"))
+var assets := {}
 var audio_settings: CombatAudio
-var foley := AudioStreamPlayer.new()
+var feet: Array[AudioStreamPlayer] = []
 var voice := AudioStreamPlayer.new()
-var side := 0
-var actor := 0
-var rival := 1
-var clip := ""
-var speech := ""
-var voice_started := false
-var voice_start := 0.0
-var speech_length := 0.0
-var elapsed := 0.0
+var announcer := AudioStreamPlayer.new()
+var bank := ZIPReader.new()
+var bank_open := false
+var streams := {}
+var chosen := [0, 1]
+var exchange: Array = []
+var ids: Array[String] = []
+var speech_ticks: Array[int] = []
+var durations: Array[int] = []
+var syllables: Array = []
+var entries := [0, 0]
+var finish_tick := 0
+var end_tick := 0
+var guard_tick := 0
+var guard_origin := 0
+var tick := -1
+var speaker_turn := -1
 var reduced := false
-var mouth_cues: Array[Vector2] = []
+var stage := 0
+var frame_zero := {"players":[{"x":42000,"y":0},{"x":58000,"y":0}]}
+var field := {}
+var headline := ""
+var note := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	for player: AudioStreamPlayer in [foley, voice]:
+	feet.assign([AudioStreamPlayer.new(), AudioStreamPlayer.new()])
+	for player: AudioStreamPlayer in [feet[0], feet[1], voice, announcer]:
 		if AudioServer.get_bus_index("Combat") >= 0: player.bus = "Combat"
 		add_child(player)
+	resized.connect(frame_field)
+	frame_field()
 	hide()
 
-static func pair_id(chosen: Array) -> String:
-	return "%s-%s" % [NAMES[chosen[0]], NAMES[chosen[1]]]
+func frame_field() -> void:
+	if size.x > 0 and size.y > 0:
+		field = ArenaStage.camera(frame_zero, size)
+		queue_redraw()
 
-static func clip_id(chosen: Array, take: int, speaker: int) -> String:
-	return "%s-%s-p%d" % [pair_id(chosen), "ab"[take], speaker + 1]
+func set_field(state: Dictionary) -> void:
+	stage = int(state.get("stage", 0))
+	frame_zero = {"players":[{"x":state.players[0].x,"y":state.players[0].y},{"x":state.players[1].x,"y":state.players[1].y}]}
+	frame_field()
 
-static func asset_paths(chosen: Array) -> Array[String]:
-	var result: Array[String] = []
-	for character: int in chosen:
-		var name_id: String = NAMES[character]
-		for suffix in [".webp", "-shoulder.webp", "-face.webp", ".wav"]:
-			result.append(DIRECTORY + name_id + suffix)
-	if 2 in chosen: result.append(DIRECTORY + "fog.webp")
-	if 3 in chosen:
-		result.append(DIRECTORY + "crate.webp")
-		result.append(DIRECTORY + "tankard.webp")
-	if 4 in chosen: result.append(DIRECTORY + "ball.webp")
-	for take in 2:
-		for speaker in 2:
-			var path := DIRECTORY + "voices/" + clip_id(chosen,take,speaker) + ".ogg"
-			if ResourceLoader.exists(path): result.append(path)
-	return result
+static func pair_id(pair: Array) -> String:
+	return "%s-%s" % [NAMES[pair[0]], NAMES[pair[1]]]
 
-static func get_asset(file: String) -> Resource:
+static func clip_id(pair: Array, take: int, turn: int) -> String:
+	return "%s-%s-%s" % [pair_id(pair), "ab"[take], ["p1","p2","p1-return"][turn]]
+
+static func asset_paths(pair: Array) -> Array[String]:
+	var paths: Array[String] = []
+	for character: int in pair:
+		var actor: String = NAMES[character]
+		if paths.has(DIRECTORY+"pitch/"+actor+"-in.wav"): continue
+		for page in int(art.fighters[actor].pages):
+			paths.append(DIRECTORY+"pitch/%s-%02d.webp" % [actor,page])
+		for suffix in ["-in.wav","-out.wav"]: paths.append(DIRECTORY+"pitch/"+actor+suffix)
+	if 2 in pair: paths.append(DIRECTORY+"fog.webp")
+	if 3 in pair: paths.append(DIRECTORY+"crate.webp")
+	if 4 in pair: paths.append(DIRECTORY+"ball.webp")
+	return paths
+
+func asset(file: String) -> Resource:
 	var path := DIRECTORY + file
 	if not assets.has(path): assets[path] = load(path)
 	return assets[path]
 
+func recorded(id: String) -> AudioStream:
+	if streams.has(id): return streams[id]
+	var path := DIRECTORY+"voices/"+id+".ogg"
+	var stream: AudioStream
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	else:
+		if not bank_open: bank_open = bank.open(BANK) == OK
+		if bank_open and bank.file_exists(id+".ogg"):
+			stream = AudioStreamOggVorbis.load_from_buffer(bank.read_file(id+".ogg"))
+	streams[id] = stream
+	return stream
+
+func play_sound(player: AudioStreamPlayer, stream: AudioStream, offset: float, db: float) -> void:
+	player.stop()
+	if stream == null or offset >= stream.get_length(): return
+	if audio_settings != null and (not audio_settings.enabled or audio_settings.volume <= 0.0): return
+	player.stream = stream
+	player.volume_db = linear_to_db(audio_settings.volume if audio_settings != null else .65) + db
+	player.play(maxf(offset,0.0))
+
+func stop_actors() -> void:
+	for player: AudioStreamPlayer in feet + [voice]:
+		player.stop()
+		player.stream = null
+
 func stop() -> void:
-	foley.stop()
-	voice.stop()
-	foley.stream = null
-	voice.stream = null
-	voice_started = false
+	stop_actors()
+	announcer.stop()
+	announcer.stream = null
+	streams.clear()
+	assets.clear()
+	if bank_open:
+		bank.close()
+		bank_open = false
+	headline = ""
+	note = ""
 	hide()
 
-func audible() -> bool:
-	return audio_settings == null or (audio_settings.enabled and audio_settings.volume > 0)
+func notify_call(id: String) -> void:
+	play_sound(announcer, recorded("announcer-"+id), 0.0, 1.0)
 
-func gain() -> float:
-	return linear_to_db(audio_settings.volume if audio_settings != null else 0.65)
+func clip_length(side: int, clip: String) -> int:
+	return int(art.fighters[NAMES[chosen[side]]].clips[clip][1])
 
-func start(chosen: Array, player: int, take: int, reduce_motion: bool) -> void:
-	stop()
-	side = player
-	actor = chosen[player]
-	rival = chosen[1-player]
+func arrival_length(side: int) -> int:
+	return WALK_TICKS + clip_length(side,"arrive")
+
+func start(pair: Array, take: int, reduce_motion: bool) -> void:
+	chosen = pair.duplicate()
 	reduced = reduce_motion
-	elapsed = 0.0
-	clip = clip_id(chosen, take, player)
-	speech = lines[pair_id(chosen)][take][player]
-	accessibility_name = "%s. %s" % [CombatModel.CHARACTERS[actor], speech]
-	voice_start = 1.19 if side == 0 else 0.48
-	# All takes have stable IDs. Actor recordings dropped here take over the
-	# reserved line, and actual recorded length sets the mouth and cut timing.
-	var file := "voices/" + clip + ".ogg"
-	if ResourceLoader.exists(DIRECTORY + file): voice.stream = get_asset(file)
-	speech_length = voice.stream.get_length() if voice.stream != null else clampf(speech.split(" ", false).size() * 0.30 + 0.32, 1.42, 3.25)
-	build_mouth_cues()
-	if audible():
-		foley.stream = get_asset(NAMES[actor] + ".wav")
-		foley.volume_db = gain() - 1.5
-		foley.play()
+	exchange = lines[pair_id(pair)][take]
+	headline = ""
+	note = ""
+	ids.clear()
+	durations.clear()
+	syllables.clear()
+	for turn in 3:
+		var id := clip_id(pair,take,turn)
+		var stream := recorded(id)
+		ids.append(id)
+		var frames := ceili(stream.get_length()*60.0) if stream else int(recordings[id].frames)
+		durations.append(maxi(frames,52))
+		# Meter the guide performance at 20 Hz. A replacement recording runs on
+		# its own clock and receives evenly spaced, full-body speaking accents.
+		var guide := not ResourceLoader.exists(DIRECTORY+"voices/"+id+".ogg")
+		var envelope: String = recordings[id].mouth if guide else ""
+		var cumulative := PackedFloat32Array([0.0])
+		for t in durations[-1]:
+			var talking := envelope.is_empty() or (int(t/3) < envelope.length() and envelope[int(t/3)] == "1")
+			cumulative.append(cumulative[-1] + (1.0 if talking else .42))
+		syllables.append(cumulative)
+	entries[0] = 0
+	speech_ticks.assign([arrival_length(0) + 5, 0, 0])
+	entries[1] = speech_ticks[0] + durations[0] + 10
+	speech_ticks[1] = int(entries[1]) + arrival_length(1) + 5
+	speech_ticks[2] = speech_ticks[1] + durations[1] + 13
+	finish_tick = speech_ticks[2] + durations[2] + 10
+	end_tick = finish_tick + maxi(clip_length(0,"finish"),clip_length(1,"finish")) + 4
+	tick = -1
+	guard_tick = 0
+	guard_origin = 0
+	speaker_turn = -1
+	accessibility_name = "%s and %s enter the pitch." % [CombatModel.CHARACTERS[pair[0]],CombatModel.CHARACTERS[pair[1]]]
+	frame_field()
 	show()
+	advance(0.0)
+
+func finish() -> void:
+	stop_actors()
+	tick = end_tick
+	speaker_turn = -1
 	queue_redraw()
 
-func shot_duration() -> float:
-	return maxf(float(MatchCeremony.script().introSeconds), voice_start + speech_length + 0.36)
+func countdown_pose(beat: int, seconds: float) -> void:
+	# Fit whole guard cycles between the PA cue and release. The last rendered
+	# stance lands on the exact neutral key that starts the simulation.
+	var beats: Array = MatchCeremony.script().beatSeconds
+	var clock := seconds
+	var total := 0.0
+	for i in beats.size():
+		total += float(beats[i])
+		if i < beat: clock += float(beats[i])
+	var period := clip_length(0,"guard")
+	var target := roundi((guard_origin+total*60)/period)*period
+	guard_tick = floori(lerpf(guard_origin,target,clampf(clock/total,0,1)))
+	queue_redraw()
 
 func advance(seconds: float) -> void:
-	elapsed = seconds
-	if not audible():
-		foley.stop()
-		voice.stop()
-	elif not voice_started and elapsed >= voice_start and voice.stream != null and elapsed < voice_start + speech_length:
-		voice.volume_db = gain() + 1.5
-		voice.play(maxf(0.0, elapsed - voice_start))
-	if elapsed >= voice_start: voice_started = true
+	var next := mini(floori(seconds*60.0+.0001),end_tick)
+	if next == tick: return
+	for side in 2:
+		var name_id: String = NAMES[chosen[side]]
+		if tick < entries[side] and entries[side] <= next and next < entries[side]+arrival_length(side):
+			play_sound(feet[side],asset("pitch/"+name_id+"-in.wav"),(next-entries[side])/60.0,-1.5)
+		if tick < finish_tick and finish_tick <= next and next < finish_tick+clip_length(side,"finish"):
+			play_sound(feet[side],asset("pitch/"+name_id+"-out.wav"),(next-finish_tick)/60.0,-2.5)
+	speaker_turn = -1
+	for turn in 3:
+		var age := next-speech_ticks[turn]
+		if age < 0 or age >= durations[turn]: continue
+		speaker_turn = turn
+		if tick < speech_ticks[turn]:
+			play_sound(voice,recorded(ids[turn]),age/60.0,1.5)
+			accessibility_name = "%s. %s" % [CombatModel.CHARACTERS[chosen[SPEAKERS[turn]]],exchange[turn]]
+	tick = next
 	queue_redraw()
 
-func build_mouth_cues() -> void:
-	mouth_cues.clear()
-	var units := 0.0
-	for word: String in speech.to_lower().split(" ", false):
-		mouth_cues.append(Vector2(units, 1))
-		var vowels := ""
-		for letter: String in word:
-			if letter in "aeiouy":
-				vowels += letter
-		var wide := 3 if vowels.begins_with("o") or vowels.begins_with("u") else 2
-		units += 0.45
-		mouth_cues.append(Vector2(units, wide))
-		units += clampf(word.length()*0.17, 0.40, 1.25)
-		mouth_cues.append(Vector2(units, 4))
-		units += 0.38
-		if word[-1] in ".,?!":
-			mouth_cues.append(Vector2(units, 0))
-			units += 0.85
-	for i in mouth_cues.size(): mouth_cues[i].x = mouth_cues[i].x / units * speech_length
+func addressed_frame(side: int, time: int) -> int:
+	var info: Dictionary = art.fighters[NAMES[chosen[side]]]
+	var age: int = time-entries[side]
+	if age < 0: return -1
+	var clips: Dictionary = info.clips
+	if age < WALK_TICKS: return int(clips.walk[0])+age%int(clips.walk[1])
+	if age < arrival_length(side): return int(clips.arrive[0])+age-WALK_TICKS
+	if time >= finish_tick: return int(clips.finish[0])+mini(time-finish_tick,int(clips.finish[1])-1)
+	# Listening and speaking share a physical anchor. Fit whole loops into each
+	# conversational gap, so a line or a joint finish never pops to another pose.
+	var first: int = entries[side]+arrival_length(side)
+	var last := finish_tick
+	for turn in 3:
+		if SPEAKERS[turn] != side: continue
+		var start_at := speech_ticks[turn]
+		var stop_at := start_at + durations[turn]
+		if time >= stop_at:
+			first = stop_at
+		elif time < start_at:
+			last = start_at
+			break
+		else:
+			var clock: PackedFloat32Array = syllables[turn]
+			var cycles := maxi(1,roundi(durations[turn]/float(clips.speak[1])))
+			var progress := clock[time-start_at]/clock[-1]
+			return int(clips.speak[0]) + floori(progress*cycles*int(clips.speak[1]))%int(clips.speak[1])
+	var span := maxi(1,last-first)
+	if span < 15: return int(clips.idle[0])
+	var cycles := maxi(1,roundi(span/float(clips.idle[1])))
+	return int(clips.idle[0]) + floori((time-first)*cycles*float(clips.idle[1])/span)%int(clips.idle[1])
 
-func expression() -> int:
-	var t := elapsed - voice_start
-	if t < 0: return 0
-	if t >= speech_length: return 5
-	var value := 0
-	for cue in mouth_cues:
-		if cue.x > t: break
-		value = int(cue.y)
-	return value
+func mark(side: int) -> Vector2:
+	return Vector2(size.x*(.5+(frame_zero.players[side].x/100000.0-float(field.center))*float(field.zoom)),ArenaStage.floor_line(size)+float(field.lift))
 
-func body_cel() -> int:
-	var index := 0
-	for exposure: Array in EXPOSURES[actor]:
-		if int(exposure[0]) > roundi(elapsed*60.0): break
-		index = int(exposure[1])
-	return index
-
-func prop(file: String, rect: Rect2, tint: Color = Color.WHITE) -> void:
-	draw_texture_rect(get_asset(file), rect, false, tint)
-
-func ground_shadow(center: Vector2, radius: Vector2) -> void:
-	var points := PackedVector2Array()
-	for i in 40:
-		var theta := TAU*i/40.0
-		points.append(center + Vector2(cos(theta), sin(theta))*radius)
-	draw_colored_polygon(points, Color("11192475"))
-
-func draw_fog(t: float, foreground: bool) -> void:
-	var index := clampi(floori((t - (0.20 if foreground else 0.0)) * 2.7), 0, 5)
-	var region := Rect2((index%3)*320, (index/3)*160, 320, 160)
-	var travel := 0.0 if reduced else smoothstep(0.0, 2.75, t)
-	var x := -160.0 + travel*144 if foreground else -260.0 + travel*195
-	var opacity := (0.86 if foreground else 0.68) * (1.0 - smoothstep(2.15, 3.08, t))
-	draw_texture_rect_region(get_asset("fog.webp"), Rect2(x,-140 if foreground else -151,447,147), region, Color(1,1,1,opacity))
-
-func draw_ball(t: float) -> void:
-	var radius := 61.0
-	var x := lerpf(627.0,164.0, 1.0-pow(1.0-clampf(t/1.06,0.0,1.0),1.30))
-	x -= 522.0*smoothstep(1.85,2.75,t)
-	if t > 2.82: return
-	var parent := stage_transform
-	draw_set_transform_matrix(parent * Transform2D((x-164.0)/radius, Vector2(x,-radius+1)))
-	prop("ball.webp",Rect2(-radius,-radius,radius*2,radius*2))
-	draw_set_transform_matrix(parent)
-
-func draw_chalk(t: float) -> void:
-	var age := t-1.15
-	if age < 0 or age > 1.05: return
-	for i in 22:
-		var spread := Vector2(sin(i*4.31)*33, -13.0 - fmod(i*9.7,39))
-		var offset := Vector2(201,-335) + spread*(0.16+age*1.6) + Vector2(age*age*11,age*age*23)
-		draw_circle(offset, 1.2+fmod(i*1.7,2.8), Color(0.93,0.91,0.82,(1.0-age/1.05)*0.71),true,-1,true)
-
-func draw_steel(t: float) -> void:
-	var strength := 1.0-absf(t-1.125)/0.091
-	if strength <= 0: return
-	var center := Vector2(142,-243)
-	draw_colored_polygon(PackedVector2Array([center+Vector2(-13,3)*strength,center+Vector2(-2,-1)*strength,
-		center+Vector2(-3,-13)*strength,center+Vector2(2,-2)*strength,center+Vector2(14,-4)*strength,
-		center+Vector2(3,1)*strength,center+Vector2(4,13)*strength,center+Vector2(-1,2)*strength]),Color("fff6ce"))
-
-var stage_transform := Transform2D.IDENTITY
-
-func draw_body(direction: float, floor_y: float, wide_scale: float) -> void:
-	var info: Dictionary = art[NAMES[actor]]
-	var index := body_cel()
-	var frame: Dictionary = info.cels[index]
-	var region := Rect2(frame.region[0],frame.region[1],frame.region[2],frame.region[3])
-	var pivot := Vector2(frame.pivot[0],frame.pivot[1])
-	var factor := size.y * 0.636 / float(info.height) * wide_scale
-	var root_x := size.x * (0.405 if side == 0 else 0.595)
-	var glide := lerpf(-139.0,0.0,smoothstep(0.08,1.80,elapsed)) if actor == 2 and not reduced else 0.0
-	stage_transform = Transform2D(0,Vector2(direction*factor,factor),0,Vector2(root_x,floor_y))
-	draw_set_transform_matrix(stage_transform)
-	ground_shadow(Vector2(101,1), Vector2(119,9))
-	if actor == 3:
-		prop("crate.webp",Rect2(243,-75,106,77))
-	if actor == 4: draw_ball(elapsed)
-	if actor == 2: draw_fog(elapsed,false)
-	var movement := Vector2(glide,0.0)
-	if actor == 2: movement.y = -9.0 - (0.0 if reduced else 7.0*sin(elapsed*2.5))
-	draw_texture_rect_region(get_asset(NAMES[actor]+".webp"),Rect2(movement-pivot,region.size),region)
-	if actor == 3 and index in [8,9]: prop("tankard.webp",Rect2(265,-128,60,63))
-	if actor == 2: draw_fog(elapsed,true)
-	if actor == 1: draw_chalk(elapsed)
-	if actor == 5: draw_steel(elapsed)
+func draw_actor(side: int) -> void:
+	var index := addressed_frame(side,tick)
+	if index < 0: return
+	var id: int = chosen[side]
+	var actor: String = NAMES[id]
+	var info: Dictionary = art.fighters[actor]
+	if tick >= end_tick:
+		var guard: Array = info.clips.guard
+		index = int(guard[0])+guard_tick%int(guard[1])
+	var frame: Array = info.frames[index]
+	var direction := 1.0 if side == 0 else -1.0
+	var unit := size.x/1000.0*float(field.zoom)/float(art.unit)
+	var origin := mark(side)
+	var local: int = tick-entries[side]
+	var finish_age := tick-finish_tick
+	var home := Transform2D(0.0,Vector2(direction*unit,unit),0.0,origin)
+	# Each visible stride advances with its foot contacts and decelerates on the
+	# last plant. Props are fixed to the floor, independently of the walker.
+	var walk := clampf(local/float(WALK_TICKS),0.0,1.0)
+	var travel := (walk if walk < .80 else .80 + (walk-.80)*(1.0-(walk-.80)/.40))/.90
+	var outside := -((origin.x if side == 0 else size.x-origin.x)/unit+150.0)
+	var shift := outside*(1.0-travel)
+	var prop_space := home.translated_local(Vector2(-float(info.rear_offset),0)).scaled_local(Vector2.ONE*float(info.source_scale))
+	draw_set_transform_matrix(prop_space)
+	if id == 3 and finish_age < 53:
+		var crate_alpha := 1.0-smoothstep(37,53,finish_age)
+		draw_texture_rect(asset("crate.webp"),Rect2(243,-75,106,77),false,Color(1,1,1,crate_alpha))
+	if id == 4 and local >= WALK_TICKS and finish_age < 47:
+		var ball_x := lerpf(560,164,1.0-pow(1.0-clampf((local-WALK_TICKS)/60.0,0,1),1.3))
+		ball_x -= 393.0*smoothstep(1,46,finish_age)
+		var radius := 67.0
+		draw_set_transform_matrix(prop_space*Transform2D((ball_x-164.0)/radius,Vector2(ball_x,1.0-radius)))
+		draw_texture_rect(asset("ball.webp"),Rect2(-radius,-radius,2*radius,2*radius),false,Color(1,1,1,1.0-smoothstep(32,47,finish_age)))
+	var body_space := home.translated_local(Vector2(shift,0))
+	draw_set_transform_matrix(body_space)
+	var shadow := PackedVector2Array()
+	for i in 36: shadow.append(Vector2(cos(i*TAU/36.0)*77,sin(i*TAU/36.0)*5))
+	draw_colored_polygon(shadow,Color("15202b55"))
+	if id==2 and finish_age<45:
+		var vapor_index := floori(local/12.0)%6
+		var fog_rect := Rect2((vapor_index%3)*320,int(vapor_index/3)*160,320,160)
+		draw_texture_rect_region(asset("fog.webp"),Rect2(-120,-56,200,68),fog_rect,Color(1,1,1,.36*(1.0-smoothstep(12,45,finish_age))))
+	var region := Rect2(frame[1],frame[2],frame[3],frame[4])
+	var pos := -Vector2(frame[5],frame[6])
+	draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region)
+	draw_set_transform_matrix(prop_space)
+	var contact := local-WALK_TICKS-60
+	if id==1 and contact>=0 and contact<36 and not reduced:
+		for i in 17:
+			var u := contact/36.0
+			var spread := Vector2(sin(i*4.31)*37, -13.0-fmod(i*9.7,39))
+			var motes := Vector2(201,-335)+spread*(.15+1.4*u)+Vector2(u*u*9,u*u*20)
+			draw_circle(motes,1.2+fmod(i*1.7,2.6),Color(.93,.91,.82,(1.0-u)*.65),true,-1,true)
+	if id==5 and absi(contact)<5 and not reduced:
+		var strength := 1.0-absi(contact)/5.0
+		var diamond := PackedVector2Array()
+		for point in [Vector2(-11,2),Vector2(-2,-1),Vector2(-1,-11),Vector2(2,-2),Vector2(12,-3),Vector2(2,1),Vector2(2,9),Vector2(-1,2)]:
+			diamond.append(Vector2(142,-243)+point*strength)
+		draw_colored_polygon(diamond,Color("fff6ce"))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func draw_shoulder(direction: float, close: bool) -> void:
-	var texture: Texture2D = get_asset(NAMES[rival]+"-shoulder.webp")
-	var h := size.y * (0.54 if close else 0.47)
-	var w := h * texture.get_width()/texture.get_height()
-	var edge := size.x+(w*0.15) if side == 0 else -w*0.15
-	draw_set_transform(Vector2(edge,size.y*.822),0,Vector2(direction,1))
-	draw_texture_rect(texture,Rect2(-w,-h,w,h),false,Color("777b83"))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-
-func draw_close(direction: float) -> void:
-	var info: Dictionary = faces[NAMES[actor]]
-	var id := expression()
-	var box: Array = info.regions[id]
-	var region := Rect2(box[0],box[1],box[2],box[3])
-	var eye: Array = info.eyes[id]
-	var zoom := size.y * 0.715 / float(info.height)
-	var root_x := size.x * (0.44 if side == 0 else 0.56)
-	draw_set_transform(Vector2(root_x,size.y*.36), 0, Vector2(direction*zoom,zoom))
-	draw_texture_rect_region(get_asset(NAMES[actor]+"-face.webp"),Rect2(-Vector2(eye[0],eye[1]),region.size),region)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-
-func draw_caption() -> void:
-	var w := size.x
-	var h := size.y
-	var u := minf(w/1280.0,h/720.0)
-	var top := h*.813
-	var accent: Color = FighterSelectPortrait.COLORS[actor]
-	draw_rect(Rect2(0,top,w,h-top),Color("101920"))
-	draw_rect(Rect2(0,top,w,1.5*u),Color("506068"))
-	var start := w*.065
-	draw_rect(Rect2(start-14*u,top+29*u,4*u,67*u),accent)
-	draw_string(GuildTheme.SEMIBOLD,Vector2(start,top+43*u),"P%d   /   %s"%[side+1,FighterSelectPortrait.GUILDS[actor]],HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(19*u),accent.lightened(.16))
-	draw_string(GuildTheme.SEMIBOLD,Vector2(start,top+89*u),CombatModel.CHARACTERS[actor].to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(49*u),GuildTheme.IVORY)
-	var x := maxf(start+205*u,w*.261)
-	draw_line(Vector2(x-20*u,top+29*u),Vector2(x-20*u,top+96*u),Color("49545b"),1.0*u,true)
-	if elapsed < voice_start-0.10: return
-	var font := GuildTheme.REGULAR
-	var text_size := roundi(37*u)
-	var max_width := w-x-w*.052
-	var line_width := font.get_string_size(speech,HORIZONTAL_ALIGNMENT_LEFT,-1,text_size).x
-	var baseline := top+(80.0 if line_width <= max_width else 53.0)*u
-	draw_multiline_string(font,Vector2(x,baseline),speech,HORIZONTAL_ALIGNMENT_LEFT,max_width,text_size,2,GuildTheme.IVORY)
+func draw_caption(turn: int) -> void:
+	var side: int = SPEAKERS[turn]
+	var actor: int = chosen[side]
+	var u := minf(size.x/1280.0,size.y/720.0)
+	var top := size.y*.933
+	var h := size.y-top
+	var x := size.x*.064
+	var accent: Color = FighterSelectPortrait.COLORS[actor].lightened(.22)
+	draw_rect(Rect2(0,top,size.x,h),Color("101921f4"))
+	draw_rect(Rect2(x-12*u,top+h*.22,3*u,h*.56),accent)
+	var baseline := top+h*.69
+	var name_text: String = CombatModel.CHARACTERS[actor].to_upper()
+	draw_string(GuildTheme.SEMIBOLD,Vector2(x,baseline),name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(26*u),accent)
+	var start := x+147*u
+	var width := size.x-start-x
+	var font_size := roundi(26*u)
+	while font_size > roundi(16*u) and GuildTheme.REGULAR.get_string_size(exchange[turn],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width:
+		font_size-=1
+	draw_string(GuildTheme.REGULAR,Vector2(start,baseline),exchange[turn],HORIZONTAL_ALIGNMENT_LEFT,width,font_size,GuildTheme.IVORY)
 
 func _draw() -> void:
-	if not is_visible_in_tree() or size.y <= 0: return
-	var direction := 1.0 if side == 0 else -1.0
-	var overrun := shot_duration() - float(MatchCeremony.script().introSeconds)
-	var close := elapsed >= (2.65 if side == 0 else 1.49) and elapsed < (4.13+overrun if side == 0 else 2.25)
-	if side == 1 and overrun > 0.0 and elapsed >= 3.20 and elapsed < shot_duration()-0.45: close = true
-	var push := 0.0 if reduced else smoothstep(0,2.6,elapsed)
-	var center := .5 - direction * (.055 if close else .027 + push*.014)
-	ArenaStage.draw(self,false,0,center,1.12 + (0.17 if close else push*.024),-size.y*.14)
-	draw_rect(Rect2(Vector2.ZERO,size),Color("10192362") if close else Color("10192342"))
-	if close: draw_close(direction)
-	else: draw_body(direction,size.y*.789,1.0)
-	draw_shoulder(direction,close)
-	draw_caption()
+	if not visible or field.is_empty(): return
+	ArenaStage.draw(self,false,stage,field.center,field.zoom,field.lift)
+	draw_actor(0)
+	draw_actor(1)
+	if speaker_turn >= 0: draw_caption(speaker_turn)
+	var u := minf(size.x/1280.0,size.y/720.0)
+	if not headline.is_empty():
+		FightHud.stamp(self,headline,Vector2(size.x*.5,size.y*.185),roundi(47*u),GuildTheme.BRASS,1.0)
+	if not note.is_empty():
+		FightHud.stamp(self,note,Vector2(size.x*.5,size.y*.25),roundi(18*u),GuildTheme.IVORY,1.0)

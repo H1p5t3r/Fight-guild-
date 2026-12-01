@@ -18,7 +18,7 @@ func key(code: int, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 func wait_for_phase(phase: String) -> void:
-	var deadline := Time.get_ticks_msec() + 15000
+	var deadline := Time.get_ticks_msec() + 45000
 	while Time.get_ticks_msec() < deadline:
 		if game.match_entry.phase == phase: return
 		await tree.create_timer(0.01).timeout
@@ -27,6 +27,11 @@ func wait_for_phase(phase: String) -> void:
 func verify_entrance_roster() -> void:
 	var texts := {}
 	var clip_ids := {}
+	var bank := ZIPReader.new()
+	var probe: FighterEntrance = game.match_entry.entrance
+	var effects_enabled := probe.audio_settings.enabled
+	probe.audio_settings.enabled = false
+	check(bank.open(FighterEntrance.BANK)==OK,"Missing exported guide recording bank")
 	for first in FighterEntrance.NAMES.size():
 		for second in FighterEntrance.NAMES.size():
 			var chosen := [first, second]
@@ -34,18 +39,33 @@ func verify_entrance_roster() -> void:
 			var exchanges: Array = FighterEntrance.lines.get(key, [])
 			check(exchanges.size() == 2, "Missing matchup takes for " + key)
 			for variant in exchanges.size():
-				check(exchanges[variant].size() == 2, "Missing reply for " + key)
+				probe.start(chosen,variant,false)
+				check(probe.entries[1]>probe.speech_ticks[0]+probe.durations[0] and probe.speech_ticks[1]>probe.entries[1]+probe.arrival_length(1) and probe.speech_ticks[2]>probe.speech_ticks[1]+probe.durations[1],"Overlapping exchange for "+key)
+				check(probe.finish_tick>probe.speech_ticks[2]+probe.durations[2] and probe.end_tick<45*60,"Invalid finish or peer deadline for "+key)
+				check(exchanges[variant].size() == 3, "Missing reply for " + key)
 				for side in exchanges[variant].size():
 					var text: String = exchanges[variant][side]
 					var clip := FighterEntrance.clip_id(chosen,variant,side)
 					check(not texts.has(text) and not clip_ids.has(clip), "Repeated line or recording ID for " + clip)
 					texts[text] = true
 					clip_ids[clip] = true
+					check(bank.file_exists(clip+".ogg") and FighterEntrance.recordings.has(clip),"Missing speech "+clip)
+					var stream := probe.recorded(clip)
+					check(stream!=null and stream.get_length()>0,"Undecodable recording "+clip)
+				probe.stop()
 		var name_id: String = FighterEntrance.NAMES[first]
-		check(FighterEntrance.art[name_id].cels.size() == 12 and FighterEntrance.faces[name_id].regions.size() == 6, "Incomplete animation for " + name_id)
+		var drawings: Dictionary = FighterEntrance.art.fighters[name_id]
+		for motion in ["walk","arrive","idle","speak","finish","guard"]:
+			check(int(drawings.clips[motion][1]) >= 36, "Missing 60 Hz "+name_id+" "+motion)
+		check(drawings.frames.size() >= 270 and FighterEntrance.art.fps==60, "Incomplete whole-body animation for "+name_id)
 		for path in FighterEntrance.asset_paths([first,first]):
 			check(ResourceLoader.exists(path), "Missing exported entrance asset " + path)
-	check(clip_ids.size() == 144, "The roster should have 72 complete exchanges including mirrors")
+	for call_id in ["stands","guilds","round-1","round-2","round-3","release"]:
+		check(probe.recorded("announcer-"+call_id)!=null,"Undecodable announcer call "+call_id)
+	probe.stop()
+	probe.audio_settings.enabled = effects_enabled
+	bank.close()
+	check(clip_ids.size() == 216, "The roster should have 72 complete exchanges including mirrors")
 
 func run(runtime: SceneTree, subject: Control) -> int:
 	tree = runtime
@@ -66,15 +86,34 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	await wait_for_phase("intro")
 	var entry: MatchEntry = game.match_entry
 	entry.set_process(false)
-	check(entry.load_progress == 1.0 and entry.intro_player == 0 and entry.characters == [2, 5], "Assets or first fighter intro do not match selection")
+	check(entry.load_progress == 1.0 and entry.characters == [2, 5], "Prepared the wrong matchup")
 	var first_variant := entry.exchange_variant
 	var shot := entry.entrance
-	check(shot.actor == 2 and shot.rival == 5 and shot.clip == FighterEntrance.clip_id([2,5],first_variant,0), "Player one addressed the wrong rival")
-	entry._process(shot.shot_duration() + 0.01)
-	check(shot.actor == 5 and shot.rival == 2 and shot.speech == FighterEntrance.lines["smoke-fillet"][first_variant][1], "Player two did not answer the opening line")
-	check(entry.phase == "intro" and entry.intro_player == 1, "Second fighter intro did not follow the first")
-	entry._process(shot.shot_duration() + 0.01)
-	check(not shot.visible and not shot.foley.playing and not shot.voice.playing, "Entrance audio or art leaked into the countdown")
+	var field: Dictionary = shot.field.duplicate()
+	var marks := [shot.mark(0),shot.mark(1)]
+	check(shot.chosen == [2,5] and shot.exchange == FighterEntrance.lines["smoke-fillet"][first_variant],"Addressed the wrong rival")
+	check(shot.addressed_frame(1,shot.entries[1]-1)<0 and shot.addressed_frame(1,shot.entries[1])>=0,"B appeared before the reply entrance")
+	check(shot.addressed_frame(0,20)!=shot.addressed_frame(0,21),"The 60 Hz walk repeats a drawing")
+	check(not entry.music_allowed and game.fighter_music.current_character == -1 and not shot.announcer.playing,"An entrance started music or the announcer early")
+	for turn in 3:
+		var t := shot.speech_ticks[turn]
+		entry._process(t/60.0-entry.elapsed+.0001)
+		check(shot.speaker_turn==turn and shot.voice.stream==shot.recorded(shot.ids[turn]),"Incorrect recorded speaker on turn "+str(turn))
+		check(shot.field==field and marks==[shot.mark(0),shot.mark(1)],"Composition changed for a speaker")
+		if turn==1:
+			check(t>=shot.entries[1]+shot.arrival_length(1),"B spoke before finishing entrance")
+		if turn==2:
+			check(t>shot.speech_ticks[1]+shot.durations[1],"A interrupted the reply")
+	var idle_t: int = shot.entries[1]+24
+	check(shot.addressed_frame(0,idle_t)!=shot.addressed_frame(0,idle_t+2),"A did not animate while B entered")
+	entry._process(shot.finish_tick/60.0-entry.elapsed+.0001)
+	for side in 2:
+		var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[shot.chosen[side]]]
+		check(shot.addressed_frame(side,shot.finish_tick)==int(info.clips.finish[0]),"The joint finish started on different ticks")
+	check(not entry.music_allowed and shot.speaker_turn==-1,"Music or dialogue overlapped the joint finish")
+	entry._process(shot.end_tick/60.0-entry.elapsed+.0001)
+	check(shot.visible and not shot.feet[0].playing and not shot.feet[1].playing and not shot.voice.playing,"The two settled bodies or Foley did not park")
+	check(entry.music_allowed and game.fighter_music.current_character>=0 and shot.announcer.stream==shot.recorded("announcer-stands"),"Theme and announcer missed the first shared cue")
 	check(entry.past_exchanges.get("smoke-fillet",-1) == 1-first_variant, "A rematch would immediately repeat its exchange")
 	check(entry.phase == "opening" and entry.beat == 0, "First opening phrase is missing")
 	for beat in 3:
@@ -85,6 +124,11 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	check(game.screen == "play" and entry.phase == "release" and game.model.frame() == 0, "Release call did not unlock frame zero")
 	check(game.input_release_required and game.read_input(0) == 0, "Held intro button leaked into combat")
 	check(game.play_root.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_INHERITED, "Match controls stayed disabled after entry")
+	game.arena.refresh(game.model,game.model.state(),false,false)
+	for side in 2:
+		var native_root: Vector2 = game.arena.sprites[side].global_position
+		check((shot.global_position+shot.mark(side)).distance_to(native_root)<2.0,"Pitch mark moved at gameplay handoff")
+	check(shot.guard_tick%shot.clip_length(0,"guard")==0,"Countdown left the shared guard seam")
 	key(KEY_J, false)
 	game._physics_process(1.0 / 60.0)
 	check(game.model.frame() == 1 and game.model.state().players[0].move == -1, "Combat did not begin cleanly after release")
@@ -108,6 +152,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	key(KEY_ESCAPE, false)
 	await game.wait_for_menu_motion()
 	check(game.screen == "fighters" and entry.phase == "hidden", "Cancel left an orphaned intro or failed to restore selection")
+	check(not shot.announcer.playing and not shot.voice.playing and shot.assets.is_empty(),"Cancel retained voice or presentation textures")
 	game.confirm_selection()
 	key(KEY_ESCAPE, true)
 	key(KEY_ESCAPE, false)
@@ -125,7 +170,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	game.motion.instant = true
 	game.finish_menu_motion()
 	await tree.process_frame
-	print("Godot match entry: ", failures, " failures; real loading, two intros, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, peer readiness/generations")
+	print("Godot match entry: ", failures, " failures; real loading, locked field, three voiced turns, simultaneous finish, music/announcer cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, peer readiness/generations")
 	return failures
 
 func knockout_data(model: CombatModel, fighters: Array) -> Dictionary:

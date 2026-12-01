@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy import ndimage, signal
+from scipy import ndimage
 
 from project_sfx import ROOT, write_wav
 
@@ -130,57 +130,12 @@ def bake_fighter(source, name):
     return {"height":int(main_height), "cels":info}
 
 
-# The near eye fixes the reverse-angle camera while only the mouth and brows move.
-EYES = dict(zip(NAMES, ((296,76), (352,65), (396,107), (355,104), (340,112), (336,154))))
-
-
-def register_eye(first, cel, anchor):
-    x,y=anchor
-    def luma(image):
-        return np.asarray(image.convert("L"), dtype=float)
-    template=luma(first)[y-19:y+14, x-32:x+23]
-    field=luma(cel)
-    # Normalized cross-correlation on the brow patch. Keep the search away
-    # from repeated costume motifs even when both expressions are turned.
-    left,top=max(0,x-86),max(0,y-57)
-    field=field[top:y+60,left:x+78]
-    centered=template-template.mean()
-    kernel=np.ones_like(template)
-    sums=signal.correlate(field,kernel,mode="valid",method="fft")
-    energy=signal.correlate(field*field,kernel,mode="valid",method="fft")-sums*sums/template.size
-    match=signal.correlate(field,centered,mode="valid",method="fft")/np.sqrt(np.maximum(energy,1))
-    dy,dx=np.unravel_index(np.argmax(match),match.shape)
-    return [int(left+dx+32),int(top+dy+19)]
-
-
-def bake_faces(source):
-    manifest={}
-    for name in NAMES:
-        with open_sheet(source,f'{name}-face') as sheet:
-            cels=[trim(cell,197) for cell in grid(sheet.convert('RGBA'))]
-        atlas=Image.new("RGBA",(3*SLOT,2*SLOT))
-        regions=[]
-        eyes=[]
-        for i,cel in enumerate(cels):
-            x,y=i%3*SLOT+2,i//3*SLOT+2
-            atlas.paste(cel,(x,y))
-            regions.append([x,y,*cel.size])
-            eyes.append(register_eye(cels[0],cel,EYES[name]))
-        save_webp(atlas,OUTPUT/f'{name}-face.webp')
-        manifest[name]={"height":round(np.median([cel.height for cel in cels])),"regions":regions,"eyes":eyes}
-    (DATA.parent/'entrance_faces.json').write_text(json.dumps(manifest,indent=2)+'\n')
-
-
 def bake_atmosphere(source):
     with open_sheet(source,'pitch-props') as sheet:
         for name,cell in zip(('ball','crate'),grid(sheet.convert('RGBA'),2,1)):
             image=trim(cell)
             image.thumbnail((420,325),Image.Resampling.LANCZOS)
             save_webp(image,OUTPUT/f'{name}.webp')
-    with open_sheet(source,'listeners') as sheet:
-        for name,cell in zip(NAMES,grid(sheet.convert('RGBA'))):
-            image=trim(cell)
-            save_webp(image,OUTPUT/f'{name}-shoulder.webp')
     fog=Image.new('RGBA',(3*320,2*160))
     with open_sheet(source,'pitch-fog') as sheet:
         for index,cell in enumerate(grid(sheet.convert('RGBA'))):
@@ -210,7 +165,6 @@ if __name__ == '__main__':
     if args.sheets:
         art={name:bake_fighter(args.sheets,name) for name in NAMES}
         bake_atmosphere(args.sheets)
-        bake_faces(args.sheets)
         DATA.write_text(json.dumps(art,indent=2)+'\n')
     if args.foley:
         bake_foley()

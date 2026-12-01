@@ -2,6 +2,7 @@
 Thumbs.db
 *.tmp
 *.zip
+!godot/assets/entrances/voices/guide-cast.zip
 build/
 web/generated/
 node_modules/

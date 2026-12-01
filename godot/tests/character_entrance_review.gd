@@ -1,47 +1,62 @@
 extends SceneTree
 
-# The reel runs the match selector's actual spotlight clock, sound and artwork.
-const PAIRS := [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]
-var entry: MatchEntry
-var audio: CombatAudio
+# Capture the same selector, scene, audio buses, countdown and frame-zero handoff
+# players receive. The log gives the editor exact in/out movie frames per matchup.
+const PAIRS := [[0,1],[2,5],[4,3]]
+var game: Control
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	audio = CombatAudio.new()
-	root.add_child(audio)
-	entry = MatchEntry.new()
-	entry.entrance.audio_settings = audio
-	root.add_child(entry)
-	entry.set_process(false)
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	root.grab_focus()
+	game.motion.instant = true
+	game.finish_menu_motion()
 	var args := OS.get_cmdline_user_args()
 	var stills := args.has("--stills")
-	var folder := ""
-	if stills: folder = args[args.find("--stills")+1]
-	for pair: Array in PAIRS:
-		entry.characters = pair.duplicate()
-		entry.modulate.a = 1.0
-		entry.show()
-		entry.intro_player = 0
-		entry.set_phase("intro")
-		var frame := 0
-		while entry.phase == "intro":
-			if stills:
-				if frame in [70,101,178,261,350,380,458,535]:
-					await process_frame
-					await RenderingServer.frame_post_draw
-					root.get_texture().get_image().save_jpg(folder+"/%d-%d-%03d.jpg"%[pair[0],pair[1],frame],.9)
-			else:
+	var folder := args[args.find("--stills")+1] if stills else ""
+	var pairs: Array = PAIRS
+	if args.has("--pair"):
+		var argument := args[args.find("--pair")+1].split(",")
+		pairs = [[int(argument[0]),int(argument[1])]]
+	for pair: Array in pairs:
+		game.motion.instant = true
+		game.go_home()
+		game.choose_activity("local")
+		game.confirm_sides()
+		for side in 2: game.menus.selection.choose_fighter(side,pair[side])
+		game.finish_menu_motion()
+		game.motion.instant = false
+		game.confirm_selection()
+		var entry: MatchEntry = game.match_entry
+		while entry.phase == "loading": await process_frame
+		var shot := entry.entrance
+		var start := Engine.get_process_frames()
+		print("PITCH_START ",pair[0],",",pair[1]," ",start," choreography ",shot.speech_ticks," finish ",shot.finish_tick," announcer ",shot.end_tick)
+		if stills:
+			entry.set_process(false)
+			var samples := [40,shot.speech_ticks[0]+22,shot.entries[1]+40,shot.speech_ticks[1]+16,shot.speech_ticks[2]+21,shot.finish_tick+22,shot.end_tick-1]
+			for sample_tick: int in samples:
+				entry.elapsed = sample_tick/60.0
+				shot.advance(entry.elapsed)
 				await process_frame
-			entry._process(1.0/60.0)
-			frame += 1
-		if not stills: print("Completed entrance pair ",pair," frame count ",frame)
-	entry.cancel()
-	# The mixer releases stopped samples on its next audio callback.
-	for tick in 12: await process_frame
-	root.remove_child(entry)
-	entry.free()
-	root.remove_child(audio)
-	audio.free()
-	quit()
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(folder+"/%s-%04d.jpg"%[FighterEntrance.pair_id(pair),sample_tick],.91)
+			entry._process(.05)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg(folder+"/%s-announcer.jpg"%FighterEntrance.pair_id(pair),.91)
+			entry.request_skip()
+			entry.cancel()
+			entry.set_process(true)
+		else:
+			var checked_mix := false
+			while entry.phase in ["intro","waiting","opening","ready","release"]:
+				await process_frame
+				if not checked_mix and entry.phase=="opening" and entry.elapsed>.25:
+					checked_mix = true
+					print("PITCH_MIX ",pair," theme ",game.fighter_music.current_character," focused ",game.fighter_music.focused," levels ",game.fighter_music.levels," announcer ",shot.announcer.playing)
+			print("PITCH_END ",pair[0],",",pair[1]," ",Engine.get_process_frames())
+	await game.quit_game()

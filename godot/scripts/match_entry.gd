@@ -2,6 +2,7 @@ class_name MatchEntry
 extends Control
 
 signal intros_finished
+signal music_cued
 signal opening_finished
 signal intermission_finished
 signal canceled
@@ -15,7 +16,7 @@ var round_number := 1
 var practice := false
 var repeat_match := false
 var online := false
-var intro_player := 0
+var music_allowed := false
 var entrance := FighterEntrance.new()
 var past_exchanges := {}
 var shared_variant := 0
@@ -75,6 +76,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	practice = is_practice
 	online = is_online
 	repeat_match = repeated
+	music_allowed = practice or repeated
 	visible = true
 	modulate.a = 0.0 if not motion.instant else 1.0
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -128,7 +130,8 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 func cache_loaded(path: String) -> void:
 	var resource := ResourceLoader.load_threaded_get(path)
 	if path.begins_with(ArenaStage.DIRECTORY): ArenaStage.remember(path, resource)
-	elif path.begins_with(FighterEntrance.DIRECTORY): FighterEntrance.assets[path] = resource
+	elif path.begins_with(FighterEntrance.DIRECTORY):
+		if path in asset_paths: entrance.assets[path] = resource
 	else: FighterArt.textures[path.trim_prefix(FighterArt.DIRECTORY)] = resource
 
 func cancel() -> void:
@@ -155,43 +158,58 @@ func _exit_tree() -> void:
 
 func set_phase(next: String) -> void:
 	if next == "intro":
-		if intro_player == 0:
-			var key := FighterEntrance.pair_id(characters)
-			exchange_variant = shared_variant if online else int(past_exchanges.get(key, 0))
-			if not online: past_exchanges[key] = 1 - exchange_variant
-		entrance.start(characters, intro_player, exchange_variant, motion.reduced)
-	else:
-		entrance.stop()
+		var key := FighterEntrance.pair_id(characters)
+		exchange_variant = shared_variant if online else int(past_exchanges.get(key, 0))
+		if not online: past_exchanges[key] = 1 - exchange_variant
+		entrance.start(characters,exchange_variant,motion.reduced)
 	phase = next
 	elapsed = 0.0
 	skip_button.visible = phase == "intro"
 	for button in [back_button,skip_button]:
 		var is_left: bool = button == back_button
 		var corner := Control.PRESET_TOP_LEFT if is_left else Control.PRESET_TOP_RIGHT
-		if phase != "intro": corner = Control.PRESET_BOTTOM_LEFT if is_left else Control.PRESET_BOTTOM_RIGHT
+		if not entrance.visible: corner = Control.PRESET_BOTTOM_LEFT if is_left else Control.PRESET_BOTTOM_RIGHT
 		button.set_anchors_and_offsets_preset(corner)
 		button.offset_left = 36 if is_left else -180
 		button.offset_right = 146 if is_left else -36
-		button.offset_top = 19 if phase == "intro" else -64
-		button.offset_bottom = 59 if phase == "intro" else -24
+		button.offset_top = 19 if entrance.visible else -64
+		button.offset_bottom = 59 if entrance.visible else -24
 	queue_redraw()
 
 func request_skip() -> void:
 	if phase == "intro": finish_intros()
 
 func finish_intros() -> void:
+	if entrance.visible: entrance.finish()
 	set_phase("waiting")
 	waiting_text = "Waiting for your rival's introduction…" if online else "Taking the field…"
+	entrance.note = waiting_text if online else ""
 	intros_finished.emit()
 
 func begin_opening() -> void:
+	entrance.guard_origin = entrance.guard_tick
 	beat = 0
 	set_phase("opening")
-	if practice or motion.instant: finish_opening()
+	if not music_allowed:
+		music_allowed = true
+		music_cued.emit()
+	if practice or motion.instant:
+		finish_opening()
+	else:
+		call_beat()
+
+func call_beat() -> void:
+	var round_id := "round-%d" % clampi(round_number,1,3)
+	entrance.note = ""
+	entrance.headline = (MatchCeremony.round_call(round_number) if beat == 2 else str(MatchCeremony.script().opening[beat])).to_upper()
+	entrance.notify_call(["stands","guilds",round_id][beat])
+	entrance.queue_redraw()
 
 func finish_opening() -> void:
 	set_phase("ready")
 	waiting_text = "Waiting for both players…" if online else "Ready."
+	entrance.note = waiting_text if online else ""
+	entrance.queue_redraw()
 	opening_finished.emit()
 
 func begin_intermission(winner: int, points: Array, following: String) -> void:
@@ -216,7 +234,13 @@ func release() -> void:
 	skip_button.visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MenuMotion.interactive(self, false)
+	# Reveal live inputs on the call. The settled body already matches the
+	# two frame-zero gameplay poses, pivots and field projection beneath it.
+	var fixed_shot := entrance.visible
+	entrance.hide()
 	set_phase("release")
+	if not practice and not motion.instant: entrance.notify_call("release")
+	set_meta("fixed_release",fixed_shot)
 	if motion.instant: cancel()
 
 func loading_failed(message: String) -> void:
@@ -250,7 +274,6 @@ func poll_loading() -> void:
 	if practice or repeat_match:
 		finish_intros()
 	else:
-		intro_player = 0
 		set_phase("intro")
 
 func _process(delta: float) -> void:
@@ -263,16 +286,18 @@ func _process(delta: float) -> void:
 			poll_loading()
 		"intro":
 			entrance.advance(elapsed)
-			if elapsed >= entrance.shot_duration():
-				if intro_player == 0:
-					intro_player = 1
-					set_phase("intro")
-				else: finish_intros()
+			if entrance.tick >= entrance.end_tick: finish_intros()
+		"waiting":
+			if entrance.visible:
+				entrance.guard_tick = floori(elapsed*60.0)
+				entrance.queue_redraw()
 		"opening":
+			if entrance.visible: entrance.countdown_pose(beat,elapsed)
 			if elapsed >= float(MatchCeremony.script().beatSeconds[beat]):
 				if beat < 2:
 					beat += 1
 					elapsed = 0.0
+					call_beat()
 				else: finish_opening()
 		"release":
 			if elapsed >= release_seconds(): cancel()
@@ -288,7 +313,7 @@ func centered(value: String, center: Vector2, font_size: int, color: Color = Gui
 
 func _draw() -> void:
 	for sprite in sprites: sprite.visible = false
-	if phase in ["hidden","intro"]: return
+	if phase == "hidden" or entrance.visible: return
 	var w := size.x
 	var h := size.y
 	var scale_factor := minf(w / 1280.0, h / 720.0)
@@ -330,6 +355,10 @@ func draw_opening(scale_factor: float) -> void:
 	var w := size.x
 	var h := size.y
 	if phase == "release":
+		if get_meta("fixed_release",false):
+			var alpha := 1.0-smoothstep(release_seconds()-.28,release_seconds(),elapsed)
+			FightHud.stamp(self,str(MatchCeremony.script().releaseCall).to_upper(),Vector2(w*.5,h*.185),roundi(47*scale_factor),GuildTheme.BRASS,alpha)
+			return
 		var curtain := 1.0 - smoothstep(0.0, motion.duration(0.22), elapsed)
 		if practice:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(Color("081218"), curtain))

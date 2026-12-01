@@ -45,6 +45,24 @@ func stop_playback() -> void:
 	for voice in voices: release_voice(voice)
 	streams.clear()
 
+func silence_for_entrances() -> void:
+	match_active = false
+	previewing = false
+	current_character = -1
+	characters = [-1,-1]
+	levels = [0.0,0.0]
+	duck = 1.0
+	for player in voices: release_voice(player)
+
+func cue_match_theme(chosen: Array, has_focus: bool) -> void:
+	update_context(true,chosen,true,has_focus)
+	var slot := characters.find(current_character)
+	if slot >= 0:
+		# Open on the downbeat under the announcer, with headroom for the call.
+		levels[slot] = 1.0
+		duck = .50
+		apply_output()
+
 func release_voice(voice: AudioStreamPlayer) -> void:
 	# Resume before stopping so the audio mixer can retire paused decoders too.
 	voice.stream_paused = false

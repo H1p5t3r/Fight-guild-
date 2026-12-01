@@ -524,6 +524,8 @@ func build_interface() -> void:
 	match_entry.entrance.audio_settings = combat_audio
 	match_entry.motion = motion
 	add_child(match_entry)
+	match_entry.music_cued.connect(func():
+		fighter_music.cue_match_theme(match_entry.characters,application_focused and get_window().has_focus()))
 	match_entry.intros_finished.connect(func():
 		if connection.active: connection.finish_intros()
 		else: match_entry.begin_opening())
@@ -620,6 +622,7 @@ func quit_game(status: int = 0) -> void:
 	shutting_down = true
 	set_process(false)
 	set_physics_process(false)
+	match_entry.cancel()
 	fighter_music.stop_playback()
 	combat_audio.silence()
 	menus.home_poster.finish_title()
@@ -755,6 +758,8 @@ func begin_match_entry(repeated: bool = false) -> void:
 	show_screen("entry")
 	var state := model.state()
 	var chosen := [state.players[0].character, state.players[1].character]
+	match_entry.entrance.set_field(state)
+	if not repeated and activity not in ["training","development"]: fighter_music.silence_for_entrances()
 	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated)
 
 func next_scrum() -> void:
@@ -1572,11 +1577,11 @@ func _process(_delta: float) -> void:
 		pause_tableau.visible = menus.pause_mix > 0.001 and pause_tableau.captured_frame >= 0
 	var state := model.state()
 	var confirmed := model.frame() - 1
-	var music_active := screen in ["entry", "play", "pause", "results"] or (screen == "fighters" and selection_return == "pause")
+	var music_active := (screen == "entry" and match_entry.music_allowed) or screen in ["play", "pause", "results"] or (screen == "fighters" and selection_return == "pause")
 	var in_trials := is_instance_valid(combo_trials) and combo_trials.visible and not combo_trials.session.trial.is_empty()
 	var music_characters: Array = combo_trials.session.trial.initial.characters if in_trials else [state.players[0].character, state.players[1].character]
 	fighter_music.update_context(music_active or in_trials, music_characters,
-		true if in_trials else screen == "pause" or paused or has_open_dialog() or match_entry.phase == "intro",
+		true if in_trials else screen == "pause" or paused or has_open_dialog() or match_entry.phase in ["opening","ready"],
 		application_focused and (combo_trials.focused if in_trials else get_window().has_focus()))
 	if connection.active and connection.session != null:
 		confirmed = mini(confirmed, mini(connection.session.confirmed[0], connection.session.confirmed[1]))

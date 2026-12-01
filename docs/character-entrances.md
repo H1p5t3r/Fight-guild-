@@ -1,30 +1,45 @@
 # Pre-fight entrances
 
-At the start of a versus match, the first player addresses their opponent. The reverse shot belongs to the responding fighter. Both players get a full-body gesture, an over-the-shoulder angle and a speaking close-up. Players can skip the pair with one fresh confirm press. Training, restarts and later scrums go directly to the existing countdown.
+Both players enter the same view of the pitch. Player one walks to their mark, performs the first half of their entrance and addresses their opponent. They hold their own listening idle throughout player two’s arrival. Player two completes their gesture and answers. Player one gets the last line. Both finish their animations on a shared cue and settle into their actual frame-zero gameplay guards.
 
-| Fighter | Entrance | Foley contact |
+The selected match theme and the first spoken stadium call start together after the finishes. The game opens controls on “Break the line!” A fresh press of **Skip intros** moves directly to the announcer. Training and Development have their short start. Subsequent Scrums retain their score and countdown. Online peers agree on the take and wait for one another before the countdown and before release.
+
+[Watch all six fighters in three native matches](../exports/Project-G-Fighter-Entrances.mp4)
+
+| Fighter | Entrance and listening pose | Shared finish |
 | --- | --- | --- |
-| Anvil | Turns the shield edge-on and offers his open hand. | Iron turns at 0.23 s. His boot digs in at 2.28 s. |
-| Hammer | Plants the maul, chalks his gauntlets and takes the haft again. | Maul plant at 0.22 s. Chalk pat at 1.15 s. |
-| Smoke | Glides through a bank of vapour with the split coat following her shoulders. | Vapour arrives at 0.10 s. Cloth releases at 1.02 s. |
-| Tapper | Sets his tankard on the crate, leaves it standing, then returns it to his belt. | Rim and wood meet at 1.17 s. The belt catches at 2.32 s. |
-| Shark | Stops the rolling ball under his forward boot and sends it behind his heel. | Sole contact at 1.06 s. The roll resumes at 1.85 s. |
-| Fillet | Taps the spines of her knives together and opens into her low guard. | One steel note at 1.11 s. |
+| Anvil | Turns his shield edge-on and leaves an open palm towards his opponent. | Draws the hand back and braces behind the shield. |
+| Hammer | Plants his maul, dusts his gauntlets and listens over the upright haft. | Regrips the maul and drops into guard. |
+| Smoke | Floats in through ankle-height vapour. Her coat tails and hair settle around her as she listens. | Gathers her trailing costume and settles into her hovering guard. |
+| Tapper | Sets his tankard on a crate and waits with the empty hand extended. | Reclaims his tankard and brings the staff around. |
+| Shark | Stops a rolling ball under his forward boot and balances on the planted leg. | Rolls the ball back and squares up with his polearm. |
+| Fillet | Brings the spines of her blades together. The blades remain visible as she listens. | Opens them apart and lowers into guard. |
 
-## Recording
+## Recorded exchanges
 
-The dialogue file contains two exchanges for each of the 36 ordered matchups. Reversing the players changes who leads and what they say. Local returns to the same matchup alternate takes during the session. An online host sends its choice to both players with the match-start message.
+There are two three-line exchanges for each of the 36 ordered matchups, including mirrors. Reversing a matchup changes who opens. Returning to a local pairing alternates takes within the session. The recording sheet groups all 216 cues by actor and gives the lines immediately before and after each cue. Rebuild it with `python scripts/export-entrance-lines.py`. [Recording script](../exports/Project-G-Entrance-Recording-Script.csv)
 
-The recording spreadsheet groups the lines by actor and includes the other half of each exchange. Run `python scripts/export-entrance-lines.py` after editing `godot/data/entrance_dialogue.json`.
+The native game includes six synthetic guide voices and a separate announcer. A mono Ogg Vorbis recording placed in `godot/assets/entrances/voices/` overrides its guide cue. In the first take of Tapper versus Hammer, the filenames are `tapper-hammer-a-p1.ogg`, `tapper-hammer-a-p2.ogg` and `tapper-hammer-a-p1-return.ogg`. The recorded duration drives the timeline. The guide envelope also times body accents during speech. Voice, footsteps and props use the effects volume. The selected fighter theme uses the music volume.
 
-Place a mono Ogg Vorbis take in `godot/assets/entrances/voices/` with its exact recording filename. For example, `tapper-hammer-a-p2.ogg` is Hammer's reply to Tapper's opening in take A. Trim the lead to the first breath and leave the natural ending. The first speaker has a 1.19-second lead-in and the reply has a 0.48-second lead-in. The shot extends when a recorded delivery needs more time. With an empty slot, subtitles, facial animation and the gesture's material sounds carry the exchange.
+The guide bank uses Kokoro-82M v1.0 and the A read for each fighter. The original A/B auditions remain available for casting. To rebuild the native bank, use Python with NumPy, SciPy, FFmpeg, ONNX Runtime and `kokoro-onnx==0.6.1`. [Casting sheet](../art/character-intros/voice-auditions.json) · [Model and license](https://github.com/thewh1teagle/kokoro-onnx#license)
 
-The review reel's optional guide voices and the separate A/B auditions are synthetic casting references made with Kokoro-82M v1.0. The guide voices mix the published voice styles. Each alternate reads the same line so the deliveries can be compared. [Kokoro model and licensing](https://github.com/thewh1teagle/kokoro-onnx#license)
+```sh
+python scripts/render-entrance-auditions.py --model MODEL.onnx --voices VOICES.bin --game-bank --output godot/assets/entrances/voices
+```
 
-## Art and playback
+## Drawing and capture
 
-To reproduce the audio auditions, use Python with ONNX Runtime, NumPy, SciPy and `kokoro-onnx==0.6.1`. Run `python scripts/render-entrance-auditions.py --model MODEL.onnx --voices VOICES.bin --output takes`. The casting sheet records the release, checksums and voice mix for each A/B read. [Audition casting sheet](../art/character-intros/voice-auditions.json)
+The walk-in, gesture, listening, speaking and finishing clips contain 1,745 registered full-body frames across the roster. The countdown adds 558 frames of guard movement drawn from the six gameplay idles. The game advances one slot per 60 Hz movement tick. Each fighter has six new walk keys and six new listening and speaking keys, plus the approved ritual drawings. Offline interpolation uses painted contours, knee and boot registrations, and optical flow. A sheet-wide scale preserves stature. A fighter’s last frame comes from their native standing guard at the gameplay pivot. Wind and Smoke’s hover continue through the calls. The guard loop lands back on the same neutral drawing when the fight opens. The pitch projection is calculated from the starting positions and viewport and held for the entire exchange.
 
-The native character atlases hold twelve registered whole-body drawings per fighter. The six close-up drawings are aligned on the near eye. The far shoulder belongs to the selected rival, including in mirror matches. The full-resolution RGBA originals are in `art/character-intros/entrance-sheets/`. Rebuild the registered atlases and selected Foley with `python scripts/bake-character-entrances.py --sheets --foley`.
+The 72-tick approach includes two walking cycles. The first ritual lasts 80–112 ticks, depending on the fighter. Each listening loop lasts 60 ticks. The three recordings determine the length of the exchange. Both finishing gestures start on the same tick, with the shorter one settling first. The announcer waits for both. The guide exchanges take about 12–15 seconds before the first call.
 
-The review runs the same presenter and exposure clock as a match. Use Godot's Movie Maker with `--fixed-fps 60 --write-movie entrances.avi --script res://tests/character_entrance_review.gd -- --test` to record the six pairings. Every fighter appears once on each player side.
+The editable source drawings are in `art/character-intros/entrance-sheets/`. The pitch baker needs Pillow, NumPy, SciPy, OpenCV 4.12 and FFmpeg for the recorded Foley materials. A new source sheet can be registered with `--sources DIRECTORY`. The default uses the archived, cleaned keys.
+
+```sh
+python scripts/bake-pitch-entrances.py
+bash scripts/godot.sh --headless --editor --import
+bash scripts/godot.sh --write-movie entrances.avi --fixed-fps 60 --script res://tests/character_entrance_review.gd -- --test > entrances.log
+python scripts/cut-entrance-review.py entrances.avi entrances.log exports/Project-G-Fighter-Entrances.mp4
+```
+
+The recorder enters the normal local match selector and records the live effects, dialogue, announcer and music buses. The cut removes menu and loading intervals between the three complete match entrances. Use `--pair 4,3` after `--test` to record only Shark versus Tapper.
