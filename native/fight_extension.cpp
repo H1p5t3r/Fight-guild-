@@ -180,12 +180,18 @@ public:
           ||pair.track!=fight::super_role(candidate.players[pair.owner].character,pair.move)
           ||pair.payload.v[fight::ActionType]!=fight::SuperStrike))return false;
         for(const auto& q:candidate.projectiles) {
-            if(q.life<0||q.life>600) return false;
+            if(q.life<0) return false;
             if(!q.life) continue;
             if(q.owner<0||q.owner>1||q.character<0||q.character>=fight::CHARACTER_COUNT||q.move<0||q.move>=fight::MOVE_COUNT
                 ||q.serial<0||q.serial>=100000000||q.x< -30000||q.x>130000||q.y< -30000||q.y>100000
                 ||q.vx< -4000||q.vx>4000||q.vy< -10000||q.vy>10000||(q.facing!=1&&q.facing!=-1)
                 ||q.hits<1||q.hits>32||q.cooldown<0||q.cooldown>120||q.durability<1||q.durability>32) return false;
+            const auto& move=simulation.moves[q.character][q.move];
+            int life_limit=600;
+            if(move.v[fight::ActionType]==fight::Tidebreak) {
+                life_limit=move.v[fight::ProjectileLife]+move.v[fight::Startup]+1;
+            }
+            if(q.life>life_limit) return false;
         }
         simulation.world=candidate;
         simulation.cue_count=0;

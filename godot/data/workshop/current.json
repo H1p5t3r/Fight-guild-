@@ -1,7 +1,7 @@
 {
-  "label": "Run starts and air dashes / full roster",
-  "file": "2026-11-29-movement/FightGuild-Movement.json",
-  "sha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f",
-  "sourceFile": "2026-11-25-supers/FightGuild-Supers.json",
-  "sourceSha256": "4ade747e027fed52c1fa7f254e95a0b477743b5314563a4ece7790b1f2a0f331"
+  "label": "Fillet / Carving Arc and bleed \u00b7 Shark / Tidebreak",
+  "file": "2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json",
+  "sha256": "59d810e1aff76e61a55a007d36e26016c9d757bd0ba2be399648d4a897825155",
+  "sourceFile": "2026-11-29-movement/FightGuild-Movement.json",
+  "sourceSha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f"
 }

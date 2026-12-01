@@ -16,6 +16,9 @@ func run() -> void:
 	var load_error := model.load_data(source)
 	check(load_error.is_empty(), "Current batch failed validation: " + load_error)
 	var earlier: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/2026-11-25-anvil/FightGuild-Anvil.json"))
+	# Verify the published universal hitstop pass against its source. The current
+	# batch below exercises Anvil in play and also contains later character kits.
+	var hitstop_batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/2026-11-29-movement/FightGuild-Movement.json"))
 	for c in range(1, 6):
 		var intact := true
 		for slot in CombatModel.MOVE_IDS.size():
@@ -25,7 +28,7 @@ func run() -> void:
 			old_move.simpleButton = 0.0
 			if old_move.enabled and int(old_move.category) in [0, 1, 2] and old_move.damage > 0 and old_move.hitstop > 0:
 				old_move.hitstop += [2, 2, 3, 4, 4][maxi(0, int(old_move.attackLevel))]
-			intact = intact and source.characters[c].moves[slot] == old_move
+			intact = intact and hitstop_batch.characters[c].moves[slot] == old_move
 		check(intact, "Changed another fighter's non-super moves beyond hitstop")
 	check(model.move_name(0, 14) == "63214P" and model.move_name(0, 15) == "63214K", "Ground-grab notation")
 	check(model.move_name(0, 16).begins_with("63214Hs") and model.move_name(0, 28) == "[4]6Hs", "Super/rush notation")

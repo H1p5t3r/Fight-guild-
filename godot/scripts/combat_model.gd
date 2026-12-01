@@ -117,9 +117,22 @@ func state() -> Dictionary:
 		result.projectiles.append(projectile)
 	return result
 
+func action_type(character: int, slot: int) -> int:
+	return config[(character * MOVE_IDS.size() + slot) * FIELDS.size() + FIELDS.find("actionType")]
+
 func move_name(character: int, slot: int) -> String:
 	var base := (character * MOVE_IDS.size() + slot) * FIELDS.size()
 	var motion_id: int = config[base + FIELDS.find("motion")]
+	if character == 4 and slot == 15 and action_type(character, slot) == 17:
+		return "236P / Tidebreak"
+	if character == 5 and action_type(character, 28) == 16:
+		if slot == 28: return "214S / Carving Arc"
+		if config[base + FIELDS.find("followFrom")] == 28:
+			match slot:
+				29: return "Arc > wait / Ankle Slice"
+				30: return "Arc > 2K / Crown Split"
+				35: return "Arc > P / Empty Landing"
+				36: return "Arc > K / Diving Cut"
 	if config[base + FIELDS.find("actionType")] in [8, 13, 14, 15]:
 		var super_info := CombatSupers.info(character, slot)
 		if not super_info.is_empty(): return str(super_info.input) + " / " + str(super_info.name)

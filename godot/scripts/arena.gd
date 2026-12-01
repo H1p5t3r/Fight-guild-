@@ -1,5 +1,8 @@
 extends Control
 
+const TIDEBREAK_FX := preload("res://assets/fighters/carving-arc-tidebreak/tidebreak.webp")
+const CREST_CELS := [2, 2, 3, 4, 5, 1]
+
 var model: CombatModel
 var view := {}
 var show_boxes := true
@@ -165,8 +168,9 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	for p in 2:
 		var world_scale := scale_x * camera_zoom
 		var bursting := not travel and int(view.players[p].get("burstTime", 0)) > 0
-		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting,model.locomotion.at(int(view.frame),p))
-		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting)
+		var baked := str(sprites[p].get_meta("phase", "")) == "kit_specials"
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting or baked,model.locomotion.at(int(view.frame),p))
+		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting or baked)
 		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
 		if bursting:
 			burst_cues.append(CombatBurst.present(sprites[p], view.players[p], world_scale))
@@ -188,9 +192,25 @@ func draw_impacts() -> void:
 	CombatBurst.draw_rings(impact_layer, burst_cues, sx * camera_zoom, true, feedback.reduced_motion)
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
+	for cue in impact_cues:
+		if int(cue.character) != 4 or int(cue.move) != 15 or (int(cue.flags) & 1) == 0: continue
+		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 6, 7]: continue
+		var age := int(cue.age)
+		if age >= 9: continue
+		# Place the broken crest at the contact even when the first wave hits immediately.
+		var facing := int(cue.facing)
+		var floor_point: Vector2 = project.call(Vector2(cue.x - facing * 1800, 0))
+		var unit := sx * camera_zoom
+		impact_layer.draw_set_transform(floor_point, 0.0, Vector2(facing, 1) * unit)
+		var cel := 2 if age < 2 else (3 if age < 5 else (4 if age < 7 else 5))
+		impact_layer.draw_texture_rect_region(TIDEBREAK_FX, Rect2(-40, -94, 80, 94), crest_region(cel), Color(1, 1, 1, 1.0 - age / 12.0))
+		impact_layer.draw_set_transform(Vector2.ZERO)
 	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
 	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
 	SuperAnimation.draw_front(impact_layer, sprites, view, sx * camera_zoom)
+
+func crest_region(cel: int) -> Rect2:
+	return Rect2((cel % 3) * 252, (cel / 3) * 188, 252, 188)
 
 func draw_projectiles() -> void:
 	if view.is_empty() or int(view.wallBreakTime) > 0: return
@@ -205,7 +225,13 @@ func draw_projectiles() -> void:
 		var target := Rect2(-extent*0.5,extent)
 		var source := Rect2(797, 350, 708, 390) if int(q.kind) == 2 else Rect2(28, 326, 695, 432)
 		var art: Texture2D = PROJECTILE_ART
-		var custom: Dictionary = FighterArt.projectile_art(int(view.players[int(q.owner)].character), int(q.move), int(q.life), int(q.age))
+		var character := int(view.players[int(q.owner)].character)
+		var custom := {}
+		if character == 4 and int(q.move) == 15 and model.action_type(character, 15) == 17:
+			art = TIDEBREAK_FX
+			source = crest_region(CREST_CELS[maxi(0, int(q.age) - 1) % CREST_CELS.size()])
+		else:
+			custom = FighterArt.projectile_art(character, int(q.move), int(q.life), int(q.age))
 		if not custom.is_empty():
 			var path: String = FighterArt.DIRECTORY + custom.file
 			if not FighterArt.textures.has(custom.file): FighterArt.textures[custom.file] = load(path)

@@ -41,7 +41,7 @@ int main() {
     }
     for(int owner:{0,1})for(int facing:{-1,1}) {
         for(int slot:{VAULT_CASHOUT,SKIM_CASHOUT}) {
-            setup(5,4,owner,facing,slot);release(owner,52,114);
+            setup(5,4,owner,facing,slot);release(owner,52,80+59);
         }
         for(int slot:{13,40}) {
             setup(3,4,owner,facing,slot);release(owner,slot==13?40:52,sim.moves[3][slot].v[Damage]);

@@ -22,6 +22,7 @@ cases = [
     (["--headless", "--script", "tests/hammer_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/hammer_mobility_test.gd", "--", "--test"], "Hammer mobility: 0 failures"),
     (["--headless", "--script", "tests/fillet_v1_test.gd"], "0 failures"),
+    (["--headless", "--fixed-fps", "60", "--script", "tests/fillet_shark_specials_review.gd"], "Fillet and Shark kit presentation: 0 failures"),
     (["--headless", "--script", "tests/movement_projectile_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/movement_presentation_test.gd", "--", "--test"], "Movement presentation: 0 failures"),
     (["--headless", "--script", "tests/locomotion_presentation_test.gd", "--", "--test"], "Locomotion presentation: 0 failures"),

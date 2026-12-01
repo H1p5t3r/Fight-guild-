@@ -30,6 +30,12 @@ static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
 	if clip.is_empty():
 		return {}
 	var base := (character * CombatModel.MOVE_IDS.size() + slot) * CombatModel.FIELDS.size()
+	if clip.has("behavior"):
+		var source := (character * CombatModel.MOVE_IDS.size() + int(clip.behavior_slot)) * CombatModel.FIELDS.size()
+		if model.config[source + CombatModel.FIELDS.find("actionType")] != int(clip.behavior):
+			return {}
+		if int(clip.behavior_slot) != slot and model.config[base + CombatModel.FIELDS.find("followFrom")] != int(clip.behavior_slot):
+			return {}
 	if model.config[base + CombatModel.FIELDS.find("artPose")] != int(clip.art_pose):
 		return {}
 
@@ -54,7 +60,7 @@ static func attack_pose(model: CombatModel, fighter: Dictionary) -> Dictionary:
 		if int(key[0]) > authored_age:
 			break
 		pose = int(key[1])
-	return {"phase": presentation.phase, "pose": pose}
+	return {"phase": clip.get("phase", presentation.phase), "pose": pose}
 
 static func idle_pose(character: int, ticks: int) -> int:
 	var durations: Array = sheet(character, "idle").get("frame_ticks", [20, 20, 20, 20])

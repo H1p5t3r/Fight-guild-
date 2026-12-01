@@ -404,6 +404,33 @@ void Simulation::control(Fighter& f) {
     }
     if(f.move>=0&&f.reaction==Free&&!f.stun) {
         const auto& m=moves[f.character][f.move];
+        if(m.v[ActionType]==CarvingArc) {
+            auto& input=f.history[world.frame%HISTORY];
+            const int pressed=input.pressed & ~input.consumed & (P|K);
+            // Latch the first fresh choice, including its direction at press time.
+            // The existing guard-button latch is saved and cleared by begin().
+            if(f.age>=5 && pressed) {
+                if(!f.guard_button) f.guard_button=(pressed&P)?P:(f.raw&Down)?(Down|K):K;
+                input.consumed|=pressed;
+            }
+            if(f.age>=m.v[Startup]) {
+                int target=ARC_LOW;
+                if(f.guard_button==P) target=ARC_FEINT;
+                else if(f.guard_button==(Down|K)) target=ARC_OVERHEAD;
+                else if(f.guard_button==K) target=ARC_DIVE;
+                auto linked=[&](int slot) {
+                    const auto& branch=moves[f.character][slot];
+                    return branch.v[Enabled]&&branch.v[FollowFrom]==f.move&&branch.v[Category]==Special;
+                };
+                if(!linked(target)) target=ARC_LOW;
+                if(linked(target)) {
+                    const int momentum=f.momentum;
+                    begin(f,target);
+                    f.momentum=momentum;
+                }
+            }
+            return;
+        }
         if(m.v[ActionType]==5&&f.guard_button) {
             const int target=m.v[HoldFollow];
             const bool full=f.age+1>=max(m.v[Startup],m.v[HoldFrame]);
@@ -982,13 +1009,23 @@ Box Simulation::attack_box(const Fighter& f,const Fighter&,int segment,int tick_
     return transform({min(m.v[HitboxBack],m.v[Reach]),m.v[Bottom],
                       max(m.v[HitboxBack],m.v[Reach]),m.v[Bottom]+m.v[Height]},f);
 }
+// The extra lifetime tick retains the last rendered crest until the next update.
+static int tidebreak_age(const Projectile& q,const Move& m) {
+    return m.v[ProjectileLife]+1-q.life;
+}
+
+// Called after the step decrements life. A committed tell has no drawable or debug box.
+static bool projectile_visible(const Projectile& q,const Move& m) {
+    return q.life>0 && (m.v[ActionType]!=Tidebreak || tidebreak_age(q,m)>0);
+}
+
 int Simulation::box_count(int player,int kind) const {
     if(player<0) return kind==WallBox?2:0;
     if(player>1) return 0;
     Fighter shown=world.players[player];
     if(extended(shown)&&shown.move<0&&shown.display_move>=0&&shown.reaction==Free&&!shown.stun&&shown.display_tick==world.frame-1){shown.move=shown.display_move;shown.age=shown.display_age;}
     const auto& f=shown;
-    if(kind==ProjectileBox) { int count=0; for(const auto& q:world.projectiles) if(q.life&&q.owner==player) ++count; return count; }
+    if(kind==ProjectileBox) { int count=0; for(const auto& q:world.projectiles) if(q.life&&q.owner==player&&projectile_visible(q,moves[q.character][q.move])) ++count; return count; }
     if(kind==HurtBox) return hurt_count(f);
     if(kind==PushBox) return world.pair.kind?0:1;
     if(kind==HitBox&&f.move>=0) {
@@ -1003,7 +1040,7 @@ Box Simulation::box(int player,int kind,int index) const {
     if(index<0||index>=box_count(player,kind)) return {};
     if(kind==WallBox) return index==0?Box{-1000000,-1000000,0,1000000}:Box{100000,-1000000,1100000,1000000};
     if(kind==ProjectileBox) {
-        for(const auto& q:world.projectiles) if(q.life&&q.owner==player&&index--==0) {
+        for(const auto& q:world.projectiles) if(q.life&&q.owner==player&&projectile_visible(q,moves[q.character][q.move])&&index--==0) {
             const auto& m=moves[q.character][q.move];
             return {q.x-m.v[ProjectileWidth]/2,q.y-m.v[ProjectileHeight]/2,q.x+(m.v[ProjectileWidth]+1)/2,q.y+(m.v[ProjectileHeight]+1)/2};
         }
@@ -1592,7 +1629,9 @@ void Simulation::spawn_projectile(Fighter& f) {
             const int forward=f.facing>0?Right:Left,back=f.facing>0?Left:Right;
             offset=(f.raw&back)&&!(f.raw&forward)?15000:(f.raw&forward)&&!(f.raw&back)?35000:25000;
         }
-        q={m.v[ProjectileLife],owner,f.character,f.move,f.attack_serial,
+        // Commit the wave on frame seven. Its lifetime includes the harmless tell.
+        const int delay=m.v[ActionType]==Tidebreak?max(0,m.v[Startup]-at):0;
+        q={m.v[ProjectileLife]+delay+(m.v[ActionType]==Tidebreak),owner,f.character,f.move,f.attack_serial,
            f.x+f.facing*offset,f.y+m.v[ProjectileOffsetY],
            m.v[ProjectileKind]==1?f.facing*m.v[ProjectileSpeedX]:0,
            m.v[ProjectileKind]==1?m.v[ProjectileSpeedY]:0,f.facing,
@@ -1623,11 +1662,20 @@ void Simulation::update_projectiles() {
     for(int i=0;i<MAX_PROJECTILES;++i) { old_x[i]=world.projectiles[i].x; old_y[i]=world.projectiles[i].y; }
     // Projectiles run on the world clock, freezing with hitstop. Stationary traps
     // ignore velocity and gravity even when those fields retain previous edits.
-    for(auto& q:world.projectiles) if(q.life) {
+    for(int i=0;i<MAX_PROJECTILES;++i) {
+        auto& q=world.projectiles[i];
+        if(!q.life) continue;
         const auto& m=moves[q.character][q.move]; const auto& owner=world.players[q.owner];
         if((!m.v[ProjectilePersist]&&((owner.stun&&!owner.guarding)||(owner.reaction!=Free&&owner.reaction!=Captured&&!world.pair.kind)))||world.wall_break_time) { q.life=0; continue; }
         if(q.cooldown) --q.cooldown;
-        if(m.v[ProjectileKind]==1) { q.x+=q.vx; q.y+=q.vy; q.vy=clamp(q.vy-m.v[ProjectileGravity],-10000,10000); }
+        if(m.v[ActionType]==Tidebreak) {
+            const int age=tidebreak_age(q,m);
+            if(age>=m.v[ProjectileLife]) { q.life=0; continue; }
+            if(age>0 && age%WAVE_PHASE_TICKS==0) {
+                q.x+=q.vx*WAVE_PHASE_TICKS;
+                old_x[i]=q.x; // Discrete crests have no hitbox between centers.
+            }
+        } else if(m.v[ProjectileKind]==1) { q.x+=q.vx; q.y+=q.vy; q.vy=clamp(q.vy-m.v[ProjectileGravity],-10000,10000); }
         if(q.x< -30000||q.x>130000||q.y< -30000||q.y>100000) q.life=0;
     }
     // Opposing projectiles exchange durability simultaneously on each collision.
@@ -1635,6 +1683,8 @@ void Simulation::update_projectiles() {
         auto& a=world.projectiles[i]; auto& b=world.projectiles[j];
         if(!a.life||!b.life||a.owner==b.owner) continue;
         const auto& ma=moves[a.character][a.move]; const auto& mb=moves[b.character][b.move];
+        if((ma.v[ActionType]==Tidebreak&&tidebreak_age(a,ma)<0)||
+           (mb.v[ActionType]==Tidebreak&&tidebreak_age(b,mb)<0)) continue;
         int width=(ma.v[ProjectileWidth]+mb.v[ProjectileWidth])/2-1,height=(ma.v[ProjectileHeight]+mb.v[ProjectileHeight])/2-1;
         if(swept_point(old_x[i]-old_x[j],old_y[i]-old_y[j],a.x-b.x,a.y-b.y,{-width,-height,width,height})) {
             emit_cue(ClashCue,a.owner,a.move,(a.x+b.x)/2,(a.y+b.y)/2,2,1,a.serial);
@@ -1649,6 +1699,7 @@ void Simulation::update_projectiles() {
     for(int i=0;i<MAX_PROJECTILES;++i) {
         auto& q=world.projectiles[i]; if(!q.life||q.cooldown) continue;
         auto& defender=world.players[1-q.owner]; const auto& m=moves[q.character][q.move];
+        if(m.v[ActionType]==Tidebreak&&tidebreak_age(q,m)<0) continue;
         if(burst_invulnerable(defender)||defender.reaction==Downed||defender.reaction==Waking||defender.reaction==Captured||defender.grab_time
             ||(semi_airborne(defender)&&m.v[HitLevel]==1)) continue;
         bool hit=false;
@@ -1697,6 +1748,10 @@ void Simulation::update_projectiles() {
             if(contacts[i]!=Blocked) defender.combo=defender.combo_display=defender.combo_time=defender.combo_age=0;
             if(owner.move==q.move&&owner.attack_serial==q.serial) owner.contact=1;
             Move m=moves[q.character][q.move]; m.v[Category]=Special; m.v[PullFrames]=0;
+            if(m.v[ActionType]==Tidebreak) {
+                const int phase=min(4,tidebreak_age(q,m)/WAVE_PHASE_TICKS);
+                m.v[Damage]=m.v[Damage]*(8-phase)/8;
+            }
             apply_contact(q.owner,q.move,m,contacts[i],combos[i]||hit_this_tick[1-q.owner],reactions[i],q.facing,true,q.serial,q.x,q.y,&visuals[i]);
             if(contacts[i]!=Blocked) hit_this_tick[1-q.owner]=true;
             q.cooldown=m.v[ProjectileRehit];
@@ -1808,7 +1863,11 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
             const auto& source=moves[f.character][other.bleed_source-1];
             if(extended(f)) {
                 const int* c=character_extensions[f.character].v;
-                if(blocked&&!fd)other.grey_life+=m.v[Damage]*c[CBleedBlockPercent]/100;
+                if(blocked&&!fd) {
+                    const bool normal=m.v[Category]==Normal||m.v[Category]==Command;
+                    const int percent=normal?c[CBleedBlockPercent]:source.v[BleedBlockPercent];
+                    other.grey_life+=m.v[Damage]*percent/100;
+                }
                 other.grey_life=min(min(c[CBleedCap],max(0,other.health-1)),other.grey_life);
             } else {
                 if(blocked)other.grey_life+=m.v[Damage]*source.v[BleedBlockPercent]/100;
@@ -1941,7 +2000,8 @@ int Simulation::get(int player,int field) const {
         int index=-player-2; if(index>=MAX_PROJECTILES) return 0;
         const auto& q=world.projectiles[index]; if(!q.life) return 0;
         const auto& m=moves[q.character][q.move];
-        const int values[]={q.life,q.owner,q.x,q.y,m.v[ProjectileWidth],m.v[ProjectileHeight],m.v[ProjectileKind],q.facing,q.move,q.vx,q.vy,max(0,m.v[ProjectileLife]-q.life)};
+        if(!projectile_visible(q,m)) return 0;
+        const int values[]={q.life,q.owner,q.x,q.y,m.v[ProjectileWidth],m.v[ProjectileHeight],m.v[ProjectileKind],q.facing,q.move,q.vx,q.vy,m.v[ActionType]==Tidebreak?tidebreak_age(q,m):max(0,m.v[ProjectileLife]-q.life)};
         return field>=0&&field<int(sizeof(values)/sizeof(values[0]))?values[field]:0;
     }
     if(player<0) {
@@ -2130,7 +2190,7 @@ int Simulation::move_set(int c,int m,int f,int v) {
         case ChipDamage: high=1000; break;
         case StanceRequired: low=0; high=2; break;
         case StanceChange: low=0; high=2; break;
-        case ActionType: low=0; high=SuperWave; break;
+        case ActionType: low=0; high=Tidebreak; break;
         case HoldFollow: low=-1; high=MOVE_COUNT-1; break;
         case HoldFrame: low=0; high=420; break;
         case HoldButton: low=0; high=4; break;

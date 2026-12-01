@@ -49,5 +49,27 @@ class HurtboxContract(unittest.TestCase):
         self.assertEqual(set(counts), {3, 4})
 
 
+class KitWorkshopRevision(unittest.TestCase):
+    def test_fillet_and_shark_preserve_other_workshop_edits(self):
+        workshop = ROOT / 'godot/data/workshop'
+        old = json.loads((workshop / '2026-11-29-movement/FightGuild-Movement.json').read_text())['characters']
+        new = json.loads((workshop / '2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json').read_text())['characters']
+        expected = copy.deepcopy(old)
+        expected[4]['moves'][15] = new[4]['moves'][15]
+        self.assertEqual(expected[4]['moves'][15]['actionType'], 17)
+        fillet = expected[5]
+        fillet['extensions']['params']['bleedBlockPercent'] = 50
+        for move in fillet['moves']:
+            routes = move.get('extensions', {}).get('routes', {}).get('special', [])
+            if move['enabled'] and move['category'] in (0, 1) and move['specialCancel'] and 14 in routes:
+                routes.append(28)
+        for slot in [28, 29, 30, 35, 36]:
+            self.assertFalse(old[5]['moves'][slot]['enabled'])
+            fillet['moves'][slot] = new[5]['moves'][slot]
+        for slot in [45, 46]:
+            fillet['moves'][slot]['damage'] = 80
+        self.assertEqual(expected, new)
+
+
 if __name__ == '__main__':
     unittest.main()

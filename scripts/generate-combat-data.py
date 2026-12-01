@@ -110,7 +110,22 @@ def compile_data():
                         stun = m['blockstun'] if key['blockstun'] < 0 else key['blockstun']
             advantage = stun - (m['active'] - final_start + m['recovery'])
             display = 'f.S' if m['id'] == '5S' and m['proximityMove'] == 32 else m['id']
-            docs.append('| ' + display + ' | ' + ' | '.join(str(m[k]) for k in ['startup', 'active', 'recovery', 'damage', 'hitstun', 'blockstun']) + f" | {advantage:+d} | {m['hitstop']} | {m['pushback']/100:g} / {m['airPushback']/100:g} / {m['blockPushback']/100:g} | {m['launch']/100:g} / {m['airLaunch']/100:g} | {m['knockdown']} / {m['knockdownFrames']} / {m['wakeupFrames']} | {back/100:.1f}, {bottom/100:.1f} → {reach/100:.1f}, {top/100:.1f} |")
+            columns = [str(m[k]) for k in ['startup', 'active', 'recovery', 'damage', 'hitstun', 'blockstun']]
+            on_block = f'{advantage:+d}'
+            hitbox = f'{back/100:.1f}, {bottom/100:.1f} → {reach/100:.1f}, {top/100:.1f}'
+            if m['actionType'] == 17:
+                display = '236P / Tidebreak'
+                columns[3] = ' → '.join(str(m['damage'] * (8-phase)//8) for phase in range(5))
+                center = m['projectileOffsetX']/100
+                step = 6*m['projectileSpeedX']/100
+                hitbox = f"{m['projectileWidth']/100:g} × {m['projectileHeight']/100:g} projectile, centers {center:g} to {center+4*step:g}"
+            if m['actionType'] == 16 or (character['moves'][28]['actionType'] == 16 and m['followFrom'] == 28):
+                cmd = {'214S': '214S', 'j.214P': 'Arc > wait', '214S>P': 'Arc > 2K', 'st.P': 'Arc > P', 'st.K': 'Arc > K'}[m['id']]
+                display = cmd + ' / ' + move['extensions']['art']['name']
+                if not any(key['boxes'] for key in track['keys']):
+                    columns[1], columns[4], columns[5] = '—', '—', '—'
+                    on_block, hitbox = '—', '—'
+            docs.append('| ' + display + ' | ' + ' | '.join(columns) + f" | {on_block} | {m['hitstop']} | {m['pushback']/100:g} / {m['airPushback']/100:g} / {m['blockPushback']/100:g} | {m['launch']/100:g} / {m['airLaunch']/100:g} | {m['knockdown']} / {m['knockdownFrames']} / {m['wakeupFrames']} | {hitbox} |")
         docs.append('')
         moves.append('    {\n' + ',\n'.join(char_moves) + '\n    }')
     animation_data = [fighter.get('attack_animations', {}) for fighter in art['fighters']]

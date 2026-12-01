@@ -37,3 +37,35 @@ In **Development**, select a move and expand **Input & advanced rules** for sign
 Schema 7 introduced the signature configuration and preserves schema 1–6 edits, supplies new fields/slots and movement defaults, and includes these settings in online compatibility fingerprints. Existing Fillet 236S timing/geometry edits are retained during migration; use **Restore default move set** to adopt the complete newly tuned starter. Save/export applies to the whole set. Visuals remain provisional windup/active studies; dedicated run poses and impact/follow-through/recovery drawings remain in the sprite pipeline backlog.
 
 Schema 8 adds [cancel windows, scaled combo damage and landing recovery](combat-tuning.md). The full Fillet rekka now deals 89 damage, its shortcut 70, and either Shark hook-to-stab 52 against the default fighters. Air hook/stab landing recovery is 12f/10f. Earlier saves retain their legacy balance until defaults are restored.
+
+## Carving Arc and Tidebreak
+
+The December 1 Workshop batch adds the following moves. Frames count from the first tick of the motion command and exclude hitstop. Directions are relative to facing.
+
+### Fillet
+
+Enter **Carving Arc** with **214S** from neutral or from a grounded normal that already allows a special cancel on hit or block. Fillet travels forward for 16 frames. The first fresh follow-up press on frames 6–17 selects the branch. Holding the entry button leaves the default low selected.
+
+| Follow-up | First active frame | Base damage | On block |
+| --- | ---: | ---: | ---: |
+| Wait · Ankle Slice | 28 | 38 | −5 |
+| Down + K · Crown Split | 32 | 48 | −12 |
+| K · Diving Cut | 24 | 32 | −8 |
+| P · Empty Landing | — | 0 | — |
+
+Crown Split strikes overhead on frames 32–34. Fillet’s feet remain above the floor through all three contact frames and hold there during hitstop. She lands on frame 39 and finishes her recovery on the ground. Each possible high or low contact gives the defender the punish window listed above. A throw chord during the flip selects Empty Landing.
+
+While the opponent is bleeding, a blocked normal or command normal adds half its base damage to grey health, rounded down. Blocked specials retain the 20% rate. Faultless Defense prevents either addition. Grey health caps at 160 and always leaves at least one real HP. Vault (236D) and Skim (214D) each deal 80 base damage plus the grey health captured when the grab connects. Fillet’s ordinary throw deals 45.
+
+### Shark
+
+**Tidebreak (236P)** sends five successive water crests along the floor. It commits on frame 7. Interrupt Shark earlier to stop the cast. A crest can hit a standing, crouching or airborne defender. One contact or equal-strength projectile clash spends the wave.
+
+| Active frames | 16–21 | 22–27 | 28–33 | 34–39 | 40–45 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base damage | 40 | 35 | 30 | 25 | 20 |
+| Center from Shark at cast time | 55 px | 112 px | 169 px | 226 px | 283 px |
+
+Shark acts again on frame 55. On the first active frame he is −12 on block and +35 on a grounded knockdown. A later block improves his advantage by one frame per tick of travel. The move has 60% starter proration.
+
+References for the airborne branch structure and ground-wave timing are the [Street Fighter 6 Cammy move list](https://www.streetfighter.com/6/character/cammy/movelist) and the supplied [Dustloop Sol Badguy frame data](https://www.dustloop.com/w/GGST/Sol_Badguy/Frame_Data).
