@@ -1,7 +1,7 @@
 {
-  "label": "Roster air dashes and aerial normal cancels",
-  "file": "2026-12-01-air-dashes/ProjectG-Air-Dashes.json",
-  "sha256": "add635b3d407c6c5f88ae2376de6867884dd89d6c9b11ca4750eeedc6344d46a",
-  "sourceFile": "2026-12-01-fillet-shark/ProjectG-Fillet-Shark.json",
-  "sourceSha256": "59d810e1aff76e61a55a007d36e26016c9d757bd0ba2be399648d4a897825155"
+  "label": "Dempsey step and knockdown timing",
+  "file": "2026-12-01-dempsey/ProjectG-Dempsey.json",
+  "sha256": "923b3bcdb4bde33ec3ff09dd93fd7304a6f0fb3302dd652419ba779889e21d40",
+  "sourceFile": "2026-12-01-air-dashes/ProjectG-Air-Dashes.json",
+  "sourceSha256": "add635b3d407c6c5f88ae2376de6867884dd89d6c9b11ca4750eeedc6344d46a"
 }

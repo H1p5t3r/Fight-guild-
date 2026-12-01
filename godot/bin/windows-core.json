@@ -3,13 +3,13 @@
   "libraries": {
     "template_debug": {
       "file": "godot/bin/libfight_core.windows.template_debug.x86_64.dll",
-      "sha256": "aede4c49401bb08f585e66be14e200503a656863da1e2fe4d4c7c6f409e663c0",
+      "sha256": "5875a7fa62e93635716f3492473d00cdd4d31618d40acf33601ee3c73c791ea3",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "0f871e7babf32821018e804f1c87e73b5549c080610e50f2d523c93820c7f9a1",
-        "core/fight.h": "784fbc184b026495c123c62749ae4d30aece46adfb60c58d550717a973dabd02",
-        "core/combat_data.h": "6d25e7cb84533b053781f208000688f481ee85885989193049bed1165f1a6e8c",
+        "core/fight.cpp": "f348fdc5e161b6d85e6f5b66bb7b771ee7c10587eafdbfb1d1318ee5bf376139",
+        "core/fight.h": "b167edee06e09b553ddd2f3e112e54da92ef4f74bfddcae5b8fc91596e8ff573",
+        "core/combat_data.h": "c54111876db2414462e41265c644f1f1fb62180aafd73be5536f96beb8414fda",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",
         "core/extension_tables.inc": "92ca39d4d97398b9683e23f3125df78b912b694c0d29ad0cfd59593f32f5f696",
@@ -25,13 +25,13 @@
     },
     "template_release": {
       "file": "godot/bin/libfight_core.windows.template_release.x86_64.dll",
-      "sha256": "dae4ea77a159ba66cfee55f92d2dd287285d5b52b8df273a93641108e40af948",
+      "sha256": "c1a1f2fa8627fc0a021038ff2093c43a5c0c83d20fb64869f97b5df9a3c7ce2b",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "0f871e7babf32821018e804f1c87e73b5549c080610e50f2d523c93820c7f9a1",
-        "core/fight.h": "784fbc184b026495c123c62749ae4d30aece46adfb60c58d550717a973dabd02",
-        "core/combat_data.h": "6d25e7cb84533b053781f208000688f481ee85885989193049bed1165f1a6e8c",
+        "core/fight.cpp": "f348fdc5e161b6d85e6f5b66bb7b771ee7c10587eafdbfb1d1318ee5bf376139",
+        "core/fight.h": "b167edee06e09b553ddd2f3e112e54da92ef4f74bfddcae5b8fc91596e8ff573",
+        "core/combat_data.h": "c54111876db2414462e41265c644f1f1fb62180aafd73be5536f96beb8414fda",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",
         "core/extension_tables.inc": "92ca39d4d97398b9683e23f3125df78b912b694c0d29ad0cfd59593f32f5f696",

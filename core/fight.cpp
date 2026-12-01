@@ -1646,7 +1646,8 @@ void Simulation::start_dash(Fighter& f,bool backwards,bool normal_cancel) {
     f.dash_direction=f.facing*(backwards?-1:1); f.dash_age=0;
     f.running=!f.dash_air&&f.dash_kind==ForwardRun;
     f.dash=f.running?0:m.v[f.dash_air?(backwards?AirBackdashFrames:AirDashFrames):(backwards?BackFrames:StepFrames)];
-    if(dempsey_step(f)) f.dash=(f.dash+1)/2;
+    // Cover three quarters of the ordinary step at its usual pace. Round up to a whole tick.
+    if(dempsey_step(f)) f.dash-=f.dash/4;
     if(f.dash_kind==Teleport) f.dash=max(f.dash,f.dash_air?2:m.v[TeleportStartup]+1);
     if(f.dash_air) {
         ++f.air_dash_used; f.air_action=1;

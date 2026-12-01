@@ -1,10 +1,13 @@
 extends SceneTree
 
-# Real Workshop inputs. The last take holds each dash drawing for four display frames.
+# One display frame per simulation tick. Both the dash button and double taps are exercised.
+const STEP_FRAMES := 12
+const BOTH_STEPS := 2 * STEP_FRAMES
 const TAKES := [
-	{"name": "Collar Break", "entry": 256, "side": 1, "plus": 4, "follow": 37, "button": 64},
-	{"name": "Forward throw", "entry": 48, "side": -1, "plus": 36, "follow": 38, "button": 128},
-	{"name": "Back throw", "entry": 48, "side": 1, "plus": 36, "follow": 36, "button": 32},
+	{"name": "Collar Break", "entry": "5D", "side": 1, "plus": 4, "follow": 37, "button": 64},
+	{"name": "Forward throw", "entry": "6P+K", "side": -1, "plus": 36, "follow": 38, "button": 128},
+	{"name": "Back throw", "entry": "4P+K", "side": 1, "plus": 36, "follow": 36, "button": 32},
+	{"name": "Running tackle", "entry": "st.236D", "side": 1, "plus": 30, "follow": 37, "button": 64},
 ]
 var model := CombatModel.new()
 var arena: Control
@@ -70,6 +73,14 @@ func play_take(index: int) -> void:
 	model.reset([3, 4])
 	model.core.preview_place(0, 50000 - side * 3500, 0, 0)
 	model.core.preview_place(1, 50000 + side * 3500, 0, 0)
+	if take.entry == "st.236D":
+		model.step(256, 0)
+		for t in 180: model.step(0, 0)
+		check(int(model.state().players[0].stance) == 1, "Collar Break setup failed to earn stance")
+		model.core.preview_place(0, 50000 - side * 3500, 0, 0)
+		model.core.preview_place(1, 50000 + side * 3500, 0, 0)
+		model.cues.reset()
+	var starting_health := int(model.state().players[1].health)
 	var dash_start := -1
 	var heading := 0
 	var origin := 0
@@ -77,56 +88,57 @@ func play_take(index: int) -> void:
 	var pose_keys := {}
 	var follow_blocked := false
 	audio.silence()
-	caption.text = "%s\nTwo forward steps" % take.name
-	for tick in 182:
+	caption.text = "%s\nTwo 12-frame steps" % take.name
+	for tick in 198:
 		var state := model.state()
 		var p: Dictionary = state.players[0]
 		var other: Dictionary = state.players[1]
 		var button := 0
-		if tick == 12:
-			button = int(take.entry)
-			if index == 1: button |= forward
-			if index == 2: button |= 3 - forward
-		if dash_start < 0 and int(p.stance) and int(p.move) < 0 and int(state.hitstop) == 0 and int(p.pairRecovery) == 0:
+		if take.entry == "st.236D" and tick in [10, 11]:
+			button = 4 if tick == 10 else 4 | forward
+		elif tick == 12:
+			match take.entry:
+				"5D": button = 256
+				"6P+K": button = 48 | forward
+				"4P+K": button = 48 | (3 - forward)
+				"st.236D": button = 256 | forward
+		if dash_start < 0 and int(other.health) < starting_health and int(p.stance) and int(p.move) < 0 and int(state.hitstop) == 0 and int(p.pairRecovery) == 0:
 			dash_start = tick
 			heading = int(p.facing)
 			origin = int(p.x)
 		var age := tick - dash_start if dash_start >= 0 else -1
 		if age == 0: button = 512
-		if index == 1:
-			if age in [3, 6]: button = 1 if heading > 0 else 2
-		elif age == 6: button = 512
-		if age == 8:
+		if take.entry == "6P+K":
+			if age in [STEP_FRAMES - 6, STEP_FRAMES - 2]: button = 1 if heading > 0 else 2
+		elif age == STEP_FRAMES - 2: button = 512
+		if age == STEP_FRAMES:
 			check(int(p.x) == origin + heading * 10800 and int(p.facing) == -heading, "First step failed to cross")
-		if age == 16:
+		if age == BOTH_STEPS:
 			check(int(p.x) == origin and int(p.facing) == heading and int(p.dashTicks) == 0, "Second step failed to return")
 			check(first_punch(0) == 0, "Tapper could not act immediately after the second step")
 			advantage = first_punch(1)
 			check(advantage == int(take.plus), "%s measured %+d" % [take.name, advantage])
-		if age >= 16 and advantage >= 0:
+		if age >= BOTH_STEPS and advantage >= 0:
 			caption.text = "%s\n+%d after two steps" % [take.name, advantage]
 			var startup := int(model.move(3, int(take.follow)).startup)
-			if age == 16 + advantage - startup + 1: button = int(take.button)
-		elif age >= 0 and index == 2:
-			caption.text = "%s\nDouble dash  /  ¼ speed" % take.name
+			if age == BOTH_STEPS + advantage - startup + 1: button = int(take.button)
 		var guard := 0
-		if age >= 16:
+		if age >= BOTH_STEPS:
 			guard = 2 if int(other.x) > int(p.x) else 1
-			if index == 2: guard |= 4
+			if take.entry == "4P+K": guard |= 4
 		model.step(button, guard)
 		state = model.state()
 		p = state.players[0]
 		arena.refresh(model, state, false, false)
 		audio.consume(model, model.frame() - 1, DisplayServer.get_name() != "headless")
 		if int(p.move) == int(take.follow) and int(p.contact) and int(state.players[1].guarding): follow_blocked = true
-		if age >= 0 and age < 16 and int(p.dashTicks) > 0:
+		if age >= 0 and age < BOTH_STEPS and int(p.dashTicks) > 0:
 			var selected := CombatMovement.selection(p, model.movement(3))
 			var key := int(selected.get("key", -1))
 			check(selected.get("sheet") == "tapper_dash" and key >= 0 and key < 4, "Dash lost its forward drawings")
 			var sprite: Sprite2D = arena.sprites[0]
 			check(signf(sprite.scale.x) == signf(float(p.dashDirection)), "Dash drawing flipped mid-step")
 			pose_keys[key] = true
-		for repeat_frame in (4 if index == 2 and age >= 0 and age < 16 else 1):
-			await process_frame
+		await process_frame
 	check(pose_keys.size() == 4 and follow_blocked and advantage == int(take.plus), "Incomplete take: " + str(take.name))
 	print(take.name, " / first action +", advantage)
