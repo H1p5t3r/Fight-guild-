@@ -4,7 +4,7 @@ Both players enter the same view of the pitch. Player one opens the scene and ge
 
 The three lines appear as captions. Footsteps and props carry the entrance audio. After the finishes, the selected match theme starts with the first on-screen stadium call. The game opens controls on “Break the line!” A fresh press of **Skip intros** moves directly to the countdown. Training and Development have their short start. Subsequent Scrums retain their score and countdown. Online peers agree on the take and wait for one another before the countdown and before release.
 
-[Watch the native 60 fps entrances, opening with Smoke–Fillet in both orders](../exports/Project-G-Fighter-Entrances.mp4)
+[Watch the native 60 fps entrances, opening with Smoke–Fillet in both orders](../exports/Project-G-Fighter-Entrances.mp4) · [Compare Fillet’s two throws, synchronized at release](../exports/Project-G-Steel-Throw-Comparison.mp4)
 
 | Fighter | Entrance and listening pose | Shared finish |
 | --- | --- | --- |
@@ -32,11 +32,13 @@ An empty cue leaves its caption and movement on the existing clock. A supplied f
 
 ## Drawing and capture
 
-The six performances contain 1,929 registered frames for entrances, dialogue and finishes, plus 558 frames from the fighters’ native gameplay guards. The presenter runs on a 60 Hz clock. Sheet-wide body scale preserves the drop in Fillet’s hips and the difference between Smoke’s planted and floating silhouettes. Separate stage layers carry the bank, wisps and honing steel. The field projection stays locked throughout the exchange.
+The presenter runs at 60 Hz. Smoke and Fillet use whole inked drawings exposed for specific numbers of ticks. Contact, passing and recovery have their own drawings. The feet pause at heel strike, while the body travels through each stride in stage space. Dialogue can lengthen a planted listening beat. In those holds the face, hair and loose costume have their own drawings, with the boots registered in place. During the countdown the native guard drawings and Smoke’s hover share the gameplay clock.
 
-Smoke’s walk fits the length of her opening caption and ends with a 36-tick plant. As the answering fighter, she takes 100 ticks to approach and 36 to plant. Fillet releases the steel 66 ticks into her honing action and it sticks on tick 103. The same prop uses grip positions from the drawings during the strokes, rotates about its balance point in flight, and wobbles about its tip on landing. Both listening loops last 60 ticks. Both finishes begin on the same tick after player one’s last line. The countdown begins after the longer finish.
+Smoke opens her line 12 ticks into her first step. She takes weight on both feet while speaking and makes a final step onto her mark as her opening line ends. As the answering fighter, she completes her walk and plant before the reply. Her dismissing hand sets the bank moving back on finish tick 18. She rises on tick 38, then relaxes her raised leg into the native floating stance.
 
-The editable source drawings are in `art/character-intros/entrance-sheets/`. The pitch baker needs Pillow, NumPy, SciPy, OpenCV 4.12 and FFmpeg for the recorded Foley materials. Use `--board-sources DIRECTORY --fighters smoke fillet` to register revised storyboard sheets, or `--sources DIRECTORY` for the other fighters’ walk and listening sheets. The default rebuild uses the archived keys.
+Fillet takes a shorter approach when she opens and a full stride when she answers. Two honing strokes precede the throw. Measured from the start of her honing action, she releases the steel on tick 54 and it sticks on tick 64. Its grip follows the drawing in her hand. In the air it turns end over end about its balance point, hits beside the rival’s front boot and settles around its fixed tip within four more ticks. Her lower legs stay planted throughout the honing and throw. Both finishing gestures start together after the third line.
+
+The editable artwork, including the walk breakdowns, wrist flick and guard recoveries, lives in `art/character-intros/entrance-sheets/`. Run `python scripts/bake-pitch-entrances.py --fighters smoke fillet` to rebuild these two performances from the archived drawings. `--board-sources DIRECTORY` registers replacement sheets using their archived basenames, such as `fillet-cast-board.png`. The two performances use Pillow, NumPy, SciPy and FFmpeg for the Foley. Rebuilding the other four from source also uses OpenCV.
 
 ```sh
 python scripts/bake-pitch-entrances.py

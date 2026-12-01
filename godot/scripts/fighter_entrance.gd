@@ -123,31 +123,30 @@ func notify_call(id: String) -> void:
 func clip_length(side: int, clip: String) -> int:
 	return int(art.fighters[NAMES[chosen[side]]].clips[clip][1])
 
+func walk_ticks(side: int) -> int:
+	var cycle := clip_length(side,"walk")
+	if chosen[side] == 2 or (chosen[side] == 5 and side == 0):
+		return floori(cycle / 2.0)
+	return cycle
+
 func approach_length(side: int) -> int:
 	if chosen[side] == 2:
-		var block: Dictionary = art.fighters.smoke.blocking
 		if side == 0:
-			return int(block.first_words) + durations[0] - clip_length(side,"arrive")
-		return int(block.walk_ticks)
+			return int(art.fighters.smoke.blocking.first_words) + durations[0] - clip_length(side,"arrive")
+		return walk_ticks(side) + clip_length(side,"gather")
+	if chosen[side] == 5: return walk_ticks(side) + clip_length(side,"step_in")
 	return WALK_TICKS
 
 func arrival_length(side: int) -> int:
 	return approach_length(side) + clip_length(side,"arrive")
 
-func walk_beat(side: int, age: int) -> int:
-	var period := clip_length(side,"walk")
-	if chosen[side] == 5:
-		return floori(age*2.0*period/(approach_length(side)-clip_length(side,"step_in")))%period
-	if chosen[side] != 2: return posmod(age,period)
-	# Take complete strides before planting. A longer recording adds steps.
-	var length := approach_length(side)
-	var steps := smoke_cycles(side)
-	return floori(maxi(age,0)*steps*float(period)/length)%period
-
-func smoke_cycles(side: int) -> int:
-	# A measured two-step covers the visible bank-to-mark distance. Particularly
-	# long supplied takes can add a second cycle without stretching a single pose.
-	return maxi(1,roundi(approach_length(side)/145.0))
+func gather_frame(side: int, age: int) -> int:
+	var length := clip_length(side,"gather")
+	var room := maxi(1,approach_length(side)-walk_ticks(side))
+	var elapsed := maxi(0,age-walk_ticks(side))
+	# A longer line holds on two planted feet. Only very short supplied audio
+	# has to fit the closing half-step into fewer ticks.
+	return mini(length-1,floori(elapsed*float(length)/mini(room,length)))
 
 func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	chosen = pair.duplicate()
@@ -225,15 +224,21 @@ func advance(seconds: float) -> void:
 			var start_at: int = entries[side]+approach_length(side)
 			if tick < start_at and start_at <= next and next < start_at+clip_length(side,"arrive"):
 				play_sound(feet[side],asset("pitch/fillet-steel.wav"),(next-start_at)/60.0,-1.0)
-		if chosen[side] == 2:
+		if chosen[side] in [2,5]:
 			var age: int = next-entries[side]
 			var previous_age: int = tick-entries[side]
-			var duration := approach_length(side)
-			var contacts := 2*smoke_cycles(side)
-			var foot := floori(age*float(contacts)/duration)
-			if age >= 0 and age <= duration and foot > floori(previous_age*float(contacts)/duration):
-				footsteps[side].pitch_scale = .97 if foot%2 == 0 else 1.045
-				play_sound(footsteps[side],asset("pitch/smoke-step.wav"),0,-5.0)
+			var contacts: Array[int] = [0,walk_ticks(side)]
+			if chosen[side] == 2:
+				contacts.append(approach_length(side)+14)
+			elif side == 1:
+				contacts.insert(1,floori(walk_ticks(side)/2.0))
+			for contact in contacts:
+				if previous_age < contact and contact <= age and age-contact < 4:
+					footsteps[side].pitch_scale = .97 if contact == 0 else 1.045
+					if chosen[side] == 2:
+						play_sound(footsteps[side],asset("pitch/smoke-step.wav"),0,-5.0)
+					elif contact > 0:
+						play_sound(footsteps[side],asset("pitch/fillet-in.wav"),0,-4.0)
 		if tick < finish_tick and finish_tick <= next and next < finish_tick+clip_length(side,"finish"):
 			play_sound(feet[side],asset("pitch/"+name_id+"-out.wav"),(next-finish_tick)/60.0,-2.5)
 	speaker_turn = -1
@@ -254,9 +259,20 @@ func addressed_frame(side: int, time: int) -> int:
 	var clips: Dictionary = info.clips
 	var approach := approach_length(side)
 	if age < approach:
-		if chosen[side] == 5 and age >= approach-int(clips.step_in[1]):
-			return int(clips.step_in[0])+age-approach+int(clips.step_in[1])
-		return int(clips.walk[0])+walk_beat(side,age)
+		if chosen[side] in [2,5]:
+			if age < walk_ticks(side): return int(clips.walk[0])+age
+			if chosen[side] == 2:
+				var rest := age - walk_ticks(side) - int(clips.gather[1])
+				if rest >= 0 and side == 0:
+					# She can finish a thought on two feet before her closing step.
+					var room := approach-walk_ticks(side)-int(clips.gather[1])
+					var phrase := mini(room,int(clips.speak[1]))
+					if rest < phrase and phrase >= 15:
+						return int(clips.speak[0])+floori(rest*float(clips.speak[1])/phrase)
+					return int(clips.idle[0])+posmod(rest-phrase,int(clips.idle[1]))
+				return int(clips.gather[0])+gather_frame(side,age)
+			return int(clips.step_in[0])+age-walk_ticks(side)
+		return int(clips.walk[0])+age%int(clips.walk[1])
 	if age < arrival_length(side): return int(clips.arrive[0])+age-approach
 	if time >= finish_tick: return int(clips.finish[0])+mini(time-finish_tick,int(clips.finish[1])-1)
 	# Listening and speaking share a physical anchor. Fit whole loops into each
@@ -273,6 +289,10 @@ func addressed_frame(side: int, time: int) -> int:
 			last = start_at
 			break
 		else:
+			if chosen[side] in [2,5]:
+				# One facial accent in a line. Her shoulders, belt and boots stay put.
+				var accent := clampi(time-start_at-mini(12,durations[turn]/8),0,int(clips.speak[1])-1)
+				return int(clips.speak[0])+accent
 			var clock: PackedFloat32Array = gesture_timing[turn]
 			var cycles := maxi(1,roundi(durations[turn]/float(clips.speak[1])))
 			var progress := clock[time-start_at]/clock[-1]
@@ -293,16 +313,25 @@ func actor_space(side: int) -> Transform2D:
 	return Transform2D(0.0,Vector2(unit if side == 0 else -unit,unit),0,mark(side))
 
 func travel_offset(side: int, time: int) -> float:
+	if chosen[side] in [2,5]:
+		var block: Dictionary = art.fighters[NAMES[chosen[side]]].blocking
+		var age := maxi(0,time-int(entries[side]))
+		var walk_end := walk_ticks(side)
+		var distance := float(block.full_stride if chosen[side] == 5 and side == 1 else block.half_stride)
+		var stop := float(block.arrive_root[0]) if chosen[side] == 2 else 0.0
+		if age < walk_end:
+			return float(block.walk_root[age])-distance+float(block.gather_root[0])+stop
+		if age < approach_length(side):
+			var gather := gather_frame(side,age) if chosen[side] == 2 else age-walk_end
+			return float(block.gather_root[gather])+stop
+		if chosen[side] == 2:
+			return float(block.arrive_root[mini(age-approach_length(side),block.arrive_root.size()-1)])
+		return 0.0
 	var duration := approach_length(side)
 	if duration == 0: return 0.0
-	if chosen[side] == 5: duration -= clip_length(side,"step_in")
 	var walk := clampf((time-entries[side])/float(duration),0,1)
 	var travel := (walk if walk < .80 else .80+(walk-.80)*(1.0-(walk-.80)/.40))/.90
 	var outside := -((mark(side).x if side == 0 else size.x-mark(side).x)/screen_unit()+150.0)
-	if chosen[side] == 2 or (chosen[side] == 5 and side == 0):
-		# The opener is already in sight at the wing. Smoke starts inside her bank.
-		var edge := mark(side).x if side == 0 else size.x-mark(side).x
-		outside = minf(-45.0,58.0-edge/screen_unit())
 	return outside*(1.0-travel)
 
 func steel_event(side: int, event: String) -> int:
@@ -331,8 +360,8 @@ func steel_pose(side: int, time: int) -> Transform2D:
 	var ground := steel_floor(side)
 	var angle := EntranceHoningSteel.PLANTED
 	if time >= stick:
-		var age := float(time-stick)
-		angle += .19*sin(age*.69)*exp(-age*.14)
+		var recoil := [0.0,-.090,.040,-.012,0.0]
+		angle += float(recoil[mini(time-stick,recoil.size()-1)])
 		return EntranceHoningSteel.planted_grip(ground,angle)
 	# Fly by the balance point. At impact the point meets the floor exactly.
 	var launch := held_steel(side,release)
@@ -343,8 +372,8 @@ func steel_pose(side: int, time: int) -> Transform2D:
 	var end_center := planted*Vector2(EntranceHoningSteel.BALANCE,0)
 	var angle_delta := fposmod(angle-start_angle,TAU)+TAU
 	var turn := start_angle+angle_delta*u
-	var center := start_center.lerp(end_center,u)
-	center.y -= 4.0*69.0*u*(1.0-u)
+	var control := Vector2(lerpf(start_center.x,end_center.x,.64),start_center.y-26.0)
+	var center := start_center.lerp(control,u).lerp(control.lerp(end_center,u),u)
 	return Transform2D(turn,center-Vector2.RIGHT.rotated(turn)*EntranceHoningSteel.BALANCE)
 
 func draw_steel(side: int, time: int) -> void:
@@ -352,13 +381,23 @@ func draw_steel(side: int, time: int) -> void:
 	if time >= end_tick and not embedded[side]: return
 	var pose := steel_pose(side,time)
 	var home := actor_space(side)
+	var since_release := time-steel_event(side,"release")
+	if not reduced and since_release in [1,2]:
+		# One narrow directional accent behind the metal for its two fastest exposures.
+		var previous := steel_pose(side,time-1)*Vector2(EntranceHoningSteel.BALANCE,0)
+		var balance := pose*Vector2(EntranceHoningSteel.BALANCE,0)
+		var along := balance-previous
+		var normal := along.normalized().orthogonal()
+		draw_set_transform_matrix(home)
+		draw_colored_polygon(PackedVector2Array([balance-along*.35+normal*1.6,
+			balance-along*1.35,balance-along*.35-normal*1.6]),Color(.86,.82,.74,.72))
 	EntranceHoningSteel.draw_rod(self,home*pose,time < steel_event(side,"release"))
 	var impact := time-steel_event(side,"stick")
-	if reduced or impact < 0 or impact >= 15: return
+	if reduced or impact < 0 or impact >= 8: return
 	var tip := steel_floor(side)
 	draw_set_transform_matrix(home)
 	for k in 5:
-		var u := impact/15.0
+		var u := impact/8.0
 		var ray := Vector2(-1,-.3).rotated(.43*k)*(6.0+k*1.2)
 		var glint := tip+ray*(.4+u)+Vector2(0,5*u*u)
 		draw_line(glint,glint+ray*.35,Color(.94,.86,.72,(1.0-u)*.8),1.5,true)
@@ -397,6 +436,8 @@ func draw_actor(side: int) -> void:
 	var lift := 0.0
 	if id == 2:
 		lift = 24.0*smoothstep(float(info.blocking.lift),float(info.blocking.aloft),finish_age)*guard_blend
+		if tick >= end_tick:
+			lift += float(info.blocking.guard_hover)*.5*(1.0-cos(guard_tick*TAU/float(info.clips.guard[1])))
 		draw_wisp(side,lift,false)
 	draw_set_transform_matrix(body_space.translated_local(Vector2(0,-lift)))
 	var region := Rect2(frame[1],frame[2],frame[3],frame[4])

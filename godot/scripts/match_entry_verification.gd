@@ -80,6 +80,24 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 		var entry: int = probe.entries[side]
 		var arrive: int = entry+probe.arrival_length(side)
 		var line: int = probe.speech_ticks[side]
+		if character in [2,5]:
+			var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[character]]
+			var exposures := {}
+			var held := 0
+			for age in probe.walk_ticks(side):
+				var t := entry+age
+				var cel: Array = info.frames[probe.addressed_frame(side,t)]
+				exposures[cel] = true
+				if age == 0: continue
+				var dx := probe.travel_offset(side,t)-probe.travel_offset(side,t-1)
+				check(dx >= -.01 and dx <= 19.0,"Walk root reversed or jumped between ticks for "+key)
+				if cel == info.frames[probe.addressed_frame(side,t-1)]:
+					held += 1
+					if age == 1: check(is_zero_approx(dx),"Heel strike did not plant in "+key)
+					if character == 5:
+						var hand_delta := probe.held_steel(side,t).origin-probe.held_steel(side,t-1).origin
+						check(hand_delta.distance_to(Vector2(dx,0)) < .01,"Held steel moved away from its glove")
+			check(held>0 and exposures.size()>=6,"Missing drawn walk poses or solid contact holds in "+key)
 		if character == 2:
 			if side == 0:
 				check(entry < line and line < probe.approach_length(side) and arrive == line+probe.durations[0],"Smoke should plant as her opening words end for "+key)
@@ -93,6 +111,9 @@ func verify_storyboards(probe: FighterEntrance, key: String) -> void:
 			var release := probe.steel_event(side,"release")
 			var stick := probe.steel_event(side,"stick")
 			check(release>entry and release<stick and stick<arrive and arrive<line,"Fillet delivered her line before planting the steel for "+key)
+			check(stick-release == 10,"The steel should reach the pitch in ten ticks for "+key)
+			var rest := probe.steel_pose(side,stick+4)
+			check(rest.is_equal_approx(probe.steel_pose(side,stick+16)),"The steel kept vibrating after impact")
 			var at_hand := probe.held_steel(side,release)
 			var in_flight := probe.steel_pose(side,release)
 			check(at_hand.origin.distance_to(in_flight.origin)<.01,"The steel jumped off Fillet's hand for "+key)
@@ -148,7 +169,8 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	var marks := [shot.mark(0),shot.mark(1)]
 	check(shot.chosen == [2,5] and shot.exchange == FighterEntrance.lines["smoke-fillet"][first_variant],"Addressed the wrong rival")
 	check(shot.addressed_frame(1,shot.entries[1]-1)<0 and shot.addressed_frame(1,shot.entries[1])>=0,"B appeared before the reply entrance")
-	check(shot.addressed_frame(0,20)!=shot.addressed_frame(0,21),"The 60 Hz walk repeats a drawing")
+	var smoke: Dictionary = FighterEntrance.art.fighters.smoke
+	check(smoke.frames[shot.addressed_frame(0,0)] != smoke.frames[shot.addressed_frame(0,12)],"Smoke did not step out of the bank")
 	check(not entry.music_allowed and game.fighter_music.current_character == -1 and not shot.announcer.playing,"An entrance started music or the announcer early")
 	for turn in 3:
 		var t := shot.speech_ticks[turn]
@@ -161,7 +183,10 @@ func run(runtime: SceneTree, subject: Control) -> int:
 		if turn==2:
 			check(t>shot.speech_ticks[1]+shot.durations[1],"A interrupted the reply")
 	var idle_t: int = shot.entries[1]+24
-	check(shot.addressed_frame(0,idle_t)!=shot.addressed_frame(0,idle_t+2),"A did not animate while B entered")
+	var idle_poses := {}
+	for t in range(idle_t,shot.speech_ticks[1]):
+		idle_poses[smoke.frames[shot.addressed_frame(0,t)]] = true
+	check(idle_poses.size() >= 2 and idle_poses.size() <= 3,"Smoke's listening hold lost its costume exposures")
 	entry._process(shot.finish_tick/60.0-entry.elapsed+.0001)
 	for side in 2:
 		var info: Dictionary = FighterEntrance.art.fighters[FighterEntrance.NAMES[shot.chosen[side]]]

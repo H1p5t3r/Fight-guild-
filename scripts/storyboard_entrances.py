@@ -3,103 +3,46 @@ import numpy as np
 from PIL import Image
 from project_sfx import RATE, layer, put, write_wav
 
-SMOKE = {'first_words': 42, 'walk_ticks': 100, 'dismiss': 19, 'clear': 54, 'lift': 43, 'aloft': 69}
-FILLET = {'release': 66, 'stick': 103}
+SMOKE = {'first_words': 12, 'dismiss': 18, 'clear': 35, 'lift': 38, 'aloft': 55}
+FILLET = {'release': 54, 'stick': 64}
 
-# Right-facing screen coordinates for the glove carrying the straight steel.
-# Values give the position within the trimmed drawing and the rod angle
-# measured from screen-right. The body art contains only the curved knife.
-WALK_HAND = [(78,51,67),(93,50,66),(94,39,61),(78,49,67),(94,49,65),(94,37,59)]
-HONE_HAND = [(77,29,-128),(73,33,-124),(76,27,-96),(85,23,-78),(87.5,20,-15),(88,24,16)]
-
-
-# Same anatomical leg in every column, including when the ankles cross.
-# The stage-space marks describe knee, ankle, opposite knee and opposite ankle.
-GAIT = {
-    'smoke': [
-        (-64,-100,-107,-25, 31,-96,67,-26), (-51,-93,-87,-36, 48,-97,39,-22),
-        (57,-115,31,-49, -24,-86,-31,-20), (45,-102,78,-24, -69,-94,-96,-25),
-        (39,-100,26,-22, -26,-89,-78,-49), (-45,-89,-58,-18, 65,-123,29,-55),
-    ],
-    'fillet': [
-        (-44,-85,-76,-27, 36,-81,65,-24), (-18,-80,-73,-47, -5,-82,-5,-18),
-        (45,-131,21,-66, -51,-79,-61,-20), (35,-78,66,-25, -50,-86,-85,-27),
-        (-4,-79,-5,-19, -24,-79,-85,-42), (-51,-85,-67,-18, 45,-128,19,-65),
-    ]
+# Glove marks are percentages of each trimmed drawing. The angle is measured
+# clockwise from stage-right. The same anatomical hand releases the steel.
+HANDS = {
+    'walk': [(78,51,67),(93,50,66),(94,39,61),(78,49,67),(94,49,65),(94,37,59)],
+    'stride': [(82,41,66),(92,41,64),(74,40,62),(82,41,67),(89,40,65),(74,40,61)],
+    'passing': [(79,41,66),(92,41,64),(79,40,62),(80,41,66),(90,41,64),(76,40,61)],
+    'hone': [(77,29,-128),(73,33,-124),(76,27,-96),(85,23,-78),(87.5,20,-15),(88,24,16)],
+    'hone-pass': [(80,45,57),(77,43,50),(77,25,-124),(71,26,-125),(73,25,-122),(75,25,-106)],
+    'cast': [(73,31,-96),(58,23,-112),(81,23,-93),(86,21,-57),(89,20,-14),(95,25,15)],
 }
 
-
-def stride_marks(walk,name,root):
-    result = []
-    for key,frame in enumerate(walk):
-        points = list(np.reshape(GAIT[name][key],(-1,2))+np.asarray(root))
-        alpha = np.asarray(frame.getchannel('A'))
-        for height in (38,95,142):
-            y = frame.getbbox()[1]+height
-            xs = np.flatnonzero(alpha[y]>190)
-            for pct in (35,75):
-                points.append([np.percentile(xs,pct),y])
-        result.append(np.array(points,dtype=float))
-    return result
-
-
-# Registration on a 300 x 330 working field, with the floor at (150,330).
-# Fillet's first two marks follow her knife hand and its curved point. The
-# second pair follow her free arm during the toss and her other blade on draw.
-HONE = [
-    (155,127,202,86,205,118,181,147), (150,132,198,110,199,132,180,151),
-    (64,170,125,183,205,113,188,151), (62,194,106,233,226,102,190,135),
-    (60,189,90,245,263,93,219,100),
-]
-SHEATH = [
-    (63,190,107,241,261,96,213,104), (63,167,101,206,228,143,186,140),
-    (81,160,104,188,212,166,173,156), (92,154,111,181,197,160,169,153),
-    (92,151,106,178,178,161,164,151), (128,158,114,174,167,158,181,145),
-]
-BELT = (131,160,108,179,180,160,188,146)
-DRAW = [
-    (116,163,107,178,177,162,182,178), (91,163,128,196,180,158,159,196),
-    (57,196,6,222,210,113,241,166), (58,184,109,221,223,106,263,153),
-    (103,204,177,218,245,134,278,184), (87,221,188,220,229,162,271,205),
-]
-# The four points on Smoke are her rear wrist and elbow, then her forward
-# wrist and elbow. The sweeping arm stays distinct from hair crossing it.
-DISMISS = [
-    (106,178,126,131,208,176,192,133), (143,140,105,116,210,178,192,137),
-    (47,117,96,106,215,178,195,138), (43,106,100,99,227,161,201,132),
-    (86,146,117,119,231,145,205,130), (96,147,124,118,231,145,208,129),
-]
-
-
-def action_marks(frames,landmarks,root):
-    result = []
-    for frame,coordinates in zip(frames,landmarks,strict=True):
-        points = list(np.reshape(coordinates,(-1,2))+np.array(root)-[150,330])
-        x,top,r,floor = frame.getbbox()
-        alpha = np.asarray(frame.getchannel('A'))
-        for depth in (.075,.24,.50,.94):
-            y = top+round((floor-top)*depth)
-            xs = np.flatnonzero(alpha[y]>185)
-            if not len(xs): raise ValueError(f'Missing body registration at {y}')
-            for pct in (32,71):
-                points.append([np.percentile(xs,pct),y])
-        result.append(np.array(points,dtype=float))
-    return result
+# The support ankle changes identity at the two heel strikes. Pinning the
+# illustrated ankle to a world point determines the movement of the body.
+# (original contact, new load, original passing, new passing, original up, new reach).
+PASS_ANKLES = {'smoke': (80,63,25,77,57,26), 'fillet': (76,46,14,76,46,14)}
+LOAD_ANKLES = {'smoke': (79,68,26,79,40,27), 'fillet': (79,44,13,79,22,14)}
+OLD_ANKLES = {'smoke': (67,39,-31,78,26,-58), 'fillet': (65,-5,-61,66,-5,-67)}
+TRAIL_ANKLES = {'smoke': (-107,-96), 'fillet': (-76,-85)}
 
 
 def body_keys(name, group, source, read, resize, paste, root, stature):
-    cells = read(name, group+'-board', source)
-    # All poses in a sheet share a scale, including the lowered Fillet finish.
-    height = cells[0].height if group=='draw' else np.median([im.height for im in cells[:3]])
-    # The two rows of the gait sheet depict the same three phases with the
-    # feet exchanged. Match their reference stature before tracking the stride.
-    second_height = np.median([im.height for im in cells[3:]]) if group=='walk' else height
-    keys = []
-    hands = []
-    for i,cell in enumerate(cells):
-        c = resize(cell,stature/(height if i<3 else second_height))
-        alpha = np.array(c.getchannel('A'))
-        if group=='walk' or (name=='smoke' and group=='finish'):
+    kind = group+'-board'
+    update = source if source and (source/f'{name}-{kind}.png').is_file() else None
+    cells = read(name,kind,update)
+    # Both rows of a walk describe the same height. The crouching flourish
+    # is measured against its standing drawing so its hip drop survives.
+    if group in ('draw','draw-pass'):
+        heights = [cells[0].height]*6
+    elif group in ('walk','stride','passing','plant','sweep'):
+        heights = [np.median([im.height for im in cells[r:r+3]]) for r in (0,3) for _ in range(3)]
+    else:
+        heights = [np.median([im.height for im in cells])]*6
+    drawings,grips,placements = [],[],[]
+    for i,(cell,height) in enumerate(zip(cells,heights,strict=True)):
+        c = resize(cell,stature/height)
+        alpha = np.asarray(c.getchannel('A'))
+        if group in ('walk','stride','passing','plant','sweep','finish'):
             head = np.nonzero(alpha[round(c.height*.045):round(c.height*.14)]>185)[1]
             anchor = float(np.median(head)) + (1 if name=='smoke' else 0)
         else:
@@ -107,67 +50,189 @@ def body_keys(name, group, source, read, resize, paste, root, stature):
             anchor = (np.percentile(boots,3)+np.percentile(boots,97))*.5
         x = round(root[0]-anchor)
         y = root[1]-c.height
-        keys.append(paste(c,x,y))
-        if name=='fillet' and group in ('walk','hone'):
-            hx,hy,angle = (WALK_HAND if group=='walk' else HONE_HAND)[i]
-            hands.append((x-root[0]+c.width*hx/100,y-root[1]+c.height*hy/100,angle))
-    return keys,hands
+        drawings.append(paste(c,x,y))
+        placements.append((x-root[0],c.width))
+        if name=='fillet' and group in HANDS:
+            hx,hy,angle = HANDS[group][i]
+            grips.append([round(x-root[0]+c.width*hx/100,1),round(y-root[1]+c.height*hy/100,1),angle])
+    return drawings,grips,placements
 
 
-def hand_trace(positions, durations):
-    out = []
-    for a,b,count in zip(positions,positions[1:],durations):
-        for t in range(count):
-            u = t/count
-            out.append([round(x+(y-x)*u,1) for x,y in zip(a,b)])
-    return out
+def costume_holds(name, holds, root):
+    # Each patch is ink from the alternate costume drawing. The mask is static
+    # in character space; only the loose ends and the speaking face can change.
+    from PIL import ImageDraw
+    regions = {
+        'smoke': [[(-167,-285),(-46,-285),(-41,-259),(-47,-214),(-56,-181),(-167,-181)],
+                  [(-161,-115),(-51,-115),(-49,-92),(-45,-72),(-47,-18),(-161,-18)]],
+        'fillet': [[(-10,-144),(15,-144),(19,-113),(22,-80),(17,-51),(-16,-51),(-19,-96)]],
+    }
+    face = [(-32,-284),(23,-284),(25,-254),(9,-245),(-16,-245)]
+    if name=='smoke': face = [(-12,-285),(22,-285),(21,-256),(4,-249),(-7,-258)]
+    def drawing(key, polygons):
+        mask = Image.new('L',holds[0].size)
+        pen = ImageDraw.Draw(mask)
+        for polygon in polygons:
+            pen.polygon([(root[0]+x,root[1]+y) for x,y in polygon],fill=255)
+        return Image.composite(holds[key],holds[0],mask)
+    breeze = [holds[0],drawing(1,regions[name]),drawing(2,regions[name])]
+    speech = [holds[0],drawing(3,[face]),drawing(4,[face]),drawing(5,[face])]
+    return breeze,speech
 
 
-def paint_board(name,index,source,read,resize,paste,guard,clip,root,stature):
+def guard_settle(name, source, read, resize, paste, start, guard):
+    kind = 'settle-board'
+    update = source if source and (source/f'{name}-{kind}.png').is_file() else None
+    cells = read(name,kind,update)
+    def measure(image):
+        l,t,r,b = image.getchannel('A').getbbox()
+        ink = np.asarray(image.getchannel('A'))[t:b,l:r]
+        if name == 'smoke':
+            band = ink[round((b-t)*.045):round((b-t)*.14)]
+            anchor = np.median(np.nonzero(band>185)[1])
+        else:
+            boots = np.nonzero(ink[round((b-t)*.925):]>190)[1]
+            anchor = (np.percentile(boots,3)+np.percentile(boots,97))*.5
+        return np.array([l+anchor,b,b-t])
+    first,last = measure(start),measure(guard)
+    poses = []
+    for i,cell in enumerate(cells):
+        u = (i+1)/(len(cells)+1)
+        x,floor,height = first+(last-first)*u
+        drawing = resize(cell,height/cell.height)
+        anchor,base,_ = measure(drawing)
+        poses.append(paste(drawing,x-anchor,floor-base))
+    return poses
+
+
+def planted_lower_body(drawing, base, root):
+    # Traditional held lower-body level for the honing ritual. The moving
+    # vest, hips, both arms and exposed knife are from the action drawing.
+    # A short seam across the dark trousers stays well above the knees.
+    from scipy import ndimage
+    pixels = np.asarray(drawing)
+    y,x = np.ogrid[:drawing.height,:drawing.width]
+    y,x = y-root[1],x-root[0]
+    blade = ((x < -17) & (x > -115) & (y > -163) & (y < -65) &
+             (pixels[:,:,0] > 119) & (pixels[:,:,2] > pixels[:,:,0].astype(int)-48) &
+             (pixels[:,:,3] > 160))
+    blade = ndimage.binary_dilation(blade,iterations=3)
+    mask = np.broadcast_to(np.clip((-y-109)/23,0,1),pixels.shape[:2])
+    return Image.composite(drawing,base,Image.fromarray(np.uint8(np.where(blade,1,mask)*255)))
+
+
+def roll_step(pins, end):
+    # Ink changes on exposures, stage travel runs on every tick. The foot
+    # arrests for the first two heel-strike ticks. During the roll the whole
+    # intact cel translates over the support ankle, including the held prop.
+    start = pins[0]
+    measured = np.maximum.accumulate(np.clip([*pins,end],start,end))
+    weights = np.array([1,2,3,4,3,2,1],dtype=float)/16
+    smoothed = np.convolve(np.pad(measured,(3,3),mode='edge'),weights,'valid')
+    phase = np.clip((np.arange(len(smoothed))-1)/(len(smoothed)-2),0,1)
+    tracked = np.clip((smoothed-smoothed[1])/(smoothed[-1]-smoothed[1]),0,1)
+    return np.round(start+(end-start)*(.67*tracked+.33*phase),2)[:-1].tolist()
+
+
+def paint_board(name,index,source,read,resize,paste,guard,expose,root,stature):
     def group(which):
         return body_keys(name,which,source,read,resize,paste,root,stature)
-    walk,walk_hands = group('walk')
-    hold,_ = group('ground' if name=='smoke' else 'hold')
-    walk_counts = [29,26,41,29,26,41] if name=='smoke' else [6]*6
-    marks = stride_marks(walk,name,root)
-    clip('walk',walk+[walk[0]],walk_counts,landmarks=marks+[marks[0]])
+    walk,old_grips,_ = group('walk')
+    stride,new_grips,placement = group('stride')
+    passing,pass_walk_grips,pass_places = group('passing')
+    hold,_,_ = group('ground' if name=='smoke' else 'hold')
+    breeze,speech = costume_holds(name,hold,root)
+    counts = (3,3,3,2,3,3,3,3,3)
+    walk_art,walk_root,walk_grips = [],[],[]
+    ankles = [round(left+width*pct/100) for (left,width),pct in zip(placement,LOAD_ANKLES[name])]
+    pass_ankles = [round(left+width*pct/100) for (left,width),pct in zip(pass_places,PASS_ANKLES[name])]
+    land = OLD_ANKLES[name]
+    trailing = TRAIL_ANKLES[name]
+    half_distance = land[0]-trailing[1]
+    full_distance = half_distance+land[3]-trailing[0]
+    for step in range(2):
+        base = 3*step
+        start = land[base]+step*half_distance
+        # Heel, load, roll, passing, up and reach. The three drawing sheets
+        # supplement one another where an ankle would otherwise jump a boot length.
+        poses = [(walk,old_grips,land,0),(passing,pass_walk_grips,pass_ankles,0),
+                 (stride,new_grips,ankles,0),(walk,old_grips,land,1),
+                 (stride,new_grips,ankles,1),(passing,pass_walk_grips,pass_ankles,1),
+                 (walk,old_grips,land,2),(passing,pass_walk_grips,pass_ankles,2),
+                 (stride,new_grips,ankles,2)]
+        for (body,grips,pins,offset),count in zip(poses,counts,strict=True):
+            k = base+offset
+            walk_art.append((body[k],count))
+            walk_root.extend([start-pins[k]]*count)
+            if name=='fillet': walk_grips.extend([grips[k]]*count)
+    half = len(walk_root)//2
+    walk_root = roll_step(walk_root[:half],half_distance)+roll_step(walk_root[half:],full_distance)
+    expose('walk',walk_art)
+    blocking = dict(SMOKE if name=='smoke' else FILLET)
+    blocking.update(walk_root=walk_root,half_stride=half_distance,full_stride=full_distance)
     if name=='smoke':
-        clip('arrive',[walk[0],walk[1],hold[0],hold[2],hold[0]],[7,9,10,10])
-        blocking = dict(SMOKE)
+        plant,_,_ = group('plant')
+        # Gather on both feet midway through the line. Long recordings can
+        # rest on this planted pose before the final step into her pitch mark.
+        expose('gather',[(walk[3],3),(plant[1],3),(plant[2],4),(plant[3],5),(plant[4],5),(breeze[0],1)])
+        blocking['gather_root'] = [-67]*3+[-44]*3+[-23]*4+[-9]*5+[-2]*5+[0]
+        expose('arrive',[(breeze[0],3),(plant[3],3),(stride[4],3),(walk[5],2),(plant[0],3),
+                         (plant[1],4),(plant[2],4),(plant[3],3),(plant[4],3),(plant[5],4),(breeze[0],4)])
+        blocking['arrive_root'] = [-76]*3+[-74]*3+[-70]*3+[-62]*2+[-58]*3+[-40]*4+[-20]*4+[-10]*3+[-4]*3+[0]*8
     else:
-        hone,hands = group('hone')
-        sheath,_ = group('sheath')
-        sequence = [0,1,2,0,1,2,3,4]
-        counts = [12,10,10,10,5,12,7]
-        assert sum(counts[:7]) == FILLET['release']
-        clip('step_in',[walk[0],hone[0]],[12])
-        entrance = [hone[k] for k in sequence]+sheath+[hold[0],hold[2],hold[0]]
-        control = [HONE[k] for k in sequence]+SHEATH+[BELT]*3
-        clip('arrive',entrance,counts+[4,8,8,6,6,9,8,10,8],
-             landmarks=action_marks(entrance,control,root))
-        grips = hand_trace(walk_hands+[walk_hands[0]],walk_counts)
-        grips += hand_trace([walk_hands[0],hands[0]],[12])
-        grips += hand_trace([hands[k] for k in sequence],counts)
-        grips.append([round(v,1) for v in hands[4]])
-        blocking = dict(FILLET,grips=grips)
-    clip('idle',[hold[0],hold[1],hold[2],hold[0]],[19,17,24])
-    clip('speak',[hold[0],hold[3],hold[4],hold[5],hold[0]],[9,12,12,12])
+        hone,hone_grips,_ = group('hone')
+        pass_hone,pass_grips,_ = group('hone-pass')
+        cast,cast_grips,_ = group('cast')
+        sheath,_,_ = group('sheath')
+        # Her weight is over two stationary boots from the last step to the
+        # draw cue. Preserve that ink even when a reference sheet varies.
+        def settled(cel):
+            return planted_lower_body(cel,breeze[0],root)
+        hone = [settled(cel) for cel in hone]
+        pass_hone[2:] = [settled(cel) for cel in pass_hone[2:]]
+        cast = [settled(cel) for cel in cast]
+        sheath = [settled(cel) for cel in sheath]
+        step = [(pass_hone[0],4),(pass_hone[1],4),(pass_hone[2],4),(pass_hone[3],4)]
+        expose('step_in',step)
+        blocking['gather_root'] = [-50]*4+[-15]*4+[0]*8
+        grips = walk_grips+[g for g,(_,n) in zip(pass_grips,step) for _ in range(n)]
+        # Two abrasive strokes, a five-tick load and a two-tick wrist flick.
+        prep = [(pass_hone,pass_grips,3,5),(hone,hone_grips,0,4),(hone,hone_grips,1,3),
+                (pass_hone,pass_grips,4,3),(pass_hone,pass_grips,5,6),(hone,hone_grips,0,5),
+                (hone,hone_grips,1,3),(pass_hone,pass_grips,4,3),(cast,cast_grips,0,8),
+                (cast,cast_grips,1,5),(cast,cast_grips,2,4),(cast,cast_grips,3,3),(cast,cast_grips,4,2)]
+        assert sum(n for _,_,_,n in prep) == FILLET['release']
+        # Release uses the same extended fingertips on the exact first flight tick.
+        arrive = [(art[k],ticks) for art,_,k,ticks in prep]
+        arrive += [(cast[4],3),(cast[5],3),(sheath[1],3),(sheath[2],3),(sheath[3],4),
+                   (sheath[4],4),(sheath[5],6),(breeze[0],8)]
+        expose('arrive',arrive)
+        grips.extend(g[k] for _,g,k,n in prep for _ in range(n))
+        blocking['grips'] = grips+[cast_grips[4]]
+    expose('idle',[(breeze[0],39),(breeze[1],9),(breeze[2],9),(breeze[1],11),(breeze[0],30)])
+    expose('speak',[(speech[0],6),(speech[1],5),(speech[2],7),(speech[1],3),(speech[0],12),
+                    (speech[3],6),(speech[2],5),(speech[1],4),(speech[0],12)])
     if name=='smoke':
-        gesture,_ = group('finish')
-        ending = [hold[0]]+gesture+[guard(index)]
-        control = [(135,175,132,132,181,174,180,140)]+DISMISS+[(83,158,115,125,206,157,185,138)]
-        clip('finish',ending,[6,12,9,12,16,12,17],True,action_marks(ending,control,root))
+        sweep,_,_ = group('sweep')
+        gesture,_,_ = group('finish')
+        finish = [(breeze[0],7),(sweep[0],5),(sweep[1],5),(gesture[1],2),(sweep[2],2),
+                  (sweep[3],6),(gesture[3],5),(gesture[2],3),(sweep[4],6),(gesture[4],5),
+                  (sweep[5],6),(gesture[5],4)]
     else:
-        gesture,_ = group('draw')
-        ending = [hold[0]]+gesture+[guard(index)]
-        control = [(131,160,110,179,180,160,185,179)]+DRAW+[(90,219,182,218,212,157,248,203)]
-        clip('finish',ending,[8,13,9,11,13,12,16],True,action_marks(ending,control,root))
+        draw,_,_ = group('draw')
+        passes,_,_ = group('draw-pass')
+        finish = [(breeze[0],7),(passes[0],4),(draw[1],4),(passes[1],3),(draw[2],2),
+                  (passes[2],3),(draw[3],2),(passes[3],3),(draw[4],3),(passes[4],4),
+                  (draw[5],4),(passes[5],7)]
+    neutral = guard(index)
+    recover = guard_settle(name,source,read,resize,paste,finish[-1][0],neutral)
+    expose('finish',finish+list(zip(recover,(2,2,2,3,3,4)))+[(neutral,9)])
     return blocking
 
 
 def smoke_bank(art,out,source,register):
     path = art/'smoke-bank.webp'
-    if source:
+    if source and (source/'smoke-bank.png').is_file():
         with Image.open(source/'smoke-bank.png') as src:
             # Normalize all six drawings to the same floor and frame. The later
             # dissipating drawings keep their hand-painted negative space.
@@ -195,17 +260,16 @@ def storyboard_foley(name,out):
     if name=='smoke':
         track([(0,'vent',.31,.63),(7,'wave',.32,.65),(19,'wash',.24,.88),(28,'cloth',.20,.85)],1.65,'in')
         track([(0,'hide',.50,.91),(1,'sand',.43,1.06),(3,'cloth',.18,1.07)],.38,'step')
-        track([(13,'cloth',.23,.93),(19,'sweep',.37,.78),(23,'vent',.48,.79),(32,'wake',.42,.71),
-               (44,'cloth',.23,.73),(49,'wash',.28,.76),(58,'vial',.12,.86)],1.65,'out')
+        track([(12,'cloth',.23,.93),(18,'sweep',.37,.78),(21,'vent',.48,.79),(27,'wake',.42,.71),
+               (38,'cloth',.23,.73),(44,'wash',.28,.76),(52,'vial',.12,.86)],1.65,'out')
     else:
-        # Fire the honing track when the two-step entrance lands on its mark.
-        track([(1,'sand',.20,.97),(15,'cloth',.22,.92),(30,'sand',.28,1.04),(45,'cloth',.25,1.12),(58,'sand',.17,1.14)],1.02,'in')
-        track([(7,'spark',.28,.78),(11,'wire',.31,1.08),(18,'grit',.22,1.14),
-               (35,'spark',.32,.9),(40,'wire',.29,1.14),(48,'grit',.18,1.15),
-               (FILLET['release']-2,'whip',.31,.92),(74,'swish',.19,1.35),
-               (84,'hide',.28,.91),(87,'shaft',.14,1.21),
-               (FILLET['stick'],'knock',.60,1.38),(FILLET['stick'],'edge',.47,1.32),
-               (FILLET['stick']+2,'grit',.26,1.14),(FILLET['stick']+6,'wire',.12,1.43)],2.16,'steel')
-        track([(10,'hide',.25,.95),(19,'whip',.33,.87),(22,'edge',.21,1.13),
-               (25,'swish',.35,1.09),(28,'wire',.19,1.33),(48,'cloth',.22,.88),
-               (59,'sand',.28,.95)],1.50,'out')
+        # Walking contacts use the same clock as the feet in either player order.
+        track([(0,'hide',.28,1.04),(1,'grit',.16,1.13)],.29,'in')
+        track([(7,'spark',.30,.82),(10,'wire',.26,1.24),(13,'grit',.18,1.2),
+               (26,'spark',.31,.94),(29,'wire',.25,1.30),(32,'grit',.20,1.20),
+               (FILLET['release']-1,'whip',.38,1.48),(FILLET['release'],'swish',.20,1.8),
+               (FILLET['stick'],'knock',.70,1.46),(FILLET['stick'],'edge',.58,1.54),
+               (FILLET['stick']+1,'grit',.24,1.4),(72,'hide',.23,.98),(75,'shaft',.12,1.28)],1.48,'steel')
+        track([(10,'hide',.25,.95),(17,'whip',.33,1.04),(20,'edge',.23,1.18),
+               (24,'swish',.33,1.14),(27,'wire',.17,1.33),(34,'cloth',.22,.95),
+               (39,'sand',.28,1.04)],1.05,'out')

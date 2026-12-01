@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bake the full-body pre-fight performance into one registered drawing per 60 Hz tick.
+"""Register pre-fight performances on the native 60 Hz presentation clock.
 
 Requires Pillow, NumPy, SciPy and opencv-python-headless (4.12). The default
 uses archived artwork. Use --board-sources to register revised storyboard
@@ -8,13 +8,13 @@ drawings, or --sources for the other fighters’ walk and listening sheets.
 import argparse
 import importlib.util
 import json
+import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from project_sfx import RATE, layer, put, write_wav
 from storyboard_entrances import paint_board, smoke_bank, storyboard_foley
 
-import cv2
 import numpy as np
 from scipy.interpolate import RBFInterpolator
 from PIL import Image
@@ -42,7 +42,6 @@ LAST = ((3,9,8,4,10,11,5), (3,9,4,10,11,5), (5,11,4,10,5),
 # Walking ink is centered on the actor, not whichever boot happens to be trailing.
 BOB = (0,2,0,-2,1,-1)
 HOLD = (3,3,5,9,3,3)
-cv2.setNumThreads(1)
 
 
 def source_keys(name, kind, source):
@@ -99,7 +98,7 @@ def add_mug(image,factor,index):
     image.alpha_composite(mug,(round(ROOT_X+(265-CENTER[index])*factor),round(GROUND-128*factor)))
 
 
-def guard(index, phase=0):
+def guard(index, phase=0, hover=True):
     folder = GAME/'assets/fighters/pose-transitions'
     idle = json.loads((folder/f'{index}.json').read_text())
     loop = idle['idle']['stand']
@@ -107,7 +106,7 @@ def guard(index, phase=0):
     p,x,y,w,h,px,py = idle['frames'][key]
     img = Image.open(folder/f'{index}-{p}.webp').crop((x,y,x+w,y+h)).convert('RGBA')
     factor = UNIT/idle['scale']
-    lift = loop.get('hover_height',0)*UNIT*(1-np.cos(phase/loop['period']*2*np.pi))*.5
+    lift = (loop.get('hover_height',0) if hover else 0)*UNIT*(1-np.cos(phase/loop['period']*2*np.pi))*.5
     return paste(scaled(img,factor), ROOT_X-px*factor, GROUND-py*factor-lift)
 
 
@@ -151,6 +150,7 @@ def premultiply(image):
 
 def make_flow(image):
     # A neutral matte exposes both dark outline and bright costume to the tracker.
+    import cv2
     return cv2.cvtColor(np.uint8(np.clip(image[:,:,:3].astype(float)+(255.-image[:,:,3:4])*.48,0,255)),cv2.COLOR_RGB2GRAY)
 
 
@@ -179,6 +179,7 @@ def gait_points(image,name,key):
 
 
 def guided_flow(a,b,pa,pb,grid,dis):
+    import cv2
     h,w = a.shape
     border = np.array([(x,y) for x in (-9,w//2,w+9) for y in (-9,h+9)]+[(-9,h//2),(w+9,h//2)])
     start,end = np.vstack([pa,border]),np.vstack([pb,border])
@@ -197,6 +198,7 @@ def sample_pairs(left,right,count,marks=None):
     Work in premultiplied alpha so a traced blade or boot cannot acquire a dark
     fringe. A confidence mask chooses one contour across an uncovered area.
     """
+    import cv2
     box = Image.fromarray(np.maximum(np.asarray(left)[:,:,3],np.asarray(right)[:,:,3])).getbbox()
     x,y,r,b = box
     box = (max(0,x-12),max(0,y-12),min(CANVAS[0],r+12),min(CANVAS[1],b+12))
@@ -244,6 +246,7 @@ class Pages:
         self.name=name
         self.page=0
         self.frames=[]
+        self.drawings={}
         self.reset()
 
     def reset(self):
@@ -253,9 +256,27 @@ class Pages:
     def flush(self):
         if self.bottom<=2: return
         image=self.im.crop((0,0,self.im.width,self.bottom+2))
-        image.save(OUT/f'{self.name}-{self.page:02}.webp','WEBP',quality=88,alpha_quality=95,method=2,exact=True)
+        path = OUT/f'{self.name}-{self.page:02}.webp'
+        if self.drawings:
+            # Identical ink on a planted boot remains pixel-identical anywhere
+            # on the sheet, independent of the neighbouring compression blocks.
+            image.save(path,'WEBP',lossless=True,method=3,exact=True)
+        else:
+            image.save(path,'WEBP',quality=88,alpha_quality=95,method=2,exact=True)
         self.page+=1
         self.reset()
+
+    def expose(self, image, ticks):
+        # Repeated exposures refer to one region, including when a drawing
+        # returns in a later clip. Do not resample between the illustrated poses.
+        if ticks < 1:
+            raise ValueError("An exposure must last at least one tick")
+        key = hashlib.sha256(image.tobytes()).digest()
+        if key not in self.drawings:
+            self.append(image)
+            self.drawings[key] = self.frames[-1]
+            ticks -= 1
+        self.frames.extend([self.drawings[key]] * ticks)
 
     def append(self,im):
         box=im.getchannel('A').getbbox()
@@ -285,11 +306,19 @@ def bake(job):
             for frame in sample_pairs(a,b,count,marks): pages.append(frame)
         if end: pages.append(keys[-1])
         clips[label]=[start,len(pages.frames)-start]
+    def expose(label, sequence):
+        start = len(pages.frames)
+        for drawing, ticks in sequence:
+            pages.expose(drawing, ticks)
+        clips[label] = [start, len(pages.frames) - start]
+
     blocking = None
     if name in ('smoke','fillet'):
-        blocking = paint_board(name,index,board_source,source_keys,scaled,paste,guard,clip,
+        blocking = paint_board(name,index,board_source,source_keys,scaled,paste,guard,expose,
                                (ROOT_X,GROUND),STATURE[index]*UNIT)
     else:
+        import cv2
+        cv2.setNumThreads(1)
         olds = original(index,name,factor)
         walk,hold = register_keys(index,name,source,olds,factor)
         marks = [gait_points(im,name,i) for i,im in enumerate(walk)]
@@ -303,10 +332,16 @@ def bake(job):
         clip('finish',[hold[0]]+keys+[guard(index)],[10]+[7]*(len(keys)-1)+[15],True)
     loop = json.loads((GAME/f'assets/fighters/pose-transitions/{index}.json').read_text())['idle']['stand']
     phases = [phase for phase,_ in loop['keys']]
-    guards = [guard(index,phase) for phase in phases]
-    clip('guard',guards+[guards[0]],np.diff(phases+[loop['period']]).tolist())
+    guards = [guard(index,phase,hover=blocking is None) for phase in phases]
+    counts = np.diff(phases+[loop['period']]).tolist()
+    if blocking is None:
+        clip('guard',guards+[guards[0]],counts)
+    else:
+        # Keep the gameplay guard ink. Its small hover runs as stage translation.
+        blocking['guard_hover'] = loop.get('hover_height',0)*UNIT
+        expose('guard',zip(guards,counts,strict=True))
     pages.flush()
-    print(name, len(pages.frames),'drawings,', pages.page, 'pages',flush=True)
+    print(name, len(pages.frames),'ticks,', pages.page, 'pages',flush=True)
     for path in OUT.glob(f'{name}-[0-9][0-9].webp'):
         if int(path.stem.rsplit('-',1)[1])>=pages.page:
             path.unlink()
