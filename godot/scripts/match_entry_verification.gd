@@ -24,9 +24,33 @@ func wait_for_phase(phase: String) -> void:
 		await tree.create_timer(0.01).timeout
 	check(false, "Timed out waiting for " + phase)
 
+func verify_entrance_roster() -> void:
+	var texts := {}
+	var clip_ids := {}
+	for first in FighterEntrance.NAMES.size():
+		for second in FighterEntrance.NAMES.size():
+			var chosen := [first, second]
+			var key := FighterEntrance.pair_id(chosen)
+			var exchanges: Array = FighterEntrance.lines.get(key, [])
+			check(exchanges.size() == 2, "Missing matchup takes for " + key)
+			for variant in exchanges.size():
+				check(exchanges[variant].size() == 2, "Missing reply for " + key)
+				for side in exchanges[variant].size():
+					var text: String = exchanges[variant][side]
+					var clip := FighterEntrance.clip_id(chosen,variant,side)
+					check(not texts.has(text) and not clip_ids.has(clip), "Repeated line or recording ID for " + clip)
+					texts[text] = true
+					clip_ids[clip] = true
+		var name_id: String = FighterEntrance.NAMES[first]
+		check(FighterEntrance.art[name_id].cels.size() == 12 and FighterEntrance.faces[name_id].regions.size() == 6, "Incomplete animation for " + name_id)
+		for path in FighterEntrance.asset_paths([first,first]):
+			check(ResourceLoader.exists(path), "Missing exported entrance asset " + path)
+	check(clip_ids.size() == 144, "The roster should have 72 complete exchanges including mirrors")
+
 func run(runtime: SceneTree, subject: Control) -> int:
 	tree = runtime
 	game = subject
+	verify_entrance_roster()
 	game.motion.instant = false
 	game.choose_activity("local")
 	game.confirm_sides()
@@ -43,9 +67,15 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	var entry: MatchEntry = game.match_entry
 	entry.set_process(false)
 	check(entry.load_progress == 1.0 and entry.intro_player == 0 and entry.characters == [2, 5], "Assets or first fighter intro do not match selection")
-	entry._process(float(MatchCeremony.script().introSeconds) + 0.01)
+	var first_variant := entry.exchange_variant
+	var shot := entry.entrance
+	check(shot.actor == 2 and shot.rival == 5 and shot.clip == FighterEntrance.clip_id([2,5],first_variant,0), "Player one addressed the wrong rival")
+	entry._process(shot.shot_duration() + 0.01)
+	check(shot.actor == 5 and shot.rival == 2 and shot.speech == FighterEntrance.lines["smoke-fillet"][first_variant][1], "Player two did not answer the opening line")
 	check(entry.phase == "intro" and entry.intro_player == 1, "Second fighter intro did not follow the first")
-	entry._process(float(MatchCeremony.script().introSeconds) + 0.01)
+	entry._process(shot.shot_duration() + 0.01)
+	check(not shot.visible and not shot.foley.playing and not shot.voice.playing, "Entrance audio or art leaked into the countdown")
+	check(entry.past_exchanges.get("smoke-fillet",-1) == 1-first_variant, "A rematch would immediately repeat its exchange")
 	check(entry.phase == "opening" and entry.beat == 0, "First opening phrase is missing")
 	for beat in 3:
 		check(entry.phase == "opening" and entry.beat == beat, "Opening order is not phrase, phrase, numbered call")
@@ -159,6 +189,7 @@ func verify_online_gates() -> void:
 		if host.phase == "intro" and client.phase == "intro": break
 		await tree.create_timer(0.01).timeout
 	check(host.phase == "intro" and client.phase == "intro", "Handshake did not prepare both presentations")
+	check(host.intro_variant == client.intro_variant, "Online peers selected different exchanges")
 	host.finish_intros()
 	for _i in 5:
 		host.tick(16)

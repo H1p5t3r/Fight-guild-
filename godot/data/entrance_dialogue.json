@@ -1,0 +1,362 @@
+{
+  "anvil-anvil": [
+    [
+      "You put that dent in my shield?",
+      "Aye. You can put one in mine."
+    ],
+    [
+      "Funny. I remember being taller.",
+      "Stand up straight, then."
+    ]
+  ],
+  "anvil-hammer": [
+    [
+      "Hear that rattle in your haft, Mason?",
+      "I do. Fixed it with your last rivet."
+    ],
+    [
+      "Leave the chalk. Show me your feet.",
+      "Watch the line under your left boot."
+    ]
+  ],
+  "anvil-smoke": [
+    [
+      "I know that smell. Forge run hot?",
+      "Cold, actually. Watch where the vapour settles."
+    ],
+    [
+      "Your coat's halfway across the line already.",
+      "My coat has always been impatient."
+    ]
+  ],
+  "anvil-tapper": [
+    [
+      "You still pouring into that leaky mug?",
+      "Only leaks when I lend it to you."
+    ],
+    [
+      "Set it down, lad. I'll mind it.",
+      "Last time you welded the handle shut."
+    ]
+  ],
+  "anvil-shark": [
+    [
+      "That hook of yours needs a file.",
+      "After the match. I like your price."
+    ],
+    [
+      "Got a boot to stop that ball?",
+      "One for the ball. One for turning."
+    ]
+  ],
+  "anvil-fillet": [
+    [
+      "Let me hear those edges, lass.",
+      "Listen close. I only do it once."
+    ],
+    [
+      "I set the rivets in those grips.",
+      "Good work. Neither's slipped yet."
+    ]
+  ],
+  "hammer-anvil": [
+    [
+      "Still giving away that opening?",
+      "Only to folk who think it's free."
+    ],
+    [
+      "My first chisel had your mark on it.",
+      "Then you know which end to hold."
+    ]
+  ],
+  "hammer-hammer": [
+    [
+      "Who's calling the line today?",
+      "You call it. I'll hold it."
+    ],
+    [
+      "We chalked the same hand.",
+      "Then we'd better shake with the other."
+    ]
+  ],
+  "hammer-smoke": [
+    [
+      "Fog's hiding the boundary stone.",
+      "Then you'll have to trust your level."
+    ],
+    [
+      "How far does that cloud carry?",
+      "Stand where you are. Let's find out."
+    ]
+  ],
+  "hammer-tapper": [
+    [
+      "Keep your barrel off my fresh stonework.",
+      "Built a lovely bar top, though."
+    ],
+    [
+      "That crate's an inch off level.",
+      "Brew tastes fine from this end."
+    ]
+  ],
+  "hammer-shark": [
+    [
+      "You crossed my chalk before the whistle.",
+      "Only the ball. Look at my boots."
+    ],
+    [
+      "That quay of yours is slipping seaward.",
+      "Come by after. Bring the maul."
+    ]
+  ],
+  "hammer-fillet": [
+    [
+      "That's a mason's rhythm you're tapping.",
+      "Yours takes three strokes. Mine takes one."
+    ],
+    [
+      "Mind the new facing stones, Fillet.",
+      "Mind who you leave between them."
+    ]
+  ],
+  "smoke-anvil": [
+    [
+      "Your shield sends the vapour back to me.",
+      "Turn it sideways. After you."
+    ],
+    [
+      "How hot was the last pour, Anvil?",
+      "Hot enough to curl that hood."
+    ]
+  ],
+  "smoke-hammer": [
+    [
+      "Your chalk shows the draught beautifully.",
+      "Was hoping it'd show the goal line."
+    ],
+    [
+      "Stone dust. You've been up since dawn.",
+      "Someone has to lay your touchline."
+    ]
+  ],
+  "smoke-smoke": [
+    [
+      "Same mixture. Why does yours drift left?",
+      "You're standing in my draught."
+    ],
+    [
+      "I labelled that vial yesterday.",
+      "Then you'll know why I switched the cork."
+    ]
+  ],
+  "smoke-tapper": [
+    [
+      "I could make your cellar perfectly still.",
+      "Leave the draught. It's half the flavour."
+    ],
+    [
+      "Is that my measuring cup on your belt?",
+      "It measures a pint. Near enough."
+    ]
+  ],
+  "smoke-shark": [
+    [
+      "You can read a current through this?",
+      "Watch the flag. Your fog comes second."
+    ],
+    [
+      "You held your breath before I arrived.",
+      "Grew up on the quay. Old habit."
+    ]
+  ],
+  "smoke-fillet": [
+    [
+      "Steel fogs before skin. Watch your knives.",
+      "I can hear where you are."
+    ],
+    [
+      "One blade's still warm, Fillet.",
+      "You keep track of both. Good."
+    ]
+  ],
+  "tapper-anvil": [
+    [
+      "Hear that? Mug rings true, thanks to you.",
+      "Bring it in when it stops."
+    ],
+    [
+      "One small dent. Can you take it out?",
+      "Win first. I'll fix it for free."
+    ]
+  ],
+  "tapper-hammer": [
+    [
+      "You laid this pitch? My mug sits level.",
+      "My apprentices will be relieved."
+    ],
+    [
+      "Lift that maul off my good floor.",
+      "You called this floor a crate yesterday."
+    ]
+  ],
+  "tapper-smoke": [
+    [
+      "Your green stuff's creeping under my barrel.",
+      "It's looking for the coldest spot."
+    ],
+    [
+      "Cloud like that used to mean closing time.",
+      "Stay for the last experiment."
+    ]
+  ],
+  "tapper-tapper": [
+    [
+      "That's my stool you're saving, friend.",
+      "Then why's my name underneath?"
+    ],
+    [
+      "Two landlords. Who's keeping the tab?",
+      "Loser does the books tonight."
+    ]
+  ],
+  "tapper-shark": [
+    [
+      "Lose that ball and you're buying a round.",
+      "Keep the mug handy. I won't."
+    ],
+    [
+      "Fresh off the boat, skipper?",
+      "Straight off. Saved you a place on deck."
+    ]
+  ],
+  "tapper-fillet": [
+    [
+      "Leave the good bar top out of this.",
+      "I remember. That scratch was already there."
+    ],
+    [
+      "Two knives and one empty place setting.",
+      "Save me the end seat, Tapper."
+    ]
+  ],
+  "shark-anvil": [
+    [
+      "Shield edge-on. You're letting me through?",
+      "Take one more step and see."
+    ],
+    [
+      "Ever made an anchor light enough to carry?",
+      "You're looking at it, skipper."
+    ]
+  ],
+  "shark-hammer": [
+    [
+      "Your chalk runs out at the water.",
+      "That's where your work begins."
+    ],
+    [
+      "Need a mason down at the docks.",
+      "Show me the crack after the whistle."
+    ]
+  ],
+  "shark-smoke": [
+    [
+      "That fog rolls the wrong way.",
+      "Good. You noticed the crosswind."
+    ],
+    [
+      "Can't see your boots in there, Smoke.",
+      "You usually watch the ball anyway."
+    ]
+  ],
+  "shark-tapper": [
+    [
+      "Set that mug well back from touch.",
+      "Ball knocks it over, I send you the bill."
+    ],
+    [
+      "Same time at the bar after?",
+      "Depends how long you keep that ball."
+    ]
+  ],
+  "shark-shark": [
+    [
+      "Ball under your boot or mine?",
+      "Yours. Mine's already moving."
+    ],
+    [
+      "Which of us has the tide?",
+      "Listen. It's just turned."
+    ]
+  ],
+  "shark-fillet": [
+    [
+      "Could hear those blades from the quay.",
+      "Good. I wanted your attention."
+    ],
+    [
+      "You're eyeing my line, Fillet.",
+      "There's slack by your left boot."
+    ]
+  ],
+  "fillet-anvil": [
+    [
+      "You hear a flaw in either blade?",
+      "No. That's a clean pair."
+    ],
+    [
+      "You've left your whole front open.",
+      "Kept the shield where I want it."
+    ]
+  ],
+  "fillet-hammer": [
+    [
+      "Your right glove still has my chalk mark.",
+      "Kept it. Tells me where I dropped guard."
+    ],
+    [
+      "One knock. Tell me what you hear.",
+      "Two blades. One steady hand."
+    ]
+  ],
+  "fillet-smoke": [
+    [
+      "Your mist puts a film on the steel.",
+      "Hold it up. See the wind change?"
+    ],
+    [
+      "Hard to see your hands in that.",
+      "You heard the cork. That was enough."
+    ]
+  ],
+  "fillet-tapper": [
+    [
+      "You always pause before lifting that mug.",
+      "Gives a friend time to sit down."
+    ],
+    [
+      "That's a new brass rim, Tapper.",
+      "Aye. You nicked the old one."
+    ]
+  ],
+  "fillet-shark": [
+    [
+      "Foot on the ball. Eyes on my knives.",
+      "I can feel the seam through my sole."
+    ],
+    [
+      "I know the sound of that hook.",
+      "Then mind the sound of my boots."
+    ]
+  ],
+  "fillet-fillet": [
+    [
+      "Your left blade answered mine first.",
+      "You tipped your wrist. I heard it."
+    ],
+    [
+      "You keep them sharp, I hope.",
+      "Listen to the note. There's your answer."
+    ]
+  ]
+}

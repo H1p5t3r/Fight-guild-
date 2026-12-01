@@ -29,6 +29,7 @@ var phase_elapsed := 0.0
 var local_ready := false
 var remote_ready := false
 var generation := 1
+var intro_variant := 0
 var score := MatchScore.new()
 var match_characters := [5, 4]
 var remote_winner := -1
@@ -150,7 +151,8 @@ func handle_message(message: Dictionary) -> void:
 			hello_received = true
 			if is_host:
 				var characters := [local_character, int(message.character)]
-				send({"type": "start", "characters": characters})
+				intro_variant = randi_range(0, 1)
+				send({"type": "start", "characters": characters, "intro_variant": intro_variant})
 				prepare_match(characters)
 		"start":
 			if is_host or not hello_received or phase != "connecting" or not message.get("characters") is Array:
@@ -160,6 +162,11 @@ func handle_message(message: Dictionary) -> void:
 			if characters.size() != 2 or not CombatModel.valid_integer(characters[0]) or int(characters[0]) not in range(CombatModel.CHARACTERS.size()) or characters[1] != local_character:
 				fail("Match selection does not match the handshake.")
 				return
+			var take: Variant = message.get("intro_variant", 0)
+			if not CombatModel.valid_integer(take) or int(take) not in [0, 1]:
+				fail("Invalid introduction variant.")
+				return
+			intro_variant = int(take)
 			prepare_match(characters)
 		"intro_ready", "countdown_ready":
 			var expected := "intro" if message.type == "intro_ready" else "countdown"

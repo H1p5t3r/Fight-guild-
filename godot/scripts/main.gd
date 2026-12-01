@@ -521,6 +521,7 @@ func build_interface() -> void:
 	leave_button = menus.buttons.cancel_connection
 	lock_online(false)
 	match_entry = MatchEntry.new()
+	match_entry.entrance.audio_settings = combat_audio
 	match_entry.motion = motion
 	add_child(match_entry)
 	match_entry.intros_finished.connect(func():
@@ -657,7 +658,7 @@ func menu_action(action: String) -> void:
 				match_score.reset()
 				round_number = 1
 			reset_round()
-			begin_match_entry(true)
+			begin_match_entry(action == "restart")
 		"change_fighters", "results_fighters": choose_activity(activity)
 		"pause_home", "results_home": go_home()
 		"host": start_network(true)
@@ -900,6 +901,7 @@ func on_network_preparing() -> void:
 	last_raw = 0
 	paused = false
 	round_number = match_score.next_number()
+	match_entry.shared_variant = connection.intro_variant
 	begin_match_entry(connection.generation > 1)
 
 func on_network_started() -> void:
@@ -1574,7 +1576,7 @@ func _process(_delta: float) -> void:
 	var in_trials := is_instance_valid(combo_trials) and combo_trials.visible and not combo_trials.session.trial.is_empty()
 	var music_characters: Array = combo_trials.session.trial.initial.characters if in_trials else [state.players[0].character, state.players[1].character]
 	fighter_music.update_context(music_active or in_trials, music_characters,
-		true if in_trials else screen == "pause" or paused or has_open_dialog(),
+		true if in_trials else screen == "pause" or paused or has_open_dialog() or match_entry.phase == "intro",
 		application_focused and (combo_trials.focused if in_trials else get_window().has_focus()))
 	if connection.active and connection.session != null:
 		confirmed = mini(confirmed, mini(connection.session.confirmed[0], connection.session.confirmed[1]))

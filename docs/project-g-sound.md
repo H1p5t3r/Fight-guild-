@@ -12,18 +12,18 @@ The native reel follows the match-day coin from the wrist flick to the table, na
 
 [Material recordings and credits](../art/audio/foley/README.md)
 
-## Entrance selection
+## Pre-fight entrances
 
-Each option fits the existing 3.5-second fighter spotlight before the first scrum. The art and the timed foley are proposals for selection. The book shows a key pose and three acting beats for each option. The companion reel plays all eighteen at their intended duration and includes a chapter for each fighter.
+The six approved entrances now play in versus matches. The original book and 3.5-second sound sketches preserve the other options. [Watch the six live pairings](../exports/Project-G-Fighter-Entrances.mp4) · [Recording and animation notes](character-entrances.md)
 
-| Fighter | A · Personal ritual | B · On the pitch | C · The challenge | First pick |
+| Fighter | A · Personal ritual | B · On the pitch | C · The challenge | Approved |
 | --- | --- | --- | --- | --- |
-| Anvil | Rivet test | Dead ball | Open invitation | B |
+| Anvil | Rivet test | Dead ball | Open invitation | C |
 | Hammer | Chalk up | Set the line | Captain’s call | A |
-| Smoke | Check the sample | Through the fog | Measure the air | C |
+| Smoke | Check the sample | Through the fog | Measure the air | B |
 | Tapper | Last call | Back in touch | Knock twice | A |
-| Shark | Take up slack | Sole control | Past the mark | A |
-| Fillet | Blade mirror | Off the rail | One clean note | B |
+| Shark | Take up slack | Sole control | Past the mark | B |
+| Fillet | Blade mirror | Off the rail | One clean note | C |
 
 The final acting beat returns both hands, weapons and personal equipment to the match guard. Tapper rehooks his tankard before taking the staff. Shark’s straight hair settles at his rope belt. The line, rail, crate and ball are sideline dressing.
 
