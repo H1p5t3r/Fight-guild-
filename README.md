@@ -166,7 +166,7 @@ Guild Ball characters, names and miniature images belong to their respective rig
 
 Fillet and Shark now have **32 redrawn poses each**, with mature athletic proportions, stronger hands/boots and fitted body-only hurtboxes. The new outlined combat callouts use translucent fills so the fight stays visible. See the [sprite contract](docs/sprite-production.md) for the remaining roster and animation pipeline.
 
-Choose one of three Guild Ball pitches on fighter select. Keystone Common pairs Masons and Brewers on grass, Coppermarket pairs Butchers and Alchemists on red clay, and Tideforge Quay pairs Fishermen and Blacksmiths on dock planks. Each wall leads to the district of the guild on that side. [Stage art and routes](docs/stage-art.md).
+Choose one of three Guild Ball pitches on fighter select. Keystone Common pairs Masons and Brewers on grass, Coppermarket pairs Butchers and Alchemists on red clay, and Tideforge Quay pairs Fishermen and Blacksmiths on dock planks. Each wall leads to the district of the guild on that side. [Stage art and routes](docs/stage-art.md) · [Watch all six wall breaks](exports/Project-G-Guild-Pitches.mp4).
 
 The browser Move Workshop now includes real hit/block playback, approach and
 command movement, active-frame hitbox keys, optional multi-hit groups and a

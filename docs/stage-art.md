@@ -14,6 +14,8 @@ An inward break from either district brings both fighters back to midfield. A fu
 
 ## Art and camera
 
+Review the three midfields and six guild districts at full width, or watch both walls break in each venue. [Art overview](../exports/screenshots/stages/Project-G-Guild-Pitches.jpg) · [60 fps gameplay footage](../exports/Project-G-Guild-Pitches.mp4)
+
 The nine playable views use 16 original generated images. Each pitch has one distant skyline, one playing surface and three architecture plates for its center and guild ends. A six-guild material atlas supplies the two facing walls at each venue, using one 512 × 512 tile per guild. The eight-region debris atlas supplies the fragments.
 
 The runtime plates are 1536 × 1024 WebP images in `godot/assets/stages/pitches/`. Their horizon, architecture curb and floor edge share registration. The fighters’ ground plane sits at source y=810. The architecture and sky scroll at 54% and 16% of the floor’s travel, with pan bounded at the artwork’s edges. The stands sit across the far touchline so their rooflines remain visible at combat zoom. The separate chalk plate follows the floor projection exactly and is visible only on the three center fields. Its editable drawing is [pitch-lines.svg](../art/stages/pitch-lines.svg). The fighter selector thumbnails are composites of the same artwork.

@@ -111,9 +111,9 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 	var venue: Dictionary = ArenaStage.PITCHES[pitch]
 	var end_id: String = venue.left if side < 0 else venue.right
 	check(ArenaStage.wall_guild(shot.source, side) == end_id and ArenaStage.area_name(shot.target) == ArenaStage.GUILDS[end_id].end, "Room and wall identify different guilds")
+	check(ArenaStage.camera(model.state(), bounds, true) == camera, "Reduced motion changes essential fighter framing")
 	model.reset()
 	check(model.state().stage == pitch * 3, "Practice reset lost the selected pitch")
-	check(ArenaStage.camera(model.state(), bounds, true) == camera, "Reduced motion changes essential fighter framing")
 
 func check_picker() -> void:
 	var game = load("res://main.tscn").instantiate()
