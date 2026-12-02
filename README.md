@@ -64,7 +64,7 @@ Native combat uses the Ink Snap contact flashes and the Project G foley mix. All
 
 Persistent [status effects](docs/status-effects.md) make bleed readable with crimson wound marks and droplets, and tethering with a braided line, hook seal and directional pull pulses. HUD tags show stored bleed damage and distinguish attachment from reeling. Watch the [native status review](exports/FightGuild-Bleed-and-Tether-2026-11-26.mp4).
 
-Grounded overheads show a bold amber arrow and **HIGH** above the attacker from the first startup frame. The warning follows Fillet through Crown Split and holds through Smoke’s charge. [Overhead warning](docs/overhead-warning.md) · [60 fps gameplay comparison](exports/Project-G-Overhead-Indicator.mp4)
+Grounded overheads show a tapered amber crescent over the attacker’s windup from the first startup frame. The warning follows Fillet through Crown Split and holds through Smoke’s charge. [Overhead warning](docs/overhead-warning.md) · [60 fps gameplay comparison](exports/Project-G-Overhead-Indicator.mp4)
 
 The [combat tuning editor](docs/combat-tuning.md) now supports cancel windows, starter and progressive damage scaling, jump startup, landing recovery, attack/counter presets, block carryover, five-frame post-stun throw protection and grounded wall priming. Guard break retains its throw vulnerability and backdash restriction. Blocking has no Just Guard or Instant Block timing requirement.
 

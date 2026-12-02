@@ -3,12 +3,8 @@ extends RefCounted
 
 # Shared high-guard mark. The saved action age drives every drawing through pause and rollback.
 const MARK := preload("res://assets/effects/overhead-cut.svg")
-const MARK_SIZE := Vector2(75, 39)
-# Includes the first-frame overshoot and rotation, in the mark's own units.
-const HALF_BOUNDS := Vector2(45, 27)
-const INK_WIDTH := 200.0
-const LABEL_HALF_WIDTH := 57.0
-const LETTER_COLOR := Color("#fff6db")
+const MARK_SIZE := Vector2(48, 30)
+const HALF_BOUNDS := Vector2(27, 21)
 
 static func value(model: CombatModel, base: int, field: String) -> int:
 	return model.config[base + CombatModel.FIELDS.find(field)]
@@ -40,11 +36,12 @@ static func describe(model: CombatModel, state: Dictionary, reduced: bool = fals
 		var size_factor := 1.0
 		var alpha := 1.0
 		if not reduced:
-			var entry := maxf(0.0, 1.0 - age / 5.0)
+			var anticipation := maxf(0.0, 1.0 - age / 4.0)
+			var settle := maxf(0.0, 1.0 - absf(age - 4.0) / 2.0)
 			var release := clampf((age - startup + 1.0) / 2.0, 0.0, 1.0)
-			angle = deg_to_rad(-5.0 * entry)
-			size_factor += 0.12 * entry
-			alpha -= 0.55 * release
+			angle = deg_to_rad(-13.0 * anticipation + 4.0 * settle + 6.0 * release)
+			size_factor = 1.0 - 0.12 * anticipation + 0.04 * settle
+			alpha -= 0.62 * release
 		result.append({"player": p, "move": move, "age": age, "startup": startup, "facing": int(fighter.facing),
 			"angle": angle, "size_factor": size_factor, "alpha": alpha})
 	return result
@@ -66,8 +63,8 @@ static func clip_anchor(clip: Dictionary, cue: Dictionary) -> Vector2:
 static func place(cues: Array, model: CombatModel, state: Dictionary, sprites: Array, scale: float, viewport: Vector2) -> Array:
 	var result := []
 	if cues.is_empty(): return result
-	var minimum_width := minf(viewport.x * 0.16, clampf(viewport.x * 0.10, 90.0, 168.0))
-	var mark_scale := clampf(MARK_SIZE.x * scale, minimum_width, viewport.x * 0.16) / MARK_SIZE.x
+	var minimum_width := clampf(viewport.x * 0.055, 44.0, 80.0)
+	var mark_scale := maxf(scale, minimum_width / MARK_SIZE.x)
 	var margin := HALF_BOUNDS * mark_scale + Vector2(3, 3)
 	var top := FightHud.TOP_CLEARANCE * minf(viewport.x / 1248.0, 1.0) + margin.y
 	for cue in cues:
@@ -84,11 +81,11 @@ static func place(cues: Array, model: CombatModel, state: Dictionary, sprites: A
 			var boxes := model.core.pose_boxes(character, int(fighter.posePhase), int(fighter.poseIndex))
 			if boxes.size() >= 12: head = Vector2((boxes[8] + boxes[10]) * 0.005, -boxes[11] * 0.01)
 		head = sprites[p].position + head * Vector2(cue.facing, 1) * scale
-		var center := head + Vector2(-9 * int(cue.facing) * scale, -mark_scale * HALF_BOUNDS.y - 4.0 * scale)
+		var center := head + Vector2(-9 * int(cue.facing) * scale, -20.0 * mark_scale)
 		var beside := 1.0 - smoothstep(0.0, 18.0 * scale, center.y - top)
 		if beside > 0.0:
 			# Ease sideways as the head approaches the HUD, including during Crown Split's rise.
-			var side_offset := (margin.x + 15.0 * scale) * int(cue.facing)
+			var side_offset := (HALF_BOUNDS.x * mark_scale + 12.0 * scale) * int(cue.facing)
 			var side_x := head.x - side_offset
 			if side_x < margin.x or side_x > viewport.x - margin.x: side_x = head.x + side_offset
 			center = center.lerp(Vector2(side_x, head.y - 6.0 * scale), beside)
@@ -114,10 +111,4 @@ static func draw_front(canvas: CanvasItem, cues: Array) -> void:
 		var extent := MARK_SIZE * float(cue.mark_scale) * float(cue.size_factor)
 		canvas.draw_set_transform(cue.point, angle, Vector2(facing, 1))
 		canvas.draw_texture_rect(MARK, Rect2(-extent * 0.5, extent), false, Color(1, 1, 1, cue.alpha))
-		# Flip the label's seat with the plate, then typeset it left-to-right in both directions.
-		var ink_scale := extent.x / INK_WIDTH
-		var label_seat := Vector2(-25.0 * facing - 3.0, -8.0) * ink_scale
-		canvas.draw_set_transform(cue.point + label_seat.rotated(angle), angle - deg_to_rad(3.0) * facing, Vector2.ONE * ink_scale)
-		canvas.draw_string(CombatTypography.FONT, Vector2(-LABEL_HALF_WIDTH, 15), "HIGH",
-				HORIZONTAL_ALIGNMENT_CENTER, LABEL_HALF_WIDTH * 2.0, 40, Color(LETTER_COLOR, cue.alpha))
 		canvas.draw_set_transform(Vector2.ZERO)

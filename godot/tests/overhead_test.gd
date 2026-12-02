@@ -79,12 +79,13 @@ func run() -> void:
 		var quiet := CombatOverhead.describe(model,state,true)
 		check(quiet.size() == 1 and quiet[0].angle == 0.0 and quiet[0].size_factor == 1.0 and quiet[0].alpha == 1.0, "Reduced-motion mark changed at age %d" % age)
 		var mark: Dictionary = CombatOverhead.describe(model,state)[0]
-		check(mark.size_factor >= 1.0 and (mark.alpha == 1.0 if age < startup else mark.alpha < 1.0), "Mark faded early or lingered at age %d" % age)
+		check(mark.size_factor >= 0.87 and (mark.alpha == 1.0 if age < startup else mark.alpha < 1.0), "Mark faded early or lingered at age %d" % age)
 	state.players[0].age = 0
 	var first: Dictionary = CombatOverhead.describe(model,state)[0]
-	state.players[0].age = 5
+	state.players[0].age = 6
 	var settled: Dictionary = CombatOverhead.describe(model,state)[0]
-	check(first.size_factor > settled.size_factor and first.alpha == 1.0 and settled.size_factor == 1.0 and settled.angle == 0.0, "Onset must read at full strength and settle by tick five")
+	check(is_equal_approx(first.size_factor, 0.88) and is_equal_approx(first.angle, deg_to_rad(-13)) and first.alpha == 1.0 and
+			settled.size_factor == 1.0 and settled.angle == 0.0, "Original four-tick turn must arrive fully opaque and settle by tick six")
 	state.players[0].age = startup + 2
 	check(CombatOverhead.describe(model,state).is_empty(), "Whiff retained the warning past its two-tick tail")
 	state.players[0].age = 1
@@ -109,7 +110,7 @@ func run() -> void:
 		model.core.preview_place(1,95000,0,10000)
 		arena.refresh(model,model.state(),false,false)
 		var width: float = arena.overhead_cues[0].mark_scale * CombatOverhead.MARK_SIZE.x
-		check(width >= minf(90.0, viewport.x * 0.16) and width >= viewport.x * 0.10, "Wide camera shrank HIGH below its legibility floor")
+		check(is_equal_approx(width, clampf(viewport.x * 0.055, 44.0, 80.0)), "Whole-pitch crescent must use its small-screen width")
 		for direction in [-1, 1]:
 			var edge := 8000 if direction == 1 else 92000
 			model.reset([1,1])
