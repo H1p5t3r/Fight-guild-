@@ -176,7 +176,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		else:
 			sprites[p].set_meta("burst_cel", -1)
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
-	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, size)
+	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
 	hud_layer.queue_redraw()
 	collision_layer.queue_redraw()
@@ -190,7 +190,7 @@ func draw_impacts() -> void:
 	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
 	CombatBurst.draw_rings(impact_layer, burst_cues, sx * camera_zoom, true, feedback.reduced_motion)
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
-	CombatOverhead.draw_front(impact_layer, overhead_cues)
+	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
 	for cue in impact_cues:
 		if int(cue.character) != 4 or int(cue.move) != 15 or (int(cue.flags) & 1) == 0: continue
 		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 5, 6, 7, 12]: continue
@@ -281,6 +281,7 @@ func _draw() -> void:
 		DashEffects.draw(self, model.locomotion.at(int(view.frame), player), project, sx * camera_zoom)
 	CombatImpacts.draw_releases(self, release_cues, project, sx * camera_zoom)
 	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
+	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
 	# Draw in the stage background before the HUD and before child fighter sprites.
 	feedback.draw(self)
 	draw_walls()

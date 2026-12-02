@@ -1,10 +1,10 @@
 # Overhead startup warning
 
-A tapered amber crescent hooks downward above the attacker. Its open center and pointed ends follow the original brush drawing. A slightly deeper band through the bend and a longer ivory highlight help it read against the crowd and costumes. [Warning artwork](../godot/assets/effects/overhead-cut.svg)
+A cream glint ignites at the attacker’s upper torso. Amber strokes gather from below and rise behind the fighter, framing their silhouette, while three narrow sparks rise in front. This is the original body flare used before the overhead crescent. [Original artwork](../godot/assets/effects/overhead-v1/overhead.png)
 
-The crescent appears at full opacity on the first startup frame. It turns into the swing over four ticks, settles by tick six and holds through startup, including Smoke’s charge. Contact or interruption clears it immediately. On a whiff it fades for up to two active ticks. Reduced motion uses the resting crescent throughout the same window.
+The gather appears on the first startup frame. Four action ticks in, it opens into the full flare. The glint fades over eight ticks. The flare holds through startup, including Smoke’s charged Dust. On a whiff, it dissipates over at most two active ticks. Contact or interruption clears the effect immediately.
 
-Placement follows the attacker’s head. Fillet’s Crown Split uses five points from her illustrated flip to keep the crescent with her as she tucks and extends. At long range its resting width has a 44-pixel floor in the smallest supported arena. It slides beside the head near the HUD. Simultaneous overheads separate toward their respective fighters when the marks would overlap. The saved combat state drives these rules through pause, hitstop and rollback.
+The rear flare follows the fighter’s body position. The chest glint follows the torso through the attack pose, facing changes and camera movement. Reduced motion holds the amber flare and sparks still during startup and omits the ignition flash. Pause, hitstop and rollback use the saved action age to reproduce the same drawing.
 
 The current move’s guard level and grounded origin determine eligibility. The stock kit contains six qualifying move slots.
 
@@ -17,7 +17,7 @@ The current move’s guard level and grounded origin determine eligibility. The 
 
 Crown Split inherits its grounded special route and carries the warning in the air. The roster’s 27 jump attacks use ordinary jump-in presentation. Lows, throws and non-striking stance entries have their own presentation.
 
-The review opens with the original crescent and the revised crescent on the same Crown Cut at game speed, then shows both facings and all three arenas, including a held charge, two jump-ins and a low sweep. [Watch at 60 fps](../exports/Project-G-Overhead-Indicator.mp4)
+The native review opens with Fillet’s Crown Cut and shows the flare on both sides across three arenas, including Smoke’s held charge and Fillet’s airborne Crown Split. The final three attacks show ordinary jump and low presentation. [Watch at 60 fps](../exports/Project-G-Overhead-Indicator.mp4)
 
 ## Verification and capture
 
