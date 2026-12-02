@@ -190,7 +190,7 @@ func draw_impacts() -> void:
 	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
 	CombatBurst.draw_rings(impact_layer, burst_cues, sx * camera_zoom, true, feedback.reduced_motion)
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
-	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
+	CombatOverhead.draw_front(impact_layer, overhead_cues)
 	for cue in impact_cues:
 		if int(cue.character) != 4 or int(cue.move) != 15 or (int(cue.flags) & 1) == 0: continue
 		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 5, 6, 7, 12]: continue

@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 160 100">
-  <!-- Tapered brush cuts follow the same turn. The longest tip points down on the opponent's side. -->
-  <path fill="#261928" d="M4 65C25 37 52 14 80 10C105 6 126 15 137 32C150 52 145 77 130 96L131 77L121 84C129 69 129 55 123 45C116 32 102 25 84 25C55 25 27 46 4 65Z"/>
-  <path fill="#e76f23" d="M12 56C33 32 58 15 83 13C106 10 125 19 135 34C146 50 143 72 133 87L136 69L127 76C131 62 130 51 125 42C117 29 102 22 84 22C58 22 33 38 12 56Z"/>
-  <path fill="#ffbf45" d="M17 51C37 30 61 16 83 14C109 11 127 24 136 41C141 53 140 64 136 74C138 59 134 47 127 38C117 25 100 19 84 21C59 22 37 35 17 51Z"/>
-  <path fill="#fff1bf" d="M42 31C58 20 72 15 86 15C103 15 119 23 128 34C112 22 99 19 85 19C71 19 56 24 42 31Z"/>
-  <path fill="#fff1bf" d="M136 42C140 50 141 58 139 63C139 54 137 49 134 45Z"/>
-  <path fill="#a93f26" d="M125 41C133 50 136 61 133 68L128 74C131 60 129 49 125 41Z"/>
-  <path fill="#2a1a27" d="M12 42C25 27 46 12 67 8C50 15 37 22 27 33L30 26Z"/>
-  <path fill="#ffd06b" d="M22 32C33 23 44 16 55 13C45 18 37 24 29 29L32 24Z"/>
-  <path fill="#301c25" d="M148 48C156 59 149 78 140 88C146 74 150 60 148 48Z"/>
-  <path fill="#f7a536" d="M150 57C152 63 149 72 146 77C148 70 150 63 150 57Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="208" viewBox="0 0 200 104">
+  <!-- The plate and arrow share one ink silhouette. The game sets HIGH upright for either facing. -->
+  <path fill="#221823" stroke="#221823" stroke-width="5" stroke-linejoin="round" d="M5 67 18 36 12 37 25 19 107 11Q158 1 176 45L182 61 195 54 175 89 158 100 137 69 122 74 43 78 48 71Z"/>
+  <path fill="#ec7426" d="M8 65 23 37 17 37 28 22 107 14Q157 4 173 46L181 67 190 61 172 87 159 96 139 66 122 71 46 75 53 69Z"/>
+  <path fill="#341d22" d="M13 63 31 26 113 17Q133 16 144 27L127 63 50 69 58 65Z"/>
+  <path fill="#17151d" d="M16 61 32 29 112 20Q131 19 140 27L125 59 53 65 62 60Z"/>
+  <path fill="#ffd257" d="M24 37 30 23 104 16 101 20 36 27Z"/>
+  <path fill="#ffbf36" d="M104 16Q151 7 169 43Q175 54 177 69L188 61 171 84 160 92 138 59 152 65Q149 40 130 28Q119 20 104 16Z"/>
+  <path fill="#fff4cc" d="M110 15Q151 10 168 43Q173 54 174 63L170 60Q158 25 126 20Z"/>
+  <path fill="#ffe18b" d="M155 70 142 62 160 88 173 74 161 81Z"/>
+  <path fill="#aa3e21" d="m159 93 12-8 13-18-10 9Z"/>
 </svg>

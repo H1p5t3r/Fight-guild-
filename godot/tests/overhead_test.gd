@@ -79,7 +79,12 @@ func run() -> void:
 		var quiet := CombatOverhead.describe(model,state,true)
 		check(quiet.size() == 1 and quiet[0].angle == 0.0 and quiet[0].size_factor == 1.0 and quiet[0].alpha == 1.0, "Reduced-motion mark changed at age %d" % age)
 		var mark: Dictionary = CombatOverhead.describe(model,state)[0]
-		check(mark.size_factor >= 0.85 and (mark.alpha == 1.0 if age < startup else mark.alpha < 1.0), "Mark faded early or lingered at age %d" % age)
+		check(mark.size_factor >= 1.0 and (mark.alpha == 1.0 if age < startup else mark.alpha < 1.0), "Mark faded early or lingered at age %d" % age)
+	state.players[0].age = 0
+	var first: Dictionary = CombatOverhead.describe(model,state)[0]
+	state.players[0].age = 5
+	var settled: Dictionary = CombatOverhead.describe(model,state)[0]
+	check(first.size_factor > settled.size_factor and first.alpha == 1.0 and settled.size_factor == 1.0 and settled.angle == 0.0, "Onset must read at full strength and settle by tick five")
 	state.players[0].age = startup + 2
 	check(CombatOverhead.describe(model,state).is_empty(), "Whiff retained the warning past its two-tick tail")
 	state.players[0].age = 1
@@ -95,9 +100,32 @@ func run() -> void:
 				model.core.preview_place(0,edge,height,0)
 				arena.refresh(model,model.state(),false,false)
 				var cue: Dictionary = arena.overhead_cues[0]
-				var margin: Vector2 = CombatOverhead.HALF_BOUNDS * viewport.x / 1000.0 * arena.camera_zoom
+				var margin: Vector2 = CombatOverhead.HALF_BOUNDS * cue.mark_scale
 				var top := FightHud.TOP_CLEARANCE * minf(viewport.x / 1248.0, 1.0)
-				check(cue.point.x >= margin.x and cue.point.x <= viewport.x - margin.x and cue.point.y >= top + margin.y, "Mark clipped at the wall or HUD")
+				check(cue.point.x >= margin.x and cue.point.x <= viewport.x - margin.x and cue.point.y >= top + margin.y and cue.point.y <= viewport.y - margin.y, "Mark clipped at the wall or HUD")
+		# Test a whole-pitch camera and simultaneous point-blank tells at both walls.
+		begin(model,1,15)
+		model.core.preview_place(0,5000,0,10000)
+		model.core.preview_place(1,95000,0,10000)
+		arena.refresh(model,model.state(),false,false)
+		var width: float = arena.overhead_cues[0].mark_scale * CombatOverhead.MARK_SIZE.x
+		check(width >= minf(90.0, viewport.x * 0.16) and width >= viewport.x * 0.10, "Wide camera shrank HIGH below its legibility floor")
+		for direction in [-1, 1]:
+			var edge := 8000 if direction == 1 else 92000
+			model.reset([1,1])
+			model.core.preview_place(0,edge,0,10000)
+			model.core.preview_place(1,edge + direction * 4800,0,10000)
+			model.step(0,0)
+			model.core.preview_begin(0,15)
+			model.core.preview_begin(1,15)
+			arena.refresh(model,model.state(),false,false)
+			var pair: Array = arena.overhead_cues
+			check(pair.size() == 2 and pair[0].facing == direction and pair[1].facing == -direction, "Two active attackers lost their respective tells")
+			if pair.size() != 2: continue
+			var half_width: float = CombatOverhead.HALF_BOUNDS.x * pair[0].mark_scale
+			check((pair[1].point.x - pair[0].point.x) * direction >= 2 * half_width and
+					minf(pair[0].point.x, pair[1].point.x) >= half_width and maxf(pair[0].point.x, pair[1].point.x) <= viewport.x - half_width,
+					"Point-blank tells collide, swap sides, or clip at the wall")
 	begin(model,1,15)
 	for tick in 32: model.step(0,0)
 	check(cues(model).is_empty(), "Recovery retained a warning")

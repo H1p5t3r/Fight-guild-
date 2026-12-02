@@ -8,11 +8,14 @@ var detail: Label
 var failures := 0
 var verify := false
 var directory := "user://"
+var review_stage := 0
 
 func _initialize() -> void: call_deferred("run")
 func present(name: String = "") -> void:
 	if verify: return
-	arena.refresh(model,model.state(),false,false)
+	var view := model.state()
+	view.stage = review_stage
+	arena.refresh(model,view,false,false)
 	await process_frame
 	if not name.is_empty() and directory != "user://":
 		await RenderingServer.frame_post_draw
@@ -51,6 +54,7 @@ func run() -> void:
 		[0,20,"anvil-air","ANVIL / JUMP ATTACK",14000,false,false,false],
 		[5,6,"low-control","FILLET / LOW SWEEP",0,true,false,false]]
 	for example in examples:
+		review_stage = {"hammer": 1, "tapper": 2, "charge": 1}.get(example[2], 0)
 		model.reset([example[0],4 if example[0] != 4 else 5])
 		var direction := -1 if example[6] else 1
 		var half_gap := 7300 if example[2] == "crown-split" else 4500

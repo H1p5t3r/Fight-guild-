@@ -1,10 +1,10 @@
 # Overhead startup warning
 
-A short amber stroke hooks downward over the attacker’s windup. Its dark outline and ivory leading edge keep it legible against bright costumes and stage lighting. The same shape asks the defender to block high across every guild. [Warning artwork](../godot/assets/effects/overhead-cut.svg)
+A downward amber arrow and the word **HIGH** appear above the attacker on the first startup frame. The ivory letters sit on solid dark ink so the cue reads against both sunlit costumes and shadow. The arrow turns with the fighter and the lettering always reads left to right. [Warning artwork](../godot/assets/effects/overhead-cut.svg)
 
-The full mark is visible on the first displayed startup frame. It turns into place over four action ticks and settles by tick six. Smoke’s held charge holds the settled drawing. Contact or interruption clears the mark immediately. A whiff has a tail of up to two active ticks. Reduced motion uses the stationary, full-strength drawing for the same warning window.
+The cue opens at full opacity and 112% scale, settles to its resting size over five action ticks and holds through startup, including Smoke’s charge. Contact or interruption clears it immediately. On a whiff it fades across the first two active ticks, or one tick for a one-frame active window. Reduced motion displays the full-strength resting drawing for the same window.
 
-Placement follows the attacker’s head, including facing, stage zoom and vertical movement. Fillet’s Crown Split uses five points registered to the illustrated flip, so the stroke follows her upper body as she tucks and extends. Near the HUD the mark moves beside the head. All motion comes from the saved combat state, so pausing, hitstop and rollback reproduce the same frame.
+Placement follows the attacker’s head. Fillet’s Crown Split uses five points from her illustrated flip to keep the cue with her as she tucks and extends. The marker has a minimum screen width of 90 pixels in the smallest supported arena. It slides beside the head near the HUD. When both fighters threaten high at close range, their markers separate toward their respective sides. The saved combat state drives these rules through pause, hitstop and rollback.
 
 The current move’s guard level and grounded origin determine eligibility. The stock kit contains six qualifying move slots.
 
@@ -17,7 +17,7 @@ The current move’s guard level and grounded origin determine eligibility. The 
 
 Crown Split inherits its grounded special route and carries the warning in the air. The roster’s 27 jump attacks use ordinary jump-in presentation. Lows, throws and non-striking stance entries have their own presentation.
 
-The review opens with the previous and revised Crown Cut at game speed, then shows the revised cue in live combat, a held charge, two jump-ins and a low sweep. [Watch at 60 fps](../exports/Project-G-Overhead-Indicator.mp4)
+The review opens with the previous and revised Crown Cut at game speed, then shows both facings and all three arenas, including a held charge, two jump-ins and a low sweep. [Watch at 60 fps](../exports/Project-G-Overhead-Indicator.mp4)
 
 ## Verification and capture
 
