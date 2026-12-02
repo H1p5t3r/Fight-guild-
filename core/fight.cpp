@@ -44,7 +44,7 @@ void Simulation::reset(int c0,int c1,int,int,bool carry_burst,int pitch) {
         Fighter& f=world.players[p];
         f.character=clamp(p?c1:c0,0,CHARACTER_COUNT-1);
         f.simple=0; // Reserved snapshot slot; simplified controls have been retired.
-        f.x=p?58000:42000;
+        f.x=ROUND_CENTER_X+(p?ROUND_HALF_SPACING:-ROUND_HALF_SPACING);
         f.facing=p?-1:1;
         f.health=1000;
         if(carry_burst) f.burst_charge=charge[p];
@@ -1289,8 +1289,8 @@ void Simulation::finish_wall_break() {
         f.character=saved.character; f.simple=saved.simple;
         f.health=saved.health; f.momentum=saved.momentum; f.burst_charge=saved.burst_charge;
         f.positive_time=p==actor?rules.positive_frames:saved.positive_time;
-        f.x=(p==actor)==(side>0)?42000:58000;
-        f.facing=f.x<50000?1:-1;
+        f.x=wall_restart_x(side,p==actor);
+        f.facing=p==actor?side:-side;
         f.move=f.last_move=-1;
         f.pull_owner=f.grab_owner=-1;
         f.combo_proration=f.combo_scale=f.damage_scale=100; f.input_age=-1;
@@ -2106,6 +2106,7 @@ int Simulation::get(int player,int field) const {
         case 31:return burst_locked();
         case 32:return world.wall_break_time?world.wall_break_source:world.stage;
         case 33:return world.wall_break_time?wall_destination(world.wall_break_source,world.wall_break_side):world.stage;
+        case 34:case 35:return wall_restart_x(world.wall_break_side,world.wall_break_actor==field-34);
         default:return 0; }
     }
     if(player>1) return 0;

@@ -118,6 +118,8 @@ func state() -> Dictionary:
 	result.superFreezeDuration = core.read_value(-1, 29)
 	result.superFreezeActor = core.read_value(-1, 30)
 	result.burstLocked = bool(core.read_value(-1, 31))
+	if result.wallBreakTime > 0:
+		result.wallBreakLandingX = [core.read_value(-1, 34), core.read_value(-1, 35)]
 	for p in 2:
 		var fighter := {}
 		for i in STATE_FIELDS.size():

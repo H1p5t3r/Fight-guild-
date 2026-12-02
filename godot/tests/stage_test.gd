@@ -60,6 +60,14 @@ func run() -> void:
 			var wall := ArenaStage.wall_rect(bounds, side, zoom, offset)
 			check(wall.position.y == 0 and wall.size.y == bounds.y, "Wall leaves a vertical gap")
 			check((wall.position.x == 0 if side < 0 else wall.end.x == bounds.x) and wall.size.x > 0, "Wall does not fill the outer screen border")
+	for character in FighterArt.catalog().fighters.size():
+		var reel := FighterArt.sheet(character, "wall_reel")
+		check(reel.frames.size() == 6, "Missing character reel drawings")
+		var regions: Array[Rect2] = []
+		for key in reel.frames.size():
+			var cel := FighterArt.texture(character, "wall_reel", key)
+			check(cel.atlas != null and Rect2(Vector2.ZERO, cel.atlas.get_size()).encloses(cel.region) and cel.region not in regions, "Invalid wall reel atlas region")
+			regions.append(cel.region)
 	for pitch in ArenaStage.PITCHES.size():
 		for side in [1, -1]:
 			check_route(model, pitch, side, bounds)
@@ -81,6 +89,9 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 	var landing := {}
 	var last_receiver := Vector2.ZERO
 	var peak_height := 0.0
+	var touchdown_x := Vector2.ZERO
+	var last_skid_x := Vector2.ZERO
+	var down_ticks := 0
 	var saw_adjoining := false
 	for tick in int(state.wallBreakDuration):
 		var now := model.state()
@@ -94,7 +105,26 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 		var receiver := StageTravel.fighter(now, 1 - int(shot.actor), bounds, false, view)
 		if int(state.wallBreakY[shot.actor]) == 0:
 			check(absf(attacker.position.y - view.ground) < 0.01 and absf(steady.position.y - quiet.ground) < 0.01, "Grounded attacker left the floor")
-		check(quiet.pan == float(travel.changed), "Reduced motion added a camera sweep")
+		check(quiet.pan == float(travel.progress >= StageTravel.STEADY_CUT), "Reduced motion added a camera sweep")
+		var quiet_receiver := StageTravel.fighter(now, 1 - int(shot.actor), bounds, true, quiet)
+		var skid_x := Vector2(receiver.position.x, quiet_receiver.position.x)
+		if tick >= 48 and tick < 55:
+			check(receiver.reel_key == 5 and quiet_receiver.reel_key == 5, "Missing landing drawing")
+			check((attacker.position.x - bounds.x * 0.5) * side < -bounds.x and attacker.run_key < 0, "Attacker entered before touchdown")
+		if tick == 48: touchdown_x = skid_x
+		if tick >= 48 and tick < 83:
+			check(absf(receiver.position.y - view.ground) < 0.01 and absf(quiet_receiver.position.y - quiet.ground) < 0.01, "Skid lifted off the floor")
+			if tick > 48:
+				var forward := (skid_x - last_skid_x) * side
+				check(forward.x > 0.0 and forward.y > 0.0, "Ground skid stopped or reversed early")
+			last_skid_x = skid_x
+			if receiver.phase == FighterArt.PHASES.find("knockdown_back") and receiver.pose == 0: down_ticks += 1
+		if tick == 55: check(attacker.run_key == 0 and (attacker.position.x - bounds.x * 0.5) * side < -bounds.x, "Run-in must start offscreen after landing")
+		if tick == 83:
+			var distance := (skid_x - touchdown_x) * side / bounds.x
+			check(distance.x >= 0.299 and distance.y >= 0.219 and down_ticks >= 27, "Skid or prone hold was shortened")
+			check(receiver.pose == 1, "Defender should begin getting up after the skid")
+		if tick == 95: check(attacker.run_key < 0 and receiver.reel_key < 0 and receiver.phase < 0, "Fighters did not settle before control")
 		check(view.floor_travel * side > 0.0 and view.mid_travel * side > 0.0, "Pan went against the broken side")
 		if not travel.changed and view.pan > 0.25 and view.pan < 0.9: saw_adjoining = true
 		if tick > 0: check(receiver.position.distance_to(last_receiver) < bounds.x * 0.065, "Receiver jumped between districts")
@@ -113,6 +143,11 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 		model.step(1 | 16, 2 | 32)
 	check(saw_adjoining and peak_height > bounds.y * 0.11, "Missing visible crossing or airborne receiver")
 	var final_hash: int = model.core.checksum()
+	var fighters: Array = model.state().players
+	check(absi(int(fighters[0].x) - int(fighters[1].x)) == 16000, "Wrong restart distance")
+	check(int(fighters[0].x) + int(fighters[1].x) == (150000 if side > 0 else 50000), "Wrong restart midpoint")
+	for player in 2:
+		check(fighters[player].x == state.wallBreakLandingX[player], "Presentation disagrees with the combat restart")
 	var camera := ArenaStage.camera(model.state(), bounds)
 	for player in 2:
 		var expected: Vector2 = camera.offset + Vector2(model.state().players[player].x * bounds.x / 100000.0, ArenaStage.floor_line(bounds)) * camera.zoom

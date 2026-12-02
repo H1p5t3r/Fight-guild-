@@ -1,7 +1,8 @@
 extends RefCounted
 
 const RELEASE := 0.105
-const TOUCHDOWN := 0.73
+const TOUCHDOWN := 0.50
+const SKID_END := 0.86
 const PLUME_PIVOTS := [Vector2(638,274), Vector2(640,270), Vector2(641,251), Vector2(641,251)]
 const TILE_SIZE := Vector2(512, 512)
 const INK := Color("2c2424")
@@ -115,7 +116,7 @@ static func draw_splinters(canvas: Control, shot: Dictionary, guild: Dictionary)
 
 static func draw_wake(canvas: Control, body: Dictionary, shot: Dictionary) -> void:
 	var p: float = shot.progress
-	var amount := smoothstep(RELEASE, 0.24, p) * (1.0 - smoothstep(0.49, 0.68, p))
+	var amount := smoothstep(RELEASE, 0.21, p) * (1.0 - smoothstep(0.38, TOUCHDOWN, p))
 	if amount < 0.04: return
 	var scale := canvas.size.y / 720.0
 	var height := float(body.scale) * canvas.size.x * 0.12
@@ -157,17 +158,20 @@ static func draw_contact(canvas: Control, shot: Dictionary, accent: Color, reduc
 	var flash := (0.5 if reduced else 1.0) * strength
 	CombatImpacts.draw_sprite(canvas, CombatImpacts.accent("flash", key, 178.0, flash), origin, h, int(shot.side))
 
-static func draw_landing(canvas: Control, shot: Dictionary, body: Dictionary, accent: Color) -> void:
-	var age := (float(shot.progress) - TOUCHDOWN) / 0.215
-	if age <= 0.0 or age >= 1.0: return
+static func draw_landing(canvas: Control, shot: Dictionary, body: Dictionary, accent: Color, reduced: bool) -> void:
+	var skid := (float(shot.progress) - TOUCHDOWN) / (SKID_END - TOUCHDOWN)
+	if skid < 0.0 or skid > 1.10: return
 	var scale := canvas.size.y / 720.0
-	var contact := Vector2(body.position.x, shot.ground)
-	var key := mini(4, int(age * 5.0))
-	var opacity := 1.0 - smoothstep(0.55, 1.0, age)
-	# Two painted foot-level sprays mark the touchdown and the direction of the skid.
-	for side in [-1, 1]:
-		var size := Vector2(201, 73) * scale * (1.0 if side == shot.side else 0.63)
-		canvas.draw_set_transform(contact + Vector2(-side * age * 30.0 * scale, 0), 0, Vector2(side, 1))
-		canvas.draw_texture_rect_region(DashEffects.DUST, Rect2(Vector2(-size.x, -size.y * 0.80), size),
-			Rect2(288 * key, 0, 288, 144), Color(Color.WHITE.lerp(accent, 0.22), opacity))
+	var count := 3 if reduced else 5
+	for i in count:
+		# Each fan stays where the defender scraped the ground, then disperses.
+		var when := 0.70 * i / (count - 1)
+		var age := (skid - when) / 0.38
+		if age < 0.0 or age >= 1.0: continue
+		var x: float = body.finish_x - shot.side * body.skid_distance * pow(1.0 - when, 1.8)
+		var key := mini(4, int(age * 5.0))
+		var size := Vector2(214, 70) * scale * (1.0 - 0.62 * when) * (0.66 if reduced else 1.0)
+		canvas.draw_set_transform(Vector2(x - shot.side * age * 24.0 * scale, shot.ground), 0, Vector2(shot.side, 1))
+		canvas.draw_texture_rect_region(DashEffects.DUST, Rect2(Vector2(-size.x, -size.y * 0.78), size),
+			Rect2(288 * key, 0, 288, 144), Color(Color.WHITE.lerp(accent, 0.22), 1.0 - smoothstep(0.5, 1.0, age)))
 	canvas.draw_set_transform(Vector2.ZERO)

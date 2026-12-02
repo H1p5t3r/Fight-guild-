@@ -7,6 +7,12 @@ namespace fight {
 constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
 constexpr int SNAPSHOT_VERSION = 28;
 constexpr int PITCH_COUNT = 3, AREAS_PER_PITCH = 3, STAGE_COUNT = PITCH_COUNT * AREAS_PER_PITCH;
+constexpr int ROUND_CENTER_X = 50000, ROUND_HALF_SPACING = 8000;
+
+constexpr int wall_restart_x(int side, bool attacker) {
+    const int midpoint = ROUND_CENTER_X + side * (ROUND_CENTER_X / 2);
+    return midpoint + (attacker ? -side : side) * ROUND_HALF_SPACING;
+}
 
 // Each venue numbers its shared pitch first, then its right and left districts.
 // Another outward breach stays on guild ground. An inward breach returns to midfield.
@@ -20,7 +26,7 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=16; // Front-loaded Dempsey travel and a planted finish.
+constexpr unsigned RULES_REVISION=17; // Wall breaks restart halfway toward the next wall.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int CarvingArc=16, Tidebreak=17, WAVE_PHASE_TICKS=6;

@@ -79,8 +79,15 @@ func show_break(pitch: int, side: int) -> bool:
 	if area != 0: district = ArenaStage.wall_guild(source, side) + ("-outer" if source == target else "-return")
 	var advance := 2 if side > 0 else 1
 	var actor := int(side < 0)
-	for tick in 220:
+	# The opposite wall is farther after a quarter-field restart. Walk the pair
+	# into range before recording any attacks, regardless of their walk speeds.
+	for tick in 700:
 		game.model.step(advance, advance)
+		if tick < 219: continue
+		var rear_x: int = game.model.core.read_value(actor, 0)
+		var front_x: int = game.model.core.read_value(1 - actor, 0)
+		var wall_x := 100000 if side > 0 else 0
+		if absi(front_x - wall_x) < 5000 and absi(front_x - rear_x) < 7500: break
 	# Save the last impact and the lead-in without showing the entire setup.
 	var history: Array[PackedByteArray] = []
 	var inputs: Array[int] = []
@@ -104,7 +111,7 @@ func show_break(pitch: int, side: int) -> bool:
 		if not quick or tick == start: await frame()
 		if tick == start: capture(district + "-wall")
 	var duration: int = game.model.core.read_value(-1, 8)
-	var markers := [0, 8, 13, 19, 28, 40, 52, 63, 64, 71, 79, 90]
+	var markers := [0, 8, 13, 19, 28, 36, 42, 47, 48, 54, 55, 64, 71, 82, 83, 90, 95]
 	for tick in duration:
 		if not quick or verify_visibility or tick in markers:
 			await frame()

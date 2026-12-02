@@ -3,12 +3,12 @@
   "libraries": {
     "template_debug": {
       "file": "godot/bin/libfight_core.windows.template_debug.x86_64.dll",
-      "sha256": "b6f02c0ad77f1421994a9a59c45638a1eac171b1c7b55bc9e4f500136c4a1229",
+      "sha256": "c831df0c2a8282e8a285a0313699b1c7f7fb0e99a66e2d7e81239323bc5e4da6",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "4879d017b28fe34ee84f7ab8776046006c6bdedca0ddc11233ebd271fbccc56a",
-        "core/fight.h": "c22f357c853d960f7b9505426d0f97f6d34cc41c7010c33e92c0e922b21fd217",
+        "core/fight.cpp": "76a518917c6b56f75ae04b9c41622c608c0d4e6f5d521a392e90e26ceb141479",
+        "core/fight.h": "67108a397bba8d3def1118dc70235a85c6a3b46c4c4b109920f38fd5d3533741",
         "core/combat_data.h": "ff4d3255092b5852527debb1ed10a11bf09091873d4798aa9a6b28a36f82b978",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",
@@ -25,12 +25,12 @@
     },
     "template_release": {
       "file": "godot/bin/libfight_core.windows.template_release.x86_64.dll",
-      "sha256": "bcd2c664debf6f7befcc20da7ac070834c2d79b246b968a97e61669c895b5b07",
+      "sha256": "60ef31dbe7de239ed5b50f22d1a5a19c677007bc6dca6c39a20843fe34e2e176",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "4879d017b28fe34ee84f7ab8776046006c6bdedca0ddc11233ebd271fbccc56a",
-        "core/fight.h": "c22f357c853d960f7b9505426d0f97f6d34cc41c7010c33e92c0e922b21fd217",
+        "core/fight.cpp": "76a518917c6b56f75ae04b9c41622c608c0d4e6f5d521a392e90e26ceb141479",
+        "core/fight.h": "67108a397bba8d3def1118dc70235a85c6a3b46c4c4b109920f38fd5d3533741",
         "core/combat_data.h": "ff4d3255092b5852527debb1ed10a11bf09091873d4798aa9a6b28a36f82b978",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",

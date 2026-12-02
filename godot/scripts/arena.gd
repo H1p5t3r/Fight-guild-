@@ -143,8 +143,8 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 				phase = str(presentation.phase)
 				pose = int(presentation.pose)
 		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel or bursting else int(fighter.idleTime))
-		if travel and int(shot.air_age) >= 0:
-			CombatReactions.apply_frame(sprite, character, "air", shot.air_age, scale_x * shot.scale, -int(break_shot.side))
+		if travel and int(shot.reel_key) >= 0:
+			FighterArt.apply(sprite, character, "wall_reel", shot.reel_key, scale_x * shot.scale, -int(break_shot.side))
 		elif travel and int(shot.run_key) >= 0:
 			if character == 1: CombatMovement.apply_sheet(sprite, "hammer_run", shot.run_key, scale_x * shot.scale, int(break_shot.side))
 			else: sprite.scale.x = absf(sprite.scale.x) * int(break_shot.side)

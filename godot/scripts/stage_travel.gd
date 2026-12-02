@@ -4,6 +4,15 @@ extends RefCounted
 const Fracture := preload("res://scripts/wall_fracture.gd")
 const RELEASE := Fracture.RELEASE
 const TOUCHDOWN := Fracture.TOUCHDOWN
+const SKID_END := Fracture.SKID_END
+const RUN_IN := 0.57
+const RUN_STOP := 0.985
+const STEADY_CUT := 0.32
+# The five flight drawings have different exposures for each captain. The sixth
+# drawing takes the ground impact, before the registered supine recovery sheet.
+const FLIGHT_KEYS := [
+	[0.16, 0.34, 0.53, 0.77], [0.15, 0.37, 0.56, 0.76], [0.13, 0.30, 0.55, 0.79],
+	[0.20, 0.39, 0.60, 0.81], [0.11, 0.29, 0.47, 0.73], [0.13, 0.28, 0.49, 0.71]]
 
 static func describe(state: Dictionary) -> Dictionary:
 	var duration := maxi(1, int(state.get("wallBreakDuration", 96)))
@@ -20,9 +29,9 @@ static func source_camera(state: Dictionary, bounds: Vector2) -> Dictionary:
 	var ys: Array = state.get("wallBreakY", [0, 0])
 	return ArenaStage.camera({"players": [{"x": xs[0], "y": ys[0]}, {"x": xs[1], "y": ys[1]}]}, bounds)
 
-static func destination_camera(_state: Dictionary, bounds: Vector2) -> Dictionary:
-	# These two native reset positions have the same framing in either player order.
-	return ArenaStage.camera({"players": [{"x": 42000}, {"x": 58000}]}, bounds)
+static func destination_camera(state: Dictionary, bounds: Vector2) -> Dictionary:
+	var xs: Array = state.wallBreakLandingX
+	return ArenaStage.camera({"players": [{"x": xs[0]}, {"x": xs[1]}]}, bounds)
 
 # Register adjoining plates at their edges. Midground and floor cover different
 # distances during the same camera move; both end exactly on the gameplay camera.
@@ -38,7 +47,7 @@ static func compose(state: Dictionary, bounds: Vector2, reduced: bool) -> Dictio
 	var p: float = shot.progress
 	shot.depart = source_camera(state, bounds)
 	shot.arrive = destination_camera(state, bounds)
-	shot.pan = float(shot.changed) if reduced else smoothstep(0.15, 0.72, p)
+	shot.pan = float(p >= STEADY_CUT) if reduced else smoothstep(0.14, TOUCHDOWN, p)
 	shot.zoom = lerpf(shot.depart.zoom, shot.arrive.zoom, shot.pan)
 	shot.lift = lerpf(shot.depart.lift, shot.arrive.lift, shot.pan)
 	shot.mid_travel = plane_travel(bounds, shot, ArenaStage.DEPTHS[1])
@@ -90,38 +99,54 @@ static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bo
 	var attacker: bool = player == shot.actor
 	var source_x := float(state.wallBreakX[player]) / 100000.0
 	var source_height := float(state.wallBreakY[player]) * bounds.x * float(shot.depart.zoom) / 100000.0
-	var target_x := 0.42 if attacker == (side > 0) else 0.58
+	var target_x := float(state.wallBreakLandingX[player]) / 100000.0
 	var first := bounds.x * (0.5 + (source_x - float(shot.depart.center)) * float(shot.depart.zoom))
 	var last := bounds.x * (0.5 + (target_x - float(shot.arrive.center)) * float(shot.arrive.zoom))
 	var point := Vector2(lerpf(first, last, shot.pan), shot.ground - source_height * (1.0 - float(shot.pan)))
 	var phase := -1
 	var pose := -1
-	var air_age := -1
+	var reel_key := -1
 	var run_key := -1
-	var angle := 0.0
-	if not reduced and attacker:
-		# The camera overtakes the attacker, who follows on foot through the opening.
-		var follow := clampf((p - 0.14) / 0.69, 0.0, 1.0)
-		point.x -= side * bounds.x * 0.42 * pow(sin(follow * PI), 2.0)
-		if p >= 0.25 and p < 0.83 and (source_height < 1.0 or p > 0.55):
-			run_key = mini(15, floori((p - 0.25) / 0.58 * 16.0)) % 8
+	var skid_distance := bounds.x * (0.22 if reduced else 0.30)
+	if attacker:
+		# Hold at the point of impact as the pitch moves out of shot. The first
+		# running step starts well outside even an extended weapon silhouette.
+		var off := -0.65 * bounds.x if side > 0 else 1.65 * bounds.x
+		var departure_x: float = bounds.x * (0.5 + (source_x - float(shot.depart.center)) * shot.zoom) + shot.source_shift
+		point.x = maxf(off, departure_x) if side > 0 else minf(off, departure_x)
+		if p >= TOUCHDOWN: point = Vector2(off, shot.ground)
+		if p >= RUN_IN:
+			var run := clampf((p - RUN_IN) / (RUN_STOP - RUN_IN), 0.0, 1.0)
+			point.x = lerpf(off, last, 1.0 - pow(1.0 - run, 1.35))
+		if p >= RUN_IN and p < RUN_STOP:
+			run_key = floori((p - RUN_IN) / (RUN_STOP - RUN_IN) * 13.0) % 8
 			if state.players[player].character != 1:
 				phase = FighterArt.PHASES.find("run")
 				pose = run_key
-	elif not reduced and p >= RELEASE and not attacker:
+	elif p >= RELEASE:
 		var fly := clampf((p - RELEASE) / (TOUCHDOWN - RELEASE), 0.0, 1.0)
-		var arc := 4.0 * fly * (1.0 - fly)
-		var room := maxf(0.0, point.y - bounds.y * 0.22 - shot.zoom * bounds.x * 0.14)
-		point.y -= arc * minf(bounds.y * 0.23, room)
-		point.x += side * bounds.x * (0.11 * sin(PI * fly) + 0.045 * sin(PI * clampf((p - TOUCHDOWN) / 0.14, 0, 1)))
+		var contact := last - side * skid_distance
 		if p < TOUCHDOWN:
-			air_age = 0 if fly < 0.10 else 3 if fly < 0.42 else 6
-			angle = side * (0.29 * arc - 0.08 * fly)
-		elif p < 0.91:
-			phase = FighterArt.PHASES.find("knockdown")
-			pose = 1 if p < 0.765 else 2 if p < 0.81 else 3 if p < 0.855 else 4
-	return {"position": point, "scale": shot.zoom, "angle": angle, "phase": phase, "pose": pose, "alpha": 1.0,
-		"air_age": air_age, "run_key": run_key}
+			var keys: Array = FLIGHT_KEYS[int(state.players[player].character)]
+			reel_key = keys.bsearch(fly)
+			var room := maxf(0.0, point.y - bounds.y * 0.22 - shot.zoom * bounds.x * 0.14)
+			point.y -= 4.0 * fly * (1.0 - fly) * minf(bounds.y * (0.10 if reduced else 0.25), room)
+			if reduced:
+				point.x = lerpf(first, contact, shot.pan)
+			else:
+				# Hermite tangents preserve forward velocity at release and touchdown.
+				var finish_speed := skid_distance * 1.8 * (TOUCHDOWN - RELEASE) / (SKID_END - TOUCHDOWN)
+				point.x = lerpf(first, contact, smoothstep(0.0, 1.0, fly)) + side * fly * (1.0 - fly) * (bounds.x * 0.32 * (1.0 - fly) - finish_speed * fly)
+		else:
+			var skid := clampf((p - TOUCHDOWN) / (SKID_END - TOUCHDOWN), 0.0, 1.0)
+			point = Vector2(last - side * skid_distance * pow(1.0 - skid, 1.8), shot.ground)
+			if p < TOUCHDOWN + 0.070:
+				reel_key = 5
+			elif p < 0.985:
+				phase = FighterArt.PHASES.find("knockdown_back")
+				pose = 0 if p < SKID_END else mini(5, 1 + floori((p - SKID_END) / (0.985 - SKID_END) * 5.0))
+	return {"position": point, "scale": shot.zoom, "angle": 0.0, "phase": phase, "pose": pose, "alpha": 1.0,
+		"reel_key": reel_key, "run_key": run_key, "skid_distance": skid_distance, "finish_x": last}
 
 static func draw_front(canvas: Control, state: Dictionary, shot: Dictionary, reduced: bool) -> void:
 	var p: float = shot.progress
@@ -129,7 +154,7 @@ static func draw_front(canvas: Control, state: Dictionary, shot: Dictionary, red
 	Fracture.draw_contact(canvas, shot, guild.color, reduced)
 	if not reduced: Fracture.draw_splinters(canvas, shot, guild)
 	var receiver := fighter(state, 1 - int(shot.actor), canvas.size, reduced, shot)
-	if not reduced: Fracture.draw_landing(canvas, shot, receiver, guild.color)
+	Fracture.draw_landing(canvas, shot, receiver, guild.color, reduced)
 	var title := smoothstep(0.02, 0.085, p) * (1.0 - smoothstep(0.26, 0.40, p))
 	if title > 0.0:
 		FightHud.stamp(canvas, "WALL BREAK", canvas.size * Vector2(0.50 - 0.18 * float(shot.side), 0.255),

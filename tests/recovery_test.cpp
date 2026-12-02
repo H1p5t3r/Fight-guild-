@@ -201,6 +201,8 @@ static void test_stage_routes() {
         int target=stage-area+next[area][side>0];
         CHECK(s.get(-1,32)==stage&&s.get(-1,33)==target);
         CHECK(s.world.wall_break_side==side);
+        CHECK(s.get(-1,34+actor)==(side>0?67000:33000));
+        CHECK(s.get(-1,34+1-actor)==(side>0?83000:17000));
         State origin=s.world;
         CHECK(origin.wall_break_x[0]==origin.players[0].x&&origin.wall_break_x[1]==origin.players[1].x);
         int cut=duration-duration/3;
@@ -209,12 +211,19 @@ static void test_stage_routes() {
         s.step(Left|P,Right|K);
         CHECK(s.world.stage==target&&s.world.wall_break_time==duration/3);
         CHECK(s.get(-1,32)==stage&&s.get(-1,33)==target);
-        CHECK(s.world.players[actor].x==(side>0?42000:58000));
+        CHECK(s.world.players[actor].x==s.get(-1,34+actor));
+        CHECK(s.world.players[1-actor].x==s.get(-1,34+1-actor));
+        CHECK(s.world.players[actor].facing==side&&s.world.players[1-actor].facing==-side);
         CHECK(s.world.wall_break_x[0]==origin.wall_break_x[0]&&s.world.wall_break_y[1]==origin.wall_break_y[1]);
         State landing=s.world; ticks(s,duration/3,Left|P,Right|K);
         CHECK(s.world.stage==target&&s.world.wall_break_time==0&&s.world.remaining==origin.remaining);
         unsigned hash=s.checksum(); s.world=landing; ticks(s,duration/3,Left|P,Right|K); CHECK(s.checksum()==hash);
         s.world=origin; ticks(s,duration,Left|P,Right|K); CHECK(s.checksum()==hash);
+        // The knockdown and run-in share a lock. Fresh buttons start together
+        // on the first playable tick in every room, from either direction.
+        s.step(S,S);
+        CHECK(s.world.players[0].move>=0&&s.world.players[1].move>=0);
+        CHECK(s.world.players[0].age==s.world.players[1].age);
     }
 }
 static void test_recovery_poses() {
