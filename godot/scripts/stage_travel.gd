@@ -1,126 +1,140 @@
 class_name StageTravel
 extends RefCounted
 
-# Every pose, layer and particle is a function of authoritative break ticks.
-# No retained tween state: seeking, pausing and rollback reproduce the same view.
+const Fracture := preload("res://scripts/wall_fracture.gd")
+const RELEASE := Fracture.RELEASE
+const TOUCHDOWN := Fracture.TOUCHDOWN
+
 static func describe(state: Dictionary) -> Dictionary:
 	var duration := maxi(1, int(state.get("wallBreakDuration", 96)))
 	var remaining := int(state.get("wallBreakTime", 0))
 	var active := remaining > 0
-	var progress := clampf(float(duration - remaining) / duration, 0.0, 1.0) if active else 0.0
-	var side := int(state.get("wallBreakSide", 1))
-	if side == 0: side = 1
-	var changed := active and remaining <= duration / 3
 	var stage := int(state.get("stage", 0))
-	var source := int(state.get("wallBreakSource", stage))
-	var target := int(state.get("wallBreakTarget", stage))
-	return {"active": active, "progress": progress, "side": side, "source": source, "target": target,
-		"changed": changed, "actor": int(state.get("wallBreakActor", 0))}
+	return {"active": active, "progress": float(duration - remaining) / duration if active else 0.0,
+		"side": -1 if int(state.get("wallBreakSide", 1)) < 0 else 1, "actor": int(state.get("wallBreakActor", 0)),
+		"source": int(state.get("wallBreakSource", stage)), "target": int(state.get("wallBreakTarget", stage)),
+		"changed": active and remaining <= duration / 3}
 
 static func source_camera(state: Dictionary, bounds: Vector2) -> Dictionary:
 	var xs: Array = state.get("wallBreakX", [42000, 58000])
 	var ys: Array = state.get("wallBreakY", [0, 0])
-	var mock := {"players": [{"x": xs[0], "y": ys[0]}, {"x": xs[1], "y": ys[1]}]}
-	return ArenaStage.camera(mock, bounds)
+	return ArenaStage.camera({"players": [{"x": xs[0], "y": ys[0]}, {"x": xs[1], "y": ys[1]}]}, bounds)
 
-static func destination_camera(state: Dictionary, bounds: Vector2) -> Dictionary:
-	var shot := describe(state)
-	var xs := [42000, 58000] if shot.actor == int(shot.side < 0) else [58000, 42000]
-	return ArenaStage.camera({"players": [{"x": xs[0]}, {"x": xs[1]}]}, bounds)
+static func destination_camera(_state: Dictionary, bounds: Vector2) -> Dictionary:
+	# These two native reset positions have the same framing in either player order.
+	return ArenaStage.camera({"players": [{"x": 42000}, {"x": 58000}]}, bounds)
 
-static func draw_background(canvas: Control, state: Dictionary, _reduced: bool) -> void:
-	var shot := describe(state)
-	# Match the native stage change. The breach dust covers the one cut between
-	# complete locations, keeping the floor and parallax intact on either side.
-	var camera := destination_camera(state, canvas.size) if shot.changed else source_camera(state, canvas.size)
-	var stage: int = shot.target if shot.changed else shot.source
-	ArenaStage.draw(canvas, false, stage, camera.center, camera.zoom, camera.lift)
-	ArenaStage.draw_boundaries(canvas, stage, camera.zoom, camera.offset)
+# Register adjoining plates at their edges. Midground and floor cover different
+# distances during the same camera move; both end exactly on the gameplay camera.
+static func plane_travel(bounds: Vector2, shot: Dictionary, depth: float) -> float:
+	var image_size := Vector2(1536, 1024)
+	var from := ArenaStage.layer_rect(bounds, image_size, depth, shot.depart.center, shot.zoom, shot.lift)
+	var to := ArenaStage.layer_rect(bounds, image_size, depth, shot.arrive.center, shot.zoom, shot.lift)
+	var overlap := from.size.x * ArenaStage.TRAVEL_EDGE_FADE
+	return from.end.x - to.position.x - overlap if shot.side > 0 else from.position.x - to.end.x + overlap
 
-static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bool) -> Dictionary:
+static func compose(state: Dictionary, bounds: Vector2, reduced: bool) -> Dictionary:
 	var shot := describe(state)
 	var p: float = shot.progress
+	shot.depart = source_camera(state, bounds)
+	shot.arrive = destination_camera(state, bounds)
+	shot.pan = float(shot.changed) if reduced else smoothstep(0.15, 0.72, p)
+	shot.zoom = lerpf(shot.depart.zoom, shot.arrive.zoom, shot.pan)
+	shot.lift = lerpf(shot.depart.lift, shot.arrive.lift, shot.pan)
+	shot.mid_travel = plane_travel(bounds, shot, ArenaStage.DEPTHS[1])
+	shot.floor_travel = plane_travel(bounds, shot, ArenaStage.DEPTHS[2])
+	shot.source_shift = -shot.floor_travel * shot.pan
+	shot.ground = ArenaStage.floor_line(bounds) + shot.lift
+	var wall_x := 0.0 if shot.side < 0 else 1.0
+	shot.edge = bounds.x * (0.5 + (wall_x - float(shot.depart.center)) * float(shot.zoom)) + float(shot.source_shift)
+	var struck_height := (float(state.wallBreakY[1 - int(shot.actor)]) + 7300.0) * bounds.x * float(shot.zoom) / 100000.0
+	shot.impact = Vector2(shot.edge, clampf(shot.ground - struck_height, bounds.y * 0.17, bounds.y * 0.87))
+	return shot
+
+static func draw_background(canvas: Control, state: Dictionary, shot: Dictionary, reduced: bool) -> void:
+	var pan: float = shot.pan
+	if pan == 0.0 or pan == 1.0:
+		var camera: Dictionary = shot.depart if pan == 0.0 else shot.arrive
+		var stage: int = shot.source if pan == 0.0 else shot.target
+		ArenaStage.draw(canvas, false, stage, camera.center, camera.zoom, camera.lift)
+		var missing := int(shot.side) if pan == 0.0 and shot.progress >= RELEASE else 0
+		ArenaStage.draw_boundaries(canvas, stage, camera.zoom, camera.offset, missing, 1.0)
+	else:
+		var sky_center: float = lerpf(shot.depart.center, shot.arrive.center, pan) + shot.side * 0.10 * sin(PI * pan)
+		ArenaStage.draw_plane(canvas, shot.source, 0, sky_center, shot.zoom, Vector2.ZERO, 1.0, false, shot.lift)
+		for layer in [1, 2]:
+			var travel: float = shot.mid_travel if layer == 1 else shot.floor_travel
+			var from := Vector2(-pan * travel, 0)
+			var to := Vector2((1.0 - pan) * travel, 0)
+			ArenaStage.draw_plane(canvas, shot.source, layer, shot.depart.center, shot.zoom, from, 1.0, false, shot.lift)
+			ArenaStage.draw_plane(canvas, shot.target, layer, shot.arrive.center, shot.zoom, to, 1.0, true, shot.lift)
+		ArenaStage.draw_markings(canvas, shot.source, shot.depart.center, shot.zoom, shot.lift, shot.source_shift)
+		ArenaStage.draw_markings(canvas, shot.target, shot.arrive.center, shot.zoom, shot.lift, (1.0 - pan) * float(shot.floor_travel))
+		var floor_offset: float = shot.ground - ArenaStage.floor_line(canvas.size) * shot.zoom
+		var from_wall := Vector2(canvas.size.x * (0.5 - float(shot.depart.center) * shot.zoom) + shot.source_shift, floor_offset)
+		var to_wall := Vector2(canvas.size.x * (0.5 - float(shot.arrive.center) * shot.zoom) + (1.0 - pan) * shot.floor_travel, floor_offset)
+		ArenaStage.draw_boundaries(canvas, shot.source, shot.zoom, from_wall, shot.side, 1.0)
+		ArenaStage.draw_boundaries(canvas, shot.target, shot.zoom, to_wall, -int(shot.side), 1.0)
+	# The painted wall face separates behind the fighters. Their silhouettes stay
+	# readable while a few small chips and sparks cross the near plane.
+	Fracture.draw_wall(canvas, state, shot, reduced)
+	for player in 2:
+		var body := fighter(state, player, canvas.size, reduced, shot)
+		Fracture.draw_shadow(canvas, body.position.x, shot.ground, body.position.y, float(shot.zoom) * canvas.size.x / 1000.0)
+	if not reduced: Fracture.draw_wake(canvas, fighter(state, 1 - int(shot.actor), canvas.size, false, shot), shot)
+
+static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bool, composition: Dictionary = {}) -> Dictionary:
+	var shot := composition if not composition.is_empty() else compose(state, bounds, reduced)
+	var p: float = shot.progress
+	var side: int = shot.side
 	var attacker: bool = player == shot.actor
-	var floor_y := ArenaStage.floor_line(bounds)
-	var final_x := bounds.x * (0.42 if attacker == (shot.side > 0) else 0.58)
-	var camera := source_camera(state, bounds)
-	var start: Vector2 = camera.offset + Vector2(float(state.wallBreakX[player]) / 100000.0 * bounds.x,
-		floor_y - float(state.wallBreakY[player]) / 100000.0 * bounds.x) * camera.zoom
-	var destination := destination_camera(state, bounds)
-	var finish: Vector2 = destination.offset + Vector2(final_x, floor_y) * destination.zoom
-	var point := finish if shot.changed else start
+	var source_x := float(state.wallBreakX[player]) / 100000.0
+	var source_height := float(state.wallBreakY[player]) * bounds.x * float(shot.depart.zoom) / 100000.0
+	var target_x := 0.42 if attacker == (side > 0) else 0.58
+	var first := bounds.x * (0.5 + (source_x - float(shot.depart.center)) * float(shot.depart.zoom))
+	var last := bounds.x * (0.5 + (target_x - float(shot.arrive.center)) * float(shot.arrive.zoom))
+	var point := Vector2(lerpf(first, last, shot.pan), shot.ground - source_height * (1.0 - float(shot.pan)))
 	var phase := -1
 	var pose := -1
+	var air_age := -1
+	var run_key := -1
 	var angle := 0.0
-	# The receiver hits the wall and leaves along the strike direction. The
-	# attacker stays on the ground and changes location under the cut.
-	if attacker and not shot.changed and not reduced and p >= 0.27 and int(state.wallBreakY[player]) == 0:
-		var character := int(state.players[player].character)
-		phase = 5 if FighterArt.catalog().fighters[character].has("ready") else 0
-		pose = 0
-	if not reduced and not attacker:
-		if not shot.changed:
-			var launch := smoothstep(0.13, 0.60, p)
-			point += Vector2(shot.side * launch * bounds.x * 0.28, -sin(launch * PI) * bounds.y * 0.07)
-			if p > 0.13:
-				phase = 0
-				pose = 9
-				angle = shot.side * launch * 0.19
+	if not reduced and attacker:
+		# The camera overtakes the attacker, who follows on foot through the opening.
+		var follow := clampf((p - 0.14) / 0.69, 0.0, 1.0)
+		point.x -= side * bounds.x * 0.42 * pow(sin(follow * PI), 2.0)
+		if p >= 0.25 and p < 0.83 and (source_height < 1.0 or p > 0.55):
+			run_key = mini(15, floori((p - 0.25) / 0.58 * 16.0)) % 8
+			if state.players[player].character != 1:
+				phase = FighterArt.PHASES.find("run")
+				pose = run_key
+	elif not reduced and p >= RELEASE and not attacker:
+		var fly := clampf((p - RELEASE) / (TOUCHDOWN - RELEASE), 0.0, 1.0)
+		var arc := 4.0 * fly * (1.0 - fly)
+		var room := maxf(0.0, point.y - bounds.y * 0.22 - shot.zoom * bounds.x * 0.14)
+		point.y -= arc * minf(bounds.y * 0.23, room)
+		point.x += side * bounds.x * (0.11 * sin(PI * fly) + 0.045 * sin(PI * clampf((p - TOUCHDOWN) / 0.14, 0, 1)))
+		if p < TOUCHDOWN:
+			air_age = 0 if fly < 0.10 else 3 if fly < 0.42 else 6
+			angle = side * (0.29 * arc - 0.08 * fly)
 		elif p < 0.91:
-			var landing := smoothstep(0.72, 0.91, p)
-			point += Vector2(-shot.side * (1.0 - landing) * bounds.x * 0.09, -sin(landing * PI * 0.5 + PI * 0.5) * bounds.y * 0.045)
-			phase = 0
-			pose = 9 if landing < 0.68 else 11
-			angle = shot.side * (1.0 - landing) * 0.12
-	return {"position": point, "scale": destination.zoom if shot.changed else camera.zoom,
-		"angle": angle, "phase": phase, "pose": pose, "alpha": 1.0}
+			phase = FighterArt.PHASES.find("knockdown")
+			pose = 1 if p < 0.765 else 2 if p < 0.81 else 3 if p < 0.855 else 4
+	return {"position": point, "scale": shot.zoom, "angle": angle, "phase": phase, "pose": pose, "alpha": 1.0,
+		"air_age": air_age, "run_key": run_key}
 
-static func draw_front(canvas: Control, state: Dictionary, reduced: bool) -> void:
-	var shot := describe(state)
+static func draw_front(canvas: Control, state: Dictionary, shot: Dictionary, reduced: bool) -> void:
 	var p: float = shot.progress
-	var side: int = shot.side
-	if not shot.changed:
-		draw_fracture(canvas, state, shot, reduced)
-	var cover := smoothstep(0.40, 0.61, p) * (1.0 - smoothstep(0.72, 0.88, p))
-	canvas.draw_rect(Rect2(Vector2.ZERO, canvas.size), Color(0.065, 0.05, 0.04, cover))
-	var title_alpha := smoothstep(0.03, 0.12, p) * (1.0 - smoothstep(0.30, 0.48, p))
-	if title_alpha > 0.0:
-		FightHud.stamp(canvas, "WALL BREAK", canvas.size * Vector2(0.5, 0.26), int(clampf(canvas.size.x * 0.035, 24, 46)), ArenaStage.GUILDS[ArenaStage.wall_guild(shot.source, side)].color, title_alpha)
-	var arrive := smoothstep(0.76, 0.84, p) * (1.0 - smoothstep(0.95, 1.0, p))
-	if arrive > 0.0:
-		FightHud.stamp(canvas, ArenaStage.area_name(shot.target).to_upper(), canvas.size * Vector2(0.5, 0.27), int(clampf(canvas.size.x * 0.030, 24, 42)), ArenaStage.area_color(shot.target), arrive)
-
-static func draw_fracture(canvas: Control, state: Dictionary, shot: Dictionary, reduced: bool) -> void:
-	var side: int = shot.side
-	var p: float = shot.progress
-	var camera := source_camera(state, canvas.size)
-	var receiver := 1 - int(shot.actor)
-	var x: float = camera.offset.x + (canvas.size.x if side > 0 else 0.0) * camera.zoom
-	var y_world := ArenaStage.floor_line(canvas.size) - (float(state.wallBreakY[receiver]) + 7300.0) * canvas.size.x / 100000.0
-	var y := clampf(camera.offset.y + y_world * camera.zoom, canvas.size.y * 0.20, canvas.size.y * 0.86)
-	var origin := Vector2(x, y)
-	var ratio := canvas.size.y / 720.0
-	var burst := (1.0 - smoothstep(0.0, 0.12, p)) * (0.5 if reduced else 1.0)
-	if burst > 0.0:
-		canvas.draw_circle(origin, 15 * ratio, Color(1.0, 0.72, 0.39, burst * 0.28), true, -1, true)
-		canvas.draw_circle(origin, 5 * ratio, Color(1.0, 0.91, 0.68, burst * 0.88), true, -1, true)
-	var crack := smoothstep(0.0, 0.13, p) * (1.0 - smoothstep(0.30, 0.61, p))
-	for direction in [-1, 1]:
-		canvas.draw_polyline(PackedVector2Array([origin, origin + Vector2(side * 12, direction * 28) * ratio,
-			origin + Vector2(side * 8, direction * 58) * ratio, origin + Vector2(side * 41, direction * 105) * ratio]),
-			Color(0.09, 0.06, 0.05, crack), 5 * ratio, true)
-		canvas.draw_polyline(PackedVector2Array([origin, origin + Vector2(side * 20, direction * 5) * ratio,
-			origin + Vector2(side * 39, direction * 32) * ratio, origin + Vector2(side * 67, direction * 39) * ratio]),
-			Color(1.0, 0.78, 0.51, crack * 0.8), 2 * ratio, true)
-	if reduced: return
-	var flight := clampf((p - 0.12) / 0.51, 0.0, 1.0)
-	var dust := smoothstep(0.10, 0.25, p) * (1.0 - smoothstep(0.48, 0.65, p))
-	var fragments: Array = ArenaStage.GUILDS[ArenaStage.wall_guild(shot.source, side)].debris
-	for i in 9:
-		var debris := ArenaStage.tile("debris-kit.png", fragments[i % fragments.size()], 4)
-		var point := origin + Vector2(-side * flight * (33 + i * 22),
-			-flight * (31 + (i % 3) * 32) + flight * flight * (76 + i * 7)) * ratio
-		var extent := Vector2(13 + (i % 3) * 5, 18 + (i % 4) * 5) * ratio
-		canvas.draw_set_transform(point, side * flight * (i % 3 + 1))
-		canvas.draw_texture_rect(debris, Rect2(-extent * 0.5, extent), false, Color(1, 0.89, 0.74, dust))
-	canvas.draw_set_transform(Vector2.ZERO)
+	var guild: Dictionary = ArenaStage.GUILDS[ArenaStage.wall_guild(shot.source, shot.side)]
+	Fracture.draw_contact(canvas, shot, guild.color, reduced)
+	if not reduced: Fracture.draw_splinters(canvas, shot, guild)
+	var receiver := fighter(state, 1 - int(shot.actor), canvas.size, reduced, shot)
+	if not reduced: Fracture.draw_landing(canvas, shot, receiver, guild.color)
+	var title := smoothstep(0.02, 0.085, p) * (1.0 - smoothstep(0.26, 0.40, p))
+	if title > 0.0:
+		FightHud.stamp(canvas, "WALL BREAK", canvas.size * Vector2(0.50 - 0.18 * float(shot.side), 0.255),
+			int(clampf(canvas.size.x * 0.043, 24, 58)), guild.color, title)
+	var arrival := smoothstep(0.74, 0.82, p) * (1.0 - smoothstep(0.95, 1.0, p))
+	if arrival > 0.0:
+		FightHud.stamp(canvas, ArenaStage.area_name(shot.target).to_upper(), canvas.size * Vector2(0.5, 0.27),
+			int(clampf(canvas.size.x * 0.030, 24, 42)), ArenaStage.area_color(shot.target), arrival)

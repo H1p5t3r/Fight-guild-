@@ -62,7 +62,7 @@ static func plane_file(stage: int, layer: int) -> String:
 	return PITCH_DIR + id + "-" + LAYERS[layer] + ".webp"
 
 static func asset_paths(pitch: int = -1) -> Array[String]:
-	var paths: Array[String] = [DIRECTORY + PITCH_DIR + "guild-walls.webp", DIRECTORY + PITCH_DIR + "pitch-lines.png", DIRECTORY + "debris-kit.png"]
+	var paths: Array[String] = [DIRECTORY + PITCH_DIR + "guild-walls.webp", DIRECTORY + PITCH_DIR + "pitch-lines.png", DIRECTORY + PITCH_DIR + "breach-dust.webp", DIRECTORY + "debris-kit.png"]
 	for venue in PITCHES.size():
 		if pitch >= 0 and pitch != venue: continue
 		var midfield := venue * CombatModel.AREAS_PER_PITCH
@@ -170,11 +170,15 @@ static func draw_plane(canvas: Control, stage: int, layer: int, center: float, z
 static func draw(canvas: Control, debug_grid: bool, stage: int = 0, center: float = 0.5, zoom: float = 1.0, lift: float = 0.0) -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, canvas.size), Color("17252d"))
 	for layer in 3: draw_plane(canvas, stage, layer, center, zoom, Vector2.ZERO, 1.0, false, lift)
-	if stage % CombatModel.AREAS_PER_PITCH == 0:
-		var markings := texture(PITCH_DIR + "pitch-lines.png")
-		var field := layer_rect(canvas.size, markings.get_size(), DEPTHS[2], center, zoom, lift)
-		canvas.draw_texture_rect(markings, field, false)
+	draw_markings(canvas, stage, center, zoom, lift)
 	if debug_grid: draw_grid(canvas)
+
+static func draw_markings(canvas: Control, stage: int, center: float, zoom: float, lift: float, shift: float = 0.0) -> void:
+	if stage % CombatModel.AREAS_PER_PITCH != 0: return
+	var markings := texture(PITCH_DIR + "pitch-lines.png")
+	var field := layer_rect(canvas.size, markings.get_size(), DEPTHS[2], center, zoom, lift)
+	field.position.x += shift
+	canvas.draw_texture_rect(markings, field, false)
 
 static func draw_grid(canvas: Control) -> void:
 	var floor_y := floor_line(canvas.size)
@@ -186,6 +190,9 @@ static func wall_rect(bounds: Vector2, side: int, zoom: float, offset: Vector2) 
 	var edge := clampf(offset.x + (0.0 if side < 0 else bounds.x * zoom), 0.0, bounds.x)
 	return Rect2(0, 0, edge, bounds.y) if side < 0 else Rect2(edge, 0, bounds.x - edge, bounds.y)
 
+static func wall_surface_origin(rect: Rect2, side: int, factor: float, ground: float) -> Vector2:
+	return Vector2(450.0 - rect.size.x / factor if side < 0 else 62.0, 472.0 - ground / factor)
+
 static func draw_boundaries(canvas: Control, stage: int, zoom: float, offset: Vector2,
 		broken_side: int = 0, fracture: float = 0.0, opacity: float = 1.0) -> void:
 	var factor := canvas.size.x / 1000.0 * zoom * 0.34
@@ -193,14 +200,13 @@ static func draw_boundaries(canvas: Control, stage: int, zoom: float, offset: Ve
 	for side in [-1, 1]:
 		var rect := wall_rect(canvas.size, side, zoom, offset)
 		if rect.size.x <= 0: continue
+		var alpha := opacity * (1.0 - fracture if side == broken_side else 1.0)
+		if alpha <= 0.0: continue
 		var guild: Dictionary = GUILDS[wall_guild(stage, side)]
 		var source := tile(PITCH_DIR + "guild-walls.webp", guild.tile, 3)
 		# Repeat a world-sized surface through the infinite collision half-space.
 		# Bricks now change size with the fighters and stay anchored to the floor.
-		var region := Rect2(450.0 - rect.size.x / factor if side < 0 else 62.0,
-			472.0 - ground / factor, rect.size.x / factor, rect.size.y / factor)
-		var alpha := opacity * (1.0 - fracture if side == broken_side else 1.0)
-		draw_wall_surface(canvas, source, rect, region.position, factor, alpha)
+		draw_wall_surface(canvas, source, rect, wall_surface_origin(rect, side, factor, ground), factor, alpha)
 		var edge := rect.end.x if side < 0 else rect.position.x
 		var bevel := minf(rect.size.x, 9.0 * factor)
 		canvas.draw_rect(Rect2(edge - bevel if side < 0 else edge, 0, bevel, canvas.size.y), Color("080d16", 0.55 * alpha))

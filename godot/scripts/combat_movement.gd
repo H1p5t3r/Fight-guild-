@@ -98,9 +98,13 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 			var frame: Dictionary = FighterArt.sheet(3, str(selected.source_phase)).frames[int(selected.key)]
 			sprite.offset.y = -float(frame.bounds[3])
 		return true
-	var sheet: Dictionary = catalog().sheets[selected.sheet]
-	var frame: Dictionary = sheet.frames[int(selected.key)]
-	var identity := "%s/%d" % [selected.sheet, selected.key]
+	apply_sheet(sprite, str(selected.sheet), int(selected.key), world_scale, int(selected.get("facing", fighter.facing)))
+	return true
+
+static func apply_sheet(sprite: Sprite2D, sheet_name: String, key: int, world_scale: float, facing: int) -> void:
+	var sheet: Dictionary = catalog().sheets[sheet_name]
+	var frame: Dictionary = sheet.frames[key]
+	var identity := "%s/%d" % [sheet_name, key]
 	if not textures.has(identity):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = load(DIRECTORY + str(sheet.file))
@@ -112,5 +116,4 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 	sprite.centered = false
 	sprite.offset = -Vector2(frame.pivot[0], frame.pivot[1])
 	var factor := 150.0 / float(sheet.body_height) * world_scale
-	sprite.scale = Vector2(factor * int(selected.get("facing", fighter.facing)), factor)
-	return true
+	sprite.scale = Vector2(factor * facing, factor)

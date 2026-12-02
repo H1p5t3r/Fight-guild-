@@ -79,6 +79,9 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 	var origin: PackedByteArray = model.core.snapshot()
 	var positions: Array = state.wallBreakX.duplicate()
 	var landing := {}
+	var last_receiver := Vector2.ZERO
+	var peak_height := 0.0
+	var saw_adjoining := false
 	for tick in int(state.wallBreakDuration):
 		var now := model.state()
 		var travel := StageTravel.describe(now)
@@ -86,8 +89,17 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 		check(now.wallBreakX == positions and now.remaining == state.remaining, "Travel lost origin or advanced round timer")
 		var attacker := StageTravel.fighter(now, shot.actor, bounds, false)
 		var steady := StageTravel.fighter(now, shot.actor, bounds, true)
-		check(attacker.position.is_equal_approx(steady.position) and attacker.angle == 0.0,
-			"The attacker moved or floated during the stage cut")
+		var view := StageTravel.compose(now, bounds, false)
+		var quiet := StageTravel.compose(now, bounds, true)
+		var receiver := StageTravel.fighter(now, 1 - int(shot.actor), bounds, false, view)
+		if int(state.wallBreakY[shot.actor]) == 0:
+			check(absf(attacker.position.y - view.ground) < 0.01 and absf(steady.position.y - quiet.ground) < 0.01, "Grounded attacker left the floor")
+		check(quiet.pan == float(travel.changed), "Reduced motion added a camera sweep")
+		check(view.floor_travel * side > 0.0 and view.mid_travel * side > 0.0, "Pan went against the broken side")
+		if not travel.changed and view.pan > 0.25 and view.pan < 0.9: saw_adjoining = true
+		if tick > 0: check(receiver.position.distance_to(last_receiver) < bounds.x * 0.065, "Receiver jumped between districts")
+		last_receiver = receiver.position
+		peak_height = maxf(peak_height, view.ground - receiver.position.y)
 		for player in 2:
 			var presentation := StageTravel.fighter(now, player, bounds, false)
 			check(is_finite(presentation.position.x) and is_finite(presentation.scale), "Non-finite presentation")
@@ -99,6 +111,7 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 				landing[player] = presentation
 				landing[player + 2] = StageTravel.fighter(now, player, bounds, true)
 		model.step(1 | 16, 2 | 32)
+	check(saw_adjoining and peak_height > bounds.y * 0.11, "Missing visible crossing or airborne receiver")
 	var final_hash: int = model.core.checksum()
 	var camera := ArenaStage.camera(model.state(), bounds)
 	for player in 2:

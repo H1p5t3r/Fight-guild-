@@ -6,6 +6,7 @@ const MATCHUPS := [[1, 3], [5, 2], [4, 0]]
 var game
 var capture_dir := ""
 var quick := false
+var verify_visibility := false
 
 func _initialize() -> void: call_deferred("run")
 
@@ -26,6 +27,7 @@ func capture(name: String) -> void:
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	quick = args.has("--quick")
+	verify_visibility = args.has("--verify-visibility")
 	if args.has("--captures"): capture_dir = args[args.find("--captures") + 1]
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -57,6 +59,11 @@ func run() -> void:
 			game.reset_round()
 			if not await show_break(pitch, side):
 				printerr("Failed wall route ", venue.id, " ", side); quit(1); return
+			if args.has("--all-routes"):
+				var at_end: PackedByteArray = game.model.core.snapshot()
+				for exit_side in [side, -side]:
+					if not game.model.core.restore(at_end) or not await show_break(pitch, exit_side):
+						printerr("Failed exit from ", venue.id, " district ", side, " heading ", exit_side); quit(1); return
 	game.queue_free()
 	await process_frame
 	await process_frame
@@ -64,7 +71,12 @@ func run() -> void:
 
 func show_break(pitch: int, side: int) -> bool:
 	var venue: Dictionary = ArenaStage.PITCHES[pitch]
+	var source: int = game.model.state().stage
+	var area: int = source % CombatModel.AREAS_PER_PITCH
+	var end_area := 1 if side > 0 else 2
+	var target := pitch * CombatModel.AREAS_PER_PITCH + (end_area if area == 0 or area == end_area else 0)
 	var district: String = venue.left if side < 0 else venue.right
+	if area != 0: district = ArenaStage.wall_guild(source, side) + ("-outer" if source == target else "-return")
 	var advance := 2 if side > 0 else 1
 	var actor := int(side < 0)
 	for tick in 220:
@@ -92,13 +104,35 @@ func show_break(pitch: int, side: int) -> bool:
 		if not quick or tick == start: await frame()
 		if tick == start: capture(district + "-wall")
 	var duration: int = game.model.core.read_value(-1, 8)
+	var markers := [0, 8, 13, 19, 28, 40, 52, 63, 64, 71, 79, 90]
 	for tick in duration:
-		if not quick or tick in [0, 19, 79]:
+		if not quick or verify_visibility or tick in markers:
 			await frame()
-			if tick in [19, 79]: capture("%s-break-%02d" % [district, tick])
+			if verify_visibility and not scenery_visible():
+				printerr("Scenery disappeared in ", district, " on travel tick ", tick)
+				return false
+			if tick in markers: capture("%s-break-%02d" % [district, tick])
 		game.model.step(0, 0)
 	await idle(32)
 	capture(district + "-end")
 	print("End frame ", district, " ", Engine.get_frames_drawn())
-	print("Breach verified: ", venue.name, " → ", ArenaStage.area_name(game.model.state().stage))
-	return game.model.state().stage == pitch * 3 + (1 if side > 0 else 2)
+	print("Breach verified: ", ArenaStage.area_name(source), " → ", ArenaStage.area_name(game.model.state().stage))
+	return game.model.state().stage == target
+
+# Sample the live world below the banner and above the bottom HUD. A covered
+# frame loses both lit scenery and detail, even if the health bars remain lit.
+func scenery_visible() -> bool:
+	var image := root.get_texture().get_image()
+	var size := image.get_size()
+	var field := image.get_region(Rect2i(Vector2i(size.x * 0.035, size.y * 0.38), Vector2i(size.x * 0.93, size.y * 0.44)))
+	field.resize(48, 24, Image.INTERPOLATE_BILINEAR)
+	var lit := 0
+	var edges := 0
+	for y in 24:
+		var previous := field.get_pixel(0, y)
+		for x in range(1, 48):
+			var color := field.get_pixel(x, y)
+			if color.v > 0.19: lit += 1
+			if absf(color.r - previous.r) + absf(color.g - previous.g) + absf(color.b - previous.b) > 0.08: edges += 1
+			previous = color
+	return lit > 225 and edges > 95

@@ -24,6 +24,7 @@ var burst_scoreboard: BurstScoreboard
 var burst_cues := []
 var feedback := CombatFeedback.new()
 var entrance_steels: Array[Vector2] = []
+var break_shot := {}
 var camera_center := 0.5
 var stage_zoom := 1.0
 var stage_lift := 0.0
@@ -100,6 +101,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	var scale_x := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
 	var travel := int(view.wallBreakTime) > 0
+	break_shot = StageTravel.compose(view, size, feedback.reduced_motion) if travel else {}
 	var camera := ArenaStage.camera(view, size, feedback.reduced_motion)
 	camera_center = camera.center
 	camera_zoom = camera.zoom
@@ -127,12 +129,12 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		sprite.set_meta("super_role", "")
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
-		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion) if travel else {}
+		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion, break_shot) if travel else {}
 		var attack := {}
 		if travel and int(shot.phase) >= 0:
 			phase = FighterArt.PHASES[int(shot.phase)]
 			pose = int(shot.pose)
-		if not travel:
+		if not travel or (p == int(break_shot.actor) and break_shot.progress < 0.25):
 			attack = FighterArt.attack_pose(model, fighter)
 			var presentation := attack
 			if presentation.is_empty() and phase == "stance" and int(fighter.move) < 0:
@@ -141,6 +143,11 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 				phase = str(presentation.phase)
 				pose = int(presentation.pose)
 		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel or bursting else int(fighter.idleTime))
+		if travel and int(shot.air_age) >= 0:
+			CombatReactions.apply_frame(sprite, character, "air", shot.air_age, scale_x * shot.scale, -int(break_shot.side))
+		elif travel and int(shot.run_key) >= 0:
+			if character == 1: CombatMovement.apply_sheet(sprite, "hammer_run", shot.run_key, scale_x * shot.scale, int(break_shot.side))
+			else: sprite.scale.x = absf(sprite.scale.x) * int(break_shot.side)
 		if not travel:
 			var movement_move := model.move(character, fighter.move) if attack.is_empty() and character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
 			CombatMovement.apply(sprite, fighter, model.movement(character), scale_x * camera_zoom, model.locomotion.at(int(view.frame), p), movement_move)
@@ -253,7 +260,7 @@ func label(value: String, point: Vector2, font_size: int = 14, color: Color = TE
 
 func _draw() -> void:
 	if int(view.get("wallBreakTime", 0)) > 0:
-		StageTravel.draw_background(self, view, feedback.reduced_motion)
+		StageTravel.draw_background(self, view, break_shot, feedback.reduced_motion)
 		return
 	draw_set_transform(accent_offset, 0.0, Vector2.ONE * camera_accent)
 	ArenaStage.draw(self, show_boxes, int(view.get("stage", 0)), camera_center, stage_zoom, stage_lift)
@@ -341,8 +348,8 @@ func draw_walls() -> void:
 
 func draw_wall_break() -> void:
 	if view.wallBreakTime <= 0: return
-	StageTravel.draw_front(hud_layer, view, feedback.reduced_motion)
-	var progress: float = StageTravel.describe(view).progress
+	StageTravel.draw_front(hud_layer, view, break_shot, feedback.reduced_motion)
+	var progress: float = break_shot.progress
 	var arrival := smoothstep(0.72, 0.85, progress) * (1.0 - smoothstep(0.96, 1.0, progress))
 	var grants_bonus: bool = model.config[model.config.size() - CombatModel.RULE_COUNT + 23] > 0
 	FightHud.centered(hud_layer, "POSITIVE BONUS" if grants_bonus else "NEUTRAL RESET", size * Vector2(0.5, 0.27) + Vector2(0, 60), 18, Color("a8e9b1", arrival), 2)
