@@ -33,18 +33,20 @@ var generation := 1
 var intro_variant := 0
 var score := MatchScore.new()
 var match_characters := [5, 4]
+var match_pitch := 0
 var remote_winner := -1
 var result_probe := CombatModel.new()
 var rematch_requested := false
 var offered_score: Array = []
 enum RoundStart { FIRST, NEXT_SCRUM, REMATCH }
-const PROTOCOL := 7
+const PROTOCOL := 8
 const ROUND_MESSAGES := ["intro_ready", "countdown_ready", "countdown", "go", "intermission_ready", "next_round", "rematch_offer", "rematch_start", "input", "hash"]
 
-func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false) -> Error:
+func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false, pitch: int = 0) -> Error:
 	close()
 	model = simulation
 	is_host = host
+	match_pitch = pitch
 	player = 0 if host else 1
 	local_character = character
 	peer = ENetMultiplayerPeer.new()
@@ -159,7 +161,7 @@ func handle_message(message: Dictionary) -> void:
 			if is_host:
 				var characters := [local_character, int(message.character)]
 				intro_variant = randi_range(0, 1)
-				send({"type": "start", "characters": characters, "intro_variant": intro_variant})
+				send({"type": "start", "characters": characters, "intro_variant": intro_variant, "pitch": match_pitch})
 				prepare_match(characters)
 		"start":
 			if is_host or not hello_received or phase != "connecting" or not message.get("characters") is Array:
@@ -173,6 +175,10 @@ func handle_message(message: Dictionary) -> void:
 			if not CombatModel.valid_integer(take) or int(take) not in [0, 1]:
 				fail("Invalid introduction variant.")
 				return
+			if not CombatModel.valid_integer(message.get("pitch")) or int(message.pitch) not in range(ArenaStage.PITCHES.size()):
+				fail("Invalid match pitch.")
+				return
+			match_pitch = int(message.pitch)
 			intro_variant = int(take)
 			prepare_match(characters)
 		"intro_ready", "countdown_ready":
@@ -276,7 +282,7 @@ func prepare_match(characters: Array, kind: RoundStart = RoundStart.FIRST) -> vo
 	waiting_ticks = 0
 	remote_winner = -1
 	result_probe.load_data(model.data())
-	model.reset(characters, [false, false], kind == RoundStart.NEXT_SCRUM)
+	model.reset(characters, [false, false], kind == RoundStart.NEXT_SCRUM, match_pitch)
 	if kind == RoundStart.REMATCH:
 		start_match(true)
 		return

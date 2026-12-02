@@ -12,8 +12,8 @@ static func describe(state: Dictionary) -> Dictionary:
 	if side == 0: side = 1
 	var changed := active and remaining <= duration / 3
 	var stage := int(state.get("stage", 0))
-	var source := ArenaStage.next_stage(stage, -side) if changed else stage
-	var target := stage if changed else ArenaStage.next_stage(stage, side)
+	var source := int(state.get("wallBreakSource", stage))
+	var target := int(state.get("wallBreakTarget", stage))
 	return {"active": active, "progress": progress, "side": side, "source": source, "target": target,
 		"changed": changed, "actor": int(state.get("wallBreakActor", 0))}
 
@@ -34,8 +34,7 @@ static func draw_background(canvas: Control, state: Dictionary, _reduced: bool) 
 	# complete locations, keeping the floor and parallax intact on either side.
 	var camera := destination_camera(state, canvas.size) if shot.changed else source_camera(state, canvas.size)
 	var stage: int = shot.target if shot.changed else shot.source
-	for layer in 3:
-		ArenaStage.draw_plane(canvas, stage, layer, camera.center, camera.zoom, Vector2.ZERO, 1.0, false, camera.lift)
+	ArenaStage.draw(canvas, false, stage, camera.center, camera.zoom, camera.lift)
 	ArenaStage.draw_boundaries(canvas, stage, camera.zoom, camera.offset)
 
 static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bool) -> Dictionary:
@@ -86,10 +85,10 @@ static func draw_front(canvas: Control, state: Dictionary, reduced: bool) -> voi
 	canvas.draw_rect(Rect2(Vector2.ZERO, canvas.size), Color(0.065, 0.05, 0.04, cover))
 	var title_alpha := smoothstep(0.03, 0.12, p) * (1.0 - smoothstep(0.30, 0.48, p))
 	if title_alpha > 0.0:
-		FightHud.stamp(canvas, "WALL BREAK", canvas.size * Vector2(0.5, 0.26), int(clampf(canvas.size.x * 0.035, 24, 46)), ArenaStage.COLORS[shot.source], title_alpha)
+		FightHud.stamp(canvas, "WALL BREAK", canvas.size * Vector2(0.5, 0.26), int(clampf(canvas.size.x * 0.035, 24, 46)), ArenaStage.GUILDS[ArenaStage.wall_guild(shot.source, side)].color, title_alpha)
 	var arrive := smoothstep(0.76, 0.84, p) * (1.0 - smoothstep(0.95, 1.0, p))
 	if arrive > 0.0:
-		FightHud.stamp(canvas, ArenaStage.NAMES[shot.target], canvas.size * Vector2(0.5, 0.27), int(clampf(canvas.size.x * 0.030, 24, 42)), ArenaStage.COLORS[shot.target], arrive)
+		FightHud.stamp(canvas, ArenaStage.area_name(shot.target).to_upper(), canvas.size * Vector2(0.5, 0.27), int(clampf(canvas.size.x * 0.030, 24, 42)), ArenaStage.area_color(shot.target), arrive)
 
 static func draw_fracture(canvas: Control, state: Dictionary, shot: Dictionary, reduced: bool) -> void:
 	var side: int = shot.side
@@ -116,8 +115,9 @@ static func draw_fracture(canvas: Control, state: Dictionary, shot: Dictionary, 
 	if reduced: return
 	var flight := clampf((p - 0.12) / 0.51, 0.0, 1.0)
 	var dust := smoothstep(0.10, 0.25, p) * (1.0 - smoothstep(0.48, 0.65, p))
+	var fragments: Array = ArenaStage.GUILDS[ArenaStage.wall_guild(shot.source, side)].debris
 	for i in 9:
-		var debris := ArenaStage.tile("debris-kit.png", ([3, 2, 5, 7][i % 4] if shot.source == 1 else i % 4), 4)
+		var debris := ArenaStage.tile("debris-kit.png", fragments[i % fragments.size()], 4)
 		var point := origin + Vector2(-side * flight * (33 + i * 22),
 			-flight * (31 + (i % 3) * 32) + flight * flight * (76 + i * 7)) * ratio
 		var extent := Vector2(13 + (i % 3) * 5, 18 + (i % 4) * 5) * ratio

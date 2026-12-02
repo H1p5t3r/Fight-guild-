@@ -93,7 +93,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 		finish_intros()
 		return
 	# Prepare selected fighters and every adjoining area before revealing the stage.
-	var paths: Array[String] = ArenaStage.asset_paths()
+	var paths: Array[String] = ArenaStage.asset_paths(ArenaStage.pitch_index(entrance.stage))
 	if not practice and not repeat_match: paths.append_array(FighterEntrance.asset_paths(characters))
 	var super_faces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SuperFreeze.PORTRAITS_PATH)).get("moves",{})
 	for character in characters:

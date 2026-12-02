@@ -5,7 +5,16 @@
 // World coordinates are hundredths of a pixel; one step is exactly 1/60 second.
 namespace fight {
 constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
-constexpr int STAGE_COUNT = 3; // Charter Grounds, Tide Docks, Foundry Walk; a connected loop.
+constexpr int SNAPSHOT_VERSION = 28;
+constexpr int PITCH_COUNT = 3, AREAS_PER_PITCH = 3, STAGE_COUNT = PITCH_COUNT * AREAS_PER_PITCH;
+
+// Each venue numbers its shared pitch first, then its right and left districts.
+// Another outward breach stays on guild ground. An inward breach returns to midfield.
+constexpr int wall_destination(int stage, int side) {
+    const int area = stage % AREAS_PER_PITCH;
+    const int end = side < 0 ? 2 : 1;
+    return stage - area + (area == 0 || area == end ? end : 0);
+}
 constexpr int SWEEP = 22, BACK_THROW = 23, FORWARD_THROW = 24;
 constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_AIR=29,
               STAB_GROUND=30, STAB_AIR=31;
@@ -165,7 +174,7 @@ struct PairState {
 };
 struct State {
     int frame, remaining, hitstop, winner;
-    int wall_break_time, wall_break_actor, wall_break_side, stage;
+    int wall_break_time, wall_break_actor, wall_break_side, stage, wall_break_source;
     int wall_health[2]; // Shared by both fighters, independently for the left/right wall.
     int wall_break_x[2], wall_break_y[2]; // Cinematic origins survive neutral reset and rollback.
     int impact_time, impact_duration, impact_actor, impact_tier, impact_x, impact_y;
@@ -174,7 +183,7 @@ struct State {
     Fighter players[2];
     Projectile projectiles[MAX_PROJECTILES];
     PairState pair{};
-    int version=VERSION; // Reject snapshots from a different core layout explicitly.
+    int version=SNAPSHOT_VERSION; // Reject snapshots from a different core layout explicitly.
 };
 struct Rules {
     int buffer=5, motion_window=20, motion_gap=8;
@@ -216,7 +225,7 @@ public:
     Mobility mobility[CHARACTER_COUNT]{};
     Rules rules{};
     void defaults();
-    void reset(int character0, int character1, int simple0, int simple1, bool carry_burst=false);
+    void reset(int character0, int character1, int simple0, int simple1, bool carry_burst=false, int pitch=0);
     void step(int input0, int input1, bool training=false);
     bool motion_matches(const Fighter& f, int frame, int motion) const;
     unsigned checksum() const;

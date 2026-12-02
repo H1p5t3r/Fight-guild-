@@ -13,6 +13,8 @@ var slot_buttons: Array[Button] = []
 var hero_panels: Array[VBoxContainer] = []
 var portraits: Array[FighterSelectPortrait] = []
 var tiles: Array[FighterRosterTile] = []
+var pitch_choice: OptionButton
+var pitch_caption: Label
 var start_button: Button
 var context: Label
 var instruction: Label
@@ -90,6 +92,20 @@ func _ready() -> void:
 	instruction = label(footer, "", 17, InkMenu.MUTED)
 	instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var pitch_column := VBoxContainer.new()
+	pitch_column.add_theme_constant_override("separation", 2)
+	footer.add_child(pitch_column)
+	pitch_caption = label(pitch_column, "", 13, InkMenu.PAPER)
+	pitch_choice = OptionButton.new()
+	pitch_choice.custom_minimum_size = Vector2(248, 38)
+	pitch_choice.add_theme_constant_override("icon_max_width", 64)
+	pitch_choice.add_theme_font_size_override("font_size", 17)
+	pitch_column.add_child(pitch_choice)
+	for pitch in ArenaStage.PITCHES:
+		var picture := load(ArenaStage.DIRECTORY + ArenaStage.PITCH_DIR + str(pitch.id) + "-preview.webp") as Texture2D
+		pitch_choice.add_icon_item(picture, pitch.name)
+		pitch_choice.get_popup().set_item_icon_max_width(pitch_choice.item_count - 1, 88)
+	pitch_choice.item_selected.connect(update_pitch)
 	start_button = InkMenuButton.new()
 	start_button.motion = motion
 	start_button.palette = palette
@@ -99,6 +115,8 @@ func _ready() -> void:
 
 	start_button.pressed.connect(func(): confirmed.emit())
 	footer.add_child(start_button)
+	pitch_choice.focus_neighbor_right = pitch_choice.get_path_to(start_button)
+	start_button.focus_neighbor_left = start_button.get_path_to(pitch_choice)
 	resized.connect(queue_redraw)
 	configure("local", chosen)
 
@@ -119,6 +137,7 @@ func spacer(parent: Node) -> void:
 func configure(activity: String, characters: Array) -> void:
 	online = activity == "online"
 	var practice := activity in ["training", "development"]
+	update_pitch(pitch_choice.selected)
 	context.text = {"local":"LOCAL VERSUS", "online":"ONLINE VERSUS", "training":"TRAINING", "development":"DEVELOPMENT / COMBAT LAB"}[activity]
 	hero_panels[1].visible = not online
 	slot_buttons[1].visible = not online
@@ -128,6 +147,12 @@ func configure(activity: String, characters: Array) -> void:
 		choose_fighter(p, characters[p])
 	set_active_player(0)
 	start_button.text = {"local":"LET'S FIGHT  →", "online":"CONTINUE  →", "training":"START TRAINING  →", "development":"OPEN COMBAT LAB  →"}[activity]
+
+func update_pitch(index: int) -> void:
+	var pitch: Dictionary = ArenaStage.PITCHES[index]
+	var pairing := "%s / %s" % [ArenaStage.GUILDS[pitch.left].name, ArenaStage.GUILDS[pitch.right].name]
+	pitch_caption.text = ("%s   ·   %s" % ["HOST PITCH" if online else "PITCH", pairing]).to_upper()
+	pitch_choice.tooltip_text = "%s · %s. Left end: %s. Right end: %s." % [pitch.name, pitch.terrain, ArenaStage.GUILDS[pitch.left].end, ArenaStage.GUILDS[pitch.right].end]
 
 func choose_fighter(player: int, index: int) -> void:
 	chosen[player] = clampi(index, 0, CombatModel.CHARACTERS.size() - 1)
@@ -162,10 +187,11 @@ func refresh_roster() -> void:
 		tile.focus_neighbor_right = tile.get_path_to(tiles[neighbour])
 		tile.focus_neighbor_top = tile.get_path_to(tiles[index - 2] if index >= 2 else slot_buttons[active_player])
 		if start_button != null:
-			tile.focus_neighbor_bottom = tile.get_path_to(tiles[index + 2] if index < 4 else start_button)
+			tile.focus_neighbor_bottom = tile.get_path_to(tiles[index + 2] if index < 4 else pitch_choice if index == 4 else start_button)
 	if start_button == null: return
 	for p in 2:
 		slot_buttons[p].focus_neighbor_bottom = slot_buttons[p].get_path_to(tiles[chosen[active_player]])
+	pitch_choice.focus_neighbor_top = pitch_choice.get_path_to(tiles[4])
 	start_button.focus_neighbor_top = start_button.get_path_to(tiles[chosen[active_player]])
 
 func focus_selection() -> void:

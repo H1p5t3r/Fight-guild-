@@ -1,15 +1,16 @@
 extends RefCounted
 
 # Real input-driven depletion, separate splat impact, then follow-up break.
-static func configure(model: CombatModel) -> void:
+static func configure(model: CombatModel, pitch: int = 0) -> void:
 	var data := model.data()
 	data.recoveryRules.wallThreshold = 100
 	for character in [4, 5]:
 		for slot in [0, 4]:
 			data.characters[character].moves[slot].launch = 0
 			data.characters[character].moves[slot].knockdown = 0
-	assert(model.load_data(data).is_empty())
-	model.reset()
+	var error := model.load_data(data)
+	assert(error.is_empty(), error)
+	model.reset([5, 4], [false, false], false, pitch)
 
 static func approach(model: CombatModel, side: int) -> void:
 	for _tick in 220: model.step(2 if side > 0 else 1, 2 if side > 0 else 1)

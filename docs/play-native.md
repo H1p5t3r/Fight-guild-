@@ -108,6 +108,6 @@ The buffer is an original configurable implementation, not verified Strive parit
 
 ## Generated arenas
 
-The match opens at the Charter Grounds. Breaking the left wall carries the fight into Foundry Walk; the right wall leads to the Tide Docks. Each arena scrolls through independent generated scenery layers as the camera follows the fighters. New configurations use a 2.5-second travel sequence. The existing Reduced motion setting uses a stationary dissolve instead. See [stage art](stage-art.md) for the connected routes and layering details.
+Choose the pitch on fighter select. Keystone Common pairs Masons on the left with Brewers on the right, Coppermarket pairs Butchers with Alchemists, and Tideforge Quay pairs Fishermen with Blacksmiths. A break from midfield takes the fight into the guild district on that side. The host chooses the online pitch. The default wall transition lasts 96 frames at 60 Hz. [Stage art and wall routes](stage-art.md).
 
 Walls fill the entire visible border. Hitstun collisions damage a hidden pool by incoming horizontal speed and stop that speed. The collision after depletion splats; strike the splat to travel. Each side has its own persistent pool, refreshed by a new arena or round. Tune **Wall health** under Development → Combo gravity & walls.

@@ -30,13 +30,15 @@ void Simulation::defaults() {
     for(int c=0;c<CHARACTER_COUNT;++c) { mobility[c]=STARTER_MOBILITY[c]; character_extensions[c]=STARTER_CHARACTER_EXTENSIONS[c]; }
 }
 
-void Simulation::reset(int c0,int c1,int,int,bool carry_burst) {
+void Simulation::reset(int c0,int c1,int,int,bool carry_burst,int pitch) {
     const int charge[2]={world.players[0].burst_charge,world.players[1].burst_charge};
     cue_count=0;
     world=State{};
     world.remaining=99*60;
     world.winner=-1;
     world.wall_break_actor=-1;
+    world.stage=clamp(pitch,0,PITCH_COUNT-1)*AREAS_PER_PITCH;
+    world.wall_break_source=world.stage;
     world.wall_health[0]=world.wall_health[1]=rules.wall_threshold;
     for(int p=0;p<2;++p) {
         Fighter& f=world.players[p];
@@ -1298,7 +1300,7 @@ void Simulation::finish_wall_break() {
         for(auto& h:f.history) { h.frame=-1000; h.direction=5; }
     }
     world.hitstop=0;
-    world.stage=(world.stage+(side>0?1:STAGE_COUNT-1))%STAGE_COUNT;
+    world.stage=wall_destination(world.wall_break_source,side);
     world.wall_health[0]=world.wall_health[1]=rules.wall_threshold;
 }
 
@@ -2043,6 +2045,7 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
                 other.health=max(0,other.health-rules.wall_break_damage);
                 world.wall_break_time=rules.wall_break_frames;
                 world.wall_break_actor=p; world.wall_break_side=other.wall_side;
+                world.wall_break_source=world.stage;
                 for(int q=0;q<2;++q) {
                     world.wall_break_x[q]=world.players[q].x;
                     world.wall_break_y[q]=world.players[q].y;
@@ -2101,6 +2104,8 @@ int Simulation::get(int player,int field) const {
         case 26:return world.pair.ticks;case 27:return world.pair.facing;
         case 28:return world.super_time;case 29:return world.super_duration;case 30:return world.super_actor;
         case 31:return burst_locked();
+        case 32:return world.wall_break_time?world.wall_break_source:world.stage;
+        case 33:return world.wall_break_time?wall_destination(world.wall_break_source,world.wall_break_side):world.stage;
         default:return 0; }
     }
     if(player>1) return 0;

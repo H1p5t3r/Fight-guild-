@@ -9,6 +9,7 @@ var application_focused := true
 var model := CombatModel.new()
 var connection := NativePeer.new()
 var characters := [5, 4]
+var selected_pitch := 0
 var held := {}
 var paused := false
 var show_boxes := true
@@ -852,6 +853,7 @@ func confirm_selection() -> void:
 	for p in 2:
 		characters[p] = menus.selection.chosen[p]
 	if screen == "fighters":
+		selected_pitch = menus.selection.pitch_choice.selected
 		activity = pending_activity
 		configure_activity()
 		if activity == "online":
@@ -1529,7 +1531,7 @@ func reset_round(carry_burst: bool = false) -> void:
 	lab.clear_trace()
 	if connection.active: return
 	round_resolved = false
-	model.reset(characters, [false, false], carry_burst)
+	model.reset(characters, [false, false], carry_burst, selected_pitch)
 	if mode.selected == 0:
 		for p in 2: model.core.set_training_momentum(p, [0, 5000, 10000][training_momentum.selected])
 	held.clear()
@@ -1664,7 +1666,7 @@ func start_network(host: bool) -> void:
 		return
 	# SpinBox updates its text on a later frame; only commit text the user is editing.
 	if port.get_line_edit().has_focus(): port.apply()
-	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0])
+	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0], false, selected_pitch)
 	if result != OK: net_status.text = "Could not open connection: " + error_string(result); return
 	lock_online(true)
 	paused = false

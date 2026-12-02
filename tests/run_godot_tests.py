@@ -36,7 +36,7 @@ cases = [
     (["--headless", "--script", "tests/workshop_batch_test.gd", "--", "--test"], "0 failures"),
     (["--headless", "--script", "tests/hit_timeline_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/recovery_test.gd"], "0 failures"),
-    (["--headless", "--script", "tests/stage_test.gd"], "0 failures"),
+    (["--headless", "--script", "tests/stage_test.gd", "--", "--test"], "0 failures"),
     (["--headless", "--script", "tests/camera_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/signature_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/training_lab_test.gd"], "0 failures"),

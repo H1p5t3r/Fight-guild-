@@ -16,7 +16,7 @@ protected:
         ClassDB::bind_method(D_METHOD("preview_status", "player", "status", "value"), &FightCore::preview_status);
         ClassDB::bind_method(D_METHOD("preview_place", "player", "x", "y", "momentum"), &FightCore::preview_place);
         ClassDB::bind_method(D_METHOD("preview_begin", "player", "move"), &FightCore::preview_begin);
-        ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1", "carry_burst"), &FightCore::reset, DEFVAL(false));
+        ClassDB::bind_method(D_METHOD("reset", "character0", "character1", "simple0", "simple1", "carry_burst", "pitch"), &FightCore::reset, DEFVAL(false), DEFVAL(0));
         ClassDB::bind_method(D_METHOD("step", "input0", "input1", "training"), &FightCore::step, DEFVAL(false));
         ClassDB::bind_method(D_METHOD("feedback_events"), &FightCore::feedback_events);
         ClassDB::bind_method(D_METHOD("read_value", "player", "field"), &FightCore::read_value);
@@ -37,7 +37,7 @@ public:
     int preview_status(int p,int status,int value) { return simulation.preview_status(p,status,value); }
     int preview_place(int p,int x,int y,int momentum) { return simulation.preview_place(p,x,y,momentum); }
     int preview_begin(int p,int move) { return simulation.preview_begin(p,move); }
-    void reset(int a,int b,bool simple_a,bool simple_b,bool carry_burst) { simulation.reset(a,b,simple_a,simple_b,carry_burst); }
+    void reset(int a,int b,bool simple_a,bool simple_b,bool carry_burst,int pitch) { simulation.reset(a,b,simple_a,simple_b,carry_burst,pitch); }
     void step(int a,int b,bool training) {
         simulation.step(a,b,training);
         if(!training) return;
@@ -94,7 +94,7 @@ public:
         if(bytes.size()!=sizeof(fight::State)) return false;
         fight::State candidate{};
         std::memcpy(&candidate,bytes.ptr(),sizeof(candidate));
-        if(candidate.version!=fight::VERSION||candidate.frame<0||candidate.winner< -1||candidate.winner>2||candidate.hitstop<0||candidate.hitstop>fight::MAX_HITSTOP) return false;
+        if(candidate.version!=fight::SNAPSHOT_VERSION||candidate.frame<0||candidate.winner< -1||candidate.winner>2||candidate.hitstop<0||candidate.hitstop>fight::MAX_HITSTOP) return false;
         if(candidate.super_time<0||candidate.super_time>fight::SUPER_FREEZE_TICKS
             ||candidate.super_duration<0||candidate.super_duration>fight::SUPER_FREEZE_TICKS
             ||candidate.super_time>candidate.super_duration||candidate.super_actor< -1||candidate.super_actor>1
@@ -102,7 +102,10 @@ public:
         if(candidate.foreground_player< -1||candidate.foreground_player>1) return false;
         if(candidate.wall_break_time<0||candidate.wall_break_time>300||candidate.wall_break_actor< -1
             ||candidate.wall_break_actor>1||candidate.wall_break_side< -1||candidate.wall_break_side>1
-            ||candidate.stage<0||candidate.stage>=fight::STAGE_COUNT) return false;
+            ||candidate.stage<0||candidate.stage>=fight::STAGE_COUNT
+            ||candidate.wall_break_source<0||candidate.wall_break_source>=fight::STAGE_COUNT
+            ||candidate.stage/fight::AREAS_PER_PITCH!=candidate.wall_break_source/fight::AREAS_PER_PITCH) return false;
+        if(candidate.wall_break_time && (candidate.wall_break_actor<0 || candidate.wall_break_side==0)) return false;
         for(int p=0;p<2;++p) if(candidate.wall_break_x[p]<0||candidate.wall_break_x[p]>100000
             ||candidate.wall_break_y[p]<0||candidate.wall_break_y[p]>200000) return false;
         for(int health:candidate.wall_health) if(health<0||health>10000) return false;

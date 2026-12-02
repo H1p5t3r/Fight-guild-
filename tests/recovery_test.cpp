@@ -196,7 +196,10 @@ static void test_stage_routes() {
     for(int duration:{30,90,150,151,300}) {
         auto s=splat(actor); s.world.stage=stage; s.rules.wall_break_frames=duration;
         thaw(s); prime(s,actor); s.step(0,0);
-        int side=actor==0?1:-1, target=(stage+(side>0?1:2))%STAGE_COUNT;
+        constexpr int next[3][2]={{2,1},{0,1},{2,0}};
+        int side=actor==0?1:-1, area=stage%AREAS_PER_PITCH;
+        int target=stage-area+next[area][side>0];
+        CHECK(s.get(-1,32)==stage&&s.get(-1,33)==target);
         CHECK(s.world.wall_break_side==side);
         State origin=s.world;
         CHECK(origin.wall_break_x[0]==origin.players[0].x&&origin.wall_break_x[1]==origin.players[1].x);
@@ -205,6 +208,7 @@ static void test_stage_routes() {
         CHECK(s.world.stage==stage&&s.world.remaining==origin.remaining);
         s.step(Left|P,Right|K);
         CHECK(s.world.stage==target&&s.world.wall_break_time==duration/3);
+        CHECK(s.get(-1,32)==stage&&s.get(-1,33)==target);
         CHECK(s.world.players[actor].x==(side>0?42000:58000));
         CHECK(s.world.wall_break_x[0]==origin.wall_break_x[0]&&s.world.wall_break_y[1]==origin.wall_break_y[1]);
         State landing=s.world; ticks(s,duration/3,Left|P,Right|K);
