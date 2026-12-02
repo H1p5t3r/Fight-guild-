@@ -1,46 +1,25 @@
 # Overhead startup warning
 
-Attacks with `hitLevel: 2` and `air: 0` carry a shared amber/orange tell inspired by Strive's
-Dust startup. A cream ignition glint appears near the attacker's upper torso,
-an open amber flare rises behind their silhouette, and narrow sparks rise in
-front. The shared color and upward shape mean **block high**, regardless of guild.
+A short amber stroke hooks downward over the attacker’s windup. Its dark outline and ivory leading edge keep it legible against bright costumes and stage lighting. The same shape asks the defender to block high across every guild. [Warning artwork](../godot/assets/effects/overhead-cut.svg)
 
-The warning starts on the first displayed startup frame. The glint falls away
-over eight action ticks while the open flare remains throughout startup. On a
-whiff, a sparse tail lasts at most the first two active ticks; confirmed contact
-removes the warning so the actual hit or block effect owns that moment. Recovery,
-interruption, a different action, round reset and stage travel leave no tail.
-Held charge uses the native extended startup rather than disappearing at the
-uncharged frame count.
+The full mark is visible on the first displayed startup frame. It turns into place over four action ticks and settles by tick six. Smoke’s held charge holds the settled drawing. Contact or interruption clears the mark immediately. A whiff has a tail of up to two active ticks. Reduced motion uses the stationary, full-strength drawing for the same warning window.
 
-Classification reads the current combat configuration, not a list of buttons.
-Only overheads that start on the ground qualify. The current roster has five:
-Hammer's `236S`, Smoke's `5D` and `5[D]`, Tapper's `st.Hs`, and Fillet's
-`236S > 6S`. All 27 airborne high attacks stay unmarked. A ground-start overhead
-retains the cue if it lifts off during startup; checking the action's `air` flag
-rather than the fighter's current height preserves that distinction.
-Throws, command captures, pull/dash actions
-and non-striking stances are excluded even if their unused guard-level field is
-set to high. Guard behavior is unchanged, including jump attacks still needing
-high guard against a grounded defender.
+Placement follows the attacker’s head, including facing, stage zoom and vertical movement. Fillet’s Crown Split uses five points registered to the illustrated flip, so the stroke follows her upper body as she tucks and extends. Near the HUD the mark moves beside the head. All motion comes from the saved combat state, so pausing, hitstop and rollback reproduce the same frame.
 
-`CombatOverhead` uses the saved action age and charge state. It adds no combat
-state, emitter history, wall-clock timer or random particles. Pause and hitstop
-hold the drawing; rollback can reproduce it from the restored snapshot. Reduced
-motion retains a static amber silhouette and sparks without the ignition flash
-or rising movement. The torso glint follows body pose geometry; the rear flare
-follows the fighter root through grounded hops, facing changes and camera movement.
+The current move’s guard level and grounded origin determine eligibility. The stock kit contains six qualifying move slots.
 
-The generated atlas remains byte-for-byte original. Frame regions and pivots
-are metadata. [Art provenance](../art/effects/overhead-v1/source.json) and the
-[production brief](../art/effects/overhead-v1/brief.md) describe the source.
+| Fighter | Overheads |
+| --- | --- |
+| Hammer | 236S |
+| Smoke | 5D and charged 5[D] |
+| Tapper | Dempsey stance heavy slash |
+| Fillet | Crown Cut (236S → 6S) and Crown Split (214S → 2K) |
 
-[Native review](../exports/FightGuild-Overhead-Warnings-2026-11-26.mp4) covers all
-six fighters, Smoke's held charge, mirrored attacks, unmarked jump attacks,
-correct and incorrect guards, and an unmarked low sweep. The review displays each simulation
-frame twice for visibility; gameplay timings are unchanged.
+Crown Split inherits its grounded special route and carries the warning in the air. The roster’s 27 jump attacks use ordinary jump-in presentation. Lows, throws and non-striking stance entries have their own presentation.
 
-Validation and reproduction:
+The review opens with the previous and revised Crown Cut at game speed, then shows the revised cue in live combat, a held charge, two jump-ins and a low sweep. [Watch at 60 fps](../exports/Project-G-Overhead-Indicator.mp4)
+
+## Verification and capture
 
 ```bash
 bash scripts/godot.sh --headless --editor --import --quit
@@ -49,4 +28,4 @@ bash scripts/godot.sh --headless --audio-driver Dummy --script res://tests/overh
 python scripts/capture-overhead-review.py
 ```
 
-This is native presentation work. The Move Workshop website remains paused.
+The capture script writes a fresh 60 fps run of the current build to `build/overhead-warning/review.mp4`.

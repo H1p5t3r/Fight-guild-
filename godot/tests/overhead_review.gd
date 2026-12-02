@@ -13,11 +13,10 @@ func _initialize() -> void: call_deferred("run")
 func present(name: String = "") -> void:
 	if verify: return
 	arena.refresh(model,model.state(),false,false)
-	# Half-speed review only: the simulation still uses its authored frame data.
-	for repeat in 2:
-		await process_frame
+	await process_frame
+	if not name.is_empty() and directory != "user://":
 		await RenderingServer.frame_post_draw
-	if not name.is_empty(): root.get_texture().get_image().save_png(directory.path_join(name + ".png"))
+		root.get_texture().get_image().save_png(directory.path_join(name + ".png"))
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -28,7 +27,7 @@ func run() -> void:
 	if not model.load_file("res://data/workshop/" + str(batch.file)).is_empty(): quit(1); return
 	arena = load("res://scripts/arena.gd").new(); root.add_child(arena)
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	arena.diagnostics = false; arena.round_label = "OVERHEAD"
+	arena.diagnostics = false
 	audio = CombatAudio.new(); root.add_child(audio)
 	caption = Label.new(); caption.position = Vector2(28,142)
 	caption.add_theme_font_override("font",CombatTypography.FONT)
@@ -45,27 +44,36 @@ func run() -> void:
 		[5,26,"fillet","FILLET / CROWN CUT",0,true,false,false],
 		[1,15,"hammer","HAMMER / OVERHEAD SPECIAL",0,false,true,false],
 		[3,38,"tapper","TAPPER / STANCE OVERHEAD",0,false,false,false],
+		[5,30,"crown-split","FILLET / CROWN SPLIT",0,false,true,false],
 		[2,13,"smoke","SMOKE / UNCHARGED OVERHEAD",0,false,false,false],
 		[2,13,"charge","SMOKE / HELD OVERHEAD",0,false,false,true],
-		[4,20,"shark-air","SHARK / JUMP ATTACK - NO AMBER WARNING",11000,false,true,false],
-		[0,20,"anvil-air","ANVIL / JUMP ATTACK - NO AMBER WARNING",14000,false,false,false],
-		[5,6,"low-control","LOW SWEEP / NO AMBER WARNING",0,true,false,false]]
+		[4,20,"shark-air","SHARK / JUMP ATTACK",11000,false,true,false],
+		[0,20,"anvil-air","ANVIL / JUMP ATTACK",14000,false,false,false],
+		[5,6,"low-control","FILLET / LOW SWEEP",0,true,false,false]]
 	for example in examples:
 		model.reset([example[0],4 if example[0] != 4 else 5])
 		var direction := -1 if example[6] else 1
-		var actor_x := 50000-direction*4500
+		var half_gap := 7300 if example[2] == "crown-split" else 4500
+		var actor_x := 50000-direction*half_gap
 		model.core.preview_place(0,actor_x,0,10000)
-		model.core.preview_place(1,50000+direction*4500,0,10000)
+		model.core.preview_place(1,50000+direction*half_gap,0,10000)
 		model.step(0,0)
 		caption.text = example[3]
-		detail.text = "HALF-SPEED REVIEW / LOW GUARD BLOCKS THE SWEEP" if example[2] == "low-control" else "HALF-SPEED REVIEW / CROUCH GUARD LOSES TO THE OVERHEAD" if example[5] else "HALF-SPEED REVIEW / STANDING GUARD BLOCKS THE OVERHEAD"
-		if example[4] > 0: detail.text = "HALF-SPEED REVIEW / AMBER IS RESERVED FOR OVERHEADS THAT START ON THE GROUND"
+		detail.text = "Crouching guard" if example[5] else "Standing guard"
 		var seen := false
 		var contacts := 0
 		var saved := false
 		var required_kind := 1 if example[5] and example[2] != "low-control" else 2
 		for tick in 100:
-			if tick == 16:
+			var button := 256 if example[7] and tick >= 16 else 0
+			if example[2] == "crown-split":
+				var back := 1 if direction > 0 else 2
+				match tick:
+					12: button = 4
+					13: button = 4 | back
+					14: button = back | 64
+					22: button = 4 | 32
+			elif tick == 16:
 				if example[4] > 0: model.core.preview_place(0,actor_x,example[4],10000)
 				model.core.preview_begin(0,example[1])
 			var actor: Dictionary = model.state().players[0]
@@ -75,7 +83,7 @@ func run() -> void:
 				var threshold := int(move.startup)-2
 				if example[7] and move.actionType == 5: threshold = maxi(move.startup,move.holdFrame)-2
 				if actor.age >= threshold: guard = (1 if direction < 0 else 2) | (4 if example[5] else 0)
-			model.step(256 if example[7] and tick >= 16 else 0,guard)
+			model.step(button,guard)
 			if not verify: audio.consume(model,model.frame()-1,true)
 			var cues := CombatOverhead.describe(model,model.state())
 			seen = seen or not cues.is_empty()

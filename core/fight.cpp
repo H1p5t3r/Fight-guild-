@@ -319,8 +319,17 @@ static bool dempsey_step(const Fighter& f) {
     return f.character==3 && f.stance && !f.dash_air && !f.dash_backwards && f.dash_kind==StepDash;
 }
 static int dempsey_distance(const Fighter& f,const Mobility& profile) {
-    // Centipixels. Sample the speed at launch and distribute the exact distance over the step.
+    // Three quarters of a regular step, in centipixels at the sampled launch speed.
     return (f.dash_speed*profile.v[StepFrames]*3+2)/4;
+}
+static int dempsey_travel(int distance,int age,int duration) {
+    // Authored cumulative positions: push off, cover ground early, brake, plant for two ticks.
+    static constexpr int position[]={0,6,13,21,29,37,45,53,61,69,77,84,90,95,99,102,105,107,108,108,108};
+    constexpr int last=int(sizeof(position)/sizeof(position[0]))-1;
+    if(age>=duration) return distance;
+    const int phase=age*last, index=phase/duration;
+    const int weight=position[index]*duration+(position[index+1]-position[index])*(phase%duration);
+    return int(static_cast<long long>(distance)*weight/(position[last]*duration));
 }
 static void plant_crossed_step(Fighter& f) {
     if(f.facing!=f.dash_direction) f.vx=f.carry_vx=f.carry_time=0;
@@ -1086,7 +1095,7 @@ int Simulation::clamp_x(const Fighter& f,int x) const {
 }
 int Simulation::dempsey_endpoint(const Fighter& f) const {
     const int distance=dempsey_distance(f,mobility[f.character]);
-    const int remaining=distance-distance*f.dash_age/(f.dash_age+f.dash);
+    const int remaining=distance-dempsey_travel(distance,f.dash_age,f.dash_age+f.dash);
     return clamp_x(f,f.x+f.dash_direction*remaining);
 }
 
@@ -1646,8 +1655,7 @@ void Simulation::start_dash(Fighter& f,bool backwards,bool normal_cancel) {
     f.dash_direction=f.facing*(backwards?-1:1); f.dash_age=0;
     f.running=!f.dash_air&&f.dash_kind==ForwardRun;
     f.dash=f.running?0:m.v[f.dash_air?(backwards?AirBackdashFrames:AirDashFrames):(backwards?BackFrames:StepFrames)];
-    // Cover three quarters of the ordinary step at its usual pace. Round up to a whole tick.
-    if(dempsey_step(f)) f.dash-=f.dash/4;
+    if(dempsey_step(f)) f.dash+=(f.dash+3)/4;
     if(f.dash_kind==Teleport) f.dash=max(f.dash,f.dash_air?2:m.v[TeleportStartup]+1);
     if(f.dash_air) {
         ++f.air_dash_used; f.air_action=1;
@@ -1677,7 +1685,7 @@ void Simulation::tick_dash(Fighter& f) {
     } else if(dempsey_step(f)) {
         const int duration=f.dash_age-1+f.dash;
         const int distance=dempsey_distance(f,m);
-        f.vx=f.dash_direction*(distance*f.dash_age/duration-distance*(f.dash_age-1)/duration);
+        f.vx=f.dash_direction*(dempsey_travel(distance,f.dash_age,duration)-dempsey_travel(distance,f.dash_age-1,duration));
     } else if(f.dash_kind==HoverDash) {
         f.vy=0;
         if(!f.dash_air) f.y=min(m.v[HoverHeight],f.y+m.v[HoverRiseSpeed]);

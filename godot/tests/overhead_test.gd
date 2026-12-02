@@ -17,9 +17,7 @@ func run() -> void:
 	var model := CombatModel.new()
 	var batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/current.json"))
 	check(model.load_file("res://data/workshop/" + str(batch.file)).is_empty(), "Current combat data did not load")
-	var atlas: Texture2D = load(CombatOverhead.DIRECTORY + str(CombatOverhead.catalog.file))
-	for name in CombatOverhead.catalog.frames:
-		check(Rect2(Vector2.ZERO,atlas.get_size()).encloses(CombatOverhead.texture(name).region), "Overhead art leaves its atlas: " + str(name))
+	check(CombatOverhead.MARK.get_size().aspect() == CombatOverhead.MARK_SIZE.aspect(), "Overhead art is stretched")
 	check(cues(model).is_empty(), "Neutral shows a warning")
 	# Every authored high attack: ground starts warn; all jump-ins stay unmarked.
 	var total := 0
@@ -33,7 +31,12 @@ func run() -> void:
 			check(cues(model).is_empty() if move.air != 0 else not cues(model).is_empty(), "Ground-start warning classification failed: %s/%s" % [CombatModel.CHARACTERS[c],CombatModel.MOVE_IDS[m]])
 			if move.air != 0: airborne += 1
 			else: total += 1
-	check(total == 5 and airborne == 27, "Grounded/airborne high-attack coverage changed")
+	check(total == 6 and airborne == 27, "Grounded/airborne high-attack coverage changed")
+	var flip: Dictionary = FighterArt.catalog().fighters[5].attack_presentation.clips["30"]
+	var tuck := CombatOverhead.clip_anchor(flip, {"age": 4, "startup": 16})
+	var reach := CombatOverhead.clip_anchor(flip, {"age": 8, "startup": 16})
+	check(tuck.y > reach.y + 30 and CombatOverhead.clip_anchor(flip, {"age": 8, "startup": 32}) == tuck,
+		"Crown Split lost its tuck or its mark no longer follows a retimed startup")
 	# A ground-start overhead may leave the floor without losing its cue.
 	begin(model,1,15)
 	var lifted := model.state(); lifted.players[0].y = 4000
@@ -69,9 +72,34 @@ func run() -> void:
 	check(model.core.restore(snapshot), "Overhead snapshot restore failed")
 	for tick in 9: model.step(0,0)
 	check(cues(model) == expected, "Rollback/replay changed warning timing")
-	var quiet := CombatOverhead.describe(model,model.state(),true)
-	check(quiet.size() == 1 and quiet[0].flash == 0 and quiet[0].reduced and quiet[0].key == 1, "Reduced motion hides the tell or retains a bright flash")
-	for tick in 22: model.step(0,0)
+	var state := model.state()
+	var startup := int(model.move(1,15).startup)
+	for age in [0, 4, startup - 1, startup, startup + 1]:
+		state.players[0].age = age
+		var quiet := CombatOverhead.describe(model,state,true)
+		check(quiet.size() == 1 and quiet[0].angle == 0.0 and quiet[0].size_factor == 1.0 and quiet[0].alpha == 1.0, "Reduced-motion mark changed at age %d" % age)
+		var mark: Dictionary = CombatOverhead.describe(model,state)[0]
+		check(mark.size_factor >= 0.85 and (mark.alpha == 1.0 if age < startup else mark.alpha < 1.0), "Mark faded early or lingered at age %d" % age)
+	state.players[0].age = startup + 2
+	check(CombatOverhead.describe(model,state).is_empty(), "Whiff retained the warning past its two-tick tail")
+	state.players[0].age = 1
+	state.players[0].contact = 1
+	check(CombatOverhead.describe(model,state).is_empty(), "Contact retained the overhead mark")
+	# Exercise the safe area at both corners and the high point of a hop.
+	for viewport in [Vector2(720,430), Vector2(1280,720)]:
+		arena.size = viewport
+		for side in [-1,1]:
+			var edge := 5000 if side == 1 else 95000
+			for height in [0, 16000]:
+				begin(model,1,15)
+				model.core.preview_place(0,edge,height,0)
+				arena.refresh(model,model.state(),false,false)
+				var cue: Dictionary = arena.overhead_cues[0]
+				var margin: Vector2 = CombatOverhead.HALF_BOUNDS * viewport.x / 1000.0 * arena.camera_zoom
+				var top := FightHud.TOP_CLEARANCE * minf(viewport.x / 1248.0, 1.0)
+				check(cue.point.x >= margin.x and cue.point.x <= viewport.x - margin.x and cue.point.y >= top + margin.y, "Mark clipped at the wall or HUD")
+	begin(model,1,15)
+	for tick in 32: model.step(0,0)
 	check(cues(model).is_empty(), "Recovery retained a warning")
 	begin(model,2,13)
 	for tick in 22: model.step(256,0)
@@ -85,7 +113,7 @@ func run() -> void:
 	begin(model,5,26)
 	model.core.preview_begin(0,0)
 	check(cues(model).is_empty(), "Replacing an overhead with a mid leaves a stale cue")
-	var state := model.state(); state.wallBreakTime = 10
+	state = model.state(); state.wallBreakTime = 10
 	check(CombatOverhead.describe(model,state).is_empty(), "Wall travel shows a warning")
 	model.reset()
 	check(cues(model).is_empty(), "Round reset left a warning")

@@ -37,7 +37,11 @@ static func selection(fighter: Dictionary, movement: Dictionary, gait: Dictionar
 				var backward := bool(fighter.get("dashBackwards", not forward))
 				var direction := int(fighter.get("dashDirection", int(fighter.facing) * (-1 if backward else 1)))
 				duration = int(fighter.dashAge) + int(fighter.dashTicks)
-				return {"sheet": "tapper_dash", "key": mini(3, elapsed * 4 / maxi(1, duration - 1)) + (4 if backward else 0),
+				var key := mini(3, elapsed * 4 / maxi(1, duration - 1)) + 4
+				if not backward:
+					var percent := elapsed * 100 / duration
+					key = 0 if percent < 15 else 1 if percent < 45 else 2 if percent < 75 else 3
+				return {"sheet": "tapper_dash", "key": key,
 					"facing": -direction if backward else direction, "beat": "stance step dash"}
 			if character == 1:
 				return {"sheet": "hammer_walk" if forward else "hammer_back", "key": mini(7, elapsed * 8 / maxi(1, duration - 1)), "beat": "step dash"}

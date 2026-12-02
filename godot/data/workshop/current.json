@@ -1,7 +1,7 @@
 {
-  "label": "Dempsey step and knockdown timing",
-  "file": "2026-12-01-dempsey/ProjectG-Dempsey.json",
-  "sha256": "923b3bcdb4bde33ec3ff09dd93fd7304a6f0fb3302dd652419ba779889e21d40",
-  "sourceFile": "2026-12-01-air-dashes/ProjectG-Air-Dashes.json",
-  "sourceSha256": "add635b3d407c6c5f88ae2376de6867884dd89d6c9b11ca4750eeedc6344d46a"
+  "label": "Dempsey step with a planted finish",
+  "file": "2026-12-02-dempsey/ProjectG-Dempsey-Step.json",
+  "sha256": "69ff402f494d203a12ef7488739300b1f4c62e98d8bdd3c2eb12cdbf94b10b41",
+  "sourceFile": "2026-12-01-dempsey/ProjectG-Dempsey.json",
+  "sourceSha256": "923b3bcdb4bde33ec3ff09dd93fd7304a6f0fb3302dd652419ba779889e21d40"
 }

@@ -176,7 +176,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		else:
 			sprites[p].set_meta("burst_cel", -1)
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
-	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
+	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, size)
 	queue_redraw()
 	hud_layer.queue_redraw()
 	collision_layer.queue_redraw()
@@ -281,7 +281,6 @@ func _draw() -> void:
 		DashEffects.draw(self, model.locomotion.at(int(view.frame), player), project, sx * camera_zoom)
 	CombatImpacts.draw_releases(self, release_cues, project, sx * camera_zoom)
 	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
-	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
 	# Draw in the stage background before the HUD and before child fighter sprites.
 	feedback.draw(self)
 	draw_walls()

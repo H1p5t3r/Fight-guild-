@@ -76,9 +76,8 @@ static void multi_dive_and_snapshots(){
 static void dempsey_steps() {
     Simulation s;
     s.defaults();
-    constexpr int step_frames=12;
+    constexpr int step_frames=20;
     constexpr int pair_frames=2*step_frames;
-    constexpr int step_speed=900; // Centipixels per tick at the shipped movement settings.
     for(int player:{0,1}) for(int side:{-1,1}) {
         auto& tapper=s.world.players[player];
         auto& opponent=s.world.players[1-player];
@@ -96,22 +95,29 @@ static void dempsey_steps() {
         // The free step covers the same exact distance on either side of the stage.
         place(40000);
         int origin=tapper.x;
+        int travel[step_frames+1]{};
         for(int t=1;t<=step_frames;++t) {
             step(t==1?Dash:0);
-            CHECK(tapper.x==origin+side*step_speed*t && tapper.dash==step_frames-t);
+            travel[t]=(tapper.x-origin)*side;
+            const int speed=travel[t]-travel[t-1];
+            CHECK(tapper.dash==step_frames-t && speed>=0 && speed<=800);
+            if(t>10) CHECK(speed<=travel[t-1]-travel[t-2]);
         }
+        CHECK(travel[1]>0 && travel[10]==7700 && travel[17]<10800);
+        CHECK(travel[18]==10800 && travel[19]==10800 && travel[20]==10800);
         step(0); CHECK(tapper.x==origin+side*10800 && !tapper.dash);
 
         // Buffer the next absolute-direction double tap while facing is changing.
         // Replaying an overlapping snapshot must reproduce positions, input consumption and facing.
         place(9500); origin=tapper.x;
-        auto advance_pair=[&](int t) { step(t==0?Dash:(t==6||t==10?back:0)); };
-        for(int t=0;t<7;++t) advance_pair(t);
+        auto advance_pair=[&](int t) { step(t==0?Dash:(t==14||t==18?back:0)); };
+        for(int t=0;t<15;++t) advance_pair(t);
         auto saved=s.world;
-        for(int t=7;t<pair_frames;++t) {
+        for(int t=15;t<pair_frames;++t) {
             advance_pair(t);
             const bool first=t<step_frames;
-            CHECK(tapper.x==origin+side*step_speed*(first?t+1:pair_frames-1-t));
+            const int displacement=first?travel[t+1]:10800-travel[t+1-step_frames];
+            CHECK(tapper.x==origin+side*displacement);
             if(t==step_frames-1||t==pair_frames-1) {
                 CHECK(tapper.dash==0 && tapper.facing==(first?-side:side));
                 CHECK((tapper.x-opponent.x)*side*(first?1:-1)>0);
@@ -121,12 +127,12 @@ static void dempsey_steps() {
         }
         auto expected=s.checksum();
         s.world=saved;
-        for(int t=7;t<pair_frames;++t) advance_pair(t);
+        for(int t=15;t<pair_frames;++t) advance_pair(t);
         CHECK(s.checksum()==expected);
         step(Hs); CHECK(tapper.move==STANCE_HS && tapper.facing==side);
 
         // A low can reach from the far side, including when pressed before the step finishes.
-        for(int dash_ticks:{step_frames-2,step_frames}) for(int correct=0;correct<=1;++correct) {
+        for(int dash_ticks:{14,18,step_frames}) for(int correct=0;correct<=1;++correct) {
             place(9500);
             for(int t=0;t<dash_ticks;++t) step(t==0?Dash:0);
             CHECK(tapper.facing==-side);
@@ -176,7 +182,7 @@ static void dempsey_steps() {
     s.reset(3,4,0,0); auto& tapper=s.world.players[0]; tapper.stance=1;
     s.preview_place(0,20000,0,0);s.preview_place(1,80000,0,0);
     s.mobility[3].v[StepFrames]=15; s.mobility[3].v[StepSpeed]=901;
-    for(int i=0;i<step_frames-1;++i) s.step(i?0:Dash,0);
+    for(int i=0;i<18;++i) s.step(i?0:Dash,0); // 15 regular ticks scale to a 19-tick stance step.
     CHECK(tapper.dash==1);
     s.step(0,0);
     CHECK(!tapper.dash && tapper.x==20000+(15*901*3+2)/4);

@@ -1,7 +1,7 @@
 extends SceneTree
 
 # One display frame per simulation tick. Both the dash button and double taps are exercised.
-const STEP_FRAMES := 12
+const STEP_FRAMES := 20
 const BOTH_STEPS := 2 * STEP_FRAMES
 const TAKES := [
 	{"name": "Collar Break", "entry": "5D", "side": 1, "plus": 4, "follow": 37, "button": 64},
@@ -88,8 +88,8 @@ func play_take(index: int) -> void:
 	var pose_keys := {}
 	var follow_blocked := false
 	audio.silence()
-	caption.text = "%s\nTwo 12-frame steps" % take.name
-	for tick in 198:
+	caption.text = "%s\nTwo %d-frame steps" % [take.name, STEP_FRAMES]
+	for tick in 214:
 		var state := model.state()
 		var p: Dictionary = state.players[0]
 		var other: Dictionary = state.players[1]
@@ -111,6 +111,12 @@ func play_take(index: int) -> void:
 		if take.entry == "6P+K":
 			if age in [STEP_FRAMES - 6, STEP_FRAMES - 2]: button = 1 if heading > 0 else 2
 		elif age == STEP_FRAMES - 2: button = 512
+		if age == 10 or age == STEP_FRAMES + 10:
+			var offset := 7700 if age == 10 else 10800 - 7700
+			check(int(p.x) == origin + heading * offset, "Step did not cover 77 px in its first ten ticks")
+		if age in [18, 19, STEP_FRAMES + 18, STEP_FRAMES + 19]:
+			var planted_at := origin + heading * 10800 if age < STEP_FRAMES else origin
+			check(int(p.x) == planted_at and int(p.dashTicks) > 0, "Step slid after planting")
 		if age == STEP_FRAMES:
 			check(int(p.x) == origin + heading * 10800 and int(p.facing) == -heading, "First step failed to cross")
 		if age == BOTH_STEPS:
