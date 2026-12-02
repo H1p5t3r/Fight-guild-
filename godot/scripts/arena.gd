@@ -174,7 +174,13 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	for p in 2:
 		var world_scale := scale_x * camera_zoom
 		var bursting := not travel and int(view.players[p].get("burstTime", 0)) > 0
-		var baked := str(sprites[p].get_meta("phase", "")) == "kit_specials"
+		var fighter: Dictionary = view.players[p]
+		var splat: bool = (p != int(break_shot.actor) and break_shot.progress < StageTravel.RELEASE) if travel else int(fighter.reaction) == 4
+		if splat:
+			var wall_side := int(break_shot.side) if travel else (-1 if int(fighter.x) < 50000 else 1)
+			FighterArt.apply(sprites[p], int(fighter.character), "wall_splat", 0, scale_x * float(break_shot.zoom) if travel else world_scale, -wall_side)
+			weapons[p].visible = false
+		var baked: bool = splat or str(sprites[p].get_meta("phase", "")) == "kit_specials"
 		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting or baked,model.locomotion.at(int(view.frame),p))
 		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting or baked)
 		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)

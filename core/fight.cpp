@@ -201,7 +201,8 @@ int Simulation::requested(Fighter& f,Sample& h) const {
         const Move& m=moves[f.character][i];
         if(!m.v[Enabled]||(is_super(m)&&f.momentum<SUPER_COST)||(m.v[Mechanic]==5&&(f.drive_used||f.y>0))||!stance_allowed(f,m)||m.v[ActionType]==1||(m.v[Category]==Throw&&!m.v[Motion])) continue;
         if(i==CLOSE_SLASH||i==GUARD_ATTACK||i==CHARGED_HS||i==CHARGED_D) continue;
-        if(m.v[Air]!=(f.y>0)) continue;
+        const bool super_confirm=f.move>=0&&f.special_hit&&is_super(m)&&moves[f.character][f.move].v[Category]==Special;
+        if(m.v[Air]!=(f.y>0)&&!super_confirm) continue;
         int priority=0;
         if(m.v[FollowFrom]>=0||m.v[FollowFrom2]>=0) {
             if(f.move<0||(f.move!=m.v[FollowFrom]&&f.move!=m.v[FollowFrom2])) continue;
@@ -224,6 +225,7 @@ int Simulation::requested(Fighter& f,Sample& h) const {
                 priority=10;
             } else priority=1;
             priority=priority*8+m.v[Button];
+            if(super_confirm) priority+=1000; // A completed super motion beats a single-button follow-up.
         }
         if(priority>best_priority) { best=i; best_priority=priority; }
     }
@@ -366,7 +368,7 @@ void Simulation::begin(Fighter& f,int move) {
     if(moves[f.character][move].v[ActionType]==1) f.guard_button=button_bit(moves[f.character][move].v[HoldButton]);
     if(moves[f.character][move].v[ActionType]==5) f.guard_button=button_bit(moves[f.character][move].v[Button]);
     if(f.dash>0&&dempsey_step(f)) plant_crossed_step(f);
-    f.age=f.contact=f.hit_done=f.dash=f.dash_pause=0;
+    f.age=f.contact=f.special_hit=f.hit_done=f.dash=f.dash_pause=0;
     f.projectile_spawned=0; f.attack_serial=(f.attack_serial+1)%100000000;
     f.hit_groups=0;
     f.running=0;
@@ -622,7 +624,11 @@ void Simulation::control(Fighter& f,bool& rolled) {
             step_cancel=(source.v[Mechanic]==5&&drive_window(f)&&(next.v[Category]==Normal||next.v[Category]==Command)&&!next.v[Air])
                 ||(next.v[Mechanic]==5&&!f.drive_used&&f.y==0&&source.v[Category]==Special&&f.age>=source.v[Startup]);
         }
-        if(target>=0&&!(moves[f.character][target].v[Mechanic]==5&&f.drive_used)&&chain_window&&wound_confirm&&(f.move<0||step_cancel||(!step_route&&!f.variant&&can_cancel(f.character,f.move,target,f.contact!=0)&&cancel_window(f,group)))) {
+        const bool special_to_super=f.move>=0&&target>=0&&moves[f.character][f.move].v[Category]==Special&&is_super(moves[f.character][target]);
+        const int contact=special_to_super?(f.special_hit?NormalHit:NoContact):f.contact;
+        const bool cancel=f.move>=0&&!step_route&&!f.variant&&can_cancel(f.character,f.move,target,contact)
+            &&(special_to_super||cancel_window(f,group));
+        if(target>=0&&!(moves[f.character][target].v[Mechanic]==5&&f.drive_used)&&chain_window&&wound_confirm&&(f.move<0||step_cancel||cancel)) {
             if(reversal&&f.move<0&&moves[f.character][target].v[ReversalEligible]) {
                 f.reversal_time=NOTICE_TICKS;
                 f.reversal_input_age=world.frame-h->frame;
@@ -1213,7 +1219,8 @@ void Simulation::land(Fighter& f) {
     f.coast_pending=f.coast_mode=0;
     f.air_action=f.air_dash_used=f.air_jump_used=f.dash=f.dash_pause=f.running=0;
     f.y=f.vy=0;
-    if(f.move<0||f.variant!=2) { f.move=-1; f.contact=f.hit_done=0; }
+    const bool landing_super=f.move>=0&&f.reaction==Free&&is_super(moves[f.character][f.move])&&!moves[f.character][f.move].v[Air];
+    if(!landing_super&&(f.move<0||f.variant!=2)) { f.move=-1; f.contact=f.hit_done=0; }
     else f.landing_time=0;
     if(f.reaction==AirReel) {
         f.vx=f.knockback_left=0;
@@ -1280,6 +1287,38 @@ void Simulation::tick_line_pulls(const bool advances[2]) {
         if(--target.line_pull_time==0)target.line_pull_gap=target.line_pull_side=target.line_pull_hold=0;
     }
 }
+void Simulation::start_wall_break(int player,int move,int side) {
+    if(world.wall_break_time) return;
+    auto& victim=world.players[1-player];
+    emit_cue(WallBreakCue,player,move,side<0?0:100000,victim.y+8000,4);
+    victim.health=max(0,victim.health-rules.wall_break_damage);
+    world.foreground_player=world.wall_break_actor=player;
+    world.wall_break_side=side;
+    world.wall_break_source=world.stage;
+    world.wall_break_time=rules.wall_break_frames;
+    for(int i=0;i<2;++i) {
+        world.wall_break_x[i]=world.players[i].x;
+        world.wall_break_y[i]=world.players[i].y;
+    }
+    victim.wall_side=side;
+    victim.wall_time=victim.vx=victim.knockback_left=0;
+}
+
+bool Simulation::wall_finisher_running() const {
+    const int kind=world.pair.kind;
+    if(kind==SuperCapture||kind==AntiAirCapture||kind==GrapplerCapture||kind==CommandCapture) return true;
+    for(const auto& f:world.players)
+        if(f.grab_time>0&&f.move>=0&&moves[f.character][f.move].v[Category]==Throw&&moves[f.character][f.move].v[Motion]) return true;
+    return false;
+}
+
+void Simulation::finish_near_wall(int player,int move) {
+    const auto& victim=world.players[1-player];
+    const int side=victim.x<ROUND_CENTER_X?-1:1;
+    const int edge=clamp_x(victim,side<0?0:100000);
+    if(abs(victim.x-edge)<=FINISHER_WALL_RANGE) start_wall_break(player,move,side);
+}
+
 void Simulation::finish_wall_break() {
     int actor=world.wall_break_actor, side=world.wall_break_side;
     for(int p=0;p<2;++p) {
@@ -1366,8 +1405,8 @@ void Simulation::step(int raw0,int raw1,bool training) {
         if(locked_super)for(auto& f:world.players)f.history[world.frame%HISTORY].consumed=INPUT_MASK;
         else update_projectiles();
         tick_pair();
-        if(!training&&!locked_super)--world.remaining;
-        if(!training&&(!locked_super||!world.pair.kind)&&!world.wall_break_time&&(world.remaining<=0||world.players[0].health==0||world.players[1].health==0)) {
+        if(!training&&!locked_super)world.remaining=max(0,world.remaining-1);
+        if(!training&&!wall_finisher_running()&&!world.wall_break_time&&(world.remaining<=0||world.players[0].health==0||world.players[1].health==0)) {
             world.winner=world.players[0].health==world.players[1].health?2:world.players[0].health>world.players[1].health?0:1;
             clear_owned_status(0);clear_owned_status(1);world.pair={};
         }
@@ -1626,8 +1665,8 @@ void Simulation::step(int raw0,int raw1,bool training) {
         f.gait_distance+=abs(f.x-prior_x[p]);
         while(f.gait_distance>=stride){f.gait_distance-=stride;f.gait_phase=(f.gait_phase+1)%8;}
     }
-    if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture)--world.remaining;
-    if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture&&world.wall_break_time==0&&(world.remaining<=0||a.health==0||b.health==0))
+    if(!training&&world.pair.kind!=SuperCapture&&world.pair.kind!=AntiAirCapture)world.remaining=max(0,world.remaining-1);
+    if(!training&&!wall_finisher_running()&&world.wall_break_time==0&&(world.remaining<=0||a.health==0||b.health==0))
         world.winner=a.health==b.health?2:a.health>b.health?0:1;
     for(auto& f:world.players) {
         if(f.burst_time>0) {
@@ -1740,6 +1779,7 @@ static bool swept_point(int x0,int y0,int x1,int y1,const Box& b,long long* cont
     return enter<=leave;
 }
 void Simulation::update_projectiles() {
+    if(world.wall_break_time) return;
     int old_x[MAX_PROJECTILES],old_y[MAX_PROJECTILES];
     for(int i=0;i<MAX_PROJECTILES;++i) { old_x[i]=world.projectiles[i].x; old_y[i]=world.projectiles[i].y; }
     // Projectiles run on the world clock, freezing with hitstop. Stationary traps
@@ -1823,7 +1863,7 @@ void Simulation::update_projectiles() {
         reactions[i]=defender.reaction;
     }
     bool hit_this_tick[2]={false,false};
-    for(int i=0;i<MAX_PROJECTILES;++i) {
+    for(int i=0;i<MAX_PROJECTILES&&!world.wall_break_time;++i) {
         auto& q=world.projectiles[i]; if(!q.life) continue;
         if(contacts[i]) {
             auto& owner=world.players[q.owner]; auto& defender=world.players[1-q.owner];
@@ -1834,12 +1874,17 @@ void Simulation::update_projectiles() {
                 const int phase=min(4,tidebreak_age(q,m)/WAVE_PHASE_TICKS);
                 m.v[Damage]=m.v[Damage]*(8-phase)/8;
             }
-            apply_contact(q.owner,q.move,m,contacts[i],combos[i]||hit_this_tick[1-q.owner],reactions[i],q.facing,true,q.serial,q.x,q.y,&visuals[i]);
+            const bool last_pulse=is_super(m)&&(q.hits==1||q.life<=max(1,m.v[ProjectileRehit]));
+            const bool landed=apply_contact(q.owner,q.move,m,contacts[i],combos[i]||hit_this_tick[1-q.owner],reactions[i],q.facing,true,q.serial,q.x,q.y,&visuals[i],last_pulse);
+            q.finisher_hit=is_super(m)&&landed;
             if(contacts[i]!=Blocked) hit_this_tick[1-q.owner]=true;
             q.cooldown=m.v[ProjectileRehit];
             if(--q.hits<=0) q.life=0;
         }
-        if(q.life) --q.life;
+        // The gas field can expire with unused pulses. Only a confirmed,
+        // naturally completed projectile owns a finish. Clashes and interrupts discard it.
+        if(q.life&&--q.life==0&&q.finisher_hit&&!world.pair.kind&&world.players[1-q.owner].reaction!=Captured)
+            finish_near_wall(q.owner,q.move);
     }
 }
 
@@ -1861,8 +1906,8 @@ void Simulation::tick_grabs(const bool advances[2]) {
         }
     }
 }
-void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_combo,int prior_reaction,int facing,bool projectile,int serial,int impact_x,int impact_y,const ContactSample* visual,bool super_finish) {
-    if(world.pair.kind==SuperCapture||world.pair.kind==AntiAirCapture)return;
+bool Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_combo,int prior_reaction,int facing,bool projectile,int serial,int impact_x,int impact_y,const ContactSample* visual,bool finisher) {
+    if(world.pair.kind==SuperCapture||world.pair.kind==AntiAirCapture)return false;
     Fighter& f=world.players[p]; Fighter& other=world.players[1-p];
     world.foreground_player=p;f.contact_ticks=0;
     if(!projectile&&f.move==move&&f.drive_bonus>0&&(m.v[Category]==Normal||m.v[Category]==Command))
@@ -1881,6 +1926,8 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
             :type==SuperStrike&&other.character==0?upper:(type==ArmoredRush||m.v[HitLevel]!=1);
     }
     armor=carried||intrinsic;
+    if(f.move==move&&!f.variant&&m.v[Category]==Special&&!is_super(m)&&(!projectile||serial==f.attack_serial))
+        f.special_hit=!blocked&&!armor&&!point;
     if(point||armor) {
         contact_cue(p,move,m,armor?ArmorCue:BlockCue,facing,projectile,serial,impact_x,impact_y,visual);
         if(armor) {if(carried)--other.carried_armor;else --other.armor_left;}
@@ -1889,18 +1936,18 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
         f.contact_count=(f.contact_count+1)%100000000;
         if(armor)clear_owned_status(1-p);
         if(other.bleed_source)other.grey_life=min(other.grey_life,max(0,other.health-1));
-        world.hitstop=max(world.hitstop,m.v[Hitstop]); return;
+        world.hitstop=max(world.hitstop,m.v[Hitstop]); return false;
     }
     if(other.burst_time) other.age=0;
     other.burst_kind=NoBurst; other.burst_time=other.burst_push=other.burst_air_blocked=0;
-    if(!blocked&&!super_finish&&m.v[ActionType]==SuperStrike) {
+    if(!blocked&&!finisher&&m.v[ActionType]==SuperStrike) {
         start_super_pair(p,move,m,contact,prior_combo,prior_reaction,facing,serial);
-        return;
+        return true;
     }
     if(!blocked&&!projectile&&m.v[ActionType]==4&&m.v[GrabFrames]>0) {
         f.grab_time=m.v[GrabFrames]; f.vx=f.running=f.dash=f.dash_pause=0; f.event=NormalHit;
         other.grab_owner=p; other.reaction=Captured; other.move=-1; other.stun=0; other.dash=other.dash_pause=0;
-        other.vx=other.vy=other.knockback_left=other.faultless=other.stance=0; return;
+        other.vx=other.vy=other.knockback_left=other.faultless=other.stance=0; return true;
     }
     const bool cashout=!projectile&&f.variant==2;
     contact_cue(p,move,m,blocked?(other.faultless?FaultlessCue:m.v[GuardBreak]?GuardBreakCue:BlockCue):contact,facing,projectile,serial,impact_x,impact_y,visual);
@@ -2040,19 +2087,10 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
                 other.knockdown=SoftKnockdown;
                 other.vx=other.knockback_left=0;
             }
-            if(was_splatted&&!throwing) {
-                emit_cue(WallBreakCue,p,move,other.x,other.y+8000,4);
-                other.health=max(0,other.health-rules.wall_break_damage);
-                world.wall_break_time=rules.wall_break_frames;
-                world.wall_break_actor=p; world.wall_break_side=other.wall_side;
-                world.wall_break_source=world.stage;
-                for(int q=0;q<2;++q) {
-                    world.wall_break_x[q]=world.players[q].x;
-                    world.wall_break_y[q]=world.players[q].y;
-                }
-                other.wall_time=0;
-                other.vx=other.knockback_left=0;
-            }
+            // The final pose owns the wall check, including side-changing throws.
+            const bool command_throw=throwing&&(m.v[Motion]!=0||cashout);
+            if(finisher||command_throw||(is_super(m)&&other.health==0)) finish_near_wall(p,move);
+            else if(was_splatted&&!throwing&&!is_super(m)) start_wall_break(p,move,other.wall_side);
         }
         int stop=m.v[Hitstop]+(contact==CounterHit?m.v[CounterHitstop]:0);
         if(contact==CounterHit) {
@@ -2069,6 +2107,7 @@ void Simulation::apply_contact(int p,int move,Move m,int contact,bool prior_comb
             }
         }
         world.hitstop=max(world.hitstop,stop);
+        return !blocked;
 }
 
 unsigned Simulation::checksum() const {
@@ -2107,6 +2146,7 @@ int Simulation::get(int player,int field) const {
         case 32:return world.wall_break_time?world.wall_break_source:world.stage;
         case 33:return world.wall_break_time?wall_destination(world.wall_break_source,world.wall_break_side):world.stage;
         case 34:case 35:return wall_restart_x(world.wall_break_side,world.wall_break_actor==field-34);
+        case 36:return !world.wall_break_time?0:clamp_x(world.players[1-world.wall_break_actor],world.wall_break_side<0?0:100000);
         default:return 0; }
     }
     if(player>1) return 0;
@@ -2436,10 +2476,12 @@ int Simulation::can_cancel(int c,int from,int to,int contact) const {
     const auto& source=moves[c][from];
     if(is_super(source))return 0;
     if(is_super(target)) {
-        if(!source.v[Enabled]||!target.v[Enabled]||source.v[Air]!=target.v[Air]||source.v[Mechanic]==5)return 0;
+        if(!source.v[Enabled]||!target.v[Enabled]||source.v[Mechanic]==5)return 0;
         if(source.v[StanceRequired]&&target.v[StanceRequired]&&source.v[StanceRequired]!=target.v[StanceRequired])return 0;
+        if(source.v[Category]==Special)return contact==NormalHit||contact==CounterHit||contact==PunishHit;
+        if(source.v[Air]!=target.v[Air])return 0;
         if(source.v[ActionType]==ShieldStance)return 1;
-        return contact&&(source.v[Category]==Normal||source.v[Category]==Command||source.v[Category]==Special||source.v[Category]==Drive);
+        return contact&&(source.v[Category]==Normal||source.v[Category]==Command||source.v[Category]==Drive);
     }
     if(character_extensions[c].v[CPolicy]==2) {
         if(!source.v[Enabled]||!target.v[Enabled]||source.v[Air]!=target.v[Air])return 0;

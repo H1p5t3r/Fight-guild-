@@ -4,7 +4,7 @@ void Simulation::start_super_pair(int p,int move,const Move& payload,int contact
     auto& f=world.players[p];auto& other=world.players[1-p];
     PairState pair{};
     pair.kind=SuperCapture;pair.owner=p;pair.move=move;pair.facing=facing;
-    pair.origin_x=f.x;pair.victim_x=(other.x-f.x)*facing;pair.victim_y=other.y;
+    pair.origin_x=f.x;pair.owner_y=f.y;pair.victim_x=(other.x-f.x)*facing;pair.victim_y=other.y;
     pair.payload=payload;pair.combo=combo;pair.contact=contact;
     // Hit-key damage describes each block/armor pulse. A confirmed cinematic
     // pays the authored whole-move damage exactly once, at its finish.
@@ -52,6 +52,7 @@ void Simulation::tick_super_pair() {
     int position[4];
     for(int axis=0;axis<4;++axis) {
         int a=tracks[p.track][segment][axis],b=tracks[p.track][segment+1][axis];
+        if(segment==0&&axis==1)a=p.owner_y;
         if(segment==0&&axis==2)a=p.victim_x;
         if(segment==0&&axis==3)a=p.victim_y;
         position[axis]=a+(b-a)*(percent-times[segment])/(times[segment+1]-times[segment]);

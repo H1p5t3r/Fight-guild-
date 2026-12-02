@@ -48,7 +48,7 @@ const int* Simulation::extended_body(const Fighter& f,int offset) const {
     return character_extensions[f.character].v+CProfiles+index*17;
 }
 void Simulation::clear_pair_motion(Fighter& f,bool keep_combo) {
-    f.move=-1; f.age=f.stun=f.contact=f.hit_done=f.dash=f.dash_pause=f.running=0;
+    f.move=-1; f.age=f.stun=f.contact=f.special_hit=f.hit_done=f.dash=f.dash_pause=f.running=0;
     f.vx=f.vy=f.carry_vx=f.carry_time=f.knockback_left=f.prejump_time=f.landing_time=0;
     f.slow_time=f.slow_phase=f.slow_held=f.guarding=f.faultless=f.guard_break=0;
     f.block_reaction=f.block_age=f.block_advantage=0;
@@ -189,8 +189,8 @@ void Simulation::release_pair() {
         payload.v[Launch]=payload.v[AirLaunch]=0;
         f.move=pair.move;f.age=payload.v[Startup]-1+payload.v[Active];
         f.hit_done=f.contact=1;
-        apply_contact(pair.owner,pair.move,payload,NormalHit,pair.combo,Free,f.facing,false);
-        if(other.reaction==AirReel&&other.y<=1)land(other);
+        apply_contact(pair.owner,pair.move,payload,NormalHit,pair.combo,Free,f.facing,false,-1,-1,-1,nullptr,true);
+        if(!world.wall_break_time&&other.reaction==AirReel&&other.y<=1)land(other);
         f.move=-1;f.pair_recovery=pair.owner_recovery;
         f.teleported=other.teleported=1;
         if(pair.kind==AntiAirCapture)for(auto& player:world.players)for(auto& h:player.history)h.consumed=INPUT_MASK;
@@ -211,5 +211,6 @@ void Simulation::release_pair() {
         world.foreground_player=pair.owner;
         if(other.bleed_source)other.grey_life=min(other.grey_life,max(0,other.health-1));
     }
+    if(pair.kind==CommandCapture) finish_near_wall(pair.owner,pair.move);
     world.hitstop=max(world.hitstop,pair.release_freeze);
 }

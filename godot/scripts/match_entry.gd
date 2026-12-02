@@ -102,7 +102,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 			if int(record.get("character",-1))==character and record.has("file"):
 				paths.append(("res://assets/ui/super-freeze/"+str(record.file)).simplify_path())
 		var stages := FighterArt.phase_names(character)
-		stages.append("wall_reel")
+		stages.append_array(["wall_splat", "wall_reel"])
 		var attack: Dictionary = FighterArt.catalog().fighters[character].get("attack_presentation", {})
 		if not attack.is_empty(): stages.append(str(attack.phase))
 		for spec in FighterArt.catalog().fighters[character].get("super_presentations",{}).values():

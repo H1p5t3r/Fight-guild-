@@ -36,6 +36,8 @@ python tests/combat_data_test.py
 ./build/tuning-tests
 ./build/counter-tests
 ./build/wall-tests
+"${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -pedantic core/fight.cpp tests/wall_finishers_test.cpp -o build/wall-finisher-tests
+./build/wall-finisher-tests
 "${CXX:-g++}" -std=c++17 -O2 -Wall -Wextra -Werror -pedantic core/fight.cpp tests/tapper_test.cpp -o build/tapper-tests
 ./build/tapper-tests
 ./build/core-tests --trace > build/native.trace

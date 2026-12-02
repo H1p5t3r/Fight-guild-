@@ -101,6 +101,11 @@ static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bo
 	var source_height := float(state.wallBreakY[player]) * bounds.x * float(shot.depart.zoom) / 100000.0
 	var target_x := float(state.wallBreakLandingX[player]) / 100000.0
 	var first := bounds.x * (0.5 + (source_x - float(shot.depart.center)) * float(shot.depart.zoom))
+	# A finisher can release within 80px of a fresh wall. Cover that gap during
+	# the first four fracture frames and use the wall itself as the flight origin.
+	var release_x := float(state.get("wallBreakContactX", state.wallBreakX[player])) / 100000.0
+	var wall_root := bounds.x * (0.5 + (release_x - float(shot.depart.center)) * float(shot.depart.zoom))
+	if not attacker: first = lerpf(first, wall_root, smoothstep(0.0, RELEASE * 0.4, p))
 	var last := bounds.x * (0.5 + (target_x - float(shot.arrive.center)) * float(shot.arrive.zoom))
 	var point := Vector2(lerpf(first, last, shot.pan), shot.ground - source_height * (1.0 - float(shot.pan)))
 	var phase := -1

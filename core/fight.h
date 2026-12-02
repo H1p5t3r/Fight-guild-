@@ -5,7 +5,7 @@
 // World coordinates are hundredths of a pixel; one step is exactly 1/60 second.
 namespace fight {
 constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
-constexpr int SNAPSHOT_VERSION = 28;
+constexpr int SNAPSHOT_VERSION = 29;
 constexpr int PITCH_COUNT = 3, AREAS_PER_PITCH = 3, STAGE_COUNT = PITCH_COUNT * AREAS_PER_PITCH;
 constexpr int ROUND_CENTER_X = 50000, ROUND_HALF_SPACING = 8000;
 
@@ -26,7 +26,8 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=17; // Wall breaks restart halfway toward the next wall.
+constexpr unsigned RULES_REVISION=18;
+constexpr int FINISHER_WALL_RANGE=8000; // 80 pitch pixels from the defender’s wall-clamped root.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
 constexpr int CarvingArc=16, Tidebreak=17, WAVE_PHASE_TICKS=6;
@@ -152,6 +153,7 @@ struct Fighter {
     int dash_kind, dash_age, dash_air, air_dash_used, air_jump_used, teleported;
     int dash_pause, dash_backwards;
     int attack_serial, projectile_spawned, contact_count;
+    int special_hit=0; // Latest contact of this exact special, excluding guard and armor.
     int tether_time=0, tether_chase=0; // Retained chase field is always zero.
     int line_pull_time=0, line_pull_gap=0, line_pull_side=0, line_pull_hold=0;
     int variant, tether_source, tether_used, bleed_source, bleed_time, bleed_clock, grey_life;
@@ -170,11 +172,11 @@ struct Fighter {
     Sample history[HISTORY];
 };
 constexpr int MAX_PROJECTILES=16;
-struct Projectile { int life, owner, character, move, serial, x, y, vx, vy, facing, hits, cooldown, durability; };
+struct Projectile { int life, owner, character, move, serial, x, y, vx, vy, facing, hits, cooldown, durability; int finisher_hit=0; };
 struct PairState {
     int kind, owner, move, clock, origin_x, facing, victim_x, grey, down_pose;
     int saved_age, ticks, release_freeze, owner_recovery, victim_recovery, grace, track, tech_ticks;
-    int victim_y, combo;
+    int victim_y, owner_y, combo;
     int contact, serial, wall_side;
     Move payload{};
 };
@@ -333,6 +335,9 @@ private:
     void clear_combo_physics(Fighter& fighter);
     bool throw_invulnerable(const Fighter& fighter) const;
     void land(Fighter& fighter);
+    void start_wall_break(int player,int move,int side);
+    bool wall_finisher_running() const;
+    void finish_near_wall(int player,int move);
     void finish_wall_break();
     void move_horizontal(Fighter& fighter, bool was_hitstunned);
     void collide_wall(Fighter& fighter, int velocity, bool in_hitstun);
@@ -347,7 +352,7 @@ private:
     int mobility_or(const Fighter& fighter, int field, int fallback) const;
     void update_projectiles();
     void spawn_projectile(Fighter& fighter);
-    void apply_contact(int player, int move, Move effective, int contact, bool prior_combo, int prior_reaction, int facing, bool projectile,int serial=-1,int impact_x=-1,int impact_y=-1,const ContactSample* visual=nullptr,bool super_finish=false);
+    bool apply_contact(int player, int move, Move effective, int contact, bool prior_combo, int prior_reaction, int facing, bool projectile,int serial=-1,int impact_x=-1,int impact_y=-1,const ContactSample* visual=nullptr,bool finisher=false);
 };
 // Compatibility instance for the original C ABI and native test runner.
 extern Simulation default_simulation;

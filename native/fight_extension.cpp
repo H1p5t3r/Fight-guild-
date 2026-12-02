@@ -77,7 +77,7 @@ public:
         }
         return result;
     }
-    bool can_cancel(int c,int from,int to,bool contact) const { return simulation.can_cancel(c,from,to,contact)!=0; }
+    bool can_cancel(int c,int from,int to,int contact) const { return simulation.can_cancel(c,from,to,contact)!=0; }
     void restore_defaults() { simulation.defaults(); }
     bool set_training_momentum(int player,int value) {
         if(player<0||player>1||value<0||value>fight::MOMENTUM_MAX) return false;

@@ -12580,6 +12580,33 @@
             ]
           }
         ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/anvil.webp",
+        "sha256": "3c784955783ff96c95ab3348f3501f976edecd0651d84dc09f9a3f542a6e79b8",
+        "body_height": 495,
+        "frames": [
+          {
+            "name": "Shield folds in",
+            "region": [
+              4,
+              4,
+              362,
+              570
+            ],
+            "pivot": [
+              102,
+              570
+            ],
+            "body_height": 495,
+            "bounds": [
+              0,
+              0,
+              362,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -21840,6 +21867,33 @@
             ]
           }
         ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/hammer.webp",
+        "sha256": "33c8127c87aa37eb6571a64f5c0542b09e8f7c7db9aff7ee044646b5a3c8960c",
+        "body_height": 517,
+        "frames": [
+          {
+            "name": "Sledge drops forward",
+            "region": [
+              4,
+              4,
+              439,
+              570
+            ],
+            "pivot": [
+              121,
+              570
+            ],
+            "body_height": 517,
+            "bounds": [
+              0,
+              0,
+              439,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -30556,6 +30610,33 @@
             ]
           }
         ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/smoke.webp",
+        "sha256": "d640b84e4a607259aa90d8e9105ccd4cb65fe97c95b6fe9f70c1fcfeba984192",
+        "body_height": 623,
+        "frames": [
+          {
+            "name": "Palms fan apart",
+            "region": [
+              4,
+              4,
+              399,
+              570
+            ],
+            "pivot": [
+              150,
+              570
+            ],
+            "body_height": 623,
+            "bounds": [
+              0,
+              0,
+              399,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -38675,6 +38756,33 @@
               0,
               511,
               307
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/tapper.webp",
+        "sha256": "ec100f26d8354c9c527f5545e9918b0f8e2c41d4a2b8b52c730c3fe8fb42b47a",
+        "body_height": 477,
+        "frames": [
+          {
+            "name": "Staff across collarbones",
+            "region": [
+              4,
+              4,
+              570,
+              392
+            ],
+            "pivot": [
+              150,
+              392
+            ],
+            "body_height": 477,
+            "bounds": [
+              0,
+              0,
+              570,
+              392
             ]
           }
         ]
@@ -58270,6 +58378,33 @@
             ]
           }
         ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/shark.webp",
+        "sha256": "7d8ac9a2a022c95558e910b01b3d039a8a3bb999c755a83cdbffde813e581684",
+        "body_height": 477,
+        "frames": [
+          {
+            "name": "Inverted hook reach",
+            "region": [
+              4,
+              4,
+              449,
+              570
+            ],
+            "pivot": [
+              102,
+              570
+            ],
+            "body_height": 477,
+            "bounds": [
+              0,
+              0,
+              449,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -75413,6 +75548,33 @@
               0,
               485,
               291
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/fillet.webp",
+        "sha256": "3fd287781c5ea3a97549847271eb14231638a9157721ac42e55c9b367ea8c743",
+        "body_height": 622,
+        "frames": [
+          {
+            "name": "Knives split from a tuck",
+            "region": [
+              4,
+              4,
+              570,
+              532
+            ],
+            "pivot": [
+              128,
+              532
+            ],
+            "body_height": 622,
+            "bounds": [
+              0,
+              0,
+              570,
+              532
             ]
           }
         ]
