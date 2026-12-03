@@ -197,9 +197,15 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 			FighterArt.apply(sprites[p], int(fighter.character), "wall_splat", 0, scale_x * float(break_shot.zoom) if travel else world_scale, -wall_side)
 			weapons[p].visible = false
 		var baked: bool = splat or str(sprites[p].get_meta("phase", "")) == "kit_specials"
-		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting or baked,model.locomotion.at(int(view.frame),p))
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting or splat,model.locomotion.at(int(view.frame),p))
 		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting or baked)
 		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
+		if weapons[p].visible and int(sprites[p].get_meta("bridge_cel", -1)) >= 0:
+			var grips: Dictionary = PoseTransitions.catalog(4).get("rope_grips", {})
+			var grip: Array = grips.get(str(sprites[p].get_meta("bridge_cel")), [])
+			if not grip.is_empty():
+				var facing := int(view.players[p].facing)
+				weapons[p].hand = sprites[p].position + Vector2(grip[0] * facing, grip[1]) * world_scale / PoseTransitions.catalog(4).scale
 		if bursting:
 			burst_cues.append(CombatBurst.present(sprites[p], view.players[p], world_scale))
 		else:

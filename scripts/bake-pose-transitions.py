@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -294,14 +295,79 @@ def track(c, slot, seq, mode, timing, guards, heavy, connected=False):
     return result
 
 
+def roster_drawing(source, cel):
+    x, y, w, h = cel["region"]
+    image = source.crop((x, y, x + w, y + h))
+    # Hair and weapons may cross a nominal cell boundary. The interior seed
+    # selects this actor even if the crop also contains a neighboring cutout.
+    alpha = np.asarray(image.getchannel("A"))
+    labels, _ = ndimage.label(alpha > 40)
+    sx, sy = cel["seed"]
+    owner = labels[sy, sx]
+    if owner == 0:
+        raise ValueError("Empty registration seed")
+    keep = ndimage.binary_dilation(labels == owner, iterations=4)
+    image.putalpha(Image.fromarray(np.where(keep, alpha, 0).astype("uint8")))
+    return image.resize(tuple(cel["size"]), Image.Resampling.LANCZOS)
+
+
+def register_roster(c, sheets, frames, clips, sequences, out):
+    grips = {}
+    resting = {"idle:0", "ready:0", "crouch_idle:0", "stance:0", "active:8", "active:11"}
+    page = max(frame[0] for frame in frames) + 1
+    atlas = Sheet()
+    for board in sheets:
+        path = SOURCES / "roster" / board["file"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != board["sha256"]:
+            raise ValueError(f"Drawing sheet changed: {path}")
+        with Image.open(path) as raw:
+            source = raw.convert("RGBA")
+        for cel in board["drawings"]:
+            image = roster_drawing(source, cel)
+            index = len(frames) + atlas.put(image, 1 / SCALE, (0, 0), cel["pivot"])
+            if "rope_grip" in cel:
+                grips[str(index)] = cel["rope_grip"]
+            for slot, first, last in cel["windows"]:
+                key = str(slot)
+                clip = clips[key]
+                sequence = sequences[key]
+                clip.setdefault("breakdowns", []).append([first, last, index])
+                if cel.get("landed"):
+                    tracks = [clip["modes"].setdefault("landed", {})]
+                else:
+                    tracks = [mode for name, mode in clip["modes"].items() if name != "landed"]
+                for mode in tracks:
+                    if cel["beat"] == "release":
+                        # Once a strike has returned to idle there is no second
+                        # guard catch to play at the end of its recovery lock.
+                        for tick in list(mode):
+                            if tick >= first and isinstance(mode[tick][0], str) and mode[tick][0] in resting:
+                                del mode[tick]
+                    for tick in range(first, last + 1):
+                        _, phase, pose = next(k for k in reversed(sequence) if k[0] <= tick)
+                        expected = f"{phase}:{pose}"
+                        if cel["beat"] == "release" and expected in resting:
+                            # Holding down or keeping the stick neutral changes the native rest key.
+                            expected = sorted(resting)
+                        mode[tick] = [expected, index, False]
+    for frame in atlas.frames:
+        frame[0] = page
+    frames.extend(atlas.frames)
+    atlas.save(out / f"{c}-{page}.webp")
+    return grips
+
+
 def bake(c, keys, out):
+    sheets = json.loads((SOURCES / "roster" / "registration.json").read_text())[str(c)]
+    redraw_slots = {window[0] for board in sheets for cel in board["drawings"]
+                    for window in cel["windows"]}
     sheet, loops, guards, heavy = register(c)
     clips = {}
     for k, seq in keys[str(c)].items():
-        # These specials render their own transitions throughout the action.
-        if seq and all(phase == "kit_specials" for _, phase, _ in seq):
-            continue
         slot = int(k)
+        baked_special = bool(seq) and all(phase == "kit_specials" for _, phase, _ in seq)
+        if baked_special and slot not in redraw_slots:
+            continue
         mv = MOVES[c]["moves"][slot]
         timing = [mv[x] for x in ("startup", "active", "recovery")]
         low = mv["direction"] == 2 or slot in (4, 5, 6, 7, 22)
@@ -325,7 +391,10 @@ def bake(c, keys, out):
             "timing": timing,
             "art": mv["artPose"],
             "default": default,
-            "modes": {m: track(c, slot, seq, m, timing, guards, heavy) for m in modes},
+            "modes": {
+                m: {} if baked_special else track(c, slot, seq, m, timing, guards, heavy)
+                for m in modes
+            },
         }
         sp = FIGHTERS[c].get("super_presentations", {}).get(k, {})
         if sp.get("connected"):
@@ -403,9 +472,11 @@ def bake(c, keys, out):
                 _, phase, pose = next(key for key in reversed(sequence) if key[0] <= tick)
                 for mode in clips[str(slot)]["modes"].values():
                     mode[tick] = [f"{phase}:{pose}", drawing, False]
+    grips = register_roster(c, sheets, sheet.frames, clips, keys[str(c)], out)
     (out / f"{c}.json").write_text(
         json.dumps(
             {
+                **({"rope_grips": grips} if grips else {}),
                 "scale": SCALE,
                 "frames": sheet.frames,
                 "idle": loops,

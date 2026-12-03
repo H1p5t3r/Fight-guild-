@@ -66,7 +66,6 @@ func capture(arena: Control, state: Dictionary, frame: int) -> void:
 	for node in arena.get_children():
 		var player: int = arena.sprites.find(node) if node is Sprite2D else -1
 		if player >= 0:
-			include_fighter_bounds(node)
 			copy_fighter(node, captured_characters[player])
 		else:
 			player = arena.weapons.find(node) if node is HookWeapon else -1
@@ -105,7 +104,28 @@ func copy_fighter(source: Sprite2D, character: int) -> void:
 	for child in source.get_children():
 		if child is Sprite2D and child.visible and child.show_behind_parent:
 			copy_sprite(child, character, false, true)
-	copy_sprite(source, character)
+	var cel := int(source.get_meta("bridge_cel", -1))
+	if cel < 0:
+		include_fighter_bounds(source)
+		copy_sprite(source, character)
+	else:
+		# The live shader substitutes this drawing on the combat sprite. Freeze
+		# its actual pixels and registered pivot before applying the pause ink.
+		var body := Sprite2D.new()
+		var record: Array = PoseTransitions.catalog(character).frames[cel]
+		var brush := source.material as ShaderMaterial
+		body.texture = PoseTransitions.drawing(character, cel)
+		body.centered = false
+		body.offset = -Vector2(record[5], record[6])
+		body.scale = Vector2.ONE / (float(brush.get_shader_parameter("units")) * float(PoseTransitions.catalog(character).scale))
+		body.modulate = source.modulate * source.self_modulate
+		body.texture_filter = source.texture_filter
+		source.add_child(body)
+		include_fighter_bounds(body)
+		var count := copies.size()
+		copy_sprite(body, character)
+		if copies.size() > count: copies.back().set_meta("source_id", source.get_instance_id())
+		body.free()
 	for child in source.get_children():
 		if child is Sprite2D and child.visible and not child.show_behind_parent:
 			copy_sprite(child, character, child.name == "AttackEffect", true)
@@ -158,7 +178,13 @@ func material_for(source: Sprite2D, character: int, whole_weapon: bool = false, 
 	material.set_shader_parameter("atlas_size", texture.get_size())
 	material.set_shader_parameter("region", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 	var file := texture.resource_path.trim_prefix(FighterArt.DIRECTORY)
-	var key := "%s:%d,%d,%d,%d" % [file, rect.position.x, rect.position.y, rect.size.x, rect.size.y]
+	var weapon_rect := rect
+	if int(source.get_meta("idle_cel", -1)) >= 0:
+		# Standing wind cels share the first drawing's canvas and held weapon.
+		var stand: Array = PoseTransitions.catalog(character).idle.stand.keys
+		var master := PoseTransitions.drawing(character, int(stand[0][1]))
+		if texture == master.atlas: weapon_rect = master.region
+	var key := "%s:%d,%d,%d,%d" % [file, weapon_rect.position.x, weapon_rect.position.y, weapon_rect.size.x, weapon_rect.size.y]
 	var polygons: Array = weapon_regions.get(key, [])
 	var mode := 3 if whole_weapon else 0 if character == 2 or effect else 1 if weapon_regions.has(key) else 2
 	material.set_shader_parameter("weapon_mode", mode)

@@ -203,3 +203,22 @@ The crouch and attack-transition sheets live in `art/characters/guard-and-recove
 Shark's crouching Slash lifts the lead boot on frames 19–21, replants on 22–24 and returns the elbow to guard on 28–32. Fillet's standing Heavy Slash turns the hips and shoulder on 10–12, lands on 13, catches her weight on 19–22 and draws the long knife past her hip on 23–26. Each strip has three drawings on one foot registration. The comparison replays the match inputs at full and half speed, then shows each move on whiff, hit, block and a special cancel. [Watch the comparison](../exports/Project-G-Attack-Redraws.mp4).
 
 The [proposed production checklist](attack-smear-requirements.md) collects the roster smear workflow, grab and super requirements, and regression commands for owner approval.
+
+## Roster wind-ups and recoveries
+
+We reviewed all 173 enabled attacks at gameplay size. The Shark 2S and Fillet 5Hs pilot led to 141 additional full-body drawings across 102 more attacks. Each drawing appears at a named point in the native move clock. The largest extension still lands on the original impact frame.
+
+| Fighter | Additional attacks | New drawings | Inputs |
+| --- | ---: | ---: | --- |
+| Anvil | 17 | 29 | `f.S`, `5Hs`, `2S`, `2Hs`, `6P`, `6Hs`, `63214P`, `j.P`, `j.S`, `j.Hs`, `j.D`, `4P+K`, `6P+K`, `[4]6Hs`, `c.S`, `j.4P+K`, `j.6P+K` |
+| Hammer | 13 | 25 | `f.S`, `5Hs`, `2S`, `2Hs`, `6Hs`, `236P`, `236S`, `623Hs`, `j.Hs`, `4P+K`, `6P+K`, `j.4P+K`, `j.6P+K` |
+| Smoke | 24 | 26 | `5P`, `5K`, `f.S`, `5Hs`, `2P`, `2K`, `2S`, `2Hs`, `6P`, `6Hs`, `5D`, `623Hs`, `j.P`, `j.K`, `j.S`, `j.Hs`, `j.D`, `2D`, `4P+K`, `6P+K`, `236K`, `c.S`, `6[Hs]`, `5[D]` |
+| Tapper | 19 | 27 | `f.S`, `5Hs`, `2S`, `2Hs`, `6P`, `6K`, `6Hs`, `5D`, `j.P`, `j.K`, `j.S`, `j.Hs`, `j.D`, `2D`, `4P+K`, `6P+K`, `st.236D`, `j.4P+K`, `j.6P+K` |
+| Shark | 18 | 22 | `f.S`, `2Hs`, `6P`, `6K`, `6S`, `6Hs`, `5D`, `j.P`, `j.K`, `j.S`, `j.Hs`, `j.D`, `2D`, `4P+K`, `6P+K`, `214S`, `j.214P`, `j.214P>P` |
+| Fillet | 11 | 12 | `2Hs`, `6Hs`, `5D`, `236K`, `236S>6S`, `236S>2S`, `Arc > wait`, `Arc > 2K`, `Arc > K`, `236D`, `214D` |
+
+Review the last held wind-up beside the first impact drawing. When that wind-up skips the weight transfer, draw the foot, hip and shoulder starting the turn while the striking surface stays loaded. In recovery, trace the weapon or hand from the clean endpoint to guard. Add a drawing where the elbow folds, the supporting foot takes weight, or the shoulder arrests the swing. Smoke and Tapper needed this especially when the native pose switches directly to idle.
+
+Check airborne moves twice, once with room to finish and once when landing interrupts the action. Anvil and Tapper have grounded drawings for the landing of j.D. On Shark’s aerial cast, check the empty palm against the live tether in both facings. Play whiff, hit, block and cancel at match speed, freeze on impact, and compare the original hitboxes and clean endpoint.
+
+The registration file pairs each published drawing with its reference poses, foot or airborne pivot, and exact exposure windows. The art directions link the input reference sheets and preserve their checksums. [Registration](../art/characters/guard-and-recovery/roster/registration.json) · [Art directions](../art/characters/guard-and-recovery/roster/art-direction.json) · [60 fps roster comparison](../exports/Project-G-Roster-Attack-Redraws.mp4)

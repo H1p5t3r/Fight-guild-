@@ -117,21 +117,29 @@ static func prepare(sprite: Sprite2D, model: CombatModel, f: Dictionary, world_s
 	if t<int(clip.timing[0]) and str(clip.default) in ["crouch","roll"]: mode=str(clip.default)
 	if not clip.modes.has(mode):
 		# An aerial action can be interrupted by landing. Let the movement system select the landing.
-		if mode!="air" and str(clip.default)=="air": return
-		mode=str(clip.default)
+		if mode!="air" and str(clip.default)=="air":
+			if not clip.modes.has("landed"): return
+			mode="landed"
+		else:
+			mode=str(clip.default)
 	var track: Dictionary = clip.modes[mode]
 	if str(cue.get("stage",""))=="connected":
 		track=clip.get("connected",{})
 		t=int(cue.tick)
 	var record: Array = track.get(str(t),[])
 	if record.is_empty():
+		if mode=="landed": return
 		var rest := rest_mode(f,phase,pose)
 		if phase=="stance" and character==3 and int(f.stance)!=0: rest="roll"
 		var duration := int(clip.timing[0])+int(clip.timing[1])+int(clip.timing[2])
 		if not rest.is_empty() and phase!="approved_attack_art" and cue.is_empty() and t>=int(clip.timing[0])+int(clip.timing[1])+4:
 			idle(sprite,character,rest,0,world_scale,facing)
 		return
-	if str(record[0])!="%s:%d"%[phase,pose]: return
+	var pose_key := "%s:%d"%[phase,pose]
+	var expected: Variant = record[0]
+	if expected is Array:
+		if pose_key not in expected: return
+	elif expected != pose_key: return
 	if record[2] and gait.get("chained",false): return
 	sprite.set_meta("bridge_cel",int(record[1]))
 

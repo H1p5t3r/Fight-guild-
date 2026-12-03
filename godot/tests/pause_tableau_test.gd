@@ -26,9 +26,18 @@ func freeze_pose(label: String) -> void:
 	var transforms := []
 	for copy in tableau.copies:
 		var original := instance_from_id(copy.get_meta("source_id")) as Sprite2D
-		check(copy.texture == original.texture, label + ": replaced displayed texture")
-		check(copy.offset == original.offset, label + ": lost pivot")
-		check(copy.get_global_transform_with_canvas().is_equal_approx(original.get_global_transform_with_canvas()), label + ": lost camera, facing or scale")
+		var id := int(original.get_meta("bridge_cel", -1))
+		if id >= 0:
+			var c := int(copy.get_meta("character"))
+			var frame: Array = PoseTransitions.catalog(c).frames[id]
+			var ratio := 1.0 / (float(PoseTransitions.catalog(c).scale) * float(original.material.get_shader_parameter("units")))
+			check(copy.texture == PoseTransitions.drawing(c,id), label + ": lost the displayed attack drawing")
+			check(copy.offset == -Vector2(frame[5],frame[6]), label + ": redraw pivot moved")
+			check(copy.get_global_transform_with_canvas().is_equal_approx(original.get_global_transform_with_canvas().scaled_local(Vector2.ONE*ratio)), label + ": redraw scale changed")
+		else:
+			check(copy.texture == original.texture, label + ": replaced displayed texture")
+			check(copy.offset == original.offset, label + ": lost pivot")
+			check(copy.get_global_transform_with_canvas().is_equal_approx(original.get_global_transform_with_canvas()), label + ": lost camera, facing or scale")
 		images.append(copy.texture)
 		transforms.append(copy.transform)
 	# Even if the live game continues (online), the menu's picture stays frozen.
@@ -63,6 +72,15 @@ func run() -> void:
 		model.reset([character, (character + 1) % 6])
 		model.core.preview_status(0, 0, 30)
 		freeze_pose("knockdown " + str(character))
+	for direction in [-1, 1]:
+		model.reset([0, 1])
+		model.core.preview_place(0,50000-direction*30000,0,10000)
+		model.core.preview_place(1,50000+direction*30000,0,0)
+		model.core.preview_begin(0,2)
+		for tick in 13: model.step(0,0)
+		arena.refresh(model,model.state(),false,false)
+		check(int(arena.sprites[0].get_meta("bridge_cel",-1)) >= 0, "Missing shield-thrust wind-up fixture")
+		freeze_pose("registered shield wind-up")
 	for character in [1, 3, 4, 5]:
 		PairedThrowFixtures.prepare(model, character, 2, 23, 0, 1, 50000)
 		model.core.preview_begin(0, 23)
