@@ -331,8 +331,8 @@ func build_results(page: VBoxContainer) -> void:
 	results.sound_requested.connect(func(cue: String): home_sound.emit(cue))
 	for id in results.actions: buttons[id] = results.actions[id]
 
-func configure_selection(activity: String, chosen: Array, match_source := -1) -> void:
-	selection.configure(activity, chosen, match_source)
+func configure_selection(activity: String, chosen: Array, match_source := -1, colors: Array = [0, 0]) -> void:
+	selection.configure(activity, chosen, match_source, colors)
 
 func configure_pause(online: bool, state: Dictionary = {}) -> void:
 	if not state.is_empty():
@@ -348,8 +348,8 @@ func configure_pause(online: bool, state: Dictionary = {}) -> void:
 	buttons.pause_home.accessibility_name = "Main menu. " + buttons.pause_home.subtitle
 	pause_commands.configure([pause_character, pause_opponent])
 
-func configure_results(winner: int, fighters: Array, online: bool, score: Array, record: Array) -> void:
-	results.present(winner, fighters, online, score, record)
+func configure_results(winner: int, fighters: Array, online: bool, score: Array, record: Array, colors: Array = [0, 0]) -> void:
+	results.present(winner, fighters, online, score, record, colors)
 	palette.set_fighter(results.character)
 
 func set_connecting(connecting: bool) -> void:

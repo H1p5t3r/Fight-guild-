@@ -66,11 +66,11 @@ func capture(arena: Control, state: Dictionary, frame: int) -> void:
 	for node in arena.get_children():
 		var player: int = arena.sprites.find(node) if node is Sprite2D else -1
 		if player >= 0:
-			copy_fighter(node, captured_characters[player])
+			copy_fighter(node, captured_characters[player], arena.colors[player])
 		else:
 			player = arena.weapons.find(node) if node is HookWeapon else -1
 			if player >= 0 and node.visible and node.sprite.visible:
-				copy_sprite(node.sprite, captured_characters[player], true)
+				copy_sprite(node.sprite, captured_characters[player], true, false, arena.colors[player])
 	focal_point = group_bounds.get_center() / captured_size
 	amount = 0.0
 	modulate.a = 1.0
@@ -100,14 +100,14 @@ func include_fighter_bounds(source: Sprite2D) -> void:
 	var bounds := transform * rect
 	group_bounds = bounds if not group_bounds.has_area() else group_bounds.merge(bounds)
 
-func copy_fighter(source: Sprite2D, character: int) -> void:
+func copy_fighter(source: Sprite2D, character: int, choice := 0) -> void:
 	for child in source.get_children():
 		if child is Sprite2D and child.visible and child.show_behind_parent:
-			copy_sprite(child, character, false, true)
+			copy_sprite(child, character, false, true, choice)
 	var cel := int(source.get_meta("bridge_cel", -1))
 	if cel < 0:
 		include_fighter_bounds(source)
-		copy_sprite(source, character)
+		copy_sprite(source, character, false, false, choice)
 	else:
 		# The live shader substitutes this drawing on the combat sprite. Freeze
 		# its actual pixels and registered pivot before applying the pause ink.
@@ -123,12 +123,12 @@ func copy_fighter(source: Sprite2D, character: int) -> void:
 		source.add_child(body)
 		include_fighter_bounds(body)
 		var count := copies.size()
-		copy_sprite(body, character)
+		copy_sprite(body, character, false, false, choice)
 		if copies.size() > count: copies.back().set_meta("source_id", source.get_instance_id())
 		body.free()
 	for child in source.get_children():
 		if child is Sprite2D and child.visible and not child.show_behind_parent:
-			copy_sprite(child, character, child.name == "AttackEffect", true)
+			copy_sprite(child, character, child.name == "AttackEffect", true, choice)
 
 func clone_sprite(source: Sprite2D, displacement: Vector2, material: ShaderMaterial) -> Sprite2D:
 	var clone := Sprite2D.new()
@@ -150,13 +150,13 @@ func clone_sprite(source: Sprite2D, displacement: Vector2, material: ShaderMater
 	clone.position += displacement
 	return clone
 
-func copy_sprite(source: Sprite2D, character: int, whole_weapon: bool = false, effect: bool = false) -> void:
+func copy_sprite(source: Sprite2D, character: int, whole_weapon: bool = false, effect: bool = false, choice := 0) -> void:
 	if not source.visible or source.texture == null or source.modulate.a * source.self_modulate.a < 0.001: return
 	var unit := size.y / 720.0
 	clone_sprite(source, Vector2(13, 16) * unit, ink)
 	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(-0.707, -0.707), Vector2(0.707, -0.707), Vector2(-0.707, 0.707), Vector2(0.707, 0.707)]:
 		clone_sprite(source, direction * 3.5 * unit, ink)
-	var fill := material_for(source, character, whole_weapon, effect)
+	var fill := material_for(source, character, whole_weapon, effect, choice)
 	fills.append(fill)
 	var copy := clone_sprite(source, Vector2.ZERO, fill)
 	copy.set_meta("source_transform", source.get_global_transform_with_canvas())
@@ -165,10 +165,10 @@ func copy_sprite(source: Sprite2D, character: int, whole_weapon: bool = false, e
 	copy.set_meta("weapon", whole_weapon)
 	copies.append(copy)
 
-func material_for(source: Sprite2D, character: int, whole_weapon: bool = false, effect: bool = false) -> ShaderMaterial:
+func material_for(source: Sprite2D, character: int, whole_weapon: bool = false, effect: bool = false, choice := 0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = FILL
-	material.set_shader_parameter("guild", FighterSelectPortrait.COLORS[character])
+	material.set_shader_parameter("guild", FighterColors.swatch(character, choice) if choice == 1 else FighterSelectPortrait.COLORS[character])
 	material.set_shader_parameter("source_tint", source.modulate * source.self_modulate)
 	var texture := source.texture
 	var rect := Rect2(Vector2.ZERO, texture.get_size())

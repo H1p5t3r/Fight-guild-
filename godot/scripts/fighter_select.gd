@@ -15,6 +15,9 @@ const SOFT := Color("c0c8d1")
 var motion := MenuMotion.new()
 var palette := MenuPalette.new()
 var chosen := [5, 4]
+var preferred_colors := [0, 0]
+var colors := [0, 0]
+var color_buttons: Array[Button] = []
 var active_player := 0
 var online := false
 var simultaneous := false
@@ -65,6 +68,12 @@ func _ready() -> void:
 		portrait.position = Vector2(0 if p == 0 else Print.FRAME.x - PLATE.x, FIELD.position.y)
 		portrait.size = PLATE
 		portraits.append(portrait)
+		var color_button := Button.new()
+		style_button(color_button, Print.TYPE, 18, false)
+		place(color_button, Rect2(40 if p == 0 else 988, 94, 252, 58))
+		color_button.draw.connect(draw_color_choice.bind(p))
+		color_button.pressed.connect(func(): choose_color(p, 1 - int(colors[p])))
+		color_buttons.append(color_button)
 	venue_role = lettering("IF YOU HOST", Print.TYPE, 19, Print.GOLD, Rect2(823, 483, 416, 32), HORIZONTAL_ALIGNMENT_RIGHT)
 	venue_name = lettering("", Print.HEAD, 54, Print.IVORY, Rect2(817, 517, 423, 70), HORIZONTAL_ALIGNMENT_RIGHT)
 	spine.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -170,6 +179,7 @@ func bind_services(inputs: FighterInputs, themes: FighterMusic) -> void:
 		axis_latches.clear()
 		for p in 2:
 			if controls.assigned[p] < 0: roster_pads[p] = false
+		refresh_colors()
 		refresh_hint())
 	update_music_caption(0)
 	refresh_hint()
@@ -219,11 +229,15 @@ func layout() -> void:
 	sheet.scale = Vector2.ONE * unit
 	sheet.position = (canvas - Print.FRAME * unit)*.5 - Vector2(40,24)
 
-func configure(activity: String, characters: Array, match_source := -1) -> void:
+func configure(activity: String, characters: Array, match_source := -1, choices: Array = [0, 0]) -> void:
 	entry_error = ""
 	online = activity == "online"
 	simultaneous = activity == "local"
 	locked = [false, false]
+	for p in 2:
+		chosen[p] = clampi(int(characters[p]), 0, CombatModel.CHARACTERS.size() - 1)
+	preferred_colors = choices.duplicate()
+	colors = FighterColors.versus(chosen, preferred_colors) if simultaneous else preferred_colors.duplicate()
 	axis_latches.clear()
 	music_choice.select(match_source + 1)
 	update_music_caption(music_choice.selected)
@@ -243,7 +257,8 @@ func configure(activity: String, characters: Array, match_source := -1) -> void:
 		slot_buttons[p].text = "DUMMY" if practice and p == 1 else "PLAYER %d" % (p+1)
 		slot_buttons[p].accessibility_name = "Choose fighter for " + slot_buttons[p].text.to_lower()
 		slot_buttons[p].tooltip_text = slot_buttons[p].accessibility_name
-		choose_fighter(p, characters[p])
+		color_buttons[p].visible = not online or p == 0
+		portraits[p].present(chosen[p], colors[p])
 	set_active_player(0)
 	start_button.text = {"local":"LET’S FIGHT", "online":"CONTINUE", "training":"START TRAINING", "development":"OPEN COMBAT LAB"}[activity]
 	start_button.accessibility_name = start_button.text.capitalize()
@@ -254,7 +269,8 @@ func configure(activity: String, characters: Array, match_source := -1) -> void:
 func set_pad_hints(value: bool) -> void:
 	if pad_hints != value:
 		pad_hints = value
-		if not simultaneous: refresh_hint()
+		refresh_hint()
+		refresh_colors()
 
 func show_entry_error(message: String) -> void:
 	entry_error = message
@@ -282,9 +298,10 @@ func refresh_hint() -> void:
 			instruction.text = "\n".join(hints)
 		return
 	instruction.text = "D-pad   Move     South   Select" if pad_hints else "Arrows   Move     Enter   Select"
-	if online: instruction.text += "\nYour opponent picks on their device."
+	if online: instruction.text += "\nHost keeps color on a mirror clash."
 
 func refresh_locks() -> void:
+	refresh_colors()
 	start_button.disabled = simultaneous and false in locked
 	if not simultaneous: return
 	for p in 2:
@@ -302,10 +319,14 @@ func set_locked(player: int, value: bool) -> void:
 	elif not value: focus_selection()
 
 func handle_roster_input(event: InputEvent) -> bool:
-	if not simultaneous or controls == null: return false
+	if controls == null: return false
 	var joy := event is InputEventJoypadButton or event is InputEventJoypadMotion
-	if joy and event.device not in controls.assigned: return true
 	if pitch_choice.get_popup().visible or music_choice.get_popup().visible: return false
+	if not simultaneous:
+		if controls.roster_action(0, event, axis_latches) != 6: return false
+		choose_color(active_player, 1 - int(colors[active_player]))
+		return true
+	if joy and event.device not in controls.assigned: return true
 	if joy and FighterInputs.is_menu_start(event, controls.is_mapped(event.device)):
 		if false not in locked: confirmed.emit()
 		return true
@@ -315,7 +336,10 @@ func handle_roster_input(event: InputEvent) -> bool:
 		if roster_pads[p] != joy:
 			roster_pads[p] = joy
 			refresh_hint()
-		if action == 5:
+			color_buttons[p].queue_redraw()
+		if action == 6:
+			choose_color(p, 1 - int(colors[p]))
+		elif action == 5:
 			if locked[p]: set_locked(p, false)
 			elif event.is_action_pressed("ui_cancel"): back_requested.emit()
 		elif false not in locked:
@@ -335,7 +359,7 @@ func handle_roster_input(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var code: int = event.physical_keycode if event.physical_keycode else event.keycode
 		for profile in controls.profiles:
-			if profile.keyboard and code in profile.keys.slice(0, 6): return true
+			if profile.keyboard and code in profile.keys.slice(0, 7): return true
 	return false
 
 func navigate_match_options(action: int) -> void:
@@ -361,6 +385,9 @@ func option_input(event: InputEvent, picker: OptionButton) -> void:
 	for p in 2:
 		var action := controls.roster_action(p, event, axis_latches)
 		if action < 0: continue
+		if action == 6:
+			popup.set_input_as_handled()
+			return
 		var native: StringName = [&"ui_up", &"ui_down", &"ui_down", &"ui_up", &"ui_accept", &"ui_cancel"][action]
 		if event.is_action_pressed(native): return
 		popup.set_input_as_handled()
@@ -396,12 +423,62 @@ func sync_field() -> void:
 	sheet.queue_redraw()
 
 func choose_fighter(player: int, index: int) -> void:
+	if simultaneous and locked[player]: return
 	chosen[player] = clampi(index, 0, CombatModel.CHARACTERS.size() - 1)
-	portraits[player].present(chosen[player])
+	var other := 1 - player
+	var requests := preferred_colors.duplicate()
+	if simultaneous and (chosen[player] == chosen[other] or locked[other]):
+		requests[other] = colors[other]
+	colors = FighterColors.versus(chosen, requests, other) if simultaneous else requests
+	refresh_colors()
 	if player == active_player: palette.set_fighter(chosen[player])
 	matchup_changed.emit(chosen, active_player, online)
 	refresh_roster()
 	spine.queue_redraw()
+
+func choose_color(player: int, choice: int) -> void:
+	if choice not in [0, 1] or (online and player == 1) or (simultaneous and locked[player]): return
+	var other := 1 - player
+	if simultaneous and chosen[player] == chosen[other] and locked[other] and colors[other] == choice: return
+	preferred_colors[player] = choice
+	var requests := colors.duplicate()
+	requests[player] = choice
+	colors = FighterColors.versus(chosen, requests, player) if simultaneous else requests
+	refresh_colors()
+
+func refresh_colors() -> void:
+	for p in color_buttons.size():
+		var other := 1 - p
+		var button := color_buttons[p]
+		var reserved: bool = simultaneous and chosen[p] == chosen[other] and locked[other]
+		button.disabled = simultaneous and (locked[p] or reserved)
+		button.accessibility_name = "Player %d color %d, %s" % [p + 1, colors[p] + 1, FighterColors.label(chosen[p], colors[p])]
+		button.tooltip_text = "Change Player %d’s color" % (p + 1)
+		if locked[p]: button.tooltip_text = "Unlock Player %d to change color" % (p + 1)
+		elif reserved: button.tooltip_text = "P%d has reserved the other color" % (other + 1)
+		button.queue_redraw()
+		portraits[p].present(chosen[p], colors[p])
+
+func draw_color_choice(player: int) -> void:
+	var button := color_buttons[player]
+	var fighter: int = chosen[player]
+	var choice: int = colors[player]
+	var shortcut := "Slash"
+	var owner := player if simultaneous else 0
+	if controls:
+		var use_pad: bool = roster_pads[owner] if simultaneous else pad_hints
+		var source := "keys" if controls.profiles[owner].keyboard and not use_pad else "pad"
+		shortcut = FighterInputs.binding_name(source, int(controls.profiles[owner][source][6])).replace("Kp ", "Num ")
+	var detail := shortcut.to_upper()
+	if locked[player]: detail = "READY"
+	elif button.disabled: detail = "P%d HAS %02d" % [2 - player, 2 - choice]
+	var role := portraits[player].role.text
+	button.draw_string(Print.TYPE, Vector2(13, 21), "%s COLOR   ·   %s" % [role, detail], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, SOFT)
+	button.draw_string(Print.HEAD, Vector2(13, 46), "%02d   %s" % [choice + 1, FighterColors.label(fighter, choice).to_upper()], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Print.IVORY)
+	for i in 2:
+		var chip := Rect2(190 + i * 26, 18, 21, 19)
+		button.draw_rect(chip, FighterColors.swatch(fighter, i))
+		if choice == i: button.draw_rect(Rect2(chip.position.x, 41, chip.size.x, 3), Print.IVORY)
 
 func set_active_player(player: int) -> void:
 	active_player = 0 if online else player
@@ -430,7 +507,12 @@ func refresh_roster() -> void:
 	for p in 2:
 		var slot := slot_buttons[p]
 		slot.focus_neighbor_bottom = slot.get_path_to(tiles[chosen[active_player]])
-		slot.focus_neighbor_top = slot.get_path_to(back)
+		var color := color_buttons[p]
+		slot.focus_neighbor_top = slot.get_path_to(back if simultaneous else color)
+		color.focus_neighbor_bottom = color.get_path_to(slot)
+		color.focus_neighbor_top = color.get_path_to(back)
+		color.focus_neighbor_left = color.get_path_to(color if online else color_buttons[1 - p])
+		color.focus_neighbor_right = color.focus_neighbor_left
 		slot.focus_neighbor_left = slot.get_path_to(slot if online else slot_buttons[1-p])
 		slot.focus_neighbor_right = slot.focus_neighbor_left
 	pitch_choice.focus_neighbor_top = pitch_choice.get_path_to(tiles[4])

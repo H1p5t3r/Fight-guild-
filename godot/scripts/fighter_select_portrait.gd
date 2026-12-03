@@ -14,10 +14,13 @@ var motion := MenuMotion.new()
 var player := 0
 var character := -1
 var previous := -1
+var color_choice := 0
+var previous_color := 0
+var artwork_layers: Array[Node2D] = []
 var arrival := 1.0:
 	set(value):
 		arrival = value
-		queue_redraw()
+		for layer in artwork_layers: layer.queue_redraw()
 var tween: Tween
 var fighter_name: Label
 var guild_name: Label
@@ -52,6 +55,11 @@ static func thumbnail_region(index: int, aspect: float) -> Rect2:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for old in [true, false]:
+		var layer := Node2D.new()
+		add_child(layer)
+		artwork_layers.append(layer)
+		layer.draw.connect(draw_artwork.bind(layer, old))
 	var right := player == 1
 	var align := HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
 	role = label_on(self, "", Print.TYPE, 18, Print.NAVY, Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
@@ -71,13 +79,19 @@ func layout() -> void:
 	guild_name.size = Vector2(guild_right - guild_left, 36)
 	fighter_name.position = Vector2(36, size.y - 112)
 	fighter_name.size = Vector2(size.x - 72, 105)
+	for layer in artwork_layers: layer.queue_redraw()
 	queue_redraw()
 
-func present(index: int) -> void:
-	if character == index: return
+func present(index: int, choice := 0) -> void:
+	if character == index and color_choice == choice: return
 	var visible_index := previous if arrival < .5 and previous >= 0 else character
+	previous_color = previous_color if arrival < .5 and previous >= 0 else color_choice
 	previous = visible_index
 	character = index
+	color_choice = choice
+	artwork_layers[0].material = FighterColors.material_for(maxi(0, previous), previous_color)
+	artwork_layers[1].material = FighterColors.material_for(index, choice)
+	queue_redraw()
 	fighter_name.text = CombatModel.CHARACTERS[index].to_upper()
 	guild_name.text = GUILDS[index]
 	fighter_name.accessibility_name = fighter_name.text
@@ -96,7 +110,12 @@ func finish_motion() -> void:
 func is_animating() -> bool:
 	return tween != null and tween.is_running()
 
-func paint(index: int, left: float, right: float) -> void:
+func draw_artwork(layer: Node2D, old: bool) -> void:
+	var index := previous if old else character
+	if index < 0 or size.x <= 0: return
+	var edge := arrival if player == 0 else 1.0 - arrival
+	var left := 0.0 if (player == 0) != old else edge
+	var right := edge if (player == 0) != old else 1.0
 	if right <= left: return
 	var image := artwork(index)
 	var width := size.x - 32.0
@@ -104,14 +123,14 @@ func paint(index: int, left: float, right: float) -> void:
 	var base := size.y - 133.0
 	# Keep the whole original bust, at its native aspect, in its established facing.
 	if player == 1:
-		draw_set_transform(Vector2(size.x,0), 0, Vector2(-1,1))
+		layer.draw_set_transform(Vector2(size.x,0), 0, Vector2(-1,1))
 		var old_left := left
 		left = 1.0 - right
 		right = 1.0 - old_left
 	var dest := Rect2(5 + width * left, base - height, width * (right-left), height)
 	var region := Rect2(image.get_width()*left, 0, image.get_width()*(right-left), image.get_height())
-	draw_texture_rect_region(image, dest, region)
-	draw_set_transform(Vector2.ZERO)
+	layer.draw_texture_rect_region(image, dest, region)
+	layer.draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
 	if character < 0 or size.x <= 0 or size.y <= 0: return
@@ -120,12 +139,6 @@ func _draw() -> void:
 	var base := size.y - 133.0
 	# All field lighting and color are underneath the actor.
 	draw_rect(Rect2(0,0,size.x,base), Color(accent,.09))
-	if previous >= 0 and arrival < 1.0:
-		var edge := arrival if player == 0 else 1.0 - arrival
-		paint(character if player == 0 else previous, 0.0, edge)
-		paint(previous if player == 0 else character, edge, 1.0)
-	else:
-		paint(character, 0.0, 1.0)
 	var bottom := Rect2(0,base,size.x,size.y-base)
 	draw_rect(bottom, night)
 	var y := bottom.position.y

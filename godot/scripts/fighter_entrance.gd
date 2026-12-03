@@ -15,6 +15,9 @@ var voice := AudioStreamPlayer.new()
 var announcer := AudioStreamPlayer.new()
 var streams := {}
 var chosen := [0, 1]
+var colors := [0, 0]
+var actor_layers: Array[Node2D] = []
+var foreground := Node2D.new()
 var exchange: Array = []
 var ids: Array[String] = []
 var speech_ticks: Array[int] = []
@@ -42,6 +45,13 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	for side in 2:
+		var actor := Node2D.new()
+		add_child(actor)
+		actor_layers.append(actor)
+		actor.draw.connect(draw_actor_layer.bind(actor, side))
+	add_child(foreground)
+	foreground.draw.connect(draw_foreground)
 	feet.assign([AudioStreamPlayer.new(), AudioStreamPlayer.new()])
 	footsteps.assign([AudioStreamPlayer.new(), AudioStreamPlayer.new()])
 	for player: AudioStreamPlayer in feet + footsteps + [voice, announcer]:
@@ -157,6 +167,7 @@ func gather_frame(side: int, age: int) -> int:
 
 func start(pair: Array, take: int, reduce_motion: bool) -> void:
 	chosen = pair.duplicate()
+	for side in actor_layers.size(): actor_layers[side].material = FighterColors.material_for(chosen[side], colors[side])
 	reduced = reduce_motion
 	exchange = lines[pair_id(pair)][take]
 	headline = ""
@@ -452,24 +463,24 @@ func ball_pose(side: int, time: int) -> Transform2D:
 			spin += float(block.kick)*.12+(center.x-kick.x)/float(block.radius)
 	return Transform2D(spin,center)
 
-func draw_ball(side: int) -> void:
+func draw_ball(canvas: CanvasItem, side: int) -> void:
 	if tick<entries[side] or tick>=end_tick: return
 	var pose := ball_pose(side,tick)
 	var radius := float(art.fighters.shark.blocking.radius)
 	var home := actor_space(side)
 	var proximity := clampf(1.0-(-pose.origin.y-radius)/270.0,0,1)
-	draw_set_transform_matrix(home*Transform2D(0,Vector2(1.0,.22),0,Vector2(pose.origin.x,-1)))
-	draw_circle(Vector2.ZERO,radius*(.4+.6*proximity),Color(.08,.105,.12,.09+.23*proximity),true,-1,true)
-	draw_set_transform_matrix(home*pose)
-	draw_texture_rect(asset("ball.webp"),Rect2(-radius,-radius,2*radius,2*radius),false)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	canvas.draw_set_transform_matrix(home*Transform2D(0,Vector2(1.0,.22),0,Vector2(pose.origin.x,-1)))
+	canvas.draw_circle(Vector2.ZERO,radius*(.4+.6*proximity),Color(.08,.105,.12,.09+.23*proximity),true,-1,true)
+	canvas.draw_set_transform_matrix(home*pose)
+	canvas.draw_texture_rect(asset("ball.webp"),Rect2(-radius,-radius,2*radius,2*radius),false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func draw_loose_turf(side: int) -> void:
+func draw_loose_turf(canvas: CanvasItem, side: int) -> void:
 	var block: Dictionary = art.fighters.anvil.blocking
 	var elapsed := tick-finish_tick-int(block.unlodge)
 	if reduced or elapsed<0 or elapsed>=22: return
 	var floor_mark := Vector2(block.floor[0],block.floor[1])
-	draw_set_transform_matrix(actor_space(side))
+	canvas.draw_set_transform_matrix(actor_space(side))
 	for i in 7:
 		var t := elapsed-i%4
 		if t<0: continue
@@ -478,8 +489,8 @@ func draw_loose_turf(side: int) -> void:
 		var scale_factor := 1.0-smoothstep(13,22,elapsed)
 		var extent := Vector2(2.6-i%2,.0)*scale_factor
 		var bottom := Vector2(.7,2.4)*scale_factor
-		draw_colored_polygon(PackedVector2Array([chip-extent,chip+extent,chip+bottom]),Color("695143") if i%2 else Color("ac8b63"))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		canvas.draw_colored_polygon(PackedVector2Array([chip-extent,chip+extent,chip+bottom]),Color("695143") if i%2 else Color("ac8b63"))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func steel_event(side: int, event: String) -> int:
 	return int(entries[side])+approach_length(side)+int(art.fighters.fillet.blocking[event])
@@ -523,7 +534,7 @@ func steel_pose(side: int, time: int) -> Transform2D:
 	var center := start_center.lerp(control,u).lerp(control.lerp(end_center,u),u)
 	return Transform2D(turn,center-Vector2.RIGHT.rotated(turn)*EntranceHoningSteel.BALANCE)
 
-func draw_steel(side: int, time: int) -> void:
+func draw_steel(canvas: CanvasItem, side: int, time: int) -> void:
 	if chosen[side] != 5 or time < entries[side]: return
 	if time >= end_tick and not embedded[side]: return
 	var pose := steel_pose(side,time)
@@ -535,20 +546,20 @@ func draw_steel(side: int, time: int) -> void:
 		var balance := pose*Vector2(EntranceHoningSteel.BALANCE,0)
 		var along := balance-previous
 		var normal := along.normalized().orthogonal()
-		draw_set_transform_matrix(home)
-		draw_colored_polygon(PackedVector2Array([balance-along*.35+normal*1.6,
+		canvas.draw_set_transform_matrix(home)
+		canvas.draw_colored_polygon(PackedVector2Array([balance-along*.35+normal*1.6,
 			balance-along*1.35,balance-along*.35-normal*1.6]),Color(.86,.82,.74,.72))
-	EntranceHoningSteel.draw_rod(self,home*pose,time < steel_event(side,"release"))
+	EntranceHoningSteel.draw_rod(canvas,home*pose,time < steel_event(side,"release"))
 	var impact := time-steel_event(side,"stick")
 	if reduced or impact < 0 or impact >= 8: return
 	var tip := steel_floor(side)
-	draw_set_transform_matrix(home)
+	canvas.draw_set_transform_matrix(home)
 	for k in 5:
 		var u := impact/8.0
 		var ray := Vector2(-1,-.3).rotated(.43*k)*(6.0+k*1.2)
 		var glint := tip+ray*(.4+u)+Vector2(0,5*u*u)
-		draw_line(glint,glint+ray*.35,Color(.94,.86,.72,(1.0-u)*.8),1.5,true)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		canvas.draw_line(glint,glint+ray*.35,Color(.94,.86,.72,(1.0-u)*.8),1.5,true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func stance_clock(info: Dictionary, finish_age: int) -> int:
 	# Each fighter reaches guard on her own drawing. Carry that phase through
@@ -570,7 +581,7 @@ func smoke_height(info: Dictionary, finish_age: int, clock: int) -> float:
 	var loop: Dictionary = PoseTransitions.catalog(2).idle.stand
 	return PoseTransitions.hover_lift(loop,clock)*float(art.unit)
 
-func draw_guard_vapor(home: Transform2D) -> void:
+func draw_guard_vapor(canvas: CanvasItem, home: Transform2D) -> void:
 	# The ground vapor has its own eight-drawing clock and stays at floor
 	# level as Smoke floats. Arrive at its first gameplay exposure on release.
 	var effect: Dictionary = FighterArt.sheet(2,"idle_smoke")
@@ -583,18 +594,18 @@ func draw_guard_vapor(home: Transform2D) -> void:
 	for layer in 2:
 		var drawing := FighterArt.smoke_drawing(2,"idle_smoke",effect,presentation,idle.body_height,ticks,layer)
 		var tex: Texture2D = drawing.texture
-		draw_set_transform_matrix(space*Transform2D(0,drawing.scale,0,drawing.position))
-		draw_texture_rect(tex,Rect2(drawing.offset,tex.get_size()),false,Color(1,1,1,drawing.opacity*(1.0-guard_blend)))
+		canvas.draw_set_transform_matrix(space*Transform2D(0,drawing.scale,0,drawing.position))
+		canvas.draw_texture_rect(tex,Rect2(drawing.offset,tex.get_size()),false,Color(1,1,1,drawing.opacity*(1.0-guard_blend)))
 
-func draw_stance(id: int, clock: int, ink: Color) -> void:
+func draw_stance(canvas: CanvasItem, id: int, clock: int, ink: Color) -> void:
 	var catalog := PoseTransitions.catalog(id)
 	var key := int(PoseTransitions.idle_key(catalog.idle.stand,clock)[1])
 	var frame: Array = catalog.frames[key]
 	var texture := PoseTransitions.drawing(id,key)
 	var factor := float(art.unit)/float(catalog.scale)
-	draw_texture_rect(texture,Rect2(-Vector2(frame[5],frame[6])*factor,texture.get_size()*factor),false,ink)
+	canvas.draw_texture_rect(texture,Rect2(-Vector2(frame[5],frame[6])*factor,texture.get_size()*factor),false,ink)
 
-func draw_actor(side: int) -> void:
+func draw_actor(canvas: CanvasItem, side: int) -> void:
 	var index := addressed_frame(side,tick)
 	if index < 0: return
 	var id: int = chosen[side]
@@ -609,18 +620,18 @@ func draw_actor(side: int) -> void:
 	var home := actor_space(side)
 	var shift := travel_offset(side,tick)
 	var body_space := home.translated_local(Vector2(shift,0))
-	draw_set_transform_matrix(body_space)
+	canvas.draw_set_transform_matrix(body_space)
 	var shadow := PackedVector2Array()
 	for i in 36: shadow.append(Vector2(cos(i*TAU/36.0)*77,sin(i*TAU/36.0)*5))
-	draw_colored_polygon(shadow,Color("15202b55"))
+	canvas.draw_colored_polygon(shadow,Color("15202b55"))
 	var settled := finish_age >= int(info.blocking.guard_start)
 	var clock := stance_clock(info,finish_age) if settled else 0
 	var lift := 0.0
 	if id == 2:
 		lift = smoke_height(info,finish_age,clock)
-		if guard_blend < 1.0: draw_guard_vapor(body_space)
-		draw_wisp(side,lift,false)
-	draw_set_transform_matrix(body_space.translated_local(Vector2(0,-lift)))
+		if guard_blend < 1.0: draw_guard_vapor(canvas, body_space)
+		draw_wisp(canvas, side,lift,false)
+	canvas.draw_set_transform_matrix(body_space.translated_local(Vector2(0,-lift)))
 	var region := Rect2(frame[1],frame[2],frame[3],frame[4])
 	var pos := -Vector2(frame[5],frame[6])
 	var ink := Color.WHITE
@@ -628,14 +639,14 @@ func draw_actor(side: int) -> void:
 		ink = Color(.24,.25,.29).lerp(Color.WHITE,smoothstep(9,51,local))
 		if side == 1: ink.a = smoothstep(5,18,local)
 	if settled:
-		draw_stance(id,clock,ink)
+		draw_stance(canvas, id,clock,ink)
 	else:
-		draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
-	if id == 0: draw_loose_turf(side)
-	if id in [1,3]: draw_discard(side)
-	if id == 1 and not reduced: draw_chalk(side)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-	if id == 2: draw_wisp(side,lift,true)
+		canvas.draw_texture_rect_region(asset("pitch/%s-%02d.webp"%[actor,int(frame[0])]),Rect2(pos,region.size),region,ink)
+	if id == 0: draw_loose_turf(canvas, side)
+	if id in [1,3]: draw_discard(canvas, side)
+	if id == 1 and not reduced: draw_chalk(canvas, side)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if id == 2: draw_wisp(canvas, side,lift,true)
 
 func discard_tick(side: int) -> int:
 	if chosen[side] == 1:
@@ -653,29 +664,29 @@ func discard_pose(side: int, age: int) -> Transform2D:
 	var tumble := (-.115 if hammer else -.175)*age
 	return Transform2D(tumble,where)
 
-func draw_discard(side: int) -> void:
+func draw_discard(canvas: CanvasItem, side: int) -> void:
 	var age := tick-discard_tick(side)
 	if age < 0 or age >= 60: return
 	var hammer: bool = chosen[side]==1
 	var extent: Array = art.fighters[NAMES[chosen[side]]].blocking.prop_size
 	var prop_size := Vector2(extent[0],extent[1])
 	var file := "pitch/hammer-bag.webp" if hammer else "pitch/tapper-stein.webp"
-	draw_set_transform_matrix(actor_space(side)*discard_pose(side,age))
-	draw_texture_rect(asset(file),Rect2(-prop_size*.5,prop_size),false)
+	canvas.draw_set_transform_matrix(actor_space(side)*discard_pose(side,age))
+	canvas.draw_texture_rect(asset(file),Rect2(-prop_size*.5,prop_size),false)
 
-func draw_chalk(side: int) -> void:
+func draw_chalk(canvas: CanvasItem, side: int) -> void:
 	var block: Dictionary = art.fighters.hammer.blocking
 	var age := tick-int(entries[side])-approach_length(side)-int(block.chalk)
 	if age < 0 or age >= 44: return
 	var hand := Vector2(block.chalk_point[0],block.chalk_point[1])
 	var u := age/44.0
-	draw_set_transform_matrix(actor_space(side))
+	canvas.draw_set_transform_matrix(actor_space(side))
 	for i in 18:
 		var spread := Vector2(cos(i*2.4)*(12+i%5*3),-13-fmod(i*7.9,27))
 		var mote := hand+spread*(.08+u*1.65)+Vector2(-9*u,35*u*u)
-		draw_circle(mote,1.0+fmod(i*1.3,2.3),Color(.94,.90,.77,(1.0-u)*.67),true,-1,true)
+		canvas.draw_circle(mote,1.0+fmod(i*1.3,2.3),Color(.94,.90,.77,(1.0-u)*.67),true,-1,true)
 
-func draw_bank(side: int, front: bool) -> void:
+func draw_bank(canvas: CanvasItem, side: int, front: bool) -> void:
 	if chosen[side] != 2 or tick < entries[side]: return
 	var info: Dictionary = art.fighters.smoke.blocking
 	var age: int = tick-entries[side]
@@ -702,21 +713,21 @@ func draw_bank(side: int, front: bool) -> void:
 	destination.position.x -= clear*(207.0 if front else 253.0)
 	destination.position.y += clear*48.0+sin(breath*.9)*2.0
 	destination.size.y *= 1.0-clear*.14
-	draw_set_transform_matrix(actor_space(side))
+	canvas.draw_set_transform_matrix(actor_space(side))
 	for layer_index in 2:
 		var k := (frame+layer_index)%6
 		var alpha := opacity*minf(1.0,1.65*((1.0-mix) if layer_index == 0 else mix))
 		if alpha > .002:
-			draw_texture_rect_region(tex,destination,Rect2(Vector2(k%3,int(k/3))*cell,cell),Color(1,1,1,alpha))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+			canvas.draw_texture_rect_region(tex,destination,Rect2(Vector2(k%3,int(k/3))*cell,cell),Color(1,1,1,alpha))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func draw_wisp(side: int, lift: float, front: bool) -> void:
+func draw_wisp(canvas: CanvasItem, side: int, lift: float, front: bool) -> void:
 	var age := tick-finish_tick
 	var start_at := int(art.fighters.smoke.blocking.lift)
 	if age < start_at: return
 	var opacity := smoothstep(start_at,start_at+22,age)*guard_blend
 	var movement := float(age+guard_tick)*(.025 if reduced else .048)
-	draw_set_transform_matrix(actor_space(side).translated_local(Vector2(0,-lift)))
+	canvas.draw_set_transform_matrix(actor_space(side).translated_local(Vector2(0,-lift)))
 	for strand in 2:
 		var points := PackedVector2Array()
 		for edge in 2:
@@ -727,10 +738,10 @@ func draw_wisp(side: int, lift: float, front: bool) -> void:
 				var x := cos(theta)*(88.0+strand*8.0+sin(movement+strand)*6.0)
 				var y := -118.0-strand*69.0+sin(theta)*(8.0+strand*2.0)-x*.13+sin(movement+theta+strand)*6.0
 				points.append(Vector2(x,y+(width if edge == 0 else -width)))
-		draw_colored_polygon(points,Color(.78,.83,.73,(.56 if front else .32)*opacity))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		canvas.draw_colored_polygon(points,Color(.78,.83,.73,(.56 if front else .32)*opacity))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func draw_caption(turn: int) -> void:
+func draw_caption(canvas: CanvasItem, turn: int) -> void:
 	var side: int = SPEAKERS[turn]
 	var actor: int = chosen[side]
 	var u := minf(size.x/1280.0,size.y/720.0)
@@ -738,35 +749,42 @@ func draw_caption(turn: int) -> void:
 	var h := size.y-top
 	var x := size.x*.064
 	var accent: Color = FighterSelectPortrait.COLORS[actor].lightened(.22)
-	draw_rect(Rect2(0,top,size.x,h),Color("101921f4"))
-	draw_rect(Rect2(x-12*u,top+h*.22,3*u,h*.56),accent)
+	canvas.draw_rect(Rect2(0,top,size.x,h),Color("101921f4"))
+	canvas.draw_rect(Rect2(x-12*u,top+h*.22,3*u,h*.56),accent)
 	var baseline := top+h*.69
 	var name_text: String = CombatModel.CHARACTERS[actor].to_upper()
-	draw_string(GuildTheme.SEMIBOLD,Vector2(x,baseline),name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(26*u),accent)
+	canvas.draw_string(GuildTheme.SEMIBOLD,Vector2(x,baseline),name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(26*u),accent)
 	var start := x+147*u
 	var width := size.x-start-x
 	var font_size := roundi(26*u)
 	while font_size > roundi(16*u) and GuildTheme.REGULAR.get_string_size(exchange[turn],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width:
 		font_size-=1
-	draw_string(GuildTheme.REGULAR,Vector2(start,baseline),exchange[turn],HORIZONTAL_ALIGNMENT_LEFT,width,font_size,GuildTheme.IVORY)
+	canvas.draw_string(GuildTheme.REGULAR,Vector2(start,baseline),exchange[turn],HORIZONTAL_ALIGNMENT_LEFT,width,font_size,GuildTheme.IVORY)
 
 func _draw() -> void:
 	if not visible or field.is_empty(): return
 	ArenaStage.draw(self,false,stage,field.center,field.zoom,field.lift)
 	for side in 2:
-		draw_bank(side,false)
-		if chosen[side]==4 and tick>finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(side)
-	for side in 2:
-		draw_actor(side)
-		draw_bank(side,true)
+		draw_bank(self, side,false)
+		if chosen[side]==4 and tick>finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(self, side)
+	for layer in actor_layers: layer.queue_redraw()
+	foreground.queue_redraw()
+
+func draw_actor_layer(canvas: CanvasItem, side: int) -> void:
+	if field.is_empty() or tick < 0: return
+	draw_actor(canvas, side)
+	draw_bank(canvas, side, true)
+
+func draw_foreground() -> void:
+	if field.is_empty() or tick < 0: return
 	# Keep the close dribble visible in front of both fighters' equipment.
 	# The earlier layer carries the outgoing pass behind the opposing boots.
 	for side in 2:
-		if chosen[side]==4 and tick<=finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(side)
-	for side in 2: draw_steel(side,tick)
-	if speaker_turn >= 0: draw_caption(speaker_turn)
+		if chosen[side]==4 and tick<=finish_tick+int(art.fighters.shark.blocking.kick): draw_ball(foreground, side)
+	for side in 2: draw_steel(foreground, side,tick)
+	if speaker_turn >= 0: draw_caption(foreground, speaker_turn)
 	var u := minf(size.x/1280.0,size.y/720.0)
 	if not headline.is_empty():
-		FightHud.stamp(self,headline,Vector2(size.x*.5,size.y*.185),roundi(47*u),GuildTheme.BRASS,1.0)
+		FightHud.stamp(foreground,headline,Vector2(size.x*.5,size.y*.185),roundi(47*u),GuildTheme.BRASS,1.0)
 	if not note.is_empty():
-		FightHud.stamp(self,note,Vector2(size.x*.5,size.y*.25),roundi(18*u),GuildTheme.IVORY,1.0)
+		FightHud.stamp(foreground,note,Vector2(size.x*.5,size.y*.25),roundi(18*u),GuildTheme.IVORY,1.0)

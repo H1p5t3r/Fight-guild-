@@ -12,6 +12,10 @@ var model: CombatModel
 var session: RollbackSession
 var player := 0
 var local_character := 0
+var local_color := 0
+var remote_character := -1
+var remote_color := 0
+var match_colors := [0, 0]
 var opponent := 0
 var is_host := false
 var active := false
@@ -39,16 +43,18 @@ var result_probe := CombatModel.new()
 var rematch_requested := false
 var offered_score: Array = []
 enum RoundStart { FIRST, NEXT_SCRUM, REMATCH }
-const PROTOCOL := 8
+const PROTOCOL := 9
 const ROUND_MESSAGES := ["intro_ready", "countdown_ready", "countdown", "go", "intermission_ready", "next_round", "rematch_offer", "rematch_start", "input", "hash"]
 
-func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false, pitch: int = 0) -> Error:
+func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false, pitch: int = 0, color_choice: int = 0) -> Error:
 	close()
 	model = simulation
 	is_host = host
 	match_pitch = pitch
 	player = 0 if host else 1
 	local_character = character
+	if color_choice not in [0, 1]: return ERR_INVALID_PARAMETER
+	local_color = color_choice
 	peer = ENetMultiplayerPeer.new()
 	var result := peer.create_server(port, 1) if host else peer.create_client(address, port)
 	if result != OK:
@@ -78,6 +84,9 @@ func close() -> void:
 	received_count = 0
 	received_window = 0.0
 	hello_received = false
+	remote_character = -1
+	remote_color = 0
+	match_colors = [0, 0]
 	phase = "idle"
 	phase_elapsed = 0.0
 	local_ready = false
@@ -98,7 +107,7 @@ func _connected(id: int) -> void:
 	if opponent != 0:
 		return
 	opponent = id
-	send({"type": "hello", "protocol": PROTOCOL, "fingerprint": model.fingerprint(), "character": local_character})
+	send({"type": "hello", "protocol": PROTOCOL, "fingerprint": model.fingerprint(), "character": local_character, "color": local_color})
 
 func send(message: Dictionary) -> void:
 	if peer != null and opponent != 0:
@@ -157,19 +166,33 @@ func handle_message(message: Dictionary) -> void:
 			if not CombatModel.valid_integer(message.get("character")) or int(message.character) not in range(CombatModel.CHARACTERS.size()):
 				fail("Invalid fighter selection.")
 				return
+			if not valid_color(message.get("color")):
+				fail("Invalid fighter color.")
+				return
+			remote_character = int(message.character)
+			remote_color = int(message.color)
 			hello_received = true
 			if is_host:
-				var characters := [local_character, int(message.character)]
+				var characters := [local_character, remote_character]
+				match_colors = FighterColors.versus(characters, [local_color, remote_color])
 				intro_variant = randi_range(0, 1)
-				send({"type": "start", "characters": characters, "intro_variant": intro_variant, "pitch": match_pitch})
+				send({"type": "start", "characters": characters, "colors": match_colors, "intro_variant": intro_variant, "pitch": match_pitch})
 				prepare_match(characters)
 		"start":
 			if is_host or not hello_received or phase != "connecting" or not message.get("characters") is Array:
 				fail("Unexpected match-start message.")
 				return
 			var characters: Array = message.characters
-			if characters.size() != 2 or not CombatModel.valid_integer(characters[0]) or int(characters[0]) not in range(CombatModel.CHARACTERS.size()) or characters[1] != local_character:
+			if characters.size() != 2 or not CombatModel.valid_integer(characters[0]) or int(characters[0]) != remote_character or not CombatModel.valid_integer(characters[1]) or int(characters[1]) != local_character:
 				fail("Match selection does not match the handshake.")
+				return
+			var colors: Variant = message.get("colors")
+			if not colors is Array or colors.size() != 2 or not valid_color(colors[0]) or not valid_color(colors[1]):
+				fail("Invalid match colors.")
+				return
+			match_colors = FighterColors.versus(characters, [remote_color, local_color])
+			if int(colors[0]) != match_colors[0] or int(colors[1]) != match_colors[1]:
+				fail("Match colors do not match the handshake.")
 				return
 			var take: Variant = message.get("intro_variant", 0)
 			if not CombatModel.valid_integer(take) or int(take) not in [0, 1]:
@@ -244,6 +267,9 @@ func handle_message(message: Dictionary) -> void:
 			hashes[frame] = hash_value
 		_:
 			fail("Unknown peer message.")
+
+static func valid_color(value: Variant) -> bool:
+	return CombatModel.valid_integer(value) and int(value) in [0, 1]
 
 func read_score(message: Dictionary) -> Array:
 	var values: Variant = message.get("score")

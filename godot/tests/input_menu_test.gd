@@ -120,6 +120,11 @@ func run() -> void:
 		send(pad(11, JOY_BUTTON_DPAD_DOWN, pressed))
 		send(pad(7, JOY_BUTTON_DPAD_LEFT, pressed))
 	check(picker.chosen == [2, 0], "Two controller events in one tick moved the same cursor")
+	var previous_colors := picker.colors.duplicate()
+	for pressed in [true, false]:
+		send(pad(11, JOY_BUTTON_Y, pressed))
+		send(pad(7, JOY_BUTTON_Y, pressed))
+	check(picker.colors == [1 - int(previous_colors[0]), 1 - int(previous_colors[1])], "Both pads could not change their own colors in the same tick")
 	send(pad(3, JOY_BUTTON_START, true))
 	send(pad(3, JOY_BUTTON_DPAD_RIGHT, true))
 	send(pad(3, JOY_BUTTON_DPAD_RIGHT, false))

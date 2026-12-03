@@ -87,10 +87,10 @@ func roster_action(player: int, event: InputEvent, axis_latches: Dictionary) -> 
 		if action < 0 and mapped and event is InputEventJoypadMotion and profile.stick_mode != 1:
 			if event.axis == JOY_AXIS_LEFT_X: action = 0 if event.axis_value < 0 else 1
 			if event.axis == JOY_AXIS_LEFT_Y: action = 3 if event.axis_value < 0 else 2
-		if action not in [0, 1, 2, 3, 4, 5] and mapped and event is InputEventJoypadButton:
+		if action not in [0, 1, 2, 3, 4, 5, 6] and mapped and event is InputEventJoypadButton:
 			if event.button_index == JOY_BUTTON_A: action = 4
 			if event.button_index == JOY_BUTTON_B: action = 5
-	return action if action in [0, 1, 2, 3, 4, 5] else -1
+	return action if action in [0, 1, 2, 3, 4, 5, 6] else -1
 
 func on_connection(_id: int, _connected: bool) -> void:
 	refresh_devices()

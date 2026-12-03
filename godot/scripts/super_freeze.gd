@@ -56,11 +56,12 @@ func clear() -> void:
 	visible = false
 	elapsed = 0
 
-func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS, title: String = "") -> void:
+func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS, title: String = "", color_choice := 0) -> void:
 	if fighter < 0 or fighter >= CombatModel.CHARACTERS.size() or total <= 0 or tick < 0 or tick >= total:
 		clear()
 		return
 	character = fighter
+	FighterColors.bind(tear_material, fighter, color_choice)
 	facing = -1 if direction < 0 else 1
 	elapsed = tick
 	duration = total

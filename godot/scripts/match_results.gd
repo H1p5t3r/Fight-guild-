@@ -22,6 +22,7 @@ var character := 0
 var accent := Color.WHITE
 var sheet := Control.new()
 var ink := Node2D.new()
+var illustration := Node2D.new()
 var credit := Control.new()
 var winner_name: Label
 var winner_side: Label
@@ -43,6 +44,9 @@ func _ready() -> void:
 	sheet.clip_contents = true
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sheet)
+	sheet.draw.connect(func(): sheet.draw_rect(Rect2(Vector2.ZERO, Print.FRAME), Color("111a2b")))
+	sheet.add_child(illustration)
+	illustration.draw.connect(draw_illustration)
 	sheet.add_child(ink)
 	ink.draw.connect(draw_print)
 	sheet.add_child(credit)
@@ -143,12 +147,15 @@ func draw_action(button: Button, id: String) -> void:
 		button.draw_line(center-Vector2(10,0), center+Vector2(9,0), color, 2.6, true)
 		button.draw_polyline(PackedVector2Array([center+Vector2(2,-7), center+Vector2(9,0), center+Vector2(2,7)]), color, 2.6, true)
 
-func present(winner: int, fighters: Array, online: bool, final_score: Array, match_record: Array) -> void:
+func present(winner: int, fighters: Array, online: bool, final_score: Array, match_record: Array, colors: Array = [0, 0]) -> void:
 	character = int(fighters[winner])
+	illustration.material = FighterColors.material_for(character, colors[winner], FighterColors.Surface.WIN_PRINT)
+	illustration.queue_redraw()
 	accent = FighterSelectPortrait.COLORS[character]
 	winner_name.text = CombatModel.CHARACTERS[character].to_upper()
 	winner_side.text = "%s WINS" % SIDE_NAMES[winner]
 	guild.text = FighterSelectPortrait.GUILDS[character]
+	if colors[winner] == 1: guild.text += "  /  " + FighterColors.label(character, 1).to_upper()
 	mode.text = "ONLINE VERSUS" if online else "LOCAL VERSUS"
 	for p in 2:
 		sides[p].text = "%s  /  %s" % [SIDE_NAMES[p], CombatModel.CHARACTERS[int(fighters[p])].to_upper()]
@@ -208,11 +215,12 @@ func draw_credit() -> void:
 	credit.draw_rect(Rect2(51, 508, 95, 35), accent.lightened(0.33))
 	credit.draw_line(Vector2(52,667), Vector2(326,667), Color(Print.IVORY,.6), 1, true)
 
-func draw_print() -> void:
-	ink.draw_rect(Rect2(Vector2.ZERO, Print.FRAME), Color("111a2b"))
+func draw_illustration() -> void:
 	var texture: Texture2D = PAINTINGS[character]
 	var region := Rect2(0, 0, texture.get_width(), texture.get_width() * 720.0 / ART_WIDTH)
-	ink.draw_texture_rect_region(texture, Rect2(0, 0, ART_WIDTH, 720), region)
+	illustration.draw_texture_rect_region(texture, Rect2(0, 0, ART_WIDTH, 720), region)
+
+func draw_print() -> void:
 	var navy := Color("0b1221")
 	ink.draw_polygon(PackedVector2Array([Vector2(0, 365), Vector2(ART_WIDTH, 365), Vector2(ART_WIDTH, 720), Vector2(0, 720)]),
 		PackedColorArray([Color(navy,0), Color(navy,0), Color(navy,.96), Color(navy,.96)]))

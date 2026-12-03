@@ -9,6 +9,7 @@ var application_focused := true
 var model := CombatModel.new()
 var connection := NativePeer.new()
 var characters := [5, 4]
+var selected_colors := [0, 0]
 var selected_pitch := 0
 var held := {}
 var paused := false
@@ -773,7 +774,7 @@ func begin_match_entry(repeated: bool = false) -> void:
 	var chosen := [state.players[0].character, state.players[1].character]
 	match_entry.entrance.set_field(state)
 	if not repeated and activity not in ["training","development"]: fighter_music.silence_for_entrances()
-	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated)
+	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated, arena.colors)
 	if repeated: round_fade.reveal(motion.instant)
 
 func next_scrum() -> void:
@@ -795,7 +796,7 @@ func on_round_covered() -> void:
 		match_entry.cancel()
 		var players: Array = model.state().players
 		var fighters := [players[0].character, players[1].character]
-		menus.configure_results(match_score.winner(), fighters, activity == "online", match_score.wins, match_score.match_wins)
+		menus.configure_results(match_score.winner(), fighters, activity == "online", match_score.wins, match_score.match_wins, arena.colors)
 		result_accept_latched = Input.is_action_pressed("ui_accept")
 		show_screen("results", true)
 		if activity == "online": update_rematch_offer()
@@ -837,7 +838,7 @@ func cancel_match_entry() -> void:
 	else:
 		selection_return = "sides" if activity == "local" else "home"
 		pending_activity = activity
-		menus.configure_selection(activity, characters, fighter_music.match_source)
+		menus.configure_selection(activity, characters, fighter_music.match_source, selected_colors)
 		show_screen("fighters")
 
 func entry_failed(message: String) -> void:
@@ -855,7 +856,7 @@ func choose_activity(which: String) -> void:
 	pending_activity = which
 	selection_return = screen
 	var return_to_set := screen in ["play", "pause", "results"] or (screen == "sides" and sides_return in ["play", "pause", "results"])
-	menus.configure_selection(which, characters, fighter_music.match_source if return_to_set else -1)
+	menus.configure_selection(which, characters, fighter_music.match_source if return_to_set else -1, selected_colors)
 	show_screen("fighters")
 
 func confirm_sides() -> void:
@@ -866,13 +867,15 @@ func confirm_selection() -> void:
 	if connection.active: return
 	for p in 2:
 		characters[p] = menus.selection.chosen[p]
+	selected_colors = menus.selection.colors.duplicate()
+	arena.colors = selected_colors.duplicate()
 	if screen == "fighters":
 		selected_pitch = menus.selection.pitch_choice.selected
 		fighter_music.match_source = menus.selection.music_choice.selected - 1
 		activity = pending_activity
 		configure_activity()
 		if activity == "online":
-			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + "  ·  Motion inputs"
+			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + "  ·  " + FighterColors.label(characters[0], selected_colors[0]) + "  ·  Motion inputs"
 			net_status.text = "Choose Host or Join to begin."
 			show_screen("online")
 			return
@@ -928,7 +931,7 @@ func menu_back() -> void:
 		"online":
 			cancel_connection()
 			selection_return = "matches"
-			menus.configure_selection("online", characters, fighter_music.match_source)
+			menus.configure_selection("online", characters, fighter_music.match_source, selected_colors)
 			pending_activity = "online"
 			show_screen("fighters")
 		"pause": show_screen("play")
@@ -948,6 +951,7 @@ func cancel_connection() -> void:
 	if screen == "online": menus.focus_page("online")
 
 func on_network_preparing() -> void:
+	arena.colors = connection.match_colors.duplicate()
 	activity = "online"
 	configure_activity()
 	match_score = connection.score
@@ -1530,7 +1534,7 @@ func preview_super_freeze(player: int, ticks: int = SuperFreeze.DEFAULT_TICKS) -
 		if image != null and not image.is_empty(): super_preview_background = ImageTexture.create_from_image(image)
 	super_freeze.reduced_motion = motion.reduced
 	var fighter: Dictionary = state.players[player]
-	super_freeze.present(int(fighter.character), int(fighter.facing), 0, super_preview_duration)
+	super_freeze.present(int(fighter.character), int(fighter.facing), 0, super_preview_duration, "", arena.colors[player])
 	return true
 
 func cancel_super_freeze_preview() -> void:
@@ -1550,7 +1554,7 @@ func tick_super_freeze_preview() -> void:
 		cancel_super_freeze_preview()
 		return
 	var fighter: Dictionary = model.state().players[super_preview_player]
-	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration)
+	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration, "", arena.colors[super_preview_player])
 
 func reset_round(carry_burst: bool = false) -> void:
 	arena.entrance_steels.clear()
@@ -1669,7 +1673,7 @@ func _process(_delta: float) -> void:
 		if screen == "play" and int(state.superFreezeTime) > 0:
 			var actor: Dictionary = state.players[int(state.superFreezeActor)]
 			super_freeze.reduced_motion = motion.reduced
-			super_freeze.present(int(actor.character), int(actor.facing), int(state.superFreezeDuration) - int(state.superFreezeTime), int(state.superFreezeDuration), CombatSupers.title(int(actor.character), int(actor.lastMove)))
+			super_freeze.present(int(actor.character), int(actor.facing), int(state.superFreezeDuration) - int(state.superFreezeTime), int(state.superFreezeDuration), CombatSupers.title(int(actor.character), int(actor.lastMove)), arena.colors[int(state.superFreezeActor)])
 		else: super_freeze.clear()
 	if screen in ["play", "pause"] and activity in ["local", "online"] and state.winner >= 0:
 		finish_scrum(state)
@@ -1693,7 +1697,7 @@ func start_network(host: bool) -> void:
 		return
 	# SpinBox updates its text on a later frame; only commit text the user is editing.
 	if port.get_line_edit().has_focus(): port.apply()
-	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0], false, selected_pitch)
+	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0], false, selected_pitch, selected_colors[0])
 	if result != OK: net_status.text = "Could not open connection: " + error_string(result); return
 	lock_online(true)
 	paused = false

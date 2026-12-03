@@ -68,9 +68,11 @@ func action(value: String, callback: Callable) -> Button:
 	add_child(button)
 	return button
 
-func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repeated: bool = false) -> void:
+func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repeated: bool = false, colors: Array = [0, 0]) -> void:
 	cancel()
 	characters = chosen.duplicate()
+	entrance.colors = colors.duplicate()
+	for p in 2: sprites[p].material = FighterColors.material_for(characters[p], colors[p])
 	round_number = number
 	practice = is_practice
 	online = is_online
@@ -348,7 +350,8 @@ func _draw() -> void:
 		sprites[p].modulate = Color(1, 1, 1, content_alpha)
 		sprites[p].visible = true
 		centered(CombatModel.CHARACTERS[character].to_upper(), Vector2(x, h * 0.72), int(44 * scale_factor), Color(GuildTheme.IVORY, content_alpha))
-		centered(FighterSelectPortrait.GUILDS[character], Vector2(x, h * 0.76), int(18 * scale_factor), Color(FighterSelectPortrait.COLORS[character], content_alpha))
+		var kit := FighterColors.label(character, entrance.colors[p]).to_upper()
+		centered("%s   /   %s" % [FighterSelectPortrait.GUILDS[character], kit], Vector2(x, h * 0.76), int(18 * scale_factor), Color(FighterSelectPortrait.COLORS[character], content_alpha))
 	centered("VS", Vector2(w * 0.5, h * 0.48), int(80 * scale_factor), Color(GuildTheme.BRASS, content_alpha))
 	if phase == "loading":
 		var caption := "FIGHTERS READY" if load_progress >= 1.0 else "PREPARING THE FIELD"

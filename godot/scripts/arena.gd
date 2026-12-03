@@ -11,6 +11,8 @@ var score := [0, 0]
 var diagnostics := true
 var endless_training := false
 var sprites: Array[Sprite2D] = []
+var colors := [0, 0]
+var hud_faces: Array[Node2D] = []
 var weapons: Array[HookWeapon] = []
 var collision_layer: Control
 var impact_layer: Control
@@ -65,11 +67,16 @@ func _ready() -> void:
 	hud_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hud_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(hud_layer)
+	for p in 2:
+		var face := Node2D.new()
+		hud_layer.add_child(face)
+		hud_faces.append(face)
+		face.draw.connect(draw_hud_face.bind(face, p))
 	hud_layer.draw.connect(func():
 		if not view.is_empty():
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
-			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training)
+			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training, false)
 			draw_takeout()
 			draw_lab_result())
 	burst_scoreboard = BurstScoreboard.new()
@@ -77,6 +84,13 @@ func _ready() -> void:
 	burst_scoreboard.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(burst_scoreboard)
 	burst_scoreboard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func draw_hud_face(canvas: Node2D, side: int) -> void:
+	if view.is_empty(): return
+	var factor := minf(hud_layer.size.x / 1280.0, 1.0)
+	if factor <= 0.0: return
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * factor)
+	FightHud.draw_portrait(canvas, int(view.players[side].character), side == 1, hud_layer.size.x / factor)
 
 static func foreground_player(state: Dictionary) -> int:
 	var cinematic := SuperAnimation.foreground(state)
@@ -210,6 +224,18 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 			burst_cues.append(CombatBurst.present(sprites[p], view.players[p], world_scale))
 		else:
 			sprites[p].set_meta("burst_cel", -1)
+	for p in 2:
+		var fighter := int(view.players[p].character)
+		var sprite := sprites[p]
+		var coat := FighterColors.material_for(fighter, colors[p])
+		if sprite.material is ShaderMaterial and sprite.material.shader == AttackMotion.WEIGHT:
+			FighterColors.bind(sprite.material, fighter, colors[p])
+		else:
+			sprite.material = coat
+		var trail := sprite.get_node_or_null("SwingInk") as AttackMotion
+		if trail: trail.material = FighterColors.material_for(fighter, colors[p], FighterColors.Surface.SWING)
+		hud_faces[p].material = coat
+		hud_faces[p].queue_redraw()
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
 	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
