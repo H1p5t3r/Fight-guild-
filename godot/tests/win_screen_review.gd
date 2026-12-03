@@ -28,7 +28,9 @@ func choose_pair(a: int, b: int) -> void:
 func win_scrum(side: int) -> void:
 	# The lifecycle fixture delivers an actual knockout through the native simulator.
 	for tick in 5: game.model.step(16 if side == 0 else 0, 16 if side == 1 else 0)
-	for tick in int(game.model.state().knockoutTime): game.model.step(0, 0)
+	for tick in 400:
+		if game.model.core.read_value(-1, 41): break
+		game.model.step(0, 0)
 	game._process(0.0)
 
 func save_screen(file_name: String) -> void:

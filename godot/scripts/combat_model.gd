@@ -95,7 +95,9 @@ func step(a: int, b: int, training: bool = false) -> void:
 		for p in 2:
 			held.append(core.read_value(p, 64) != 0) # counterSlowHeld, on the resolved tick
 			receiving.append(CombatReactions.receiving({"stun": core.read_value(p, 6), "guarding": core.read_value(p, 7), "reaction": core.read_value(p, 31), "pairRecovery": core.read_value(p, 92)}))
+		var prop_cue := RoundVictory.foley(core)
 		var audio_events := SuperAnimation.audio_events(core,previous_pair[0],previous_pair[1])
+		if not prop_cue.is_empty(): audio_events.append(prop_cue)
 		audio_events.append_array(SuperAnimation.cast_audio(core,previous_projectiles))
 		for player in 2:
 			var sound := CombatCues.motion_sound(core, player, prior_motion[player])
@@ -113,6 +115,10 @@ func state_hash() -> int:
 func state() -> Dictionary:
 	var result := {"frame": frame(), "remaining": core.read_value(-1, 1), "hitstop": core.read_value(-1, 2), "winner": core.read_value(-1, 3), "wallBreakTime": core.read_value(-1, 4), "wallBreakActor": core.read_value(-1, 5), "wallBreakSide": core.read_value(-1, 6), "stage": core.read_value(-1, 7), "wallBreakSource": core.read_value(-1, 32), "wallBreakTarget": core.read_value(-1, 33), "wallBreakDuration": core.read_value(-1, 8), "impactTime": core.read_value(-1, 9), "impactDuration": core.read_value(-1, 10), "impactActor": core.read_value(-1, 11), "impactTier": core.read_value(-1, 12), "impactX": core.read_value(-1, 13), "impactY": core.read_value(-1, 14), "wallBreakX": [core.read_value(-1, 15), core.read_value(-1, 16)], "wallBreakY": [core.read_value(-1, 17), core.read_value(-1, 18)], "wallHealth": [core.read_value(-1, 19), core.read_value(-1, 20)], "foregroundPlayer": core.read_value(-1, 21), "pairKind": core.read_value(-1,22), "pairClock": core.read_value(-1,23), "pairOwner": core.read_value(-1,24), "pairMove": core.read_value(-1,25), "players": []}
 	result.knockoutTime = core.read_value(-1, 37)
+	result.victoryPhase = core.read_value(-1, 39)
+	result.victoryTick = core.read_value(-1, 40)
+	result.resultReady = bool(core.read_value(-1, 41))
+	result.victoryTake = core.read_value(-1, 42)
 	result.pairTicks = core.read_value(-1, 26)
 	result.pairFacing = core.read_value(-1, 27)
 	result.superFreezeTime = core.read_value(-1, 28)

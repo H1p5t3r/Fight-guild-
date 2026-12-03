@@ -96,6 +96,12 @@ public:
         std::memcpy(&candidate,bytes.ptr(),sizeof(candidate));
         if(candidate.version!=fight::SNAPSHOT_VERSION||candidate.frame<0||candidate.winner< -1||candidate.winner>2||candidate.hitstop<0||candidate.hitstop>fight::MAX_HITSTOP) return false;
         if(candidate.knockout_time<0||candidate.knockout_time>fight::KNOCKOUT_TICKS) return false;
+        if(candidate.victory_phase<fight::BeforeVictory||candidate.victory_phase>fight::VictoryComplete||candidate.victory_tick<0) return false;
+        if(candidate.victory_phase!=fight::BeforeVictory && (candidate.winner<0 || candidate.winner>1 || candidate.knockout_time>0)) return false;
+        if((candidate.victory_phase==fight::BeforeVictory && candidate.victory_tick!=0)
+            ||(candidate.victory_phase==fight::DefeatHold && candidate.victory_tick>=fight::DEFEAT_HOLD_TICKS)
+            ||(candidate.victory_phase==fight::VictoryAct && candidate.victory_tick>=fight::VICTORY_TICKS)
+            ||(candidate.victory_phase==fight::VictoryComplete && candidate.victory_tick!=fight::VICTORY_TICKS)) return false;
         if(candidate.super_time<0||candidate.super_time>fight::SUPER_FREEZE_TICKS
             ||candidate.super_duration<0||candidate.super_duration>fight::SUPER_FREEZE_TICKS
             ||candidate.super_time>candidate.super_duration||candidate.super_actor< -1||candidate.super_actor>1

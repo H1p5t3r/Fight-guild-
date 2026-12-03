@@ -70,11 +70,38 @@ static void test_scrum_finish() {
     const auto after=checksum();
     world=at_contact;ticks(KNOCKOUT_TICKS);
     CHECK(after==checksum()); // Held controller inputs cannot change the finish.
+    for(int hp=499;hp<=501;++hp) {
+        for(int side=0;side<2;++side) {
+            fresh();
+            world.winner=side;
+            auto& victor=world.players[side];
+            auto& defeated=world.players[1-side];
+            victor.health=hp; defeated.health=0;
+            defeated.y=18000; defeated.vy=520; victor.y=9000;
+            const State before=world;
+            CHECK(fg_get(-1,42)==(hp>500?0:1) && !fg_get(-1,41));
+            int fall=0, hold=0, acting=0, total=0;
+            for(;total<500 && !fg_get(-1,41);++total) {
+                step(P|D,Hs|K);
+                if(world.victory_phase==DefeatFall) ++fall;
+                if(world.victory_phase>=DefeatHold) CHECK(!victor.y && !defeated.y && defeated.reaction==Downed);
+                if(world.victory_phase==DefeatHold) ++hold;
+                if(world.victory_phase==VictoryAct) ++acting;
+            }
+            CHECK(fall>0 && hold==DEFEAT_HOLD_TICKS && acting==VICTORY_TICKS);
+            CHECK(world.victory_phase==VictoryComplete && fg_get(-1,41));
+            const auto finish=checksum(); world=before; ticks(total);
+            CHECK(checksum()==finish && world.players[side].health==hp);
+        }
+    }
     fresh();near();world.players[0].health=world.players[1].health=1;
     prime_hit(0);prime_hit(1);step(0,0);
     CHECK(world.winner==2 && world.knockout_time==KNOCKOUT_TICKS);
     fresh();world.remaining=1;step(0,0);
     CHECK(world.winner==2 && world.knockout_time==0);
+    CHECK(fg_get(-1,41) && fg_get(-1,42)==-1);
+    fresh();world.remaining=1;world.players[1].health=480;step(0,0);
+    ticks(400); CHECK(world.winner==0 && fg_get(-1,41) && world.players[1].reaction==Downed);
     fresh();near();world.players[1].health=1;prime_hit();
     default_simulation.step(0,0,true);
     CHECK(world.winner==-1 && world.knockout_time==0);

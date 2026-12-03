@@ -183,6 +183,12 @@ static void guard_and_expiration() {
     CHECK(sim.world.wall_break_time&&sim.world.winner==-1&&defender().health==0);
     while(sim.world.wall_break_time>1)tick();
     CHECK(sim.world.winner==-1);tick();CHECK(sim.world.winner==0);
+    CHECK(defender().reaction==Downed && !defender().y && sim.world.victory_phase==BeforeVictory);
+    for(int i=0;i<DEFEAT_HOLD_TICKS+VICTORY_TICKS+2;++i) {
+        tick();
+        CHECK(!defender().y && defender().reaction==Downed);
+    }
+    CHECK(sim.world.victory_phase==VictoryComplete);
     for(int slot:{14,15}){
         setup(0,slot,0,1,slot==14?86000:5000);prepare_capture(0,slot);
         for(int i=0;i<90&&!sim.world.pair.kind;++i)tick();

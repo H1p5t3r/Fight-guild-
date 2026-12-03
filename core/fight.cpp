@@ -1394,6 +1394,60 @@ void Simulation::knockout_followthrough() {
     update_projectiles();
 }
 
+// Runs only after the finishing hit, its slow motion, and any paired/wall ending.
+void Simulation::advance_victory() {
+    Fighter& winner=world.players[world.winner];
+    Fighter& loser=world.players[1-world.winner];
+    if(world.victory_phase==BeforeVictory) {
+        world.victory_phase=DefeatFall;
+        world.foreground_player=world.winner;
+        for(auto& f:world.players) {
+            f.raw=f.previous=f.stun=f.guarding=f.faultless=f.block_reaction=0;
+            f.grab_time=f.burst_time=f.dash=f.dash_pause=f.running=f.pair_recovery=0;
+            f.display_move=f.move=-1;
+            f.display_tick=-1;
+            f.recovery_time=f.prejump_time=f.landing_time=0;
+        }
+        world.hitstop=world.impact_time=0;
+        for(auto& q:world.projectiles) q.life=0;
+        winner.reaction=Free;
+        winner.facing=winner.x<=loser.x?1:-1;
+        loser.facing=-winner.facing;
+        if(loser.reaction!=Downed) {
+            loser.reaction=AirReel;
+            if(!loser.y) { loser.y=1; loser.vy=420; }
+            loser.vx=winner.facing*clamp(abs(loser.vx),180,500);
+        }
+        if(loser.knockdown==NoKnockdown) loser.knockdown=SoftKnockdown;
+    }
+    if(world.victory_phase==DefeatFall) {
+        for(auto& f:world.players) {
+            if(f.y<=0) continue;
+            f.x=clamp_x(f,f.x+clamp(f.vx,-650,650));
+            f.y+=f.vy;
+            f.vy-=max(32,mobility[f.character].v[Gravity]);
+            if(f.y<=0) {
+                f.y=f.vy=f.vx=0;
+                if(&f==&loser) {
+                    f.reaction=Downed;
+                    emit_cue(LandCue,1-world.winner,-1,f.x,0,3);
+                }
+            }
+        }
+        ++world.victory_tick;
+        if(!winner.y && !loser.y) {
+            loser.reaction=Downed;
+            world.victory_phase=DefeatHold;
+            world.victory_tick=0;
+        }
+    } else if(world.victory_phase==DefeatHold && ++world.victory_tick>=DEFEAT_HOLD_TICKS) {
+        world.victory_phase=VictoryAct;
+        world.victory_tick=0;
+    } else if(world.victory_phase==VictoryAct && ++world.victory_tick>=VICTORY_TICKS) {
+        world.victory_phase=VictoryComplete;
+    }
+}
+
 void Simulation::step(int raw0,int raw1,bool training) {
     const bool both_alive=world.players[0].health>0 && world.players[1].health>0;
     if(world.knockout_time>0) {
@@ -1407,6 +1461,12 @@ void Simulation::step(int raw0,int raw1,bool training) {
         if(world.winner>=0) { knockout_followthrough(); ++world.frame; return; }
         // A lethal super or wall break still owns its authored ending.
         raw0=raw1=0;
+    }
+    if(world.winner>=0) {
+        cue_count=0;
+        if(world.winner<2) advance_victory();
+        ++world.frame;
+        return;
     }
     step_combat(raw0,raw1,training);
     if(!training && both_alive && (!world.players[0].health || !world.players[1].health)) {
@@ -1435,7 +1495,6 @@ void Simulation::step_combat(int raw0,int raw1,bool training) {
         if(f.guard_break&&f.stun>0&&h.direction%3==1) h.consumed|=Dash|Left|Right;
         f.previous=raw[p];
     }
-    if(world.winner>=0) { ++world.frame; return; }
     if((bursts[0]||bursts[1])&&burst_locked()) bursts[0]=bursts[1]=NoBurst;
     if(world.super_time>0) {
         if(--world.super_time==0)world.super_actor=-1;
@@ -1450,6 +1509,12 @@ void Simulation::step_combat(int raw0,int raw1,bool training) {
             const auto& a=world.players[0]; const auto& b=world.players[1];
             if(!training&&(world.remaining<=0||a.health==0||b.health==0))
                 world.winner=a.health==b.health?2:a.health>b.health?0:1;
+            // The receiver already landed during the wall flight.
+            const int receiver=1-world.wall_break_actor;
+            if(world.winner==world.wall_break_actor) {
+                world.players[receiver].reaction=Downed;
+                world.players[receiver].knockdown=SoftKnockdown;
+            }
         }
         ++world.frame;
         return;
@@ -2211,6 +2276,10 @@ int Simulation::get(int player,int field) const {
         case 34:case 35:return wall_restart_x(world.wall_break_side,world.wall_break_actor==field-34);
         case 37:return world.knockout_time;
         case 38:return knockout_holds_motion();
+        case 39:return world.victory_phase;
+        case 40:return world.victory_tick;
+        case 41:return world.winner>=0 && !world.knockout_time && (world.winner==2 || world.victory_phase==VictoryComplete);
+        case 42:return world.winner>=0 && world.winner<2 ? (world.players[world.winner].health>500?0:1) : -1;
         case 36:return !world.wall_break_time?0:clamp_x(world.players[1-world.wall_break_actor],world.wall_break_side<0?0:100000);
         default:return 0; }
     }

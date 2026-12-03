@@ -98,13 +98,17 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	key(KEY_J, true)
 	for _tick in 5: game._physics_process(1.0 / 60.0)
 	key(KEY_J, false)
-	for _tick in int(game.model.state().knockoutTime): game._physics_process(1.0 / 60.0)
+	for _tick in 400:
+		if game.model.core.read_value(-1, 41): break
+		game._physics_process(1.0 / 60.0)
 	game._process(0.0)
 	check(game.screen == "play" and game.match_score.wins == [1, 0] and game.round_number == 2, "First Scrum win did not advance the match")
 	key(KEY_J, true)
 	for _tick in 5: game._physics_process(1.0 / 60.0)
 	key(KEY_J, false)
-	for _tick in int(game.model.state().knockoutTime): game._physics_process(1.0 / 60.0)
+	for _tick in 400:
+		if game.model.core.read_value(-1, 41): break
+		game._physics_process(1.0 / 60.0)
 	key(KEY_ENTER, true)
 	game._process(0.0)
 	check(game.screen == "results" and game.menus.results.winner_name.text == "ANVIL" and game.menus.results.winner_side.text == "P1 WINS" and game.match_score.wins == [2, 0], "Two wins did not finish the match")

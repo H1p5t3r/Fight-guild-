@@ -419,6 +419,13 @@ func settle_knockout() -> void:
 	game._process(0.0)
 	check(game.screen == "play" and game.match_score.wins == score, "Score obscured the finishing hit")
 	for tick in remaining: game.model.step(0, 0)
+	if int(game.model.state().winner) != 2:
+		game._process(0.0)
+		check(game.screen == "play" and game.match_score.wins == score, "Score covered the fall")
+		for tick in 400:
+			if game.model.core.read_value(-1, 41): break
+			game.model.step(0, 0)
+		check(bool(game.model.core.read_value(-1, 41)), "Victory did not finish")
 	game._process(0.0)
 
 func verify_local_match() -> void:
@@ -619,7 +626,7 @@ func verify_connected_scorecard() -> void:
 	tree.root.add_child(guest)
 	check(guest.begin(guest_model, false, "127.0.0.1", port, 4) == OK, "Could not join scorecard match")
 	for side in 2:
-		for tick in 420:
+		for tick in 700:
 			if game.screen == "results" and guest.phase == "result": break
 			game.connection.tick(16 if side == 0 else 0)
 			guest.tick(16 if side == 1 else 0)

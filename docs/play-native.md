@@ -35,6 +35,10 @@ At fighter select, choose Player 1 or Player 2 above the central roster, then us
 
 Matches use **1st Scrum**, **2nd Scrum**, and **Final Down** when tied 1–1. First to two Scrum wins takes the match; draws replay the current Scrum. Win markers sit beside the health bars. Each Scrum resets health, Momentum and the timer.
 
+After a decisive Scrum, the finishing hit completes its 48-tick slowdown and any wall flight finishes. The defeated fighter stays in their knockdown drawing. Both fighters reach the floor, the landing holds for 12 ticks, and the winner plays a 150-tick victory on the pitch. Remaining health above 500 of 1000 selects A. At or below 500 HP the winner plays B. A decisive timeout uses the same landing and victory. A draw replays the Scrum. Online peers confirm the end of the performance before recording the score.
+
+The twelve takes use individually drawn faces and fixed character scales. The cel start times, foot pivots and prop sounds are in `godot/data/round_victories.json`. To exercise both health branches across the roster, run `bash scripts/godot.sh --headless --script res://tests/round_victory_review.gd -- --test`.
+
 A loading card and two fighter introductions lead into “The stands hunger for legends.” → “Let the guilds give them names.” → the Scrum call → “Break the line!” Press Enter/A or click **Skip intros** to skip the spotlights. The four opening beats still play, and held buttons must be released before attacking. Practice resets remain immediate.
 
 See [menu paths and edge cases](menu-flow.md).

@@ -42,6 +42,9 @@ func _ready() -> void:
 	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "manifest.json"))
 	for sample in bank.sounds:
 		streams[str(sample.file)] = load(DIRECTORY + str(sample.file))
+	for prop in RoundVictory.PROP_SOUNDS:
+		var file := "../victories/" + str(prop) + ".wav"
+		streams[file] = load(DIRECTORY + file)
 	for name in ["clamp","lift","fall","slam"]:
 		var file: String = "../supers-v2/sky_foundry_"+str(name)+".wav"
 		streams[file] = load(DIRECTORY+file)
@@ -92,6 +95,8 @@ static func sound_for(cue: Dictionary) -> String:
 	return "swing_" + family if kind == 8 else "hit_" + family
 
 static func layers(cue: Dictionary) -> Array:
+	if cue.has("victory_sound"):
+		return [{"key":"victory_prop", "file":str(cue.victory_sound), "gain":cue.gain, "pitch":cue.pitch, "priority":2}]
 	if int(cue.kind) == 14:
 		return [{"key":"burst_intake", "file":"burst_intake.wav", "gain":-8.0, "pitch":1.0, "priority":4}]
 	if cue.has("motion_sound"):

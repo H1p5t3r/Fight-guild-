@@ -147,6 +147,9 @@ static func fighter(state: Dictionary, player: int, bounds: Vector2, reduced: bo
 			point = Vector2(last - side * skid_distance * pow(1.0 - skid, 1.8), shot.ground)
 			if p < TOUCHDOWN + 0.070:
 				reel_key = 5
+			elif int(state.players[player].health) == 0 or (int(state.remaining) == 0 and int(state.players[player].health) < int(state.players[shot.actor].health)):
+				phase = FighterArt.PHASES.find("knockdown_back")
+				pose = 0
 			elif p < 0.985:
 				phase = FighterArt.PHASES.find("knockdown_back")
 				pose = 0 if p < SKID_END else mini(5, 1 + floori((p - SKID_END) / (0.985 - SKID_END) * 5.0))

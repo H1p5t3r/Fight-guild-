@@ -38,6 +38,7 @@ cases = [
     (["--headless", "--script", "tests/recovery_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/stage_test.gd", "--", "--test"], "0 failures"),
     (["--headless", "--script", "tests/wall_finishers_test.gd", "--", "--test"], "Wall splat and finisher presentation: 0 failures"),
+    (["--headless", "--script", "tests/round_victory_review.gd", "--", "--test"], "grounded knockdown and score handoff, 0 failures"),
     (["--headless", "--script", "tests/camera_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/signature_test.gd"], "0 failures"),
     (["--headless", "--script", "tests/training_lab_test.gd"], "0 failures"),

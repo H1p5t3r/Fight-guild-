@@ -101,6 +101,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	var scale_x := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
 	var travel := int(view.wallBreakTime) > 0
+	var victory := int(view.get("victoryPhase", 0))
 	break_shot = StageTravel.compose(view, size, feedback.reduced_motion) if travel else {}
 	var camera := ArenaStage.camera(view, size, feedback.reduced_motion)
 	camera_center = camera.center
@@ -110,7 +111,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	camera_accent = 1.0
 	accent_offset = Vector2.ZERO
 	camera_offset = camera.offset
-	if not travel:
+	if not travel and victory == 0:
 		var accent := feedback.zoom()
 		var focus := screen_point(Vector2(clampf(float(view.get("impactX", 50000)) / 100.0 * scale_x, size.x * 0.2, size.x * 0.8), clampf(floor_y - float(view.get("impactY", 8000)) / 100.0 * scale_x, 180, floor_y)))
 		camera_accent = accent
@@ -175,6 +176,20 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		var world_scale := scale_x * camera_zoom
 		var bursting := not travel and int(view.players[p].get("burstTime", 0)) > 0
 		var fighter: Dictionary = view.players[p]
+		if victory >= RoundVictory.FALL and (p != int(view.winner) or victory >= RoundVictory.PERFORMING):
+			var sprite := sprites[p]
+			sprite.material = null
+			sprite.modulate = Color.WHITE
+			sprite.set_meta("bridge_cel", -1)
+			sprite.set_meta("burst_cel", -1)
+			for detail in sprite.get_children():
+				if detail is CanvasItem: detail.hide()
+			weapons[p].hide()
+			if p == int(view.winner):
+				RoundVictory.apply(sprite, fighter, int(view.victoryTake), int(view.victoryTick), world_scale)
+			else:
+				RoundVictory.fall(sprite, fighter, int(view.victoryTick), world_scale)
+			continue
 		var splat: bool = (p != int(break_shot.actor) and break_shot.progress < StageTravel.RELEASE) if travel else int(fighter.reaction) == 4
 		if splat:
 			var wall_side := int(break_shot.side) if travel else (-1 if int(fighter.x) < 50000 else 1)
@@ -339,7 +354,7 @@ func _draw() -> void:
 		FightHud.centered(self, "PAUSED", Vector2(size.x * 0.5, 151), 17, GuildTheme.BRASS)
 	if diagnostics:
 		FightHud.centered(self, "%05d · %s" % [view.frame, "STOP" if view.hitstop else "60HZ"], Vector2(size.x * 0.5, size.y - 9), 12, MUTED)
-	if view.winner >= 0 and int(view.get("knockoutTime", 0)) == 0 and not presentation_active:
+	if view.get("resultReady", false) and not presentation_active:
 		var title: String = "DRAW" if view.winner == 2 else CombatModel.CHARACTERS[view.players[view.winner].character].to_upper() + " TAKES " + str(MatchCeremony.script().roundName).to_upper()
 		FightHud.stamp(self, title, Vector2(size.x * 0.5, size.y * 0.42), 32, GuildTheme.BRASS)
 		FightHud.centered(self, "Reset to run it back.", Vector2(size.x * 0.5, size.y * 0.42 + 63), 18, MUTED)

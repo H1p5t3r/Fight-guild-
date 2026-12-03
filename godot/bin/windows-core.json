@@ -3,12 +3,12 @@
   "libraries": {
     "template_debug": {
       "file": "godot/bin/libfight_core.windows.template_debug.x86_64.dll",
-      "sha256": "0e54e327d2f3019bd3282e5caeb269f45239d18d952c13f611de87789f7df0ee",
+      "sha256": "a5b0dcb20697c197dc1d01248ac9a31708480f8a264d5c521da396fbd9cb358e",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "795978816972327bb6db60809e258d127c762baf07f91ea545cc30294b26ab72",
-        "core/fight.h": "2965deaaf5dde2f5056ddf4cbbd51b214bec051484455474c66eaa0715377b96",
+        "core/fight.cpp": "e125c5913f1cbbee414b8d8bca3c0a923f7ad6ccce8922476bbc765ff78fb8dd",
+        "core/fight.h": "b59bf69430fe667ad57ae5c37685d3448f3dc2fbebe6b7ce351aa5f574f28a05",
         "core/combat_data.h": "ff4d3255092b5852527debb1ed10a11bf09091873d4798aa9a6b28a36f82b978",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",
@@ -17,7 +17,7 @@
         "core/step_drive.inc": "a96d0aeeb56e1dd2eb70fbd196f4498a5bb8f17f49bdb4a93a2fab8769bb1b2c",
         "core/supers.inc": "e8a82e289e0c34f0daf461178925b513e7651c2a33d8fbbca06928e582febdae",
         "core/feedback.inc": "2fa05d06f34c411fb3d06f296a6c793659842321bafd979394797aaad6fe6159",
-        "native/fight_extension.cpp": "5f08e2b43b6c8dadc76ddd02a1fae8c7d6595bad7b0edeee9f18c4136fcc0504",
+        "native/fight_extension.cpp": "510b67b4a0ce187c336d362fb0c20447a836b292e7c8c38bb753e025334f727e",
         "native/SConstruct": "86da3ac9e7433aa7f8b5f416a85699490afbc40066399bb40b1bfa3e803b2eff",
         "native/build_profile.json": "3d38d062afbf6d75f648dec342a7e5d965bec84ebfa7b6ea63c0ac13a0dabcb8",
         "godot/fight_core.gdextension": "733d2874e3975c026b8325422a255312a46cc67f749a2e851a1fce875edc88ae"
@@ -25,12 +25,12 @@
     },
     "template_release": {
       "file": "godot/bin/libfight_core.windows.template_release.x86_64.dll",
-      "sha256": "f7dd84feabcf335fce4c5ec1a35c48dc01018c9ac4896789937b80b45587358d",
+      "sha256": "895696f7f775885a3e76f187fe05ea710ec369482f6afea3bf7f67bc5b980ff0",
       "coreVersion": 27,
       "godotCppRevision": "e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77",
       "sourceSha256": {
-        "core/fight.cpp": "795978816972327bb6db60809e258d127c762baf07f91ea545cc30294b26ab72",
-        "core/fight.h": "2965deaaf5dde2f5056ddf4cbbd51b214bec051484455474c66eaa0715377b96",
+        "core/fight.cpp": "e125c5913f1cbbee414b8d8bca3c0a923f7ad6ccce8922476bbc765ff78fb8dd",
+        "core/fight.h": "b59bf69430fe667ad57ae5c37685d3448f3dc2fbebe6b7ce351aa5f574f28a05",
         "core/combat_data.h": "ff4d3255092b5852527debb1ed10a11bf09091873d4798aa9a6b28a36f82b978",
         "core/extensions.h": "9841adf2aa3169bb6542501530cf8b0c76dd91685289c87e6a7e22cb02a09475",
         "core/burst.inc": "0f60df7cc628c2bc79534a08d3014d933f926bb10e10827afcc1599aff0f8be0",
@@ -39,7 +39,7 @@
         "core/step_drive.inc": "a96d0aeeb56e1dd2eb70fbd196f4498a5bb8f17f49bdb4a93a2fab8769bb1b2c",
         "core/supers.inc": "e8a82e289e0c34f0daf461178925b513e7651c2a33d8fbbca06928e582febdae",
         "core/feedback.inc": "2fa05d06f34c411fb3d06f296a6c793659842321bafd979394797aaad6fe6159",
-        "native/fight_extension.cpp": "5f08e2b43b6c8dadc76ddd02a1fae8c7d6595bad7b0edeee9f18c4136fcc0504",
+        "native/fight_extension.cpp": "510b67b4a0ce187c336d362fb0c20447a836b292e7c8c38bb753e025334f727e",
         "native/SConstruct": "86da3ac9e7433aa7f8b5f416a85699490afbc40066399bb40b1bfa3e803b2eff",
         "native/build_profile.json": "3d38d062afbf6d75f648dec342a7e5d965bec84ebfa7b6ea63c0ac13a0dabcb8",
         "godot/fight_core.gdextension": "733d2874e3975c026b8325422a255312a46cc67f749a2e851a1fce875edc88ae"

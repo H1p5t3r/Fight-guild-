@@ -98,6 +98,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	var super_faces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SuperFreeze.PORTRAITS_PATH)).get("moves",{})
 	for character in characters:
 		paths.append_array(PoseTransitions.asset_paths(character))
+		if not practice: paths.append_array(RoundVictory.asset_paths(character))
 		for record in super_faces.values():
 			if int(record.get("character",-1))==character and record.has("file"):
 				paths.append(("res://assets/ui/super-freeze/"+str(record.file)).simplify_path())
