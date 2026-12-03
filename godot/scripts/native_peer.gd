@@ -301,12 +301,12 @@ func finish_countdown() -> void:
 	mark_ready("countdown")
 
 func confirmed_winner() -> int:
-	if session == null or model.state().winner < 0: return -1
+	if session == null or model.core.read_value(-1, 3) < 0 or model.core.read_value(-1, 37) > 0: return -1
 	var confirmed := mini(session.confirmed[0], session.confirmed[1])
 	if confirmed >= model.frame() - 1: return int(model.state().winner)
 	if not session.records.has(confirmed + 1): return -1
 	if not result_probe.core.restore(session.records[confirmed + 1].before): return -1
-	return int(result_probe.state().winner)
+	return result_probe.core.read_value(-1, 3) if result_probe.core.read_value(-1, 37) == 0 else -1
 
 func confirm_result() -> bool:
 	if phase != "live": return false

@@ -1,7 +1,7 @@
 {
-  "label": "Dempsey step with a planted finish",
-  "file": "2026-12-02-dempsey/ProjectG-Dempsey-Step.json",
-  "sha256": "69ff402f494d203a12ef7488739300b1f4c62e98d8bdd3c2eb12cdbf94b10b41",
-  "sourceFile": "2026-12-01-dempsey/ProjectG-Dempsey.json",
-  "sourceSha256": "923b3bcdb4bde33ec3ff09dd93fd7304a6f0fb3302dd652419ba779889e21d40"
+  "label": "Scrum damage tuning",
+  "file": "2026-12-03-scrum-pace/ProjectG-Scrum-Pace.json",
+  "sha256": "22bb0ce02c2de1cd933f680597a4d3ce03fed73723bba05b5daa3a14e1a4cd0f",
+  "sourceFile": "2026-12-02-dempsey/ProjectG-Dempsey-Step.json",
+  "sourceSha256": "69ff402f494d203a12ef7488739300b1f4c62e98d8bdd3c2eb12cdbf94b10b41"
 }

@@ -31,6 +31,8 @@ const WALL_SCREEN_MARGIN := 0.12
 const SCENE_WORLD_WIDTH := 1240.0
 const SCENE_BASELINE := 810.0 / 1024.0
 const FAR_TOUCHLINE := 735.0 / 1024.0
+const FRONT_PITCH_ROW := SCENE_BASELINE + (SCENE_BASELINE - FAR_TOUCHLINE) * 0.5
+const PLATE_SIZE := Vector2(1536, 1024)
 static var textures := {}
 static var regions := {}
 
@@ -167,18 +169,49 @@ static func draw_plane(canvas: Control, stage: int, layer: int, center: float, z
 				Color(tint, alphas[i + 1] * row_alphas[j + 1]), Color(tint, alphas[i] * row_alphas[j + 1])])
 			canvas.draw_polygon(vertices, colors, uv, source)
 
+# Screen X of the same pitch image's left edge at the curb, fighting line and apron.
+# Perspective is already painted into the art. Vary only lateral travel with depth.
+static func floor_rows(bounds: Vector2, center: float, zoom: float) -> Vector3:
+	var field := layer_rect(bounds, PLATE_SIZE, DEPTHS[2], center, zoom)
+	var stands := layer_rect(bounds, PLATE_SIZE, DEPTHS[1], center, zoom)
+	var curb := stands.get_center().x - field.size.x * 0.5
+	var feet := field.position.x
+	var front := clampf(feet + (feet - curb) * 0.5, minf(0.0, bounds.x - field.size.x), 0.0)
+	return Vector3(curb, feet, front)
+
+static func draw_surface(canvas: Control, source: Texture2D, field: Rect2, rows: Vector3, feather: bool) -> void:
+	if not feather and is_equal_approx(rows.x, rows.y) and is_equal_approx(rows.y, rows.z):
+		canvas.draw_texture_rect(source, Rect2(Vector2(rows.y, field.position.y), field.size), false)
+		return
+	var heights := [0.0, FAR_TOUCHLINE, SCENE_BASELINE, FRONT_PITCH_ROW, 1.0]
+	var left := [rows.x, rows.x, rows.y, rows.z, rows.z]
+	var stops := [0.0, TRAVEL_EDGE_FADE, 1.0 - TRAVEL_EDGE_FADE, 1.0] if feather else [0.0, 1.0]
+	for j in heights.size() - 1:
+		for i in stops.size() - 1:
+			var a: float = stops[i]
+			var b: float = stops[i + 1]
+			var uv := PackedVector2Array([Vector2(a, heights[j]), Vector2(b, heights[j]), Vector2(b, heights[j+1]), Vector2(a, heights[j+1])])
+			var vertices := PackedVector2Array()
+			for corner in 4:
+				var row := j if corner < 2 else j + 1
+				vertices.append(Vector2(left[row],field.position.y) + uv[corner] * field.size)
+			var first := Color(Color.WHITE, 0.0 if feather and i == 0 else 1.0)
+			var last := Color(Color.WHITE, 0.0 if feather and i + 2 == stops.size() else 1.0)
+			canvas.draw_polygon(vertices, PackedColorArray([first,last,last,first]), uv, source)
+
+static func draw_floor(canvas: Control, stage: int, center: float, zoom: float, lift: float,
+		travel: Vector3 = Vector3.ZERO, feather: bool = false) -> void:
+	var field := layer_rect(canvas.size, PLATE_SIZE, DEPTHS[2], center, zoom, lift)
+	var rows := floor_rows(canvas.size, center, zoom) + travel
+	draw_surface(canvas, texture(plane_file(stage, 2)), field, rows, feather)
+	if stage % CombatModel.AREAS_PER_PITCH == 0:
+		draw_surface(canvas, texture(PITCH_DIR + "pitch-lines.png"), field, rows, feather)
+
 static func draw(canvas: Control, debug_grid: bool, stage: int = 0, center: float = 0.5, zoom: float = 1.0, lift: float = 0.0) -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, canvas.size), Color("17252d"))
-	for layer in 3: draw_plane(canvas, stage, layer, center, zoom, Vector2.ZERO, 1.0, false, lift)
-	draw_markings(canvas, stage, center, zoom, lift)
+	for layer in 2: draw_plane(canvas, stage, layer, center, zoom, Vector2.ZERO, 1.0, false, lift)
+	draw_floor(canvas, stage, center, zoom, lift)
 	if debug_grid: draw_grid(canvas)
-
-static func draw_markings(canvas: Control, stage: int, center: float, zoom: float, lift: float, shift: float = 0.0) -> void:
-	if stage % CombatModel.AREAS_PER_PITCH != 0: return
-	var markings := texture(PITCH_DIR + "pitch-lines.png")
-	var field := layer_rect(canvas.size, markings.get_size(), DEPTHS[2], center, zoom, lift)
-	field.position.x += shift
-	canvas.draw_texture_rect(markings, field, false)
 
 static func draw_grid(canvas: Control) -> void:
 	var floor_y := floor_line(canvas.size)

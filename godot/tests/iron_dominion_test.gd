@@ -12,6 +12,7 @@ func run()->void:
 	var batch:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/current.json"))
 	check(model.load_file("res://data/workshop/"+str(batch.file)).is_empty(),"Data import")
 	var fingerprint:=model.fingerprint()
+	var expected_health:=1000-int(model.move(0,31).damage)
 	var arena=load("res://scripts/arena.gd").new();arena.size=Vector2(1280,720);root.add_child(arena)
 	await process_frame
 	var spec:=SuperAnimation.profile(0,31);var seen:={}
@@ -47,7 +48,7 @@ func run()->void:
 					model.step(0,0)
 					for event in model.cues.events_at(model.frame()-1):
 						if event.has("sound"):sounds.append(event.sound)
-				check(pair_seen and int(model.state().players[1-owner].health)==720,"Confirmed damage changed")
+				check(pair_seen and int(model.state().players[1-owner].health)==expected_health,"Confirmed damage changed")
 				check(sounds.size()==4,"Missing or repeated authored impact sounds")
 	check(seen.size()==20,"Not all 20 drawings exposed")
 	for blocking in [false,true]:
@@ -75,7 +76,7 @@ func run()->void:
 			model.step(0,0)
 			for event in model.cues.events_at(model.frame()-1):
 				if event.has("sound"):sounds+=1
-		check(sounds==4 and int(model.state().players[1].health)==720,"Edited duration changed sound count/damage")
+		check(sounds==4 and int(model.state().players[1].health)==expected_health,"Edited duration changed sound count/damage")
 	arena.queue_free();await process_frame
 	print("Iron Dominion animation: %d checks / %d failures"%[checks,failures])
 	quit(1 if failures else 0)

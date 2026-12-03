@@ -686,7 +686,7 @@ void Simulation::control(Fighter& f,bool& rolled) {
 }
 void Simulation::collide_wall(Fighter& f,int velocity,bool in_hitstun) {
     int side=velocity<0?0:1;
-    if(in_hitstun&&!f.guarding&&f.reaction!=WallSplat&&f.reaction!=Downed&&f.reaction!=Waking) {
+    if(world.winner<0&&in_hitstun&&!f.guarding&&f.reaction!=WallSplat&&f.reaction!=Downed&&f.reaction!=Waking) {
         emit_cue(WallCue,int(&f-world.players),-1,side?100000:0,f.y+8000,world.wall_health[side]==0?4:2);
         // Test health BEFORE this impact. Depleting a healthy wall cannot also splat.
         if(world.wall_health[side]==0) {
@@ -1345,7 +1345,77 @@ void Simulation::finish_wall_break() {
 
 #include "burst.inc"
 
+void Simulation::advance_vertical(Fighter& f) {
+    bool dive=f.move>=0&&(effective_move(f).v[ActionType]==3||effective_move(f).v[ActionType]==ShieldDive)&&f.y>0&&f.reaction==Free;
+    if(dive) f.vy=active(f)?effective_move(f).v[DiveSpeedY]:0;
+    bool air_charge=f.move>=0&&effective_move(f).v[ActionType]==6&&!f.projectile_spawned&&f.reaction==Free;
+    if(air_charge) f.vy=0;
+    if(f.y>0&&!(f.line_pull_time&&f.line_pull_hold)&&!lifted_action(f)&&f.reaction!=WallSplat&&f.reaction!=Reeled&&f.reaction!=Captured&&f.reaction!=Crumpled&&!f.grab_time) {
+        f.y+=f.vy;
+        if(!dive&&!air_charge&&!(f.dash>0&&(f.dash_kind==HoverDash||f.dash_air))) f.vy-=mobility[f.character].v[Gravity]*gravity_percent(f)/100;
+        if(f.y<=0) land(f);
+    }
+    else if(f.y<=0&&f.reaction==AirReel) land(f);
+}
+
+void Simulation::advance_attack(Fighter& f,const Move& m) {
+    f.display_move=f.move;f.display_age=f.age+1;f.display_tick=world.frame;
+    if(++f.age>=m.v[Startup]-1+m.v[Active]+m.v[Recovery]) {
+        f.move=-1; f.contact=f.hit_done=f.carried_armor=f.armor_left=0;
+    }
+}
+
+bool Simulation::knockout_holds_motion() const {
+    return world.knockout_time>0 && !world.hitstop &&
+        (KNOCKOUT_TICKS-world.knockout_time)%KNOCKOUT_STRIDE!=0;
+}
+
+void Simulation::knockout_followthrough() {
+    // The result is settled. Only the move, recoil and landing already in progress advance.
+    if(world.impact_time>0) --world.impact_time;
+    if(world.hitstop>0) { --world.hitstop; return; }
+    const int previous_order=world.players[0].x<=world.players[1].x?1:-1;
+    for(auto& f:world.players) {
+        f.raw &= Down;
+        f.slow_held=0;
+        f.display_move=-1;
+        if(f.pair_recovery>0) --f.pair_recovery;
+        if(f.stun>1) --f.stun;
+        if(f.move<0 && f.reaction==Free && !f.stun && !f.y) {
+            f.vx=0;
+            ++f.idle_time;
+        }
+        move_horizontal(f,f.stun>0 && !f.guarding);
+        advance_vertical(f);
+        f.x=clamp_x(f,f.x);
+        if(f.move>=0) advance_attack(f,effective_move(f));
+    }
+    resolve_push(previous_order,true);
+    update_projectiles();
+}
+
 void Simulation::step(int raw0,int raw1,bool training) {
+    const bool both_alive=world.players[0].health>0 && world.players[1].health>0;
+    if(world.knockout_time>0) {
+        cue_count=0;
+        const bool hold=knockout_holds_motion();
+        --world.knockout_time;
+        // A display pose from the immediately preceding tick also spans its held frames.
+        for(auto& f:world.players)
+            if(f.display_tick==world.frame-1 && (hold||world.hitstop>0)) f.display_tick=world.frame;
+        if(hold) { ++world.frame; return; }
+        if(world.winner>=0) { knockout_followthrough(); ++world.frame; return; }
+        // A lethal super or wall break still owns its authored ending.
+        raw0=raw1=0;
+    }
+    step_combat(raw0,raw1,training);
+    if(!training && both_alive && (!world.players[0].health || !world.players[1].health)) {
+        world.knockout_time=KNOCKOUT_TICKS;
+        world.hitstop=min(world.hitstop,6);
+    }
+}
+
+void Simulation::step_combat(int raw0,int raw1,bool training) {
     cue_count=0;
     // Cinematic presentation follows real simulation ticks, including the impact freeze.
     if(world.impact_time>0&&!world.super_time) --world.impact_time;
@@ -1477,16 +1547,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
         spawn_projectile(f);
         move_horizontal(f,prior_stun[p]>0&&!prior_guard[p]);
         if(f.move<0&&!f.teleported&&!prior_stun[p]&&f.reaction==Free&&!faultless_requested(f)) moved[p]=max(0,(f.x-prior_x[p])*f.facing);
-        bool dive=f.move>=0&&(effective_move(f).v[ActionType]==3||effective_move(f).v[ActionType]==ShieldDive)&&f.y>0&&f.reaction==Free;
-        if(dive) f.vy=active(f)?effective_move(f).v[DiveSpeedY]:0;
-        bool air_charge=f.move>=0&&effective_move(f).v[ActionType]==6&&!f.projectile_spawned&&f.reaction==Free;
-        if(air_charge) f.vy=0;
-        if(f.y>0&&!(f.line_pull_time&&f.line_pull_hold)&&!lifted_action(f)&&f.reaction!=WallSplat&&f.reaction!=Reeled&&f.reaction!=Captured&&f.reaction!=Crumpled&&!f.grab_time) {
-            f.y+=f.vy;
-            if(!dive&&!air_charge&&!(f.dash>0&&(f.dash_kind==HoverDash||f.dash_air))) f.vy-=mobility[f.character].v[Gravity]*gravity_percent(f)/100;
-            if(f.y<=0) land(f);
-        }
-        else if(f.y<=0&&f.reaction==AirReel) land(f);
+        advance_vertical(f);
         f.x=clamp_x(f,f.x);
     }
     for(int p=0;p<2;++p) {
@@ -1642,10 +1703,7 @@ void Simulation::step(int raw0,int raw1,bool training) {
         if(m.v[ActionType]==1&&(f.raw&f.guard_button)&&f.age>=m.v[Startup]-1&&f.age<m.v[Startup]-1+m.v[Active]) continue;
         if(m.v[ActionType]==3&&f.y>0&&active(f)) { f.age=m.v[Startup]; continue; }
         if(extended(f)&&f.contact&&f.contact_count==prior_contacts[p])++f.contact_ticks;
-        f.display_move=f.move;f.display_age=f.age+1;f.display_tick=world.frame;
-        if(++f.age>=m.v[Startup]-1+m.v[Active]+m.v[Recovery]) {
-            f.move=-1; f.contact=f.hit_done=f.carried_armor=f.armor_left=0;
-        }
+        advance_attack(f,m);
     }
     if(a.reaction!=Captured&&b.reaction!=Captured)
         resolve_push(previous_order,preserve_order&&!a.teleported&&!b.teleported&&!(hits[0]==BACK_THROW||hits[1]==BACK_THROW||hits[0]==AIR_BACK_THROW||hits[1]==AIR_BACK_THROW));
@@ -1799,6 +1857,11 @@ void Simulation::update_projectiles() {
             }
         } else if(m.v[ProjectileKind]==1) { q.x+=q.vx; q.y+=q.vy; q.vy=clamp(q.vy-m.v[ProjectileGravity],-10000,10000); }
         if(q.x< -30000||q.x>130000||q.y< -30000||q.y>100000) q.life=0;
+    }
+    if(world.winner>=0) {
+        // Already airborne effects finish their travel without scoring another contact.
+        for(auto& q:world.projectiles) if(q.life>0) --q.life;
+        return;
     }
     // Opposing projectiles exchange durability simultaneously on each collision.
     for(int i=0;i<MAX_PROJECTILES;++i) for(int j=i+1;j<MAX_PROJECTILES;++j) {
@@ -2146,6 +2209,8 @@ int Simulation::get(int player,int field) const {
         case 32:return world.wall_break_time?world.wall_break_source:world.stage;
         case 33:return world.wall_break_time?wall_destination(world.wall_break_source,world.wall_break_side):world.stage;
         case 34:case 35:return wall_restart_x(world.wall_break_side,world.wall_break_actor==field-34);
+        case 37:return world.knockout_time;
+        case 38:return knockout_holds_motion();
         case 36:return !world.wall_break_time?0:clamp_x(world.players[1-world.wall_break_actor],world.wall_break_side<0?0:100000);
         default:return 0; }
     }

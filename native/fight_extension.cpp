@@ -95,6 +95,7 @@ public:
         fight::State candidate{};
         std::memcpy(&candidate,bytes.ptr(),sizeof(candidate));
         if(candidate.version!=fight::SNAPSHOT_VERSION||candidate.frame<0||candidate.winner< -1||candidate.winner>2||candidate.hitstop<0||candidate.hitstop>fight::MAX_HITSTOP) return false;
+        if(candidate.knockout_time<0||candidate.knockout_time>fight::KNOCKOUT_TICKS) return false;
         if(candidate.super_time<0||candidate.super_time>fight::SUPER_FREEZE_TICKS
             ||candidate.super_duration<0||candidate.super_duration>fight::SUPER_FREEZE_TICKS
             ||candidate.super_time>candidate.super_duration||candidate.super_actor< -1||candidate.super_actor>1

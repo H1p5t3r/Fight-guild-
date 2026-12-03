@@ -78,7 +78,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	repeat_match = repeated
 	music_allowed = practice or repeated
 	visible = true
-	modulate.a = 0.0 if not motion.instant else 1.0
+	modulate.a = 1.0 if motion.instant or repeated else 0.0
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	MenuMotion.interactive(self, true)
 	back_button.visible = true
@@ -89,7 +89,7 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	loaded_at = -1.0
 	asset_paths.clear()
 	set_phase("loading")
-	if motion.instant:
+	if motion.instant or repeated:
 		finish_intros()
 		return
 	# Prepare selected fighters and every adjoining area before revealing the stage.
@@ -166,6 +166,8 @@ func set_phase(next: String) -> void:
 	phase = next
 	elapsed = 0.0
 	skip_button.visible = phase == "intro"
+	if repeat_match and phase in ["waiting", "opening", "ready"]:
+		back_button.visible = phase != "opening"
 	for button in [back_button,skip_button]:
 		var is_left: bool = button == back_button
 		var corner := Control.PRESET_TOP_LEFT if is_left else Control.PRESET_TOP_RIGHT
@@ -189,7 +191,7 @@ func finish_intros() -> void:
 
 func begin_opening() -> void:
 	entrance.guard_origin = entrance.guard_tick
-	beat = 0
+	beat = 2 if repeat_match else 0
 	set_phase("opening")
 	if not music_allowed:
 		music_allowed = true
@@ -251,8 +253,12 @@ func loading_failed(message: String) -> void:
 func loading_end() -> float:
 	return maxf(motion.duration(0.3 if repeat_match else 0.65), loaded_at + motion.duration(0.18))
 
+func beat_seconds() -> float:
+	return float(MatchCeremony.script().repeatRoundSeconds if repeat_match else MatchCeremony.script().beatSeconds[beat])
+
 func release_seconds() -> float:
-	return motion.duration(0.22) if practice else float(MatchCeremony.script().releaseSeconds)
+	if practice: return motion.duration(0.22)
+	return float(MatchCeremony.script().repeatReleaseSeconds if repeat_match else MatchCeremony.script().releaseSeconds)
 
 func poll_loading() -> void:
 	load_frames += 1
@@ -294,7 +300,7 @@ func _process(delta: float) -> void:
 				entrance.queue_redraw()
 		"opening":
 			if entrance.visible: entrance.countdown_pose(beat,elapsed)
-			if elapsed >= float(MatchCeremony.script().beatSeconds[beat]):
+			if elapsed >= beat_seconds():
 				if beat < 2:
 					beat += 1
 					elapsed = 0.0
@@ -372,7 +378,7 @@ func draw_opening(scale_factor: float) -> void:
 		var expansion := 1.0 if motion.reduced else 1.0 + 0.06 * (1.0 - smoothstep(0.0, motion.duration(0.20), elapsed))
 		FightHud.stamp(self, str(MatchCeremony.script().releaseCall).to_upper(), Vector2(w * 0.5, h * 0.46), int(78 * scale_factor * expansion), GuildTheme.BRASS, opacity, true)
 		return
-	var duration: float = MatchCeremony.script().beatSeconds[beat]
+	var duration := beat_seconds()
 	var reveal := 1.0 if phase == "ready" else smoothstep(0.0, motion.duration(0.20), elapsed)
 	var fade := 1.0 if phase == "ready" or (online and beat == 2) else 1.0 - smoothstep(duration - motion.duration(0.15), duration, elapsed)
 	var opacity := minf(reveal, fade)

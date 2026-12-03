@@ -10,6 +10,8 @@
     3.0,
     1.8
   ],
+  "repeatRoundSeconds": 0.85,
+  "repeatReleaseSeconds": 0.55,
   "releaseSeconds": 1.65,
   "intermissionSeconds": 3.5,
   "roundCalls": [

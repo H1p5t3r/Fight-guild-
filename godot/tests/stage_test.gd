@@ -103,6 +103,12 @@ func check_route(model: CombatModel, pitch: int, side: int, bounds: Vector2) -> 
 		var view := StageTravel.compose(now, bounds, false)
 		var quiet := StageTravel.compose(now, bounds, true)
 		var receiver := StageTravel.fighter(now, 1 - int(shot.actor), bounds, false, view)
+		if view.pan > 0.0 and view.pan < 1.0:
+			var field := ArenaStage.layer_rect(bounds, ArenaStage.PLATE_SIZE, ArenaStage.DEPTHS[2], view.depart.center, view.zoom)
+			var from := ArenaStage.floor_rows(bounds, view.depart.center, view.zoom) - Vector3(view.row_travel) * float(view.pan)
+			var to := ArenaStage.floor_rows(bounds, view.arrive.center, view.zoom) + Vector3(view.row_travel) * (1.0 - float(view.pan))
+			var gap := Vector3.ONE * field.size.x - (to - from) * float(side)
+			check(gap.distance_to(Vector3.ONE * field.size.x * ArenaStage.TRAVEL_EDGE_FADE) < 0.01, "Adjoining pitch strips lost their overlap")
 		if int(state.wallBreakY[shot.actor]) == 0:
 			check(absf(attacker.position.y - view.ground) < 0.01 and absf(steady.position.y - quiet.ground) < 0.01, "Grounded attacker left the floor")
 		check(quiet.pan == float(travel.progress >= StageTravel.STEADY_CUT), "Reduced motion added a camera sweep")

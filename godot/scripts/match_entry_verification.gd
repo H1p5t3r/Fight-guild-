@@ -346,6 +346,19 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	game._physics_process(1.0 / 60.0)
 	check(game.model.frame() == 1 and game.model.state().players[0].move == -1, "Combat did not begin cleanly after release")
 	entry._process(entry.release_seconds() + 0.01)
+	# Replaying a draw at 0–0, the second Scrum and Final Down all skip the preamble.
+	for number in [1, 2, 3]:
+		game.round_number = number
+		game.begin_match_entry(true)
+		check(entry.phase == "opening" and entry.beat == 2 and not shot.visible and entry.asset_paths.is_empty(), "Repeated Scrum replayed the entrance or full call")
+		check(shot.headline == MatchCeremony.round_call(number).to_upper(), "Repeated Scrum announced the wrong score")
+		entry._process(0.84)
+		check(entry.phase == "opening", "Repeated round released before the call was legible")
+		entry._process(0.02)
+		check(game.screen == "play" and entry.phase == "release", "Repeated round delayed live input")
+		entry._process(0.56)
+		check(entry.phase == "hidden", "Repeated release lettering stayed over gameplay")
+	game.round_number = 1
 	entry.set_process(true)
 	# A held Select cannot skip the intro it just opened. A new press can.
 	game.go_home()
@@ -384,7 +397,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	game.motion.instant = true
 	game.finish_menu_motion()
 	await tree.process_frame
-	print("Godot match entry: ", failures, " failures; real loading, locked field, three captioned turns, optional recordings, simultaneous finish, music/countdown cue, four beats, skip/cancel, input isolation, first-to-two, draw replay, Final Down, match records, instant rematches, peer readiness/generations")
+	print("Godot match entry: ", failures, " failures; real loading, locked field, three captioned turns, optional recordings, simultaneous finish, music/countdown cue, full and abbreviated calls, skip/cancel, input isolation, first-to-two, draw replay, Final Down, match records, instant rematches, peer readiness/generations")
 	return failures
 
 func knockout_data(model: CombatModel, fighters: Array) -> Dictionary:
@@ -399,6 +412,15 @@ func knockout_data(model: CombatModel, fighters: Array) -> Dictionary:
 		move.hitboxTimeline = {"multiHit": false, "keys": []}
 	return data
 
+func settle_knockout() -> void:
+	var score: Array = game.match_score.wins.duplicate()
+	var remaining: int = game.model.state().knockoutTime
+	check(remaining == 48, "Lethal contact did not start the finish")
+	game._process(0.0)
+	check(game.screen == "play" and game.match_score.wins == score, "Score obscured the finishing hit")
+	for tick in remaining: game.model.step(0, 0)
+	game._process(0.0)
+
 func verify_local_match() -> void:
 	game.motion.instant = true
 	var original: Dictionary = game.model.data()
@@ -409,17 +431,17 @@ func verify_local_match() -> void:
 	for p in 2: game.menus.selection.choose_fighter(p, p)
 	game.confirm_selection()
 	for _tick in 5: game.model.step(16, 0)
-	game._process(0.0)
+	settle_knockout()
 	check(game.match_score.wins == [1, 0] and game.round_number == 2 and game.model.frame() == 0, "First win did not reset fighters for 2nd Scrum")
 	for _tick in 5: game.model.step(0, 16)
-	game._process(0.0)
+	settle_knockout()
 	check(game.match_score.wins == [1, 1] and game.round_number == 3 and game.screen == "play", "1–1 did not advance to Final Down")
 	for _tick in 5: game.model.step(16, 16)
 	check(game.model.state().winner == 2, "Draw fixture did not trade")
-	game._process(0.0)
+	settle_knockout()
 	check(game.match_score.wins == [1, 1] and game.round_number == 3 and game.model.frame() == 0, "Draw did not replay Final Down without awarding a win")
 	for _tick in 5: game.model.step(16, 0)
-	game._process(0.0)
+	settle_knockout()
 	check(game.screen == "results" and game.match_score.wins == [2, 1] and game.match_score.match_wins == [1, 0], "Deciding Scrum did not award one complete match")
 	game.finish_scrum(game.model.state())
 	check(game.match_score.match_wins == [1, 0], "Repeated outcome awarded a second match")
@@ -431,7 +453,7 @@ func verify_local_match() -> void:
 	game.motion.instant = true
 	for scrum in 2:
 		for tick in 5: game.model.step(0, 16)
-		game._process(0.0)
+		settle_knockout()
 	check(game.match_score.wins == [0, 2] and game.match_score.match_wins == [1, 1], "Second winner was not credited to P2")
 	check(game.menus.results.records[0].text == "1" and game.menus.results.records[1].text == "1" and game.menus.results.scrums[0].text == "0" and game.menus.results.scrums[1].text == "2", "Scorecard mixed Scrum wins with match wins")
 	game.menu_action("results_fighters")

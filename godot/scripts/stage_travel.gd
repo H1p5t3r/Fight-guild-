@@ -36,7 +36,7 @@ static func destination_camera(state: Dictionary, bounds: Vector2) -> Dictionary
 # Register adjoining plates at their edges. Midground and floor cover different
 # distances during the same camera move; both end exactly on the gameplay camera.
 static func plane_travel(bounds: Vector2, shot: Dictionary, depth: float) -> float:
-	var image_size := Vector2(1536, 1024)
+	var image_size := ArenaStage.PLATE_SIZE
 	var from := ArenaStage.layer_rect(bounds, image_size, depth, shot.depart.center, shot.zoom, shot.lift)
 	var to := ArenaStage.layer_rect(bounds, image_size, depth, shot.arrive.center, shot.zoom, shot.lift)
 	var overlap := from.size.x * ArenaStage.TRAVEL_EDGE_FADE
@@ -51,7 +51,11 @@ static func compose(state: Dictionary, bounds: Vector2, reduced: bool) -> Dictio
 	shot.zoom = lerpf(shot.depart.zoom, shot.arrive.zoom, shot.pan)
 	shot.lift = lerpf(shot.depart.lift, shot.arrive.lift, shot.pan)
 	shot.mid_travel = plane_travel(bounds, shot, ArenaStage.DEPTHS[1])
-	shot.floor_travel = plane_travel(bounds, shot, ArenaStage.DEPTHS[2])
+	var from_rows := ArenaStage.floor_rows(bounds, shot.depart.center, shot.zoom)
+	var to_rows := ArenaStage.floor_rows(bounds, shot.arrive.center, shot.zoom)
+	var floor_width := bounds.x / 1000.0 * float(shot.zoom) * ArenaStage.SCENE_WORLD_WIDTH
+	shot.row_travel = from_rows - to_rows + Vector3.ONE * shot.side * floor_width * (1.0 - ArenaStage.TRAVEL_EDGE_FADE)
+	shot.floor_travel = shot.row_travel.y
 	shot.source_shift = -shot.floor_travel * shot.pan
 	shot.ground = ArenaStage.floor_line(bounds) + shot.lift
 	var wall_x := 0.0 if shot.side < 0 else 1.0
@@ -71,14 +75,10 @@ static func draw_background(canvas: Control, state: Dictionary, shot: Dictionary
 	else:
 		var sky_center: float = lerpf(shot.depart.center, shot.arrive.center, pan) + shot.side * 0.10 * sin(PI * pan)
 		ArenaStage.draw_plane(canvas, shot.source, 0, sky_center, shot.zoom, Vector2.ZERO, 1.0, false, shot.lift)
-		for layer in [1, 2]:
-			var travel: float = shot.mid_travel if layer == 1 else shot.floor_travel
-			var from := Vector2(-pan * travel, 0)
-			var to := Vector2((1.0 - pan) * travel, 0)
-			ArenaStage.draw_plane(canvas, shot.source, layer, shot.depart.center, shot.zoom, from, 1.0, false, shot.lift)
-			ArenaStage.draw_plane(canvas, shot.target, layer, shot.arrive.center, shot.zoom, to, 1.0, true, shot.lift)
-		ArenaStage.draw_markings(canvas, shot.source, shot.depart.center, shot.zoom, shot.lift, shot.source_shift)
-		ArenaStage.draw_markings(canvas, shot.target, shot.arrive.center, shot.zoom, shot.lift, (1.0 - pan) * float(shot.floor_travel))
+		ArenaStage.draw_plane(canvas, shot.source, 1, shot.depart.center, shot.zoom, Vector2(-pan * shot.mid_travel, 0), 1.0, false, shot.lift)
+		ArenaStage.draw_plane(canvas, shot.target, 1, shot.arrive.center, shot.zoom, Vector2((1.0 - pan) * shot.mid_travel, 0), 1.0, true, shot.lift)
+		ArenaStage.draw_floor(canvas, shot.source, shot.depart.center, shot.zoom, shot.lift, -pan * shot.row_travel)
+		ArenaStage.draw_floor(canvas, shot.target, shot.arrive.center, shot.zoom, shot.lift, (1.0 - pan) * shot.row_travel, true)
 		var floor_offset: float = shot.ground - ArenaStage.floor_line(canvas.size) * shot.zoom
 		var from_wall := Vector2(canvas.size.x * (0.5 - float(shot.depart.center) * shot.zoom) + shot.source_shift, floor_offset)
 		var to_wall := Vector2(canvas.size.x * (0.5 - float(shot.arrive.center) * shot.zoom) + (1.0 - pan) * shot.floor_travel, floor_offset)

@@ -44,6 +44,42 @@ static void prime_hit(int player=0,int slot=0) {
 static void ticks(int n,int a=0,int b=0) { for(int i=0;i<n;++i) step(a,b); }
 static void near() { world.players[0].x=45000; world.players[1].x=53000; }
 static void thaw() { while(world.hitstop) step(0,0); }
+static void test_scrum_finish() {
+    fresh();near();
+    world.players[1].health=1;
+    prime_hit();step(0,0);
+    CHECK(world.winner==0 && world.knockout_time==KNOCKOUT_TICKS);
+    // A live projectile crosses the loser during the finish and still expires on its own clock.
+    auto& shot=world.projectiles[0];
+    shot.owner=0; shot.character=world.players[0].character; shot.move=0;
+    moves[shot.character][shot.move].v[ProjectileKind]=1;
+    shot.life=8; shot.x=world.players[1].x; shot.y=7000; shot.vx=240;
+    const int projectile_x=shot.x;
+    const State at_contact=world;
+    const int attacker_serial=world.players[0].attack_serial;
+    int moving_ticks=0;
+    for(int tick=0;tick<KNOCKOUT_TICKS;++tick) {
+        const int x=world.players[1].x;
+        step(P|K|Dash,Hs|D);
+        moving_ticks+=world.players[1].x!=x;
+        CHECK(world.winner==0 && world.players[1].health==0);
+        CHECK(world.players[0].attack_serial==attacker_serial && world.remaining==at_contact.remaining);
+    }
+    CHECK(world.knockout_time==0 && moving_ticks>1 && moving_ticks<=KNOCKOUT_TICKS/KNOCKOUT_STRIDE);
+    CHECK(shot.life==0 && shot.x==projectile_x+8*240);
+    const auto after=checksum();
+    world=at_contact;ticks(KNOCKOUT_TICKS);
+    CHECK(after==checksum()); // Held controller inputs cannot change the finish.
+    fresh();near();world.players[0].health=world.players[1].health=1;
+    prime_hit(0);prime_hit(1);step(0,0);
+    CHECK(world.winner==2 && world.knockout_time==KNOCKOUT_TICKS);
+    fresh();world.remaining=1;step(0,0);
+    CHECK(world.winner==2 && world.knockout_time==0);
+    fresh();near();world.players[1].health=1;prime_hit();
+    default_simulation.step(0,0,true);
+    CHECK(world.winner==-1 && world.knockout_time==0);
+}
+
 static void test_routes() {
     fresh();
     CHECK(fg_can_cancel(0,0,4,1)); // 5P -> 2P
@@ -416,7 +452,7 @@ int main(int argc,char** argv) {
         }
         return 0;
     }
-    test_routes(); test_motion(); test_combat(); test_replay(); test_roster();
+    test_scrum_finish(); test_routes(); test_motion(); test_combat(); test_replay(); test_roster();
     test_momentum(); test_faultless(); test_no_negative_penalty(); test_block_reactions();
     test_counter_and_punish(); test_reversals(); test_combo_feedback();
     std::printf("%d checks, %d failures\n",checks,failures);

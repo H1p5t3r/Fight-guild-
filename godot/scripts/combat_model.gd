@@ -66,7 +66,7 @@ func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false], 
 
 func step(a: int, b: int, training: bool = false) -> void:
 	var before := frame()
-	var frozen := core.read_value(-1, 2) > 0 or core.read_value(-1, 28) > 0
+	var frozen := core.read_value(-1, 2) > 0 or core.read_value(-1, 28) > 0 or core.read_value(-1, 38) != 0
 	var movement_frozen := frozen or core.read_value(-1, 4) > 0
 	var previous_x := [core.read_value(0, 0), core.read_value(1, 0)]
 	var previous_pair := [core.read_value(-1,22),core.read_value(-1,23)]
@@ -112,6 +112,7 @@ func state_hash() -> int:
 
 func state() -> Dictionary:
 	var result := {"frame": frame(), "remaining": core.read_value(-1, 1), "hitstop": core.read_value(-1, 2), "winner": core.read_value(-1, 3), "wallBreakTime": core.read_value(-1, 4), "wallBreakActor": core.read_value(-1, 5), "wallBreakSide": core.read_value(-1, 6), "stage": core.read_value(-1, 7), "wallBreakSource": core.read_value(-1, 32), "wallBreakTarget": core.read_value(-1, 33), "wallBreakDuration": core.read_value(-1, 8), "impactTime": core.read_value(-1, 9), "impactDuration": core.read_value(-1, 10), "impactActor": core.read_value(-1, 11), "impactTier": core.read_value(-1, 12), "impactX": core.read_value(-1, 13), "impactY": core.read_value(-1, 14), "wallBreakX": [core.read_value(-1, 15), core.read_value(-1, 16)], "wallBreakY": [core.read_value(-1, 17), core.read_value(-1, 18)], "wallHealth": [core.read_value(-1, 19), core.read_value(-1, 20)], "foregroundPlayer": core.read_value(-1, 21), "pairKind": core.read_value(-1,22), "pairClock": core.read_value(-1,23), "pairOwner": core.read_value(-1,24), "pairMove": core.read_value(-1,25), "players": []}
+	result.knockoutTime = core.read_value(-1, 37)
 	result.pairTicks = core.read_value(-1, 26)
 	result.pairFacing = core.read_value(-1, 27)
 	result.superFreezeTime = core.read_value(-1, 28)

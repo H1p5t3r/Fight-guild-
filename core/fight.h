@@ -5,7 +5,7 @@
 // World coordinates are hundredths of a pixel; one step is exactly 1/60 second.
 namespace fight {
 constexpr int VERSION = 27, CHARACTER_COUNT = 6, MOVE_COUNT = 47, FIELD_COUNT = 148;
-constexpr int SNAPSHOT_VERSION = 29;
+constexpr int SNAPSHOT_VERSION = 30;
 constexpr int PITCH_COUNT = 3, AREAS_PER_PITCH = 3, STAGE_COUNT = PITCH_COUNT * AREAS_PER_PITCH;
 constexpr int ROUND_CENTER_X = 50000, ROUND_HALF_SPACING = 8000;
 
@@ -26,7 +26,8 @@ constexpr int KNIFE_SPIRAL=25, REKKA_MID=26, REKKA_LOW=27, HOOK_GROUND=28, HOOK_
               STAB_GROUND=30, STAB_AIR=31;
 constexpr int CLOSE_SLASH=32, HELD_GUARD=33, GUARD_ATTACK=34, STANCE_P=35, STANCE_K=36, STANCE_S=37, STANCE_HS=38, STANCE_EXIT=39, STANCE_THROW=40, AIR_BACK_THROW=41, AIR_FORWARD_THROW=42;
 constexpr int FAR_SLASH=2, SLASH_SWEEP=6; // Saved 5S and 2S slot IDs remain compatible.
-constexpr unsigned RULES_REVISION=18;
+constexpr unsigned RULES_REVISION=19;
+constexpr int KNOCKOUT_TICKS=48, KNOCKOUT_STRIDE=3;
 constexpr int FINISHER_WALL_RANGE=8000; // 80 pitch pixels from the defender’s wall-clamped root.
 constexpr int GrapplerGrab=7, AntiAirSuper=8, ArmoredRush=9, RushBrake=10, ShieldStance=11, ShieldDive=12;
 constexpr int SuperStrike=13, SuperField=14, SuperWave=15;
@@ -182,6 +183,7 @@ struct PairState {
 };
 struct State {
     int frame, remaining, hitstop, winner;
+    int knockout_time=0; // Fixed display ticks remaining from the lethal contact.
     int wall_break_time, wall_break_actor, wall_break_side, stage, wall_break_source;
     int wall_health[2]; // Shared by both fighters, independently for the left/right wall.
     int wall_break_x[2], wall_break_y[2]; // Cinematic origins survive neutral reset and rollback.
@@ -339,6 +341,11 @@ private:
     bool wall_finisher_running() const;
     void finish_near_wall(int player,int move);
     void finish_wall_break();
+    void step_combat(int raw0,int raw1,bool training);
+    bool knockout_holds_motion() const;
+    void knockout_followthrough();
+    void advance_vertical(Fighter& fighter);
+    void advance_attack(Fighter& fighter,const Move& move);
     void move_horizontal(Fighter& fighter, bool was_hitstunned);
     void collide_wall(Fighter& fighter, int velocity, bool in_hitstun);
     void reel_targets(const bool advances[2]);

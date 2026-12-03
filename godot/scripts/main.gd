@@ -778,7 +778,7 @@ func next_scrum() -> void:
 	begin_match_entry(true)
 
 func finish_scrum(state: Dictionary) -> void:
-	if round_resolved: return
+	if round_resolved or int(state.knockoutTime) > 0: return
 	if connection.active:
 		if not connection.confirm_result(): return
 	elif not match_score.record(int(state.winner)): return
