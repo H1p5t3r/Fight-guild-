@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "sky_foundry_clamp.wav",
       "seconds": 0.27,
       "peakDb": -3.4,
-      "rmsDb": -14.42,
-      "sha256": "87da07e9519909795547a7bf95a5165ed701853b5f4dba2787c84f49df0f7a12"
+      "rmsDb": -22.64,
+      "sha256": "7375b5172b821f4b8b4903458a1674559ee5937d349e549441ea71ef35e5ef7f"
     },
     {
       "file": "sky_foundry_lift.wav",
       "seconds": 0.48,
       "peakDb": -3.4,
-      "rmsDb": -15.63,
-      "sha256": "d7d1fe80faaaf8f4fb44ac87882d45dd010860fd53b134d693368acb64d40648"
+      "rmsDb": -17.54,
+      "sha256": "545aa54c6ebdaec6b0173f50d3ae1b1e81223a06896a6ceab82c588fae9dbefc"
     },
     {
       "file": "sky_foundry_fall.wav",
       "seconds": 0.55,
       "peakDb": -3.4,
-      "rmsDb": -18.26,
-      "sha256": "988f46b7c3d8148b310cd123b7a4e403a687be679b8ff79017b1fec7ba7e5569"
+      "rmsDb": -19.59,
+      "sha256": "d7b7510d398297b2a2a2f53ea032ca6b0a717140680e25da829cb89259618552"
     },
     {
       "file": "sky_foundry_slam.wav",
       "seconds": 0.84,
       "peakDb": -1.9,
-      "rmsDb": -12.36,
-      "sha256": "ca9aff70d63231f476881394fad4d37a430c4da0262274bdf5ad9ab741584a8f"
+      "rmsDb": -16.56,
+      "sha256": "26a790e16a10ace3631d478bec233c4a58ced46bc210cdd2b895d5c7e0010bcf"
     }
   ]
 }

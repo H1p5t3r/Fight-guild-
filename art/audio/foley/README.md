@@ -1,6 +1,19 @@
 # Project G sound sources
 
-These are unmodified CC0 source clips. The game ships edited mixes of the recordings with original resonators, percussion, air and debris layers. Each source below is distributed in [Minetest Game at revision 9e895af](https://github.com/luanti-org/minetest_game/tree/9e895af6e9feb98332fa1a778001442f5669bc20/mods). The local copies make the render independent of web services.
+The current mix uses recorded and premade effects from free sound libraries. The `library` directory contains 78 original source files, including separate performances for repeated contacts. The registration lists each file, its SHA-256 and the pinned URL used to retrieve its bytes. The mixer runs offline. [File register](library/sources.tsv) · [Distributable credits](../../../licenses/Audio-Foley.txt).
+
+| Library | Used for | License |
+| --- | --- | --- |
+| [Kenney · Impact Sounds](https://kenney.nl/assets/impact-sounds) | Wood, metal, glass, low impacts and turf | CC0 |
+| [Kenney · RPG Audio](https://kenney.nl/assets/rpg-audio) | Cloth, leather, metal catches and knife draws | CC0 |
+| [Kenney · Casino Audio](https://kenney.nl/assets/casino-audio) | Menu chip and ticket slides | CC0 |
+| [Independent.nu · 37 Hits/Punches](https://opengameart.org/content/37-hitspunches) | Knuckles, contact and sharp accents. Submitted by qubodup | CC0 |
+| [artisticdude · RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | Swings, chainmail, bottles, coins and metal resonance | CC0 |
+| [AGFX · Water footsteps](https://freesound.org/people/AGFX/packs/1253/) | Tidebreak’s rising water, contact and backwash | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+AGFX’s three source takes come from Minetest Game. The new cues trim individual splashes and adjust level, playback speed and EQ. Project G distributes the author, source, license and modification notice with the native and Workshop packages. [Upstream attribution](https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/README.md#sounds).
+
+The Ogg files at the top of this directory are the original CC0 materials from the previous mix. The current bank still uses the gravel, sand, vent, flare, ignition and blast recordings. The full set comes from [Minetest Game at revision 9e895af](https://github.com/luanti-org/minetest_game/tree/9e895af6e9feb98332fa1a778001442f5669bc20/mods).
 
 | Clip family | Recording or contribution |
 | --- | --- |

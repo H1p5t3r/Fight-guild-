@@ -8,7 +8,7 @@ const names=['normal','special','follow','bleed'];
 // Keep these bounds aligned with core/extension_tables.inc. Validate before a
 // draft changes, rather than relying on the preview to reject bad settings.
 export function parameterRange(name,character=false){
-  if(name==='policy')return [1,1];
+  if(name==='policy')return [1,character?2:1];
   if(character)return ({bleedDuration:[1,3600],bleedInterval:[1,600],bleedCap:[0,999],halfWidth:[1,10000],standingHeight:[1,50000],crouchingHeight:[1,50000],walkStride:[1,50000],runStride:[1,50000],backdashLock:[0,120]})[name]||[0,50000];
   if(/^(ground|air)(Left|Bottom|Right|Top)$/.test(name))return [-1000000,1000000];
   return ({contactKind:[0,3],captureFreeze:[0,60],releaseFreeze:[0,60],pairTicks:[0,180],ownerRecovery:[0,120],victimRecovery:[0,120],throwGrace:[0,30],techTicks:[0,30],pairTrack:[0,3],groundedLift:[0,1],stopAtBody:[0,1]})[name]||[0,50000];
@@ -26,7 +26,7 @@ export function packExtension(ext,character=false){
   keys(ext,allowed,'extension fields');if(ext.version!==1)fail('unsupported extension version.');
   const paramNames=character?LAYOUT.characterParams:LAYOUT.actionParams;
   keys(ext.params,paramNames,'parameters');const out=paramNames.map(k=>int(ext.params[k]));
-  if(out[0]!==1)fail('only the explicit v1 policy is supported; remove the extension to use legacy behavior.');
+  if(out[0]!==1 && !(character && out[0]===2))fail('unsupported extension policy.');
   for(const name of paramNames){const [min,max]=parameterRange(name,character);if(ext.params[name]<min||ext.params[name]>max)fail(`${name}: use a value from ${min} to ${max}.`);}
   if(character){if(ext.params.airTop<=ext.params.airBottom)fail('air push top must be above its bottom.');}
   else{for(const prefix of ['ground','air'])box(['Left','Bottom','Right','Top'].map(k=>ext.params[prefix+k]));if(ext.params.contactKind&&ext.params.pairTicks<1)fail('a paired capture needs at least one paired tick.');}

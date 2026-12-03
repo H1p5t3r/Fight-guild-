@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "iron_dominion_ram.wav",
       "seconds": 0.34,
       "peakDb": -3.4,
-      "rmsDb": -16.73,
-      "sha256": "c34b1f7f73dd248d573bf31d8389d7b0f991221dac1699200b991b8daacbe3de"
+      "rmsDb": -20.71,
+      "sha256": "a9593421037f66f174e4fa1337843900a961ebfc7a30a0a92905ea78e255d985"
     },
     {
       "file": "iron_dominion_press.wav",
       "seconds": 0.37,
       "peakDb": -3.4,
-      "rmsDb": -15.85,
-      "sha256": "791e47f188aca65000184af3de56fdad570d7c36abd962d5b37d29f9caf3d9ee"
+      "rmsDb": -23.22,
+      "sha256": "b1577eb758bb7d83fbcfd13ee44df466e0f4de0a2114e1a47d0981a4dbbb632b"
     },
     {
       "file": "iron_dominion_crush.wav",
       "seconds": 0.44,
       "peakDb": -3.4,
-      "rmsDb": -14.87,
-      "sha256": "7c6157b96cd12d0362daa94bdb84fedb3d06d7f4ae09e388fdfb8b0a9438b825"
+      "rmsDb": -22.22,
+      "sha256": "184902d768bbefce5a8715803da58dd04cfe5abb4fe53b26d0847e62fcfc9414"
     },
     {
       "file": "iron_dominion_finish.wav",
       "seconds": 0.69,
       "peakDb": -1.9,
-      "rmsDb": -13.55,
-      "sha256": "8e72cada900041daeefd845efdb5c1a12e60f5793dfd4aa14a3e7bf62e84cddc"
+      "rmsDb": -15.39,
+      "sha256": "755c3a9d95ef31091ee0609e8ba65d4efa95c6ab17a5595a4f8898a090da6753"
     }
   ]
 }

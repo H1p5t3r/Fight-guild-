@@ -1,0 +1,31 @@
+Project G — sound effect credits
+
+Tidebreak uses three water-footstep recordings by AGFX. Project G trimmed the splashes, adjusted their pitch and EQ, and mixed them with recorded movement and contact sounds. The original files in the editable project are the Ogg versions distributed with Minetest Game.
+
+Author and pack  https://freesound.org/people/AGFX/packs/1253/
+License  Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Upstream credit  https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/README.md#sounds
+
+The following libraries and recordings are distributed under Creative Commons CC0. Project G selected individual takes and edited their timing, playback speed, EQ and mix for in-game use.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Kenney — Impact Sounds, RPG Audio and Casino Audio
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+https://kenney.nl/assets/casino-audio
+
+Independent.nu — 37 Hits/Punches, submitted to OpenGameArt by qubodup
+https://opengameart.org/content/37-hitspunches
+
+artisticdude — RPG Sound Pack
+https://opengameart.org/content/rpg-sound-pack
+
+Additional recordings distributed with Minetest Game
+lolamadeus — gravel https://freesound.org/s/179341/
+worthahep88 — sand https://freesound.org/s/319224/
+Ferk, based on a sound by bart — smoke https://opengameart.org/users/bart
+steveygos93, edited by TumeniNodes — explosion https://freesound.org/s/80401/
+theneedle.tv, edited by TumeniNodes — ignition https://freesound.org/s/316682/
+frankelmedico, edited by TumeniNodes — burning flare https://freesound.org/s/348767/
+https://github.com/luanti-org/minetest_game/tree/9e895af6e9feb98332fa1a778001442f5669bc20/mods

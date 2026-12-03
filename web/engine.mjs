@@ -44,7 +44,12 @@ export class Engine {
   step(a,b) { this.api.fg_step(a,b); }
   feedbackEvents() {
     const keys=['frame','kind','actor','character','move','serial','x','y','facing','strength','flags','variant'];
-    return Array.from({length:this.api.fg_cue_count?.()??0},(_,i)=>Object.fromEntries(keys.map((key,f)=>[key,this.api.fg_cue_get(i,f)])));
+    return Array.from({length:this.api.fg_cue_count?.()??0},(_,i)=>{
+      const cue=Object.fromEntries(keys.map((key,f)=>[key,this.api.fg_cue_get(i,f)]));
+      if(cue.character===4 && cue.move===15 && (cue.kind===8 || (cue.flags & 1)) &&
+         this.api.fg_move_get(4,15,FIELDS.indexOf('actionType'))===17) cue.tidebreak=true;
+      return cue;
+    });
   }
   get frame() { return this.api.fg_get(-1,0); }
   get hash() { return this.api.fg_checksum() >>> 0; }

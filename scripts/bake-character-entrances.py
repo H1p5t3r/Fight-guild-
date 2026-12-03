@@ -5,7 +5,6 @@ The editable final cels and their pivots live together in the native atlases.
 Re-register revised full-resolution RGBA sheets with --sheets.
 """
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
@@ -13,7 +12,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-from project_sfx import ROOT, write_wav
+from project_sfx import ROOT, entrance_sketches
 
 NAMES = ("anvil", "hammer", "smoke", "tapper", "shark", "fillet")
 OUTPUT = ROOT / "godot/assets/entrances"
@@ -146,16 +145,6 @@ def bake_atmosphere(source):
     save_webp(fog,OUTPUT/'fog.webp')
 
 
-def bake_foley():
-    spec=importlib.util.spec_from_file_location("intro_options",Path(__file__).with_name("build-character-intro-options.py"))
-    options=importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(options)
-    roster=json.loads((options.ART/'options.json').read_text())
-    for name,choice,fighter in zip(NAMES,"CABABC",roster):
-        option=next(item for item in fighter['options'] if item['letter']==choice)
-        write_wav(OUTPUT/f'{name}.wav',options.intro_audio(fighter,option))
-
-
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sheets', type=Path, nargs='?', const=ROOT/'art/character-intros/entrance-sheets')
@@ -167,4 +156,4 @@ if __name__ == '__main__':
         bake_atmosphere(args.sheets)
         DATA.write_text(json.dumps(art,indent=2)+'\n')
     if args.foley:
-        bake_foley()
+        entrance_sketches()

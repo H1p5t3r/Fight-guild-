@@ -25,7 +25,7 @@ static func motion_sound(core: FightCore, player: int, prior: Vector3i) -> Strin
 		return "run_start"
 	return ""
 
-func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [false, false], receiving: Array = [true, true], audio_events: Array = [], tidebreak_ends: Array = []) -> void:
+func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [false, false], receiving: Array = [true, true], audio_events: Array = [], tidebreak_ends: Array = [], tidebreak_enabled: bool = false) -> void:
 	# A replay replaces the predicted future, including contacts that disappeared.
 	if frame <= latest:
 		for key in frames.keys():
@@ -48,6 +48,8 @@ func capture(frame: int, frozen: bool, values: PackedInt32Array, held: Array = [
 	for offset in range(0, values.size(), KEYS.size()):
 		var cue := {"age": 0, "screen_age": 0, "id": "%d:%d:%d" % [epoch, frame, offset / KEYS.size()]}
 		for field in KEYS.size(): cue[KEYS[field]] = values[offset + field]
+		if tidebreak_enabled and cue.character == 4 and cue.move == 15 and (cue.kind == 8 or (int(cue.flags) & 1) != 0):
+			cue.tidebreak = true
 		events.append(cue)
 		if cue.kind not in [8, 9, 14]: active.append(cue.duplicate())
 		if cue.kind == 8:

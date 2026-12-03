@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "exsanguinate_open.wav",
       "seconds": 0.36,
       "peakDb": -3.4,
-      "rmsDb": -17.07,
-      "sha256": "8b1ff7ab5c8504567ee41f1d57da1f9bccbdc5e7abc55bd058bfb862f10d0fa6"
+      "rmsDb": -20.47,
+      "sha256": "25f1aa23372ecaa4a560fa626065490b64b98570fa7b9cf3dc675cd8b2b12152"
     },
     {
       "file": "exsanguinate_cross.wav",
       "seconds": 0.3,
       "peakDb": -3.4,
-      "rmsDb": -16.55,
-      "sha256": "5e1fe5f3a64a3581f0296dc6dbd1cb5a383240d8e8e216b78367cb8fd01dcf62"
+      "rmsDb": -18.6,
+      "sha256": "2e9ee67870569cde9a913f74acaad5abdb47323c28980cccfe3ea0f358b41660"
     },
     {
       "file": "exsanguinate_close.wav",
       "seconds": 0.34,
       "peakDb": -3.4,
-      "rmsDb": -18.38,
-      "sha256": "ef60daa753a5c466729e864b5dd7b310e100466e322c7363f6ff551bd3de9f48"
+      "rmsDb": -21.21,
+      "sha256": "7e9d523965eab52e9177272449a5555e0bed5ed3349b6036ec1e48d62013576f"
     },
     {
       "file": "exsanguinate_finish.wav",
       "seconds": 0.62,
       "peakDb": -1.9,
-      "rmsDb": -14.46,
-      "sha256": "831e38d8a39264c6de34216f2d25df07423387164c646ba8f0088ea07322deb3"
+      "rmsDb": -17.98,
+      "sha256": "a1e812fdfd7b9eae40fd0ce8887bd4de5f0b5658643f5e92ef3405eb03cb27a5"
     }
   ]
 }

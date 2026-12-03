@@ -1,7 +1,8 @@
 // Explicit opt-in, gesture-unlocked sound. Scrubbing/repainting is always silent.
 export function soundFor(cue,manifest){
   if(manifest.kinds[cue.kind])return manifest.kinds[cue.kind];
-  const profile=manifest.characters[cue.character],family=profile.moves[cue.move]??profile.family;
+  const profile=manifest.characters[cue.character];
+  const family=cue.tidebreak?'water':(profile.moves[cue.move]??profile.family);
   return (cue.kind===8?'swing_':'hit_')+family;
 }
 export class CombatAudio {

@@ -410,7 +410,7 @@ def captain_foley(name,out):
         for tick,material,gain,speed in events:
             put(mix,layer(material,speed,rng),tick/60,gain)
         write_wav(out/f'{name}-{suffix}.wav',np.tanh(mix)*.89)
-    foot='wood' if name=='tapper' else 'slab'
+    foot='sole' if name=='tapper' else 'hide'
     steps=[(t,foot,.28 if t<35 else .37,.87+.04*(i%2)) for i,t in enumerate((1,19,37,55,73))]
     if name=='tapper':
         track(steps+[(9,'wash',.11,1.35),(33,'glass',.14,.88),(61,'wash',.13,1.4),

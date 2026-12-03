@@ -120,6 +120,15 @@ func run() -> void:
 				sounds[sound] = true
 	for sound in sounds:
 		check(ResourceLoader.exists(CombatAudio.DIRECTORY + sound + ".wav"), "Missing sound: " + sound)
+	var wave := {"kind":1, "character":4, "move":15, "serial":1, "actor":0, "strength":2, "flags":1}
+	check(CombatAudio.sound_for(wave) == "hit_spear", "Older Shark kit lost its projectile sound")
+	wave.tidebreak = true
+	check(CombatAudio.sound_for(wave) == "hit_water" and CombatImpacts.family(wave) == "pierce", "Wave contact lost its sound or registered ink")
+	wave.kind = 8
+	check(CombatAudio.sound_for(wave) == "swing_water", "Missing wave release sound")
+	wave.kind = 2
+	var guard := CombatAudio.layers(wave)
+	check(guard[0].key == "block" and guard[1].key == "backwash" and guard[1].gain < guard[0].gain, "Splash masked the guard transient")
 	var cue := {"kind":1, "character":5, "move":3, "serial":7, "actor":0, "strength":3}
 	var heavy := CombatAudio.layers(cue)
 	check(heavy.size() == 2 and heavy[1].key == "heavy", "Heavy hit lost its low accent")

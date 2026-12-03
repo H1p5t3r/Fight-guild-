@@ -343,11 +343,11 @@ def storyboard_foley(name,out):
     else:
         # Walking contacts use the same clock as the feet in either player order.
         track([(0,'hide',.28,1.04),(1,'grit',.16,1.13)],.29,'in')
-        track([(7,'spark',.30,.82),(10,'wire',.26,1.24),(13,'grit',.18,1.2),
-               (26,'spark',.31,.94),(29,'wire',.25,1.30),(32,'grit',.20,1.20),
+        track([(7,'draw',.34,.82),(10,'wire',.26,1.24),(13,'grit',.18,1.2),
+               (26,'draw',.35,.94),(29,'wire',.25,1.30),(32,'grit',.20,1.20),
                (FILLET['release']-1,'whip',.38,1.48),(FILLET['release'],'swish',.20,1.8),
                (FILLET['stick'],'knock',.70,1.46),(FILLET['stick'],'edge',.58,1.54),
-               (FILLET['stick']+1,'grit',.24,1.4),(72,'hide',.23,.98),(75,'shaft',.12,1.28)],1.48,'steel')
+               (FILLET['stick']+1,'grit',.24,1.4),(72,'sheath',.27,.98),(75,'shaft',.12,1.28)],1.48,'steel')
         track([(10,'hide',.25,.95),(17,'whip',.33,1.04),(20,'edge',.23,1.18),
                (24,'swish',.33,1.14),(27,'wire',.17,1.33),(34,'cloth',.22,.95),
                (39,'sand',.28,1.04)],1.05,'out')

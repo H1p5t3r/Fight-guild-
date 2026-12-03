@@ -57,7 +57,7 @@ static func family(cue: Dictionary) -> String:
 		if part in ["knife","short_blade"]: return "cut"
 		if part in ["boot","fist","head","staff","shield","hammer"]: return "blunt"
 	var sound := CombatAudio.sound_for(cue).trim_prefix("hit_")
-	return {"body": "blunt", "hammer": "blunt", "staff": "blunt", "shield": "blunt", "stone": "blunt", "spear": "pierce"}.get(sound, sound)
+	return {"body": "blunt", "hammer": "blunt", "staff": "blunt", "shield": "blunt", "stone": "blunt", "spear": "pierce", "water": "pierce"}.get(sound, sound)
 
 static func drawing(cue: Dictionary) -> Dictionary:
 	var kind := int(cue.kind)

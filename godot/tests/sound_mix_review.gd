@@ -6,6 +6,7 @@ const CASES := [
 	["Anvil", "Riveted shield", 0, 3, "hit", 85, ["hit_shield"]],
 	["Hammer", "Stone maul", 1, 3, "hit", 88, ["hit_hammer"]],
 	["Shark", "Hook and line", 4, 7, "hit", 96, ["hit_spear"]],
+	["Shark", "Tidebreak", 4, 15, "wave", 100, ["swing_water","hit_water"]],
 	["Fillet", "Twin blades", 5, 3, "hit", 80, ["hit_cut"]],
 	["Fillet", "Blocked blade", 5, 3, "block", 84, ["block"]],
 	["Fillet", "Faultless Defense", 5, 3, "faultless", 84, ["faultless"]],
@@ -15,6 +16,7 @@ const CASES := [
 	["Shark", "Gold Burst", 4, -1, "gold", 98, ["burst_intake","burst_gold"]],
 	["Tapper", "Defensive Burst", 3, -1, "blue", 108, ["burst_intake","burst_blue"]],
 	["Anvil", "Sky Foundry", 0, 16, "super", 254, ["sky_foundry_clamp","sky_foundry_lift","sky_foundry_fall","sky_foundry_slam"]],
+	["Anvil", "Through the wall", 0, 16, "corner", 295, ["wall_break"]],
 ]
 var model := CombatModel.new()
 var mix: CombatAudio
@@ -88,8 +90,17 @@ func run() -> void:
 		var opponent := 1 if actor != 1 else 5
 		model.reset([actor,opponent])
 		mix.silence()
-		model.core.preview_place(0,35000 if action=="super" else 46500,0,10000)
-		model.core.preview_place(1,47000 if action=="super" else 84000 if action in ["run","dash"] else 53700,16000 if action=="super" else 0,10000)
+		var attacker_x := 46500
+		var defender_x := 53700
+		var defender_height := 0
+		if action in ["run", "dash"]: defender_x = 84000
+		if action == "wave": defender_x = 71500
+		if action in ["super", "corner"]:
+			attacker_x = 88000 if action == "corner" else 35000
+			defender_x = attacker_x + 12000
+			defender_height = 16000
+		model.core.preview_place(0, attacker_x, 0, 10000)
+		model.core.preview_place(1, defender_x, defender_height, 10000)
 		label.text = "%s   /   %s" % [item[0],item[1]]
 		arena.round_label = "SOUND MIX"
 		var requested := false
@@ -99,7 +110,7 @@ func run() -> void:
 			var left := 0
 			var right := 0
 			if tick == 16 and move >= 0:
-				if action == "super": model.core.preview_place(1,47000,16000,0)
+				if action in ["super", "corner"]: model.core.preview_place(1,defender_x,16000,0)
 				model.core.preview_begin(0,move)
 			if action in ["block","faultless"] and tick >= 16 + startup - 2:
 				right = 2050 if action=="faultless" else 2

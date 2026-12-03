@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "last_orders_headbutt.wav",
       "seconds": 0.31,
       "peakDb": -3.4,
-      "rmsDb": -16.6,
-      "sha256": "51b54855649d06d9658efd91546f954c61a12de865e76de4b68586b7b621fa0c"
+      "rmsDb": -15.85,
+      "sha256": "f97ac9bbb94808e435efb4695c6953fb9e933192197c4349026a0964f9748117"
     },
     {
       "file": "last_orders_lift.wav",
       "seconds": 0.38,
       "peakDb": -3.4,
-      "rmsDb": -16.04,
-      "sha256": "aaa470352a6c761f2fdc9f0bb0ff4fa5b451529eee387e13d113a098930388a8"
+      "rmsDb": -19.4,
+      "sha256": "8dd2d18fef9c609ab2921c341ba3a6e426ee6aa030a5f5c9cd0a898e32fe1033"
     },
     {
       "file": "last_orders_uppercut.wav",
       "seconds": 0.36,
       "peakDb": -3.4,
-      "rmsDb": -17.55,
-      "sha256": "537123e629d8d100b960f2da7765cdb7bd9ba2c42c690b8f3506df7c61a33c53"
+      "rmsDb": -18.55,
+      "sha256": "f3621c5da34f4c6293d39b1ccfb1865f6e74887131950ee9536d1f9663b80879"
     },
     {
       "file": "last_orders_finish.wav",
       "seconds": 0.68,
       "peakDb": -1.9,
-      "rmsDb": -15.37,
-      "sha256": "2909405491b05871f1ae07991820fa79e14fa416b4e9f65e85c70a396448cecb"
+      "rmsDb": -20.13,
+      "sha256": "b65f68ec7a3e8c29050ce5386a606e65b12855d5fa4944374732340901915f09"
     }
   ]
 }

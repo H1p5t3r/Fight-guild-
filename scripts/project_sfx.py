@@ -4,6 +4,8 @@ import hashlib
 import json
 import subprocess
 import wave
+from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,96 +17,115 @@ RATE = 48000
 AUDIO = ROOT / "godot/assets/audio"
 UI = ROOT / "godot/assets/ui/main-event"
 SOURCES = ROOT / "art/audio/foley"
-CREDIT = "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md."
+CREDIT = "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt."
 GENERATOR = "scripts/project_sfx.py"
 
-# Each acoustic layer has its own filtering and useful time window. Multiple
-# takes of the same material are selected by the cue's reproducible seed.
-# stem, maximum seconds, high pass, low pass, playback speed
+
+@dataclass(frozen=True)
+class Material:
+    files: str | tuple[str, ...]
+    length: float
+    highpass: int = 45
+    lowpass: int = 16500
+    speed: float = 1.0
+    lead_ms: int = 4  # Preserve this much of the rise before the first strong transient.
+
+
+IMPACT = "library/kenney-impact/"
+RPG = "library/kenney-rpg/"
+ITEM = "library/artisticdude/"
+PUNCH = "library/independent/"
+CARDS = "library/kenney-casino/"
 MATERIAL = {
-    "hide": ("default_dig_choppy", .20, 50, 1450, .78),
-    "wood": ("default_dig_choppy", .24, 130, 6100, 1.04),
-    "knock": ("default_dig_choppy", .12, 350, 7600, 1.48),
-    "plate": ("default_dug_metal", .36, 140, 6600, .89),
-    "iron": ("default_metal_footstep", .25, 100, 5600, .79),
-    "brass": ("default_place_node_metal", .22, 710, 9200, 1.43),
-    "gravel": ("default_gravel_dug", .30, 80, 6000, .77),
-    "grit": ("default_gravel_dig", .21, 440, 8700, 1.34),
-    "sand": ("default_sand_footstep", .28, 80, 4500, .92),
-    "cloth": ("default_snow_footstep", .20, 300, 8400, 1.38),
-    "rope": ("doors_fencegate_open", .28, 230, 4600, 1.05),
-    "snap": ("default_dig_snappy", .11, 740, 9000, 1.37),
-    "glass": ("doors_glass_door_open", .28, 830, 8500, 1.75),
-    "vent": ("default_item_smoke", .50, 220, 8400, 1.06),
-    "flame": ("tnt_gunpowder_burning", .54, 95, 6200, .94),
-    "spark": ("tnt_ignite", .27, 1300, 9800, 1.44),
-    "blast": ("tnt_explode", .67, 45, 2600, 1.20),
+    "punch": Material(tuple(PUNCH + f"hit{i:02}.mp3.flac" for i in (9, 15, 23)), .27, 65, 13800),
+    "hide": Material(IMPACT + "impactSoft_medium_*.ogg", .16, 45, 3200),
+    "drum": Material(IMPACT + "impactPunch_heavy_*.ogg", .28, 33, 2200, .93),
+    "snap": Material(tuple(PUNCH + f"hit{i:02}.mp3.flac" for i in (12, 19, 21)), .115, 360, 15500),
+    "wood": Material(IMPACT + "impactPlank_medium_*.ogg", .20, 55, 9800),
+    "shaft": Material(IMPACT + "impactWood_medium_*.ogg", .18, 110, 14500),
+    "knock": Material(IMPACT + "impactWood_light_*.ogg", .115, 160, 13500),
+    "plate": Material(IMPACT + "impactPlate_heavy_*.ogg", .36, 65, 16200),
+    "shell": Material(IMPACT + "impactPlate_medium_*.ogg", .29, 95, 12500),
+    "iron": Material(IMPACT + "impactMetal_heavy_*.ogg", .23, 140, 15400),
+    "brass": Material((RPG + "metalLatch.ogg", RPG + "metalClick.ogg"), .14, 510, 13500),
+    "bell": Material(IMPACT + "impactBell_heavy_*.ogg", .74, 250, 12000),
+    "wire": Material(ITEM + "metal-ringing.wav", .36, 550, 13500),
+    "edge": Material((RPG + "knifeSlice*.ogg", ITEM + "sword-unsheathe3.wav"), .155, 920, 15800),
+    "draw": Material(RPG + "drawKnife*.ogg", .31, 380, 15800, lead_ms=22),
+    "sheath": Material(RPG + "drawKnife1.ogg", .17, 550, 9800, 1.23, lead_ms=10),
+    "slab": Material(IMPACT + "impactMining_*.ogg", .38, 33, 6700),
+    "stone": Material(IMPACT + "impactWood_heavy_*.ogg", .16, 42, 6900, .91),
+    "gravel": Material("default_gravel_dug*.ogg", .29, 95, 12000),
+    "grit": Material("default_gravel_dig*.ogg", .22, 390, 14200),
+    "sand": Material("default_sand_footstep*.ogg", .24, 65, 7900),
+    "sole": Material(IMPACT + "footstep_grass_*.ogg", .165, 90, 10500),
+    "cloth": Material(RPG + "cloth[123].ogg", .24, 190, 11500, lead_ms=22),
+    "rope": Material(RPG + "clothBelt*.ogg", .29, 270, 10500, lead_ms=16),
+    "strain": Material(RPG + "creak*.ogg", .40, 140, 5200, lead_ms=25),
+    "chain": Material(ITEM + "chainmail*.wav", .23, 580, 12500),
+    "vial": Material(ITEM + "bottle.wav", .30, 180, 12500),
+    "glass": Material(IMPACT + "impactGlass_light_*.ogg", .19, 720, 15800),
+    "vent": Material("default_item_smoke.ogg", .63, 250, 15000, lead_ms=22),
+    "flame": Material("tnt_gunpowder_burning.ogg", .56, 90, 14300, lead_ms=12),
+    "spark": Material("tnt_ignite.ogg", .18, 800, 15700),
+    "blast": Material("tnt_explode.ogg", .62, 38, 6000),
+    "swish": Material(ITEM + "swing*.wav", .18, 180, 15600, lead_ms=32),
+    "whip": Material(ITEM + "swing*.wav", .15, 390, 16200, 1.20, lead_ms=24),
+    "sweep": Material(ITEM + "cloth-heavy.wav", .32, 70, 11900, .80, lead_ms=45),
+    "wake": Material(ITEM + "swing*.wav", .34, 145, 13800, .61, lead_ms=46),
+    "inlet": Material(RPG + "cloth[123].ogg", .15, 340, 13100, 1.18, lead_ms=36),
+    "wave": Material("default_item_smoke.ogg", .50, 110, 11500, .73, lead_ms=10),
+    "wash": Material(ITEM + "bubble*.wav", .35, 125, 10800, lead_ms=16),
+    "water": Material("library/agfx/default_water_footstep.*.ogg", .47, 180, 14800, lead_ms=10),
+    "paper": Material(CARDS + "card-slide-*.ogg", .16, 280, 13400, lead_ms=12),
+    "coin": Material((ITEM + "coin.wav", ITEM + "coin3.wav"), .22, 1050, 18400),
+    "chip": Material(CARDS + "chip-lay-1.ogg", .09, 620, 13300),
 }
 
-# Inharmonic partials, relative amplitude and decay model the struck object.
-BODIES = {
-    "punch": (74, (.99, 1.77, 3.45), (.74, .28, .14), .074),
-    "drum": (52, (1., 1.55, 2.35, 4.26), (.72, .36, .20, .09), .16),
-    "shaft": (237, (1., 2.71, 5.09), (.60, .33, .13), .067),
-    "bell": (840, (1., 2.24, 3.89, 6.12), (.54, .25, .16, .09), .18),
-    "edge": (1190, (1., 1.54, 2.88, 4.70), (.44, .30, .19, .08), .103),
-    "vial": (1540, (1., 2.64, 4.48), (.51, .25, .09), .114),
-    "shell": (191, (1., 1.52, 2.17, 3.79, 5.62), (.51, .31, .19, .13, .09), .185),
-    "slab": (122, (1., 1.94, 3.37, 5.81), (.68, .28, .16, .10), .082),
-    "wire": (410, (1., 2.07, 3.18, 5.58), (.56, .28, .19, .09), .16),
-}
-# seconds, starting and ending center frequencies of the noise band, envelope
-AIR = {
-    "swish": (.16, 470, 5800, .60), "whip": (.13, 810, 7600, .73),
-    "sweep": (.29, 260, 4700, .61), "wake": (.26, 3800, 420, .16),
-    "inlet": (.121, 320, 5200, .87), "wave": (.48, 4400, 180, .07),
-    "wash": (.43, 820, 2900, .34), "paper": (.20, 4500, 2200, .31),
-}
-# Durations include the natural tail. A layer is (offset seconds, source,
-# relative level [, speed]). Gains within each cue are set before mastering.
+# Seconds, followed by (offset in seconds, material, relative gain, optional playback speed).
 CONTACT = {
-    "body": (.215, [(0,"hide",1.0),(.002,"punch",.76),(.009,"cloth",.24),(.033,"drum",.14)]),
-    "cut": (.225, [(0,"snap",.85),(0,"hide",.62),(.006,"edge",.44),(.013,"whip",.40),(.026,"cloth",.26)]),
-    "spear": (.27, [(0,"shaft",.82),(0,"snap",.77),(.004,"punch",.48),(.012,"wire",.34),(.023,"wood",.43)]),
-    "staff": (.29, [(0,"wood",1.0),(.004,"shaft",.70),(.010,"brass",.40),(.026,"hide",.54),(.073,"brass",.12,.88)]),
-    "hammer": (.39, [(0,"hide",.78),(0,"slab",.78),(.007,"gravel",1.0),(.017,"drum",.84),(.052,"grit",.47),(.11,"knock",.14)]),
-    "shield": (.34, [(0,"plate",1.),(.002,"shell",.82),(.009,"hide",.57),(.035,"iron",.37),(.060,"brass",.17)]),
-    "gas": (.34, [(0,"glass",.60),(.002,"punch",.47),(.014,"vent",.80),(.022,"wash",.68),(.077,"vial",.19)]),
-    "fire": (.39, [(0,"snap",.70),(.002,"flame",.87),(.007,"punch",.59),(.017,"spark",.67),(.04,"blast",.38)]),
-    "stone": (.33, [(0,"slab",.75),(0,"gravel",.96),(.008,"knock",.61),(.035,"grit",.61),(.090,"grit",.29,.79)]),
+    "body": (.205, [(0,"punch",1.0), (.001,"hide",.56), (.018,"cloth",.11)]),
+    "cut": (.205, [(0,"edge",.92), (.001,"snap",.76), (.003,"hide",.45)]),
+    "spear": (.245, [(0,"iron",.90), (.001,"punch",.63), (.015,"chain",.39)]),
+    "staff": (.235, [(0,"shaft",.90), (.002,"wood",.97), (.018,"brass",.28)]),
+    "hammer": (.395, [(0,"slab",1.0), (.001,"stone",.64), (.005,"iron",.44), (.029,"gravel",.46)]),
+    "shield": (.31, [(0,"plate",1.0), (.002,"iron",.68), (.016,"chain",.27)]),
+    "gas": (.34, [(0,"glass",.67), (.003,"hide",.44), (.008,"vent",.88), (.046,"wash",.27)]),
+    "fire": (.39, [(0,"snap",.73), (.002,"blast",.70), (.014,"flame",.90), (.035,"spark",.28)]),
+    "stone": (.295, [(0,"stone",.92), (.003,"gravel",1.0), (.030,"grit",.37)]),
+    "water": (.39, [(0,"water",1.0), (.001,"hide",.55), (.017,"wash",.20)]),
 }
 SWING = {
-    "body": (.16, [(0,"cloth",.69),(.003,"swish",.90)]),
-    "cut": (.19, [(0,"whip",.95),(.020,"cloth",.40),(.069,"edge",.25,1.35)]),
-    "spear": (.22, [(0,"rope",.32),(.002,"swish",.80),(.068,"wire",.37)]),
-    "staff": (.27, [(0,"sweep",.88),(.016,"wood",.24,.72),(.087,"brass",.38)]),
-    "hammer": (.30, [(0,"cloth",.37,.80),(.002,"sweep",1.,.90),(.085,"grit",.34)]),
-    "shield": (.25, [(0,"iron",.45,.86),(.008,"sweep",.88),(.062,"shell",.28,.65)]),
-    "gas": (.32, [(0,"vial",.20),(.006,"vent",.90),(.035,"wash",.57)]),
-    "fire": (.31, [(0,"spark",.57),(.012,"flame",.55),(.014,"swish",.62)]),
-    "stone": (.24, [(0,"grit",.63),(.014,"sweep",.79),(.063,"gravel",.32)]),
+    "body": (.15, [(0,"swish",.81), (.007,"cloth",.37)]),
+    "cut": (.17, [(0,"whip",.89), (.014,"draw",.37,1.34)]),
+    "spear": (.215, [(0,"swish",.85), (.009,"rope",.43), (.033,"chain",.22)]),
+    "staff": (.23, [(0,"swish",1.0,.76), (.006,"sweep",.49), (.058,"brass",.15)]),
+    "hammer": (.275, [(0,"sweep",.95), (.013,"wake",.69), (.039,"grit",.17)]),
+    "shield": (.205, [(0,"sweep",.58), (.012,"chain",.74)]),
+    "gas": (.31, [(0,"vent",.99), (.025,"glass",.16)]),
+    "fire": (.30, [(0,"spark",.70), (.007,"flame",.77), (.025,"swish",.33)]),
+    "stone": (.23, [(0,"sweep",.84), (.016,"grit",.65)]),
+    "water": (.275, [(0,"swish",.57,.77), (.004,"water",.85,1.14)]),
 }
 SYSTEM = {
-    "block": (.20, [(0,"knock",1.),(.002,"shell",.54,1.5),(.010,"cloth",.44)]),
-    "faultless": (.37, [(0,"vial",.73,.77),(.003,"glass",.56),(.015,"wake",.67),(.058,"vial",.32,1.42)]),
-    "guard_break": (.48, [(0,"plate",.83),(0,"punch",.64),(.028,"snap",.87),(.058,"glass",.70),(.128,"grit",.37),(.208,"brass",.18)]),
-    "armor": (.30, [(0,"iron",1.),(.004,"shell",.88,.82),(.021,"brass",.35),(.046,"knock",.30)]),
-    "counter": (.32, [(0,"snap",.74),(.003,"drum",.89),(.021,"wire",.62,.72),(.048,"plate",.36)]),
-    "punish": (.18, [(0,"knock",.75,1.48),(.021,"shaft",.69,1.29)]),
-    "heavy": (.36, [(0,"drum",.97,.91),(.003,"hide",.71,.76),(.035,"slab",.45,.67),(.065,"blast",.21)]),
-    "land": (.23, [(0,"sand",.95),(.008,"hide",.56),(.024,"cloth",.45)]),
-    "wall": (.35, [(0,"wood",.86,.91),(.004,"slab",.70),(.022,"knock",.42),(.064,"rope",.33)]),
-    "wall_break": (.83, [(0,"wood",.91,.80),(0,"drum",.77),(.021,"snap",.75),(.047,"blast",.68),(.083,"gravel",.82),(.152,"knock",.55),(.232,"grit",.54),(.374,"grit",.30),(.481,"wood",.19,1.32)]),
-    "clash": (.34, [(0,"plate",.88),(0,"edge",.72,.81),(.009,"iron",.45),(.023,"wire",.46,1.38)]),
-    "burst_intake": (.13, [(0,"cloth",.42,1.3),(0,"inlet",1.),(.014,"rope",.31,1.7)]),
-    "burst_blue": (.52, [(0,"drum",.87),(0,"snap",.69),(.008,"wave",1.),(.018,"shell",.58,.73),(.059,"vent",.43),(.12,"wake",.33)]),
-    "burst_gold": (.57, [(0,"drum",.84),(0,"brass",.78),(.007,"wave",.94),(.022,"bell",.60,.76),(.065,"brass",.37),(.112,"bell",.27,1.36)]),
-    "run_start": (.25, [(0,"sand",1.),(.013,"hide",.45),(.043,"grit",.54)]),
-    "air_dash": (.28, [(0,"snap",.40,1.44),(.002,"inlet",.68,1.3),(.041,"whip",.77),(.089,"wake",.52)]),
+    "block": (.155, [(0,"knock",1.0), (.001,"wood",.60), (.005,"chip",.29)]),
+    "faultless": (.39, [(0,"glass",.90), (.001,"knock",.44), (.009,"wire",.67,1.19)]),
+    "guard_break": (.48, [(0,"plate",.86), (.002,"snap",.74), (.034,"glass",.86), (.096,"gravel",.63), (.182,"grit",.35)]),
+    "armor": (.295, [(0,"iron",.90), (.002,"shell",.70), (.021,"chain",.38)]),
+    "counter": (.31, [(0,"snap",1.0), (.002,"drum",.86), (.018,"iron",.49,.77)]),
+    "punish": (.16, [(0,"knock",.87,1.25), (.031,"shaft",.77,1.36)]),
+    "heavy": (.34, [(0,"drum",1.0,.86), (.003,"stone",.50), (.042,"gravel",.18)]),
+    "land": (.22, [(0,"sole",.91), (.002,"hide",.64), (.019,"sand",.42)]),
+    "wall": (.35, [(0,"wood",.99,.84), (.003,"stone",.70), (.028,"strain",.54)]),
+    "wall_break": (.84, [(0,"wood",1.0,.83), (.002,"blast",.75), (.019,"snap",.72), (.051,"gravel",.82), (.112,"shaft",.57), (.208,"grit",.46), (.345,"wood",.27,1.25), (.527,"grit",.22,1.21)]),
+    "clash": (.30, [(0,"iron",.92), (.002,"plate",.70), (.012,"wire",.46,1.14)]),
+    "burst_intake": (.13, [(0,"inlet",.82), (.005,"rope",.51), (.023,"swish",.52,.86)]),
+    "burst_blue": (.52, [(0,"drum",.98), (.001,"snap",.79), (.009,"wave",.89), (.025,"sweep",.56,.86)]),
+    "burst_gold": (.59, [(0,"drum",.92), (.001,"snap",.63), (.006,"bell",.85,1.23), (.014,"wave",.53), (.061,"chain",.25)]),
+    "run_start": (.235, [(0,"sole",1.0), (.007,"hide",.48), (.032,"sand",.56), (.061,"cloth",.19)]),
+    "air_dash": (.24, [(0,"swish",.78,.74), (.004,"sweep",.83), (.029,"whip",.43)]),
 }
 
-# The corresponding super animation owns the launch time of each word.
-# Only local events inside that beat are mixed here.
 SUPERS = {
     "sky_foundry": {
         "clamp": (.27, [(0,"plate",1.),(.006,"shell",.81),(.045,"iron",.64),(.078,"brass",.33)]),
@@ -178,86 +199,95 @@ SUPERS = {
 }
 
 @lru_cache(maxsize=None)
+def takes(material):
+    patterns = (material.files,) if isinstance(material.files, str) else material.files
+    files = []
+    for pattern in patterns:
+        matches = sorted(SOURCES.glob(pattern))
+        if not matches:
+            raise FileNotFoundError(f"Missing foley source: {pattern}")
+        files.extend(matches)
+    return files
+
+
+@lru_cache(maxsize=None)
 def recorded(path):
     raw = subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path),
                                    "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"])
-    data = np.frombuffer(raw, dtype="<f4").astype(float)
-    onset = np.flatnonzero(np.abs(data) > np.max(np.abs(data)) * .023)[0]
-    return data[max(0, onset - 48):]
-
-
-def filtered(data, low, high):
-    filt = signal.butter(2, [low, high], btype="bandpass", fs=RATE, output="sos")
-    return signal.sosfilt(filt, data)
+    return np.frombuffer(raw, dtype="<f4").astype(float)
 
 
 def peak_unit(data):
     return data / max(.001, np.max(np.abs(data)))
 
 
-def layer(name, speed, rng):
-    speed *= rng.uniform(.967, 1.035)
-    if name in MATERIAL:
-        stem, length, low, high, natural = MATERIAL[name]
-        files = sorted(SOURCES.glob(stem + "*.ogg"))
-        data = recorded(files[rng.integers(len(files))])
-        speed *= natural
-        t = np.arange(min(int(length * RATE), int(len(data) / speed)))
-        sample = filtered(np.interp(t * speed, np.arange(len(data)), data), low, high)
-        sample = peak_unit(sample)
-    elif name in BODIES:
-        root, ratios, volumes, decay = BODIES[name]
-        t = np.arange(round(RATE * decay * 4 / speed)) / RATE
-        sample = np.zeros_like(t)
-        for i, (ratio, volume) in enumerate(zip(ratios, volumes)):
-            frequency = root * ratio * speed * rng.uniform(.985, 1.015)
-            phase = 2 * np.pi * frequency * (t + .0024 * (1 - np.exp(-t * 180)))
-            sample += volume * np.sin(phase) * np.exp(-t * speed * (1 + .44*i) / decay)
-        sample *= 1 - np.exp(-t * 1050)
-    else:
-        duration, start, end, peak = AIR[name]
-        size = round(RATE * duration / speed)
-        u = np.linspace(0, 1, size)
-        white = rng.normal(size=size)
-        # A bank of overlapping fixed filters gives a genuinely moving noise band.
-        sample = np.zeros(size)
-        for pos in np.linspace(0, 1, 8):
-            center = start * (end / start) ** pos
-            weight = np.maximum(0, 1 - np.abs(pos-u)*7)
-            sample += filtered(white, center * .52, min(18000, center * 1.82)) * weight
-        rise = np.minimum(u / peak, 1) ** 1.35
-        fall = np.minimum((1-u) / (1-peak), 1) ** 1.88
-        sample = peak_unit(sample * rise * fall)
-    fade = min(len(sample)//3, round(.009 * RATE))
-    if fade:
-        sample[-fade:] *= np.linspace(1, 0, fade)
-    return sample
+@lru_cache(maxsize=None)
+def edit_take(material, path):
+    data = recorded(path)
+    eq = signal.butter(2, (material.highpass, material.lowpass), btype="bandpass", fs=RATE, output="sos")
+    data = signal.sosfilt(eq, data)
+    # The early rustle of a glove or a stream of water can precede the useful
+    # transient by half a second. Cut relative to the first substantial attack.
+    window = 72
+    energy = np.convolve(data * data, np.ones(window) / window, mode="same")
+    contact = np.flatnonzero(energy >= energy.max() * .12)[0]
+    quiet = np.flatnonzero(energy >= energy.max() * .0005)[0]
+    start = max(quiet - 36, contact - round(RATE * material.lead_ms / 1000), 0)
+    sample = data[start:start + round(material.length * RATE)].copy()
+    fade_in = min(30, len(sample))
+    sample[:fade_in] *= np.linspace(0, 1, fade_in)
+    fade_out = min(round(.015 * RATE), len(sample) // 4)
+    if fade_out:
+        sample[-fade_out:] *= np.linspace(1, 0, fade_out)
+    return peak_unit(sample)
+
+
+def layer(name, speed, rng, take=None):
+    material = MATERIAL[name]
+    files = takes(material)
+    index = int(rng.integers(len(files))) if take is None else take % len(files)
+    sample = edit_take(material, files[index])
+    speed *= material.speed * rng.uniform(.987, 1.013)
+    ratio = Fraction(1 / speed).limit_denominator(128)
+    return signal.resample_poly(sample, ratio.numerator, ratio.denominator)
 
 
 def put(track, sound, offset, gain):
     start = round(offset * RATE)
-    count = min(len(track)-start, len(sound))
+    count = min(len(track) - start, len(sound))
     if count > 0:
-        track[start:start+count] += sound[:count] * gain
+        track[start:start + count] += sound[:count] * gain
 
 
-def render(recipe, identity, peak_db, room=.08):
+def render(recipe, identity, peak_db, room=.04, take=None, front_db=None):
     seconds, events = recipe
     seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8], "little")
     rng = np.random.default_rng(seed)
-    dry = np.zeros(round(seconds*RATE))
-    for offset, source, gain, *speed in events:
-        put(dry, layer(source, speed[0] if speed else 1., rng), offset, gain)
-    # Two short, non-periodic early reflections. Close hits stay in front.
+    dry = np.zeros(round(seconds * RATE))
+    for index, (offset, source, gain, *speed) in enumerate(events):
+        # Give each numbered variant its own original take, including the lead
+        # layer. This also works when all three hits land at identical spacing.
+        pick = None if take is None else take + index
+        put(dry, layer(source, speed[0] if speed else 1., rng, pick), offset, gain)
     mixed = dry.copy()
-    for delay, gain in [(.021,room),(.038,room*.64)]:
+    for delay, gain in ((.024, room), (.041, room * .46)):
         put(mixed, dry, delay, gain)
-    mixed = signal.sosfilt(signal.butter(2, 34, btype="highpass", fs=RATE, output="sos"), mixed)
-    mixed = np.tanh(mixed * 1.13)
-    mixed[:38] *= np.linspace(0,1,38)
-    fade = min(round(.027 * RATE),len(mixed)//5)
-    mixed[-fade:] *= np.linspace(1,0,fade)
-    return peak_unit(mixed) * 10**(peak_db/20)
+    mixed = signal.sosfilt(signal.butter(2, 32, btype="highpass", fs=RATE, output="sos"), mixed)
+    # Keep the initial crack. The window just feathers the edit at the tail.
+    fade = min(round(.018 * RATE), len(mixed) // 5)
+    mixed[-fade:] *= np.linspace(1, 0, fade)
+    mixed = peak_unit(mixed)
+    if front_db is not None:
+        # Narrow metal spikes use very little of the headroom. Lift the first
+        # 80 ms toward the contact mix level with a soft knee on peaks only.
+        front_rms = np.sqrt(np.mean(mixed[:round(.080 * RATE)] ** 2))
+        drive = np.clip(10 ** ((front_db - peak_db) / 20) / max(front_rms, .001), 1, 2.25)
+        if drive > 1:
+            hot = np.abs(mixed) * drive
+            knee = .74
+            limited = np.minimum(hot, knee) + (1-knee) * np.tanh(np.maximum(hot-knee, 0) / (1-knee))
+            mixed = peak_unit(np.copysign(limited, mixed))
+    return mixed * 10 ** (peak_db / 20)
 
 
 def write_wav(path, data):
@@ -277,7 +307,12 @@ def manifest(path, sounds):
 
 def combat(legacy=False):
     folder = AUDIO / ("combat" if legacy else "combat-v2")
-    classic = {s["file"] for s in json.loads((AUDIO/"combat/manifest.json").read_text())["sounds"]}
+    contact_levels = {"body":-12.8, "cut":-14.0, "spear":-13.2, "staff":-13.5, "hammer":-11.3,
+                      "shield":-12.8, "gas":-13.5, "fire":-12.7, "stone":-12.2, "water":-14.5}
+    event_levels = {"block":-15.0, "faultless":-14.3, "wall_break":-10.8, "guard_break":-12.0,
+                    "counter":-11.9, "heavy":-10.4, "burst_blue":-10.5, "burst_gold":-10.8}
+    workshop_families = {"body", "cut", "spear", "hammer", "stone", "gas", "fire", "water"}
+    workshop_events = {"armor", "block", "clash", "counter", "faultless", "guard_break", "land", "wall", "wall_break"}
     sounds = []
     for prefix, group in (("hit_",CONTACT),("swing_",SWING),("",SYSTEM)):
         for name, recipe in group.items():
@@ -285,14 +320,16 @@ def combat(legacy=False):
             count = 1 if legacy or name.startswith("burst_") else (3 if prefix=="hit_" else 2)
             for i in range(count):
                 filename = key + ("_"+str(i+1) if i else "") + ".wav"
-                if legacy and filename not in classic:
+                if legacy and name not in (workshop_families if prefix else workshop_events):
                     continue
                 db = -2.1 if name in ("wall_break","burst_gold","burst_blue") else -3.5
                 if prefix=="swing_" or name in ("land","run_start","air_dash","burst_intake"):
                     db = -5.7
                 elif name=="punish":
                     db = -5.0
-                data = render(recipe, filename, db-.34*i, .14 if name in ("wall","wall_break") else .06)
+                front = contact_levels.get(name) if prefix == "hit_" else event_levels.get(name)
+                data = render(recipe, filename, db-.25*i, .085 if name in ("wall","wall_break") else .035,
+                              take=i, front_db=front)
                 sounds.append(write_wav(folder/filename, data))
     manifest(folder/"manifest.json", sounds)
 
@@ -302,33 +339,78 @@ def super_bank(name):
     sounds = []
     for beat,recipe in SUPERS[name].items():
         key = name+"_"+beat
-        data = render(recipe, key, -1.9 if beat in ("slam","finish") else -3.4, .115)
+        finisher = beat in ("slam", "finish")
+        data = render(recipe, key, -1.9 if finisher else -3.4, .075, front_db=-11.6 if finisher else None)
         sounds.append(write_wav(folder/(key+".wav"), data))
     stem = name.replace("_","-") if name in ("sky_foundry","iron_dominion") else name
     manifest(folder/(stem+".json"), sounds)
 
 
 def menus():
-    move = (.103, [(0,"knock",.64,2.07),(.003,"paper",.39,2.5),(.012,"shaft",.33,2.2)])
-    confirm = (.237, [(0,"wood",.67,1.22),(0,"shell",.49,1.66),(.015,"paper",.47),(.063,"brass",.38,1.6)])
-    for key,recipe,db in [("move",move,-7.5),("confirm",confirm,-4.7)]:
-        write_wav(UI/(key+".wav"),render(recipe,key,db,.04))
-    # These positions follow BoutOpening's wrist flick, reverse cut, coin contact
-    # and ticket push. Individual passes pan from the hand to the table.
-    film = np.zeros((round(4.37*RATE),2))
-    beats = [(0.14,"cloth",.15,.76,-.5),(.60,"cloth",.18,1.07,-.41),
-             (.84,"snap",.51,1.63,-.40),(.848,"bell",.52,1.7,-.39),(.875,"whip",.42,.87,-.30),
-             (1.02,"brass",.23,1.42,-.18),(1.20,"bell",.11,1.64,.03),(1.46,"swish",.18,.72,.18),
-             (1.78,"whip",.24,.68,.33),(2.05,"paper",.20,.73,.37),(2.45,"wood",.83,1.26,.30),
-             (2.451,"brass",.64,1.56,.30),(2.462,"bell",.55,1.24,.31),(2.553,"brass",.31,1.68,.33),
-             (2.622,"brass",.20,1.76,.35),(2.675,"brass",.12,1.82,.36),
-             (2.93,"paper",.42,.71,.22),(3.16,"cloth",.18,.72,.10),(3.57,"paper",.20,.72,0)]
+    move = (.095, [(0,"chip",.75), (.005,"paper",.58)])
+    confirm = (.235, [(0,"shaft",.81), (.003,"chip",.56), (.039,"paper",.59), (.067,"coin",.22)])
+    for key, recipe, db in [("move", move, -7.5), ("confirm", confirm, -4.7)]:
+        write_wav(UI / (key + ".wav"), render(recipe, key, db, .025))
+    # Coin leaves the wrist at .84 s, meets the table at 2.45 s, then the ticket slides.
+    film = np.zeros((round(4.37 * RATE), 2))
+    beats = [(.14,"cloth",.11,.91,-.52), (.60,"cloth",.15,1.08,-.42),
+             (.84,"coin",.54,1.09,-.40), (.849,"swish",.21,1.07,-.35), (1.18,"cloth",.07,.83,-.10),
+             (1.77,"swish",.12,.91,.27), (2.45,"wood",.61,1.10,.30), (2.451,"coin",.82,1.01,.31),
+             (2.55,"coin",.29,1.18,.33), (2.62,"chip",.14,1.21,.35), (2.69,"chip",.08,1.3,.36),
+             (2.93,"paper",.56,.70,.22), (3.15,"cloth",.12,1.05,.12), (3.57,"paper",.18,.91,0)]
     rng = np.random.default_rng(74912)
     for offset, source, gain, speed, pan in beats:
-        sound = layer(source,speed,rng)
-        for ch, factor in enumerate((np.sqrt((1-pan)/2),np.sqrt((1+pan)/2))):
-            put(film[:,ch],sound,offset,gain*factor)
-    write_wav(UI/"coin-toss/opening.wav",peak_unit(film)*.77)
+        sound = layer(source, speed, rng)
+        for ch, factor in enumerate((np.sqrt((1-pan)/2), np.sqrt((1+pan)/2))):
+            put(film[:,ch], sound, offset, gain * factor)
+    write_wav(UI / "coin-toss/opening.wav", peak_unit(film) * .77)
+
+
+def victories():
+    recipes = {
+        "rim": (.48, [(0,"iron",.75), (.004,"bell",.70,1.26), (.008,"shell",.31), (.035,"bell",.14,.89)]),
+        "vial": (.32, [(0,"glass",.65), (.006,"vial",.74), (.058,"wash",.22)]),
+        "tap": (.20, [(0,"knock",.82), (.004,"sole",.61)]),
+        "slide": (.29, [(0,"sand",.85), (.016,"cloth",.62), (.067,"grit",.21)]),
+    }
+    for key, recipe in recipes.items():
+        write_wav(AUDIO / "victories" / (key + ".wav"), render(recipe, "victory-" + key, -5.0, take=0))
+
+
+def intro_audio(fighter, option):
+    rng = np.random.default_rng(1273 + sum(ord(c) for c in fighter["name"] + option["name"]))
+    track = np.zeros((round(3.5 * RATE), 2))
+    for i, (time, source, gain, speed) in enumerate(option["foley"]):
+        sample = layer(source, speed, rng)
+        pan = .12 * np.sin(i * 1.3)
+        for ch, weight in enumerate((np.sqrt((1-pan)/2), np.sqrt((1+pan)/2))):
+            put(track[:,ch], sample, time, gain * weight)
+            put(track[:,ch], sample, time+.032, gain * weight * .056)
+    return np.tanh(track * .96) * .89
+
+
+def entrance_sketches():
+    out = ROOT / "godot/assets/entrances"
+    roster = json.loads((ROOT / "art/character-intros/options.json").read_text())
+    approved = {"Anvil":"C", "Hammer":"A", "Smoke":"B", "Tapper":"A", "Shark":"B", "Fillet":"C"}
+    for fighter in roster:
+        selected = next(option for option in fighter["options"] if option["letter"] == approved[fighter["name"]])
+        write_wav(out / (fighter["name"].lower() + ".wav"), intro_audio(fighter, selected))
+
+
+def entrances():
+    from guild_captain_entrances import captain_foley
+    from pitch_ball_and_shield import ball_and_shield_foley
+    from storyboard_entrances import storyboard_foley
+
+    out = ROOT / "godot/assets/entrances/pitch"
+    for name in ("fillet", "smoke"):
+        storyboard_foley(name, out)
+    for name in ("hammer", "tapper"):
+        captain_foley(name, out)
+    for name in ("anvil", "shark"):
+        ball_and_shield_foley(name, out)
+    entrance_sketches()
 
 
 def build(group="all"):
@@ -341,9 +423,13 @@ def build(group="all"):
             super_bank(name)
     if group in ("all","menu"):
         menus()
+    if group in ("all", "victories"):
+        victories()
+    if group in ("all", "entrances"):
+        entrances()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group",nargs="?",default="all",choices=["all","combat-v2","combat","supers","menu",*SUPERS])
+    parser.add_argument("group",nargs="?",default="all",choices=["all","combat-v2","combat","supers","menu","entrances","victories",*SUPERS])
     build(parser.parse_args().group)

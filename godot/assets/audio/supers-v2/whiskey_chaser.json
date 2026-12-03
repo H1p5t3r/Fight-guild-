@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "whiskey_chaser_body.wav",
       "seconds": 0.23,
       "peakDb": -3.4,
-      "rmsDb": -16.99,
-      "sha256": "a48ee269c9c6c1deaf7486e47c6c8fbc7183815b0fd03ccb08bdc53685364d8c"
+      "rmsDb": -17.04,
+      "sha256": "98448fee94aaa919e26e1f96c4f9e4f55135029e4ee14a303cf831cc6c9b600d"
     },
     {
       "file": "whiskey_chaser_hook.wav",
       "seconds": 0.26,
       "peakDb": -3.4,
-      "rmsDb": -14.57,
-      "sha256": "41c68bf4b1abe30ff88e2cb1f4489de17617a91f3c09e3bf20f15227cc595f6c"
+      "rmsDb": -17.64,
+      "sha256": "bf594adc0dedf31c57fbc828ba4a3e51bf521d3a654ecf5712d36828d50b1375"
     },
     {
       "file": "whiskey_chaser_cross.wav",
       "seconds": 0.3,
       "peakDb": -3.4,
-      "rmsDb": -14.04,
-      "sha256": "7de9f52bdc2fabebca5410af42057e7a45b41ad11a982cedd04988396f915b49"
+      "rmsDb": -19.84,
+      "sha256": "e20b261945fd77be67aabc010e0cca921131a65dcf79459898cd27d42588b964"
     },
     {
       "file": "whiskey_chaser_finish.wav",
       "seconds": 0.58,
       "peakDb": -1.9,
-      "rmsDb": -13.66,
-      "sha256": "bcb8c669f6de9b69c3bfa53ee5718ad2cee800d3950b81ccc13531d720ce8865"
+      "rmsDb": -18.89,
+      "sha256": "66ca754cf6befd6d468b26a2e66dbe8dbef1286126566fd91113c33007f314cf"
     }
   ]
 }

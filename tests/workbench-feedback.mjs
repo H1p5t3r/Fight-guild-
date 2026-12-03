@@ -24,6 +24,11 @@ test('Contact cues agree across WASM and JS including restored frames',async()=>
 test('Audio handles every character/family and skips seek/backlog',async()=>{
  const files=new Set(JSON.parse(await readFile('godot/assets/audio/combat/manifest.json','utf8')).sounds.map(s=>s.file));
  for(let character=0;character<6;character++)for(let move=0;move<47;move++)for(let kind=1;kind<=12;kind++)assert.ok(files.has(soundFor({character,move,kind},manifest)+'.wav'));
+ const projectile={character:4,move:15,kind:1,flags:1};
+ assert.equal(soundFor(projectile,manifest),'hit_spear');
+ assert.equal(soundFor({...projectile,tidebreak:true},manifest),'hit_water');
+ assert.equal(soundFor({...projectile,tidebreak:true,kind:8},manifest),'swing_water');
+ assert.equal(soundFor({...projectile,tidebreak:true,kind:2},manifest),'block');
  const audio=new CombatAudio({}),heard=[];audio.play=c=>heard.push(c);
  const record={frames:Array.from({length:50},(_,i)=>({cues:[{frame:i}]}))};
  audio.advance(record,4,6);assert.deepEqual(heard.map(c=>c.frame),[5,6]);

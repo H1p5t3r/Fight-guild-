@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "undertow_sweep.wav",
       "seconds": 0.34,
       "peakDb": -3.4,
-      "rmsDb": -17.29,
-      "sha256": "90b694a664dc145702991c2ef4b84bb7c72a46f56774e03572f2157eaa0b9fab"
+      "rmsDb": -19.44,
+      "sha256": "2b30baf8d68b6acb535ce5f562969ae747b221323b41edabb5310f3fd2ec3380"
     },
     {
       "file": "undertow_lift.wav",
       "seconds": 0.36,
       "peakDb": -3.4,
-      "rmsDb": -15.6,
-      "sha256": "a18d0fd51af14a50d9a8734b3f8392a34803bd214246d6b34a9ba176d0632c64"
+      "rmsDb": -16.82,
+      "sha256": "78d623f2a2e8e09b989f73bf09bfcbfa87ce50201d5c20687932047cb3feb2ea"
     },
     {
       "file": "undertow_turn.wav",
       "seconds": 0.37,
       "peakDb": -3.4,
-      "rmsDb": -19.95,
-      "sha256": "3f5dd0be8f8049c322255d42262f1d6c539d8e3221c70a20b63c4346af98f887"
+      "rmsDb": -19.62,
+      "sha256": "248ecd2ca96d7e6ba18b1721d2754264d9726d88aefd3ca3f4e3c43be298faa2"
     },
     {
       "file": "undertow_finish.wav",
       "seconds": 0.61,
       "peakDb": -1.9,
-      "rmsDb": -13.96,
-      "sha256": "b447d3d67ffe205e519089a61096ea88f51f197ff0ab9c0184e5b7f9d76901fa"
+      "rmsDb": -17.08,
+      "sha256": "12d761328a11e2502d569372f4f93b511c50a9b48383b09eeb9b5850747d99de"
     }
   ]
 }

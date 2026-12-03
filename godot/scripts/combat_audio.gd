@@ -87,6 +87,7 @@ static func sound_for(cue: Dictionary) -> String:
 	if kind == 1 and int(cue.move) == -1: return "hit_body" # Universal Burst pulse.
 	var fixed: Dictionary = manifest.kinds
 	if fixed.has(str(kind)): return str(fixed[str(kind)])
+	if cue.get("tidebreak", false): return "swing_water" if kind == 8 else "hit_water"
 	var character: Dictionary = manifest.characters[int(cue.character)]
 	var family: String = character.moves.get(str(cue.move), character.family)
 	if int(cue.character) != 2 and family != "stone" and (int(cue.get("flags", 0)) & 1) == 0:
@@ -141,6 +142,9 @@ static func layers(cue: Dictionary) -> Array:
 		var count := 3 if str(layer.key).begins_with("hit_") else 2
 		var variant := identity % count
 		layer.file = str(layer.key) + ("_%d" % (variant + 1) if variant else "") + ".wav"
+	if cue.get("tidebreak", false) and kind in [2, 5, 6, 7]:
+		# Keep the guard transient clear above the short splash.
+		result.append({"key":"backwash", "file":"hit_water.wav", "gain":-17.0, "pitch":.92, "priority":2})
 	if spec.get("mode","")=="cast" and spec.get("sounds",{}).has("pulse") and (int(cue.get("flags",0))&1)!=0 and kind in [1,2,3,4,6]:
 		var pulse:="../supers-v2/"+str(spec.sounds.pulse)+".wav"
 		if kind in [1,4]:result[0].file=pulse

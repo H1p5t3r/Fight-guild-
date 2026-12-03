@@ -1,16 +1,16 @@
 # Project G sound and pre-fight entrances
 
-The native reel follows the match-day coin from the wrist flick to the table, navigates two menu items, then runs fourteen native match situations with the effects bus audible. Compare Fillet’s knife on hit, on block and against Faultless Defense. Sky Foundry closes the reel with four separately triggered beats. [Watch the native game](../exports/Project-G-Sound-Mix.mp4).
+The comparison alternates the previous mix and the library mix over the same Godot inputs, with the effects slider at 65% in both takes. Fillet’s sequence plays the same knife on a clean hit, block and Faultless Defense. After Anvil’s wall break, the last six seconds play an uninterrupted Fillet–Shark exchange with the new effects and the match theme. [Watch the 60 fps comparison](../exports/Project-G-Library-Foley.mp4).
 
 ## In the game
 
-- The 74 native combat files cover nine contact materials, swings, defense, counter and punish accents, landings, run and air-dash startups, wall impacts and breakage, and Burst. Each material has three contact takes and two swings. The mixer uses the striking surface assigned to the attack drawing, including the finishing surface inside grabs. Smoke’s elemental releases and authored projectile contacts retain their own material.
-- Ordinary block has a short wooden knock, Faultless Defense has a bright ringing tail and guard break has a descending sequence of cracks. A punish adds a tight double tap beneath the weapon sound. Wall contact creaks under the initial impact. A break adds staggered fragments that fall away over the next eight tenths of a second.
-- An intake starts on the accepted Burst input. The Blue pressure wave opens low and the Gold wave carries a brass ring. Both release once on action frame eight, including on whiff. Run and air-dash sounds follow the same accepted movement as their dust and line effects.
-- All 45 beats across the twelve supers use the existing animation/contact events. The 23 Workshop samples and all three menu/title files also received the new mix. The coin-toss track follows the 0.84-second wrist flick, 2.45-second table contact and 2.93-second ticket movement.
-- The saved effects volume and mute control are available under **Sound**. **Preview effect** includes 19 selections. The combat mixer plays confirmed events, discards corrected predictions and caps simultaneous voices at sixteen.
+- Native combat uses 79 files. Each of the ten materials has three contact takes and two swings. Tapper’s staff gets a wooden knock and a small metal catch. Anvil’s shield rings, Hammer’s maul lands low with a scatter of grit, and Fillet’s blades cut across a short body impact.
+- Shark’s Tidebreak releases with displaced water. On a clean hit the water lands over a low thump. On guard the splash sits beneath the block or Faultless Defense cue. Earlier Workshop kits with a different move in that slot retain their original sound routing.
+- Ordinary block is short and dry. Faultless Defense has a glass attack with a trailing metal ring. Blue Burst uses a pressure thump and a rush of air. Gold Burst adds a bell. A wall break carries material fragments across the flight.
+- All 45 beats in the twelve supers, the 22 entrance tracks, four victory props, three title and menu effects and 25 Workshop effects use the same offline library workflow. For the title, the coin leaves the hand at 0.84 seconds and strikes the table at 2.45. The ticket slides at 2.93.
+- **Sound → Preview effect** offers 20 selections. The mixer plays confirmed events, cancels a swing tail on its own impact and caps simultaneous voices at sixteen.
 
-[Material recordings and credits](../art/audio/foley/README.md)
+[Source recordings and licenses](../art/audio/foley/README.md) · [Credits included with downloads](../licenses/Audio-Foley.txt).
 
 ## Pre-fight entrances
 
@@ -31,7 +31,7 @@ The final acting beat returns both hands, weapons and personal equipment to the 
 
 ## Rebuild
 
-Run the following from the repository root. The audio mix needs Python, NumPy, SciPy and FFmpeg. The entrance book and film also use Pillow, ReportLab and DejaVu Sans.
+Run the following from the repository root. The audio mix needs Python, NumPy, SciPy, Pillow and FFmpeg. The entrance book and film also use Pillow, ReportLab and DejaVu Sans.
 
 ```sh
 python scripts/project_sfx.py
@@ -42,4 +42,4 @@ bash scripts/godot.sh --headless --script res://tests/dash_startup_test.gd -- --
 bash scripts/godot.sh --headless --script res://tests/sound_mix_review.gd -- --test --verify --output /tmp/project-g-sound-events.json
 ```
 
-To record native footage, use Godot Movie Maker at 60 FPS with the same review script. Its standalone `--menu` argument runs the live coin toss and menu. Without that argument, it records the fourteen match situations. The animation board images, playing order, acting beats and sound cues live in [the entrance source directory](../art/character-intros/).
+To record native footage, use Godot Movie Maker at 60 FPS with the same review script. Its standalone `--menu` argument runs the live coin toss and menu. Without that argument, it records the sixteen match situations. The animation board images, playing order, acting beats and sound cues live in [the entrance source directory](../art/character-intros/).

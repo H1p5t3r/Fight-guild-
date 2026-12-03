@@ -1267,9 +1267,9 @@ func show_sound_settings() -> void:
 		["Punish",4,5,3,2], ["Shield",1,0,3,3], ["Stone maul",1,1,3,3],
 		["Brewer's staff",1,3,3,3], ["Fishing hook",1,4,7,2],
 		["Vapour",1,2,15,2], ["Wall break",11,0,-1,3],
-		["Burst startup",14,0,-1,0], ["Blue Burst release",13,0,-1,0,"burst_blue"],
-		["Gold Burst release",13,0,-1,0,"burst_gold"], ["Run startup",13,0,-1,0,"run_start"],
-		["Air dash",13,0,-1,0,"air_dash"]]
+		["Burst startup",14,0,-1,0], ["Blue Burst release",13,0,-1,0,{"motion_sound":"burst_blue"}],
+		["Gold Burst release",13,0,-1,0,{"motion_sound":"burst_gold"}], ["Run startup",13,0,-1,0,{"motion_sound":"run_start"}],
+		["Air dash",13,0,-1,0,{"motion_sound":"air_dash"}], ["Tidebreak",1,4,15,2,{"tidebreak":true}]]
 	for sample in samples: sound_picker.add_item(sample[0])
 	sound_picker.selected = 1
 	preview_row.add_child(sound_picker)
@@ -1280,7 +1280,7 @@ func show_sound_settings() -> void:
 		var sample: Array = samples[sound_picker.selected]
 		var cue := {"kind":sample[1], "character":sample[2], "move":sample[3], "strength":sample[4],
 			"serial":combat_audio.played + 1, "actor":0}
-		if sample.size() > 5: cue.motion_sound = sample[5]
+		if sample.size() > 5: cue.merge(sample[5])
 		combat_audio.play_cue(cue))
 	add_child(dialog)
 	dialog.confirmed.connect(func(): close_dialog(dialog))

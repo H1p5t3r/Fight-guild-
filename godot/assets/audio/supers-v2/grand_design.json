@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,15 +9,15 @@
       "file": "grand_design_plant.wav",
       "seconds": 0.43,
       "peakDb": -3.4,
-      "rmsDb": -17.46,
-      "sha256": "bcbd280e1f4b720f4b759a5adc92c4d271a7b55fb51a039dbad50a61ffa43aa5"
+      "rmsDb": -21.13,
+      "sha256": "1e5aeaf941f163f6cc527b84c40900e3219664ffe3bd8974dab63b1e0fac541d"
     },
     {
       "file": "grand_design_wave.wav",
       "seconds": 0.67,
       "peakDb": -3.4,
-      "rmsDb": -16.95,
-      "sha256": "7a7602710510fbd711ffd6c1fb11cf0d9a44794ffc97efe0493d0ae39ead31eb"
+      "rmsDb": -21.69,
+      "sha256": "c95fb38ebaf8662793b704493e9240595df97d4899df858bb678cb409bd3fa88"
     }
   ]
 }

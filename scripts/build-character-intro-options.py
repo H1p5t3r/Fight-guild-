@@ -15,7 +15,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-from project_sfx import RATE, ROOT, layer, put, write_wav
+from project_sfx import ROOT, intro_audio, write_wav
 
 ART = ROOT/"art/character-intros"
 HEAD = ROOT/"godot/assets/ui/main-event/BarlowCondensed-ExtraBold.ttf"
@@ -96,19 +96,6 @@ def make_pdf(roster, path):
         block(142,37,fighter["reason"],840,11.5)
         doc.showPage()
     doc.save()
-
-
-def intro_audio(fighter, option):
-    rng=np.random.default_rng(1273+sum(ord(c) for c in fighter["name"]+option["name"]))
-    track=np.zeros((round(DURATION*RATE),2))
-    # Stay close to center so the audition works on phones and in either corner.
-    for i,(time,source,gain,speed) in enumerate(option["foley"]):
-        sample=layer(source,speed,rng)
-        pan=.12*np.sin(i*1.3)
-        for ch,weight in enumerate((np.sqrt((1-pan)/2),np.sqrt((1+pan)/2))):
-            put(track[:,ch],sample,time,gain*weight)
-            put(track[:,ch],sample,time+.032,gain*weight*.056)
-    return np.tanh(track*.96)*.89
 
 
 def card(fighter, number, phase):

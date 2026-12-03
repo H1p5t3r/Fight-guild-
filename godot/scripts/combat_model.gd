@@ -104,7 +104,9 @@ func step(a: int, b: int, training: bool = false) -> void:
 			if not sound.is_empty():
 				audio_events.append({"kind":13, "actor":player, "character":core.read_value(player, 13),
 					"move":-1, "serial":before, "strength":0, "motion_sound":sound})
-		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, audio_events, tidebreak_ends)
+		var events: PackedInt32Array = core.call("feedback_events")
+		var wave_enabled := not events.is_empty() and action_type(4, 15) == 17
+		cues.capture(before, frozen, events, held, receiving, audio_events, tidebreak_ends, wave_enabled)
 
 func frame() -> int:
 	return core.read_value(-1, 0)

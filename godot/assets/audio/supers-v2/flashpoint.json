@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "flashpoint_compress.wav",
       "seconds": 0.34,
       "peakDb": -3.4,
-      "rmsDb": -16.91,
-      "sha256": "59511b60a52f159089805c4238e7d35fe933d962bdefd6f371216237503a5ae0"
+      "rmsDb": -17.24,
+      "sha256": "793e6c5deacef08130a71ffdaf74a77062c00d4bc21e1d144f37cf774521c1e7"
     },
     {
       "file": "flashpoint_ignite.wav",
       "seconds": 0.45,
       "peakDb": -3.4,
-      "rmsDb": -13.06,
-      "sha256": "24473053367105425d5f904ee175c48f7e8ff5d8ec0f8b8d037a1709e5c0a45d"
+      "rmsDb": -16.83,
+      "sha256": "fd0d943e2273c2a9e48540d4cdec262196aa95f6f7e3fe02c7b61eb6a138097d"
     },
     {
       "file": "flashpoint_lift.wav",
       "seconds": 0.41,
       "peakDb": -3.4,
-      "rmsDb": -15.12,
-      "sha256": "1e93bf7540cc2d214acd4fb0abca77913d4d9740891adebd03c95ecb3560a89f"
+      "rmsDb": -17.33,
+      "sha256": "c25ff5fb4f00aa4e56157dabeaf72dc1bf3113dcd5d0f04e7f46afc3885c903e"
     },
     {
       "file": "flashpoint_backhand.wav",
       "seconds": 0.65,
       "peakDb": -3.4,
-      "rmsDb": -13.35,
-      "sha256": "ef86be59e5139d6ea04db3ba8c0427ffeff65a854b8ea1d843b19364d59a19ce"
+      "rmsDb": -18.01,
+      "sha256": "ce192aedc2a87f57bd8f1e3b6375983628593c451f7f943c462aebf40091071f"
     }
   ]
 }

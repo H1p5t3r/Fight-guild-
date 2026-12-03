@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "bloodletting_cross.wav",
       "seconds": 0.28,
       "peakDb": -3.4,
-      "rmsDb": -17.48,
-      "sha256": "f0beb87cebba9d11caa05f02e429c7b0e6bdad7759ecb01d79c2c7d378db0212"
+      "rmsDb": -18.8,
+      "sha256": "ce8a4a2139d4c3d3015353932e0280ab09c6e4233cdaf7681d8c574523357f79"
     },
     {
       "file": "bloodletting_down.wav",
       "seconds": 0.3,
       "peakDb": -3.4,
-      "rmsDb": -17.04,
-      "sha256": "7e4cda94e12fd617d04be4ee0534197caca2353e94eb9a6964ffb543ee7110aa"
+      "rmsDb": -17.13,
+      "sha256": "5cbecfefa0ecb31c8a1fd4385a89f3d569bde72838ef4fc1177fb5e8b7505fce"
     },
     {
       "file": "bloodletting_rise.wav",
       "seconds": 0.34,
       "peakDb": -3.4,
-      "rmsDb": -17.37,
-      "sha256": "7fb1973ebd8834ecbf6b4b87979c682dca879cb47b18f20832637ba3883e4468"
+      "rmsDb": -19.56,
+      "sha256": "33bfcb635d545473258f7626260689b8217ebbb61dfbc59e0e8afa7b21546b7a"
     },
     {
       "file": "bloodletting_finish.wav",
       "seconds": 0.57,
       "peakDb": -1.9,
-      "rmsDb": -16.28,
-      "sha256": "a4d0b94b0fb9248bf58e5206c4d78e01fdd5384db209ac43e1160567ba82fb9c"
+      "rmsDb": -16.92,
+      "sha256": "5854deeded5046b170f74cc5f6e180075a04c85aa1839025470a194b29218903"
     }
   ]
 }

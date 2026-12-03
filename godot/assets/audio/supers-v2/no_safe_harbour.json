@@ -1,7 +1,7 @@
 {
   "format": 3,
   "author": "Project G",
-  "source": "Project G foley mix using credited CC0 recordings and original acoustic synthesis. See art/audio/foley/README.md.",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
   "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
@@ -9,29 +9,29 @@
       "file": "no_safe_harbour_cast.wav",
       "seconds": 0.37,
       "peakDb": -3.4,
-      "rmsDb": -17.0,
-      "sha256": "668b02bbe42eb7359b7437abe548c074ea245c1867834811ef2dc42022971242"
+      "rmsDb": -18.55,
+      "sha256": "7bf006af891c451a4711fe9d90c840e352202e9ac1f8adcc863c43625e0897c8"
     },
     {
       "file": "no_safe_harbour_reel.wav",
       "seconds": 0.43,
       "peakDb": -3.4,
-      "rmsDb": -15.85,
-      "sha256": "3d1390091a487705b4e1dd1360eae92da4dc9780470fb8432797dd6f46670182"
+      "rmsDb": -18.5,
+      "sha256": "07434e700914f1b878e49c2dda5a1d0af4808d6d1eaadc03c5e6ed1e33d41d34"
     },
     {
       "file": "no_safe_harbour_drive.wav",
       "seconds": 0.37,
       "peakDb": -3.4,
-      "rmsDb": -16.51,
-      "sha256": "d37f97bef2365097299c0e4a1d54e7bfffb13ab67ee904e222e00e4ffe2282cb"
+      "rmsDb": -21.22,
+      "sha256": "7cce416bc173bcf06b61b5d5d94266d0b3330b91bf4d3caca6535aa159ec2e6a"
     },
     {
       "file": "no_safe_harbour_finish.wav",
       "seconds": 0.65,
       "peakDb": -1.9,
-      "rmsDb": -15.4,
-      "sha256": "ce08e9349743141dd9b7b86d3ce9848b3d4aef2588732e343d757125701f399f"
+      "rmsDb": -17.22,
+      "sha256": "2f7399c6cc26a6af8786122d62f1b21121efd9b3838b0d94af44a689eee52d30"
     }
   ]
 }
