@@ -8,7 +8,6 @@ var show_boxes := true
 var paused := false
 var round_label := ""
 var score := [0, 0]
-var presentation_active := false
 var diagnostics := true
 var endless_training := false
 var sprites: Array[Sprite2D] = []
@@ -70,7 +69,9 @@ func _ready() -> void:
 		if not view.is_empty():
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
-			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training))
+			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training)
+			draw_takeout()
+			draw_lab_result())
 	burst_scoreboard = BurstScoreboard.new()
 	burst_scoreboard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	burst_scoreboard.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -311,7 +312,8 @@ func _draw() -> void:
 	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
 	# Draw in the stage background before the HUD and before child fighter sprites.
-	feedback.draw(self)
+	if int(view.knockoutTime) == 0 and int(view.winner) < 0:
+		feedback.draw(self)
 	draw_walls()
 	for p in 2:
 		var fighter: Dictionary = view.players[p]
@@ -354,10 +356,23 @@ func _draw() -> void:
 		FightHud.centered(self, "PAUSED", Vector2(size.x * 0.5, 151), 17, GuildTheme.BRASS)
 	if diagnostics:
 		FightHud.centered(self, "%05d · %s" % [view.frame, "STOP" if view.hitstop else "60HZ"], Vector2(size.x * 0.5, size.y - 9), 12, MUTED)
-	if view.get("resultReady", false) and not presentation_active:
-		var title: String = "DRAW" if view.winner == 2 else CombatModel.CHARACTERS[view.players[view.winner].character].to_upper() + " TAKES " + str(MatchCeremony.script().roundName).to_upper()
-		FightHud.stamp(self, title, Vector2(size.x * 0.5, size.y * 0.42), 32, GuildTheme.BRASS)
-		FightHud.centered(self, "Reset to run it back.", Vector2(size.x * 0.5, size.y * 0.42 + 63), 18, MUTED)
+
+func draw_lab_result() -> void:
+	if not diagnostics or endless_training or not view.get("resultReady", false): return
+	var call := MatchCeremony.winner_call(int(view.winner), [view.players[0].character, view.players[1].character])
+	FightHud.stamp(hud_layer, call, Vector2(size.x * 0.5, size.y * 0.30), 36, GuildTheme.BRASS)
+	FightHud.centered(hud_layer, "Reset to run it back.", Vector2(size.x * 0.5, size.y * 0.30 + 63), 18, MUTED)
+
+func draw_takeout() -> void:
+	var ticks := int(view.get("knockoutTime", 0))
+	if ticks <= 0: return
+	var scale_factor := minf(size.x / 1280.0, size.y / 720.0)
+	var snap := 0.0 if feedback.reduced_motion else clampf((ticks - 42) / 6.0, 0.0, 1.0)
+	var alpha := smoothstep(0.0, 9.0, ticks)
+	var center := Vector2(size.x * 0.5, size.y * 0.31)
+	var pixels := roundi((84.0 + 10.0 * snap) * scale_factor)
+	CombatTypography.rule(hud_layer, center + Vector2(0, 54 * scale_factor), 300 * scale_factor, CombatTypography.COUNTER, alpha)
+	CombatTypography.word(hud_layer, "Takeout!", center, pixels, size.x * 0.78, CombatTypography.PAPER, alpha, -0.055, 5 * scale_factor)
 
 # Presentation reads fixed-tick state, so prediction corrections cannot leave stale effects.
 func draw_walls() -> void:

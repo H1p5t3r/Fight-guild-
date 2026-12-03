@@ -46,6 +46,7 @@ var port: SpinBox
 var leave_button: Button
 var menus: GameMenus
 var match_entry: MatchEntry
+var round_fade: RoundFade
 var pause_tableau: PauseTableau
 var round_number := 1
 var match_score := MatchScore.new()
@@ -535,11 +536,12 @@ func build_interface() -> void:
 	match_entry.opening_finished.connect(func():
 		if connection.active: connection.finish_countdown()
 		else: release_match())
-	match_entry.intermission_finished.connect(func():
-		if connection.active: connection.finish_intermission()
-		else: next_scrum())
+	match_entry.intermission_finished.connect(func(): round_fade.close(motion.instant))
 	match_entry.canceled.connect(cancel_match_entry)
 	match_entry.failed.connect(entry_failed)
+	round_fade = RoundFade.new()
+	add_child(round_fade)
+	round_fade.covered.connect(on_round_covered)
 
 func add_field(parent: Node, spec: Array) -> void:
 	var column := VBoxContainer.new()
@@ -771,6 +773,7 @@ func begin_match_entry(repeated: bool = false) -> void:
 	match_entry.entrance.set_field(state)
 	if not repeated and activity not in ["training","development"]: fighter_music.silence_for_entrances()
 	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated)
+	if repeated: round_fade.reveal(motion.instant)
 
 func next_scrum() -> void:
 	round_number = match_score.next_number()
@@ -783,18 +786,26 @@ func finish_scrum(state: Dictionary) -> void:
 		if not connection.confirm_result(): return
 	elif not match_score.record(int(state.winner)): return
 	round_resolved = true
+	show_screen("entry", true)
+	match_entry.begin_intermission(match_score.last_winner, match_score.wins, [state.players[0].character, state.players[1].character])
+
+func on_round_covered() -> void:
 	if match_score.finished():
 		match_entry.cancel()
-		var fighters := [state.players[0].character, state.players[1].character]
-		menus.configure_results(match_score.winner(), fighters, connection.active, match_score.wins, match_score.match_wins)
+		var players: Array = model.state().players
+		var fighters := [players[0].character, players[1].character]
+		menus.configure_results(match_score.winner(), fighters, activity == "online", match_score.wins, match_score.match_wins)
 		result_accept_latched = Input.is_action_pressed("ui_accept")
-		show_screen("results")
-		if connection.active: update_rematch_offer()
+		show_screen("results", true)
+		if activity == "online": update_rematch_offer()
+		round_fade.reveal(motion.instant)
+	elif connection.active:
+		connection.finish_intermission()
 	else:
-		show_screen("entry")
-		match_entry.begin_intermission(match_score.last_winner, match_score.wins, MatchCeremony.round_call(match_score.next_number()))
+		next_scrum()
 
 func start_live_rematch() -> void:
+	round_fade.clear()
 	match_entry.cancel()
 	arena.entrance_steels.clear()
 	round_resolved = false
@@ -817,6 +828,7 @@ func release_match() -> void:
 
 func cancel_match_entry() -> void:
 	if screen != "entry": return
+	round_fade.clear()
 	match_entry.cancel()
 	if connection.active:
 		cancel_connection()
@@ -919,6 +931,7 @@ func menu_back() -> void:
 		"pause": show_screen("play")
 
 func go_home() -> void:
+	round_fade.clear()
 	match_entry.cancel()
 	cancel_connection()
 	match_score.reset()
@@ -950,10 +963,14 @@ func update_rematch_offer() -> void:
 		menus.results.set_rematch_state(connection.rematch_requested, not connection.offered_score.is_empty(), connection.active)
 
 func on_network_ended() -> void:
-	match_entry.cancel()
 	lock_online(false)
-	if screen == "results" and activity == "online": update_rematch_offer()
-	elif activity == "online": show_screen("online")
+	if activity == "online" and (screen == "results" or (screen == "entry" and round_resolved and match_score.finished())):
+		# A peer can leave after the confirmed win, during the name hold or fade.
+		update_rematch_offer()
+		return
+	round_fade.clear()
+	match_entry.cancel()
+	if activity == "online": show_screen("online")
 
 func has_gameplay_input_held() -> bool:
 	return Input.is_action_pressed("ui_accept") or fighter_inputs.any_held()
@@ -1437,6 +1454,13 @@ func has_open_dialog() -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if round_fade.visible and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton):
+		if round_fade.phase == "covered" and connection.active and event.is_action_pressed("ui_cancel"):
+			cancel_match_entry()
+		elif screen == "results" and event.is_action("ui_accept"):
+			result_accept_latched = event.is_pressed()
+		get_viewport().set_input_as_handled()
+		return
 	if screen == "results" and result_accept_latched and event.is_action("ui_accept"):
 		if event.is_action_released("ui_accept"): result_accept_latched = false
 		get_viewport().set_input_as_handled()
@@ -1633,7 +1657,6 @@ func _process(_delta: float) -> void:
 	combat_audio.consume(model, confirmed, sound_active and not paused and not has_open_dialog() and get_window().has_focus())
 	arena.round_label = MatchCeremony.round_call(round_number)
 	arena.score = match_score.wins
-	arena.presentation_active = screen in ["entry", "results"]
 	arena.diagnostics = activity in ["training", "development"]
 	arena.endless_training = endless_training()
 	arena.feedback.reduced_motion = motion.reduced

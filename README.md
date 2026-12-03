@@ -4,7 +4,7 @@ A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. T
 
 A referee tosses the guild coin onto the featured bout ticket. The camera follows the ticket’s illustration into the live main menu. [Watch the opening and menu](exports/ProjectG-Main-Event.mp4) · [View the fight card](exports/screenshots/menus/ProjectG-Main-Event.jpg).
 
-All six fighters have two round victories. Once the finishing hit slows and the defeated fighter settles on the pitch, the winner performs the take selected by their remaining health. [Watch all twelve round victories](exports/Project-G-Round-Victories.mp4).
+All six fighters have two round victories. Once the finishing hit slows and the defeated fighter settles on the pitch, the winner performs the take selected by their remaining health. [Watch all twelve round victories](exports/Project-G-Round-Victories.mp4). The finishing hit calls **Takeout!**. After the victory pose, the winner’s name appears before the screen fades into the next Scrum or the match record. [Watch a complete Fillet–Shark match from boot](exports/Project-G-Boot-to-Win.mp4).
 
 Each fighter has a victory portrait. The final scorecard tracks Scrum wins and the running match record, with instant rematches locally or by mutual agreement online. [Watch a split set](exports/Project-G-Win-Screens.mp4) · [View all six win screens](exports/screenshots/menus/Project-G-Win-Screens.jpg).
 

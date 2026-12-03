@@ -33,7 +33,6 @@ var skip_button: Button
 var waiting_text := ""
 var score_winner := 2
 var score_points := [0, 0]
-var next_call := ""
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -216,16 +215,15 @@ func finish_opening() -> void:
 	entrance.queue_redraw()
 	opening_finished.emit()
 
-func begin_intermission(winner: int, points: Array, following: String) -> void:
+func begin_intermission(winner: int, points: Array, fighters: Array) -> void:
+	characters = fighters.duplicate()
 	visible = true
 	modulate.a = 1.0
 	MenuMotion.interactive(self, true)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	score_winner = winner
 	score_points = points.duplicate()
-	next_call = following
-	back_button.visible = true
-	back_button.text = "Leave match"
+	back_button.visible = false
 	set_phase("score")
 	if motion.instant: finish_intermission()
 
@@ -394,14 +392,15 @@ func draw_opening(scale_factor: float) -> void:
 	if phase == "ready":
 		centered(waiting_text, Vector2(w * 0.5, h * 0.64), int(20 * scale_factor), GuildTheme.MUTED)
 
+func win_call() -> String:
+	return MatchCeremony.winner_call(score_winner, characters)
+
 func draw_intermission(scale_factor: float) -> void:
-	var w := size.x
-	var h := size.y
-	var reveal := 1.0 if phase == "round_wait" else smoothstep(0.0, motion.duration(0.22), elapsed)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.045, 0.055, 0.78 * reveal))
-	var title := "EVEN GROUND" if score_winner == 2 else str(CombatModel.CHARACTERS[characters[score_winner]]).to_upper() + " CLAIMS THE SCRUM"
-	FightHud.stamp(self, title, Vector2(w * 0.5, h * 0.32), int(48 * scale_factor), GuildTheme.BRASS if score_winner == 2 else FightHud.PLAYER_COLORS[score_winner], reveal)
-	centered("%d  —  %d" % [score_points[0], score_points[1]], Vector2(w * 0.5, h * 0.52), int(86 * scale_factor), Color(GuildTheme.BRASS, reveal))
-	var note := "DRAW · REPLAY " if score_winner == 2 else "UP NEXT · "
-	centered(note + next_call, Vector2(w * 0.5, h * 0.65), int(26 * scale_factor), Color(GuildTheme.IVORY, reveal))
-	if phase == "round_wait": centered("Waiting for your rival…", Vector2(w * 0.5, h * 0.75), int(20 * scale_factor), GuildTheme.MUTED)
+	var center := Vector2(size.x * 0.5, size.y * 0.285)
+	var accent: Color = GuildTheme.BRASS if score_winner == 2 else FighterSelectPortrait.COLORS[characters[score_winner]]
+	var text := win_call()
+	var pixels := roundi(56 * scale_factor)
+	var width := CombatTypography.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+	CombatTypography.rule(self, center + Vector2(0, 38 * scale_factor), width + 18 * scale_factor, accent, 0.95)
+	CombatTypography.word(self, text, center, pixels, size.x * 0.80, CombatTypography.PAPER, 1.0, -0.025, 3.0 * scale_factor)
+	centered("%d   —   %d" % [score_points[0], score_points[1]], center + Vector2(0, 75 * scale_factor), roundi(22 * scale_factor), GuildTheme.IVORY)
