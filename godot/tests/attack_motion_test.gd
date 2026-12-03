@@ -24,6 +24,7 @@ func run() -> void:
 			var move := model.move(c,slot)
 			if not move.enabled: continue
 			moves += 1
+			var recipe := AttackMotion.recipe_for(c,slot)
 			for facing in [-1,1]:
 				model.reset([c,(c+1)%CombatModel.CHARACTERS.size()])
 				model.core.preview_place(0,50000-facing*32000,22000 if move.air==1 else 0,10000)
@@ -62,13 +63,14 @@ func run() -> void:
 						if c==4 and sprite.get_meta("phase")=="full_body_attacks":
 							check(is_equal_approx(sprite.scale.y,arena.size.x/1000.0*arena.camera_zoom/3.0),"Shark changed registration scale")
 							check(signf(sprite.scale.x)==float(state.players[0].facing),"Shark handedness failed to mirror")
-						check(AttackMotion.profiles[str(c)].has(str(slot)),"Missing animation recipe")
+						if recipe.is_empty():
+							check(sprite.get_meta("phase") == "kit_specials", "Missing animation recipe %d/%d" % [c,slot])
+							check(not layer or not layer.visible, "Baked special drew a second swing")
 					elif seen:
 						break
 					model.step(0,0)
 				check(seen,"Move never entered presentation")
-				var recipe: Dictionary = AttackMotion.profiles[str(c)][str(slot)]
-				if not recipe.get("baked",false):
+				if not recipe.is_empty() and not recipe.get("baked",false):
 					check(observed_smear==(recipe.kind!="movement"),"Strike coverage %d/%d"%[c,slot])
 	print("%d moves, both facings, %d live exposures, %d clean endpoint checks, %d failures" % [moves,exposures,holds,failures])
 	quit(1 if failures else 0)

@@ -34,6 +34,12 @@ CADENCE = [
 ]
 # Measured skull-to-sole heights of the first heavy passing drawing, in world units.
 HEAVY_HEIGHT = [151, 141, 145, 145, 139, 119]
+# The three drawings in each strip share a gameplay root at three pixels per
+# world unit. Intervals are inclusive and use the authored attack clock.
+ATTACK_BREAKDOWNS = {
+    4: ("shark-2s.png", 6, (165, 335), [(19, 21), (22, 24), (28, 32)]),
+    5: ("fillet-5hs.png", 3, (204, 414), [(10, 12), (19, 22), (23, 26)]),
+}
 
 
 def source_crop(path, cols, rows, col, row):
@@ -292,6 +298,9 @@ def bake(c, keys, out):
     sheet, loops, guards, heavy = register(c)
     clips = {}
     for k, seq in keys[str(c)].items():
+        # These specials render their own transitions throughout the action.
+        if seq and all(phase == "kit_specials" for _, phase, _ in seq):
+            continue
         slot = int(k)
         mv = MOVES[c]["moves"][slot]
         timing = [mv[x] for x in ("startup", "active", "recovery")]
@@ -379,6 +388,21 @@ def bake(c, keys, out):
     loops["crouch"] = exposures(
         add_page(low_wind, 3, (pivot_x, pivot_y)), guard_wind.WIND_HOLDS
     )
+    if c in ATTACK_BREAKDOWNS:
+        filename, slot, root, holds = ATTACK_BREAKDOWNS[c]
+        with Image.open(SOURCES / filename) as strip:
+            width = strip.width // len(holds)
+            drawings = [
+                strip.crop((i * width, 0, (i + 1) * width, strip.height))
+                for i in range(len(holds))
+            ]
+        ids = add_page(drawings, 4, root)
+        sequence = keys[str(c)][str(slot)]
+        for drawing, (first, last) in zip(ids, holds, strict=True):
+            for tick in range(first, last + 1):
+                _, phase, pose = next(key for key in reversed(sequence) if key[0] <= tick)
+                for mode in clips[str(slot)]["modes"].values():
+                    mode[tick] = [f"{phase}:{pose}", drawing, False]
     (out / f"{c}.json").write_text(
         json.dumps(
             {

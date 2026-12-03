@@ -12,7 +12,12 @@ static func catalog(character: int) -> Dictionary:
 	return catalogs[character]
 
 static func asset_paths(character: int) -> Array[String]:
-	return [DIRECTORY+"%d-0.webp"%character,DIRECTORY+"%d-1.webp"%character,DIRECTORY+"%d-2.webp"%character,DIRECTORY+"%d-3.webp"%character]
+	var paths: Array[String] = []
+	for frame: Array in catalog(character).frames:
+		var path := DIRECTORY + "%d-%d.webp" % [character, int(frame[0])]
+		if path not in paths:
+			paths.append(path)
+	return paths
 
 static func idle_key(loop: Dictionary, ticks: int) -> Array:
 	var t := maxi(0,ticks)%int(loop.period)

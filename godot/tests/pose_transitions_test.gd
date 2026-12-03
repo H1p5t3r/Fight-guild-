@@ -1,5 +1,10 @@
 extends SceneTree
 
+const BREAKDOWN_HOLDS := {
+	"4/6": [[19,21], [22,24], [28,32]],
+	"5/3": [[10,12], [19,22], [23,26]],
+}
+
 var failures := 0
 func check(condition: bool, detail: String) -> void:
 	if not condition:
@@ -161,6 +166,8 @@ func run() -> void:
 			model.step(0,0)
 			model.core.preview_begin(0,s)
 			var seen:=0
+			var holds: Array = BREAKDOWN_HOLDS.get("%d/%d" % [c,s], [])
+			var displayed := {}
 			for tick in int(move.startup)+int(move.active)+int(move.recovery)+85:
 				var state:=model.state()
 				var actor:Dictionary=state.players[0]
@@ -168,6 +175,8 @@ func run() -> void:
 				arena.refresh(model,state,false,false)
 				var sprite:=arena.sprites[0]
 				var frame:=int(sprite.get_meta("bridge_cel",-1))
+				if not holds.is_empty():
+					displayed[int(actor.age)] = frame
 				if actor.age>=move.startup and actor.age<move.startup+move.active:
 					check(frame<0,"Passing drawing on active window %d/%d"%[c,s])
 				if frame>=0:
@@ -177,6 +186,13 @@ func run() -> void:
 					check(snapshot==model.core.snapshot() and int(sprite.get_meta("bridge_cel"))==frame,"Unstable passing drawing")
 				model.step(4 if clip.default=="crouch" else 0,0)
 			check(seen>0,"No playable transition for %d/%d"%[c,s])
+			var distinct_breakdowns := {}
+			for span: Array in holds:
+				var id := int(displayed.get(span[0], -1))
+				check(id >= 0 and not distinct_breakdowns.has(id), "Missing distinct passing pose %d/%d F%d" % [c,s,span[0]])
+				distinct_breakdowns[id] = true
+				for age in range(span[0], span[1]+1):
+					check(displayed.get(age) == id, "Passing pose released early %d/%d F%d" % [c,s,age])
 			action_count+=1
 			passing_ticks+=seen
 	print("%d idle cels, %d attacks, %d passing ticks, %d failures"%[idle_count,action_count,passing_ticks,failures])

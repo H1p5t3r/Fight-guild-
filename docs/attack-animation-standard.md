@@ -200,4 +200,6 @@ Attack transitions cut between registered drawings on simulation ticks. An attac
 
 The crouch and attack-transition sheets live in `art/characters/guard-and-recovery`. Rebuild the registered sheets with `python scripts/bake-pose-transitions.py` from the repository root using Godot, NumPy, SciPy and Pillow. Run `godot --headless --path godot --script res://tests/pose_transitions_test.gd` to check playable idle loops, pause, and the active windows.
 
+Shark's crouching Slash lifts the lead boot on frames 19–21, replants on 22–24 and returns the elbow to guard on 28–32. Fillet's standing Heavy Slash turns the hips and shoulder on 10–12, lands on 13, catches her weight on 19–22 and draws the long knife past her hip on 23–26. Each strip has three drawings on one foot registration. The comparison replays the match inputs at full and half speed, then shows each move on whiff, hit, block and a special cancel. [Watch the comparison](../exports/Project-G-Attack-Redraws.mp4).
+
 The [proposed production checklist](attack-smear-requirements.md) collects the roster smear workflow, grab and super requirements, and regression commands for owner approval.
