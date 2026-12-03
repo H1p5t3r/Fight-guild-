@@ -63,7 +63,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	check(game.model.state_hash() == before, "Offline pause advanced the round")
 	press("change_fighters")
 	game.menus.selection.choose_fighter(0, 4)
-	press("back")
+	game.menus.selection.back.pressed.emit()
 	check(game.screen == "pause" and game.characters[0] == 2 and game.model.state_hash() == before, "Cancel selection changed the fight or lost its return path")
 	press("resume")
 	check(game.screen == "play" and game.model.state_hash() == before, "Resume reset the fight")
@@ -152,6 +152,11 @@ func verify_roster() -> void:
 	var selection: FighterSelect = game.menus.selection
 	await tree.process_frame
 	check(game.get_viewport_rect().encloses(selection.start_button.get_global_rect()), "Character select action is outside the viewport")
+	for tile in selection.tiles:
+		var art := FighterSelectPortrait.artwork(tile.character)
+		var crop := FighterSelectPortrait.thumbnail_region(tile.character, 1.8)
+		check(tile.painting == art and Rect2(Vector2.ZERO, art.get_size()).encloses(crop), "Roster crop must come from the full fighter-select portrait")
+		check(crop.has_point(art.get_size() * FighterSelectPortrait.EYES[tile.character]), "Roster crop lost the fighter's face")
 	for step in [[KEY_RIGHT, 1], [KEY_DOWN, 3], [KEY_LEFT, 2], [KEY_DOWN, 4], [KEY_RIGHT, 5]]:
 		var index: int = step[1]
 		key(step[0], true)
@@ -227,7 +232,9 @@ func verify_controller() -> void:
 func verify_online() -> void:
 	press("matches")
 	press("online")
-	check(not game.menus.selection.hero_panels[1].visible, "Online asks local user to select the remote fighter")
+	var selection: FighterSelect = game.menus.selection
+	check(not selection.portraits[1].visible and not selection.slot_buttons[1].visible, "Online asks local user to select the remote fighter")
+	check(selection.venue_name.is_visible_in_tree() and selection.venue_name.text == selection.pitch_choice.text.to_upper(), "Online host venue does not match the pitch picker")
 	game.menus.selection.choose_fighter(0, 4)
 	press("confirm_fighters")
 	game.address.text = " "

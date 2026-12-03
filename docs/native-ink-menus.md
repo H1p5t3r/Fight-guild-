@@ -1,6 +1,6 @@
 # Native guild-ink menus
 
-Fight Guild's native front end uses the requested Persona 5-inspired print language: black silhouettes, paper-white type, angled selections and a continuous ink-painted menu space. The dominant color comes from the game's existing guild palette. Character select lets both guilds occupy and tear across the entire screen.
+This page records the earlier guild-ink treatment and its review captures. The current character selector uses the match programme, with the original fighter portraits over the selected pitch. [Current menu design](menu-style.md)
 
 ## Visible behavior
 

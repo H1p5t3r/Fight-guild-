@@ -22,6 +22,16 @@ func send(event: InputEvent) -> void:
 	Input.parse_input_event(event.duplicate())
 	Input.flush_buffered_events()
 
+func click(control: Control, button: MouseButton) -> void:
+	var center := control.get_global_transform_with_canvas() * (control.size * .5)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = center
+		event.global_position = center
+		event.button_index = button
+		event.pressed = pressed
+		root.push_input(event, true)
+
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -52,6 +62,39 @@ func run() -> void:
 	game.confirm_sides()
 	check(game.screen == "fighters" and game.selection_return == "sides", "Side confirm did not lead to fighter select")
 	check(controls.profiles[1].keys[4] == KEY_J and controls.profiles[0].keys[4] == KEY_KP_1, "Swapped keyboard layouts control wrong sides")
+	var picker: FighterSelect = game.menus.selection
+	await process_frame
+	click(picker.tiles[3], MOUSE_BUTTON_LEFT)
+	click(picker.tiles[4], MOUSE_BUTTON_RIGHT)
+	check(picker.chosen == [3, 4], "Left and right mouse buttons could not draft different players")
+	click(picker.tiles[0], MOUSE_BUTTON_LEFT)
+	click(picker.tiles[1], MOUSE_BUTTON_RIGHT)
+	click(picker.slot_buttons[1], MOUSE_BUTTON_LEFT)
+	check(picker.locked == [false, true], "Clicking the right ready button changed the wrong lock")
+	click(picker.slot_buttons[1], MOUSE_BUTTON_LEFT)
+	for pressed in [true, false]:
+		send(key(KEY_DOWN, pressed))
+		send(key(KEY_S, pressed))
+	check(picker.chosen == [2, 3], "Two keyboard directions on the same tick did not move their assigned cursors")
+	for pressed in [true, false]: send(key(KEY_A, pressed))
+	check(picker.chosen == [2, 2] and picker.tiles[2].markers == [true, true], "Shared roster lost a keyboard mirror pick")
+	for pressed in [true, false]: send(key(KEY_KP_1, pressed))
+	for pressed in [true, false]:
+		send(key(KEY_UP, pressed))
+		send(key(KEY_D, pressed))
+	check(picker.locked == [true, false] and picker.chosen == [2, 3] and picker.start_button.disabled, "One keyboard locked the second player's cursor or launched early")
+	for pressed in [true, false]: send(key(KEY_J, pressed))
+	check(picker.locked == [true, true] and picker.start_button.has_focus() and not picker.start_button.disabled, "Both ready did not enable match setup")
+	for pressed in [true, false]: send(key(KEY_A, pressed))
+	for pressed in [true, false]: send(key(KEY_J, pressed))
+	await process_frame
+	check(picker.music_choice.get_popup().visible, "Assigned Punch could not open the shared music picker")
+	for pressed in [true, false]: send(key(KEY_S, pressed))
+	for pressed in [true, false]: send(key(KEY_J, pressed))
+	await process_frame
+	check(not picker.music_choice.get_popup().visible and picker.music_choice.selected == 1, "Custom roster controls could not select music inside the popup")
+	for pressed in [true, false]: send(key(KEY_K, pressed))
+	check(picker.locked == [true, false] and picker.start_button.disabled, "Undo changed the other player's lock")
 	game.menu_back()
 	game.confirm_sides()
 	check(controls.profiles[1].keys[4] == KEY_J, "Back/confirm swapped the keyboard a second time")
@@ -71,6 +114,27 @@ func run() -> void:
 	axis.axis_value = 0; send(axis)
 	send(pad(11, JOY_BUTTON_START, true)); send(pad(11, JOY_BUTTON_START, false))
 	check(game.screen == "fighters" and controls.assigned == [11, 7] and not controls.profiles[0].keyboard and not controls.profiles[1].keyboard, "Start did not apply two independent controller-only sides")
+	picker.choose_fighter(0, 0)
+	picker.choose_fighter(1, 1)
+	for pressed in [true, false]:
+		send(pad(11, JOY_BUTTON_DPAD_DOWN, pressed))
+		send(pad(7, JOY_BUTTON_DPAD_LEFT, pressed))
+	check(picker.chosen == [2, 0], "Two controller events in one tick moved the same cursor")
+	send(pad(3, JOY_BUTTON_START, true))
+	send(pad(3, JOY_BUTTON_DPAD_RIGHT, true))
+	send(pad(3, JOY_BUTTON_DPAD_RIGHT, false))
+	send(pad(3, JOY_BUTTON_START, false))
+	check(game.screen == "fighters" and picker.chosen == [2, 0], "An unassigned controller interfered with fighter select")
+	axis.axis = JOY_AXIS_LEFT_Y
+	axis.axis_value = .8
+	send(axis)
+	send(axis)
+	check(picker.chosen == [4, 0], "A held stick repeated or moved the opponent")
+	axis.axis_value = 0
+	send(axis)
+	for pressed in [true, false]: send(pad(7, JOY_BUTTON_A, pressed))
+	for pressed in [true, false]: send(pad(11, JOY_BUTTON_A, pressed))
+	check(picker.locked == [true, true], "Controller-only players could not confirm independently")
 	game.confirm_selection()
 	await process_frame
 	game.release_focus_from_ui()
@@ -163,6 +227,17 @@ func run() -> void:
 		send(pad(12, 23, true))
 		check(controls.sample(0, {}) & 16 == 16, "Raw leverless button did not reach the fight sampler")
 		send(pad(12, 23, false))
+		game.open_pause()
+		game.menu_action("change_fighters")
+		game.confirm_sides()
+		picker.choose_fighter(0, 1)
+		lever.axis_value = -.95
+		send(lever)
+		send(lever)
+		lever.axis_value = 0
+		send(lever)
+		for pressed in [true, false]: send(pad(12, 23, pressed))
+		check(game.screen == "fighters" and picker.chosen[0] == 0 and picker.locked == [true, false], "A remapped raw axis and button did not move and lock their own roster cursor")
 	if OS.get_cmdline_user_args().has("--screenshots"):
 		game.go_home()
 		controls.profiles = [FighterInputs.defaults(0), FighterInputs.defaults(1)]

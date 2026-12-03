@@ -9,6 +9,8 @@ var enabled := true
 var volume := 0.55
 # 0/1 follow P1/P2; 2..7 choose a particular fighter's theme.
 var source := 0
+# A confirmed set can override Sound's saved rule. -1 inherits it live.
+var match_source := -1
 var matchup := [5, 4]
 var match_active := false
 var dimmed := false
@@ -98,11 +100,19 @@ func set_volume(value: float) -> void:
 
 func set_source(value: int) -> void:
 	source = clampi(value, 0, 7)
+	match_source = -1
 	save_preferences()
 	refresh_request()
 
-func selected_character() -> int:
-	return clampi(int(matchup[source]), 0, 5) if source < 2 else source - 2
+func add_source_items(picker: OptionButton) -> void:
+	picker.add_item("Theme follows Player 1's fighter")
+	picker.add_item("Theme follows Player 2's fighter")
+	for record in catalog.tracks:
+		picker.add_item("%s · %s" % [record.fighter, record.title])
+
+func selected_character(use_preferences := false) -> int:
+	var rule := source if use_preferences or match_source < 0 else match_source
+	return clampi(int(matchup[rule]), 0, 5) if rule < 2 else rule - 2
 
 func track(character: int) -> Dictionary:
 	return catalog.tracks[clampi(character, 0, 5)]
@@ -132,7 +142,7 @@ func end_preview() -> void:
 	refresh_request()
 
 func refresh_request() -> void:
-	var requested := selected_character() if match_active or previewing else -1
+	var requested := selected_character(previewing) if match_active or previewing else -1
 	if requested == current_character: return
 	current_character = requested
 	if requested < 0: return # Existing voices fade out in _process.

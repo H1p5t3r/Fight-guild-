@@ -189,10 +189,50 @@ func check_native_flow() -> void:
 	await process_frame
 	music._process(1.0)
 	check(music.current_character == -1, "Returning home retained match music")
+	await check_roster_music(game, music)
 	game.queue_free()
 	await process_frame
 	# Allow the audio mixer to release its last playback before the test exits.
 	await create_timer(0.1).timeout
+
+func check_roster_music(game: Control, music: FighterMusic) -> void:
+	var picker: FighterSelect = game.menus.selection
+	music.set_source(1)
+	game.choose_activity("local")
+	game.confirm_sides()
+	picker.choose_fighter(0, 0)
+	picker.choose_fighter(1, 4)
+	check(picker.music_choice.item_count == 9 and picker.music_choice.selected == 0, "Fresh fighter select did not inherit Sound")
+	game.confirm_selection()
+	await game.wait_for_match_entry()
+	await process_frame
+	check(music.current_character == 4 and music.source == 1, "An untouched roster picker overrode Sound's P2 rule")
+	game.open_pause()
+	game.menu_action("change_fighters")
+	game.confirm_sides()
+	picker.music_choice.select(5) # Smoke
+	picker.music_choice.item_selected.emit(5)
+	game.menu_back()
+	game.menu_back()
+	check(game.screen == "pause" and music.match_source == -1, "Backing out committed a draft music choice")
+	game.menu_action("change_fighters")
+	game.confirm_sides()
+	check(picker.music_choice.selected == 0, "Cancelled music choice appeared on the next draft")
+	picker.music_choice.select(5)
+	picker.music_choice.item_selected.emit(5)
+	game.confirm_selection()
+	await game.wait_for_match_entry()
+	await process_frame
+	check(music.current_character == 2 and music.source == 1, "A set-specific theme did not play independently of the saved Sound preference")
+	game.match_score.record(0)
+	game.match_score.record(0)
+	game.show_screen("results")
+	game.menu_action("rematch")
+	await process_frame
+	check(game.screen == "play" and music.current_character == 2, "Instant rematch discarded the agreed theme")
+	game.go_home()
+	game.choose_activity("online")
+	check(picker.music_choice.selected == 0 and music.source == 1 and music.match_source == -1, "The next set inherited the last set's override")
 
 func check_dialog_controls(node: Node, dialog: Window) -> void:
 	for child in node.get_children():

@@ -183,9 +183,12 @@ func check_picker() -> void:
 		check(selection.pitch_choice.item_count == 3, "Missing pitch selector")
 		selection.pitch_choice.select(pitch)
 		selection.pitch_choice.item_selected.emit(pitch)
+		var midfield := pitch * CombatModel.AREAS_PER_PITCH
+		check(selection.field_textures.size() == ArenaStage.LAYERS.size(), "Pitch backdrop is missing layers")
+		for layer in selection.field_textures.size():
+			check(selection.field_textures[layer] == ArenaStage.texture(ArenaStage.plane_file(midfield, layer)), "Picker backdrop does not show the selected midfield")
 		game.confirm_selection()
 		await game.wait_for_match_entry()
-		var midfield := pitch * CombatModel.AREAS_PER_PITCH
 		check(game.model.state().stage == midfield and game.match_entry.entrance.stage == midfield, "Fighter select, entrance and live pitch disagree")
 		game.reset_round()
 		check(game.model.state().stage == midfield, "Round reset lost the pitch")

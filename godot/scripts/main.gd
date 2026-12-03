@@ -516,6 +516,7 @@ func build_interface() -> void:
 	menus = GameMenus.new()
 	menus.motion = motion
 	add_child(menus)
+	menus.selection.bind_services(fighter_inputs, fighter_music)
 	menus.action_requested.connect(menu_action)
 	menus.home_sound.connect(play_home_sound)
 	menus.home_poster.opening_started.connect(func(): menus.home_poster.set_sound(combat_audio.enabled, combat_audio.volume))
@@ -836,13 +837,13 @@ func cancel_match_entry() -> void:
 	else:
 		selection_return = "sides" if activity == "local" else "home"
 		pending_activity = activity
-		menus.configure_selection(activity, characters)
+		menus.configure_selection(activity, characters, fighter_music.match_source)
 		show_screen("fighters")
 
 func entry_failed(message: String) -> void:
 	cancel_match_entry()
 	if activity == "online": net_status.text = message
-	else: menus.selection.instruction.text = message
+	else: menus.selection.show_entry_error(message)
 
 func choose_activity(which: String) -> void:
 	if connection.active: return
@@ -853,7 +854,8 @@ func choose_activity(which: String) -> void:
 		return
 	pending_activity = which
 	selection_return = screen
-	menus.configure_selection(which, characters)
+	var return_to_set := screen in ["play", "pause", "results"] or (screen == "sides" and sides_return in ["play", "pause", "results"])
+	menus.configure_selection(which, characters, fighter_music.match_source if return_to_set else -1)
 	show_screen("fighters")
 
 func confirm_sides() -> void:
@@ -866,6 +868,7 @@ func confirm_selection() -> void:
 		characters[p] = menus.selection.chosen[p]
 	if screen == "fighters":
 		selected_pitch = menus.selection.pitch_choice.selected
+		fighter_music.match_source = menus.selection.music_choice.selected - 1
 		activity = pending_activity
 		configure_activity()
 		if activity == "online":
@@ -925,7 +928,7 @@ func menu_back() -> void:
 		"online":
 			cancel_connection()
 			selection_return = "matches"
-			menus.configure_selection("online", characters)
+			menus.configure_selection("online", characters, fighter_music.match_source)
 			pending_activity = "online"
 			show_screen("fighters")
 		"pause": show_screen("play")
@@ -935,6 +938,7 @@ func go_home() -> void:
 	match_entry.cancel()
 	cancel_connection()
 	match_score.reset()
+	fighter_music.match_source = -1
 	show_screen("home")
 
 func cancel_connection() -> void:
@@ -1205,10 +1209,7 @@ func show_sound_settings() -> void:
 	var theme_picker := OptionButton.new()
 	theme_picker.name = "MusicTheme"
 	theme_picker.accessibility_name = "Match theme"
-	theme_picker.add_item("Theme follows Player 1's fighter")
-	theme_picker.add_item("Theme follows Player 2's fighter")
-	for record in fighter_music.catalog.tracks:
-		theme_picker.add_item("%s · %s" % [record.fighter, record.title])
+	fighter_music.add_source_items(theme_picker)
 	theme_picker.select(fighter_music.source)
 	layout.add_child(theme_picker)
 	var theme_caption := label(layout, "", 17, MUTED)
@@ -1217,7 +1218,7 @@ func show_sound_settings() -> void:
 	theme_caption.custom_minimum_size = Vector2(540, 24)
 	theme_caption.size.x = 540
 	var update_theme := func():
-		var track: Dictionary = fighter_music.track(fighter_music.selected_character())
+		var track: Dictionary = fighter_music.track(fighter_music.selected_character(true))
 		theme_caption.text = "%s — %s" % [track.fighter, track.title]
 	update_theme.call()
 	theme_picker.item_selected.connect(func(index: int):
@@ -1470,6 +1471,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if screen == "sides" and not has_open_dialog() and menus.sides.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if screen == "fighters" and not has_open_dialog() and menus.selection.handle_roster_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if screen == "entry":

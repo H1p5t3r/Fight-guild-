@@ -55,7 +55,7 @@ var versus_poster: VersusBill
 var pause_character := 5
 var pause_opponent := 4
 const MatchResults = preload("res://scripts/match_results.gd")
-const FULL_BLEED := ["home", "matches", "results"]
+const FULL_BLEED := ["home", "matches", "fighters", "results"]
 var results: MatchResults
 var online_poster: MenuFighterPoster
 var featured := 5
@@ -133,8 +133,10 @@ func _input(event: InputEvent) -> void:
 	if not active or not nav_hint: return
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > .6):
 		nav_hint.text = "D-pad   MOVE        A / South   SELECT        B / East   BACK"
+		selection.set_pad_hints(true)
 	elif event is InputEventKey and event.is_pressed():
 		nav_hint.text = "Arrow keys   MOVE        Enter   SELECT        Esc   BACK"
+		selection.set_pad_hints(false)
 
 func column(parent: Node) -> VBoxContainer:
 	var node := VBoxContainer.new()
@@ -276,6 +278,7 @@ func build_fighters(page: VBoxContainer) -> void:
 	selection.matchup_changed.connect(Callable(backdrop, "set_matchup"))
 	page.add_child(selection)
 	selection.confirmed.connect(func(): action_requested.emit("confirm_fighters"))
+	selection.back_requested.connect(func(): action_requested.emit("back"))
 	buttons.confirm_fighters = selection.start_button
 
 func build_online(page: VBoxContainer) -> void:
@@ -328,8 +331,8 @@ func build_results(page: VBoxContainer) -> void:
 	results.sound_requested.connect(func(cue: String): home_sound.emit(cue))
 	for id in results.actions: buttons[id] = results.actions[id]
 
-func configure_selection(activity: String, chosen: Array) -> void:
-	selection.configure(activity, chosen)
+func configure_selection(activity: String, chosen: Array, match_source := -1) -> void:
+	selection.configure(activity, chosen, match_source)
 
 func configure_pause(online: bool, state: Dictionary = {}) -> void:
 	if not state.is_empty():

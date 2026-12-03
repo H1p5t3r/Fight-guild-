@@ -1,61 +1,47 @@
 class_name FighterRosterTile
 extends Button
 
-var motion := MenuMotion.new()
+const Print = preload("res://scripts/home_print.gd")
 var character := 0
-var player := 0
 var markers := [false, false]
 var selecting := false
-var bust: Texture2D
-var emphasis := 0.0:
-	set(value):
-		emphasis = value
-		queue_redraw()
-var hover_tween: Tween
+var player := 0
+var simultaneous := false
+var painting: Texture2D
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(148, 92)
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	flat = true
 	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	tooltip_text = CombatModel.CHARACTERS[character] + " · " + FighterSelectPortrait.GUILDS[character].capitalize()
-	bust = FighterSelectPortrait.artwork(character)
+	accessibility_name = tooltip_text
+	painting = FighterSelectPortrait.artwork(character)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	resized.connect(queue_redraw)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
-	mouse_entered.connect(func(): animate_hover(1.0))
-	mouse_exited.connect(func(): animate_hover(0.0))
-
-func animate_hover(value: float) -> void:
-	if hover_tween: hover_tween.kill()
-	if motion.instant:
-		emphasis = value
-		return
-	hover_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	hover_tween.tween_property(self, "emphasis", value, motion.duration(0.12))
+	for event in [resized, focus_entered, focus_exited, mouse_entered, mouse_exited]:
+		event.connect(queue_redraw)
 
 func _draw() -> void:
-	if bust == null: return
-	var w := size.x
-	var h := size.y
-	var accent: Color = FighterSelectPortrait.COLORS[character]
-	var outline := PackedVector2Array([Vector2(10, 2), Vector2(w - 2, 2), Vector2(w - 10, h - 2), Vector2(2, h - 2), Vector2(10, 2)])
-	InkMenu.fill(self, outline, InkMenu.PAPER if selecting else InkMenu.INK)
-	InkMenu.fill(self, PackedVector2Array([Vector2(w * 0.56, 2), Vector2(w - 2, 2), Vector2(w - 10, h - 2), Vector2(w * 0.24, h - 2)]), accent.darkened(0.20))
-	var factor := minf(106.0 / bust.get_width(), 71.0 / bust.get_height())
-	var image_size := bust.get_size() * factor
-	draw_texture_rect(bust, Rect2(Vector2(w * 0.5, 38) - image_size * 0.5, image_size), false)
-	InkMenu.fill(self, PackedVector2Array([Vector2(5, h - 27), Vector2(w - 7, h - 31), Vector2(w - 10, h - 2), Vector2(2, h - 2)]), InkMenu.INK)
-	var fighter: String = CombatModel.CHARACTERS[character].to_upper()
-	var text_width := InkMenu.FONT.get_string_size(fighter, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	draw_string(InkMenu.FONT, Vector2((w - text_width) * 0.5, h - 8), fighter, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GuildTheme.IVORY)
-	draw_polyline(outline, InkMenu.PAPER if selecting else Color(accent, 0.5), 3.0 if selecting else 1.0, true)
-	if has_focus():
-		draw_polyline(PackedVector2Array([Vector2(0, 18), Vector2(2, 0), Vector2(28, 0)]), GuildTheme.IVORY, 3.0, true)
-		draw_polyline(PackedVector2Array([Vector2(w - 28, h), Vector2(w - 2, h), Vector2(w, h - 18)]), GuildTheme.IVORY, 3.0, true)
+	if painting == null: return
+	var focus := has_focus() and not simultaneous
+	var highlighted := selecting or focus
+	var tab: Color = FighterSelectPortrait.PLAYER_COLORS[player]
+	var rim := Print.IVORY if focus else tab if selecting else Color("768298") if is_hovered() else Color("435064")
+	draw_rect(Rect2(Vector2.ZERO, size), rim)
+	var inset := 3.0 if highlighted else 1.0
+	var photo := Rect2(inset, inset, size.x - 2 * inset, size.y - 29 - inset)
+	var guild: Color = FighterSelectPortrait.COLORS[character]
+	draw_rect(photo, Color("142337").lerp(guild,.35))
+	draw_texture_rect_region(painting, photo, FighterSelectPortrait.thumbnail_region(character, photo.size.aspect()))
+	var strip := Rect2(inset, photo.end.y, photo.size.x, size.y - photo.end.y - inset)
+	draw_rect(strip, tab if selecting else Color("1a2638"))
+	if simultaneous and markers[0] and markers[1]:
+		draw_rect(Rect2(strip.position + Vector2(strip.size.x * .5, 0), Vector2(strip.size.x * .5, strip.size.y)), FighterSelectPortrait.PLAYER_COLORS[1])
+	var text_color := Print.NAVY if selecting else Print.IVORY
+	draw_string(Print.HEAD, Vector2(strip.position.x + 9, size.y - 7), CombatModel.CHARACTERS[character].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, text_color)
+	# Both ownership marks stay on the same photograph for a mirror pick.
 	for p in 2:
 		if not markers[p]: continue
-		var x := 13.0 if p == 0 else w - 38.0
-		draw_rect(Rect2(x, 7, 24, 18), InkMenu.PAPER if p == 0 else accent)
-		draw_string(InkMenu.FONT, Vector2(x + 4, 21), "P" + str(p + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, InkMenu.INK)
+		var x := 5.0 if p == 0 else size.x - 32.0
+		draw_rect(Rect2(x, 5, 27, 18), FighterSelectPortrait.PLAYER_COLORS[p])
+		draw_string(Print.HEAD, Vector2(x,19), "P%d" % (p+1), HORIZONTAL_ALIGNMENT_CENTER, 27, 15, Print.NAVY)
