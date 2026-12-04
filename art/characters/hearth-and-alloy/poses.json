@@ -67,5 +67,49 @@
       }
     }
   },
-  "alloy_motion": "acrobatics/motion.json"
+  "alloy_motion": "acrobatics/motion.json",
+  "hearth_idle": {
+    "status": "Awaiting pose selection",
+    "options": [
+      {
+        "choice": "A",
+        "name": "Walking stick",
+        "file": "idle/walking-stick.png",
+        "pivot": [265, 814],
+        "pixels_per_world_unit": 5.02,
+        "pole_tip": [514, 11],
+        "pole_foot": [529, 814],
+        "boot_contacts": [
+          [109, 814],
+          [423, 814]
+        ]
+      },
+      {
+        "choice": "B",
+        "name": "Stacked hands",
+        "file": "idle/stacked-hands.png",
+        "pivot": [554, 1435],
+        "pixels_per_world_unit": 8.855,
+        "pole_tip": [752, 19],
+        "pole_foot": [717, 1435],
+        "boot_contacts": [
+          [215, 1435],
+          [892, 1435]
+        ]
+      },
+      {
+        "choice": "C",
+        "name": "Underarm brace",
+        "file": "idle/underarm-brace.png",
+        "pivot": [295, 814],
+        "pixels_per_world_unit": 5.035,
+        "pole_tip": [351, 12],
+        "pole_foot": [283, 814],
+        "boot_contacts": [
+          [103, 814],
+          [493, 814]
+        ]
+      }
+    ]
+  }
 }

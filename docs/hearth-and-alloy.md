@@ -62,6 +62,14 @@ On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line w
 
 The transparent source drawings face right. Register grounded poses on the supporting boot or palm and carry the hips through the airborne poses. Keep the same anatomical scale when mirroring or changing depth. The rack, blade tips and cloth sit outside that measurement. [Neutral keys](../art/characters/hearth-and-alloy/guard.png) · [Pair registration](../art/characters/hearth-and-alloy/poses.json)
 
+### Hearth’s idle stance options
+
+All three poses plant the blunt end of Hearth’s polearm on the same floor as her boots. In **A · Walking stick** she takes weight through one hand while the other steadies her pack strap. In **B · Stacked hands** she eases her shoulders forward over both grips. In **C · Underarm brace** she settles on one hip with the shaft tucked against her side and her free hand on her thigh.
+
+The lower row shows all three at match scale on Tideforge Quay. For the idle loop, keep the pole butt and supporting boots planted while the white hair and split apron move in the breeze.
+
+![Three standing idle pose options for Hearth, first in isolation and then at match scale on Tideforge Quay](../art/characters/hearth-and-alloy/idle/stances.webp)
+
 ### Alloy’s acrobatics
 
 Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. He emerges from the smoke already coiled around the catch. The weapon identifies the direction of the hit, and his legs and tabard carry the rotation through it. His supporting hand or boot makes the catch location readable throughout a turn.

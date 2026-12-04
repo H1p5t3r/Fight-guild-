@@ -983,6 +983,42 @@
       "path": "exports/Project-G-Alloy-Acrobatics.mp4",
       "bytes": 3100249,
       "sha256": "6593dfce9793981bb88dfeb2ebbbd61a7ae5cb541d03a91e9189ff68749789f5"
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/walking-stick.png",
+      "bytes": 639581,
+      "sha256": "e3862ba25ad5b7a8e35783ccb9e7c822f1ba5efccead9b0dde1095acb31c16d6",
+      "dimensions": [
+        570,
+        827
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/stacked-hands.png",
+      "bytes": 1572639,
+      "sha256": "538e055989aa415e111a86a597f3e4a43e414197d7cdda922ca78c1802057ac9",
+      "dimensions": [
+        1016,
+        1454
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/underarm-brace.png",
+      "bytes": 599984,
+      "sha256": "8803e97067272596f653317f110f25ccc54e1925807c518fd19d63291d5e6fe3",
+      "dimensions": [
+        586,
+        828
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/stances.webp",
+      "bytes": 845770,
+      "sha256": "ef3f24028b92afb68c5e505af0e89130e3353059824f4ec244ad54fefdb86b33",
+      "dimensions": [
+        1584,
+        1106
+      ]
     }
   ]
 }
