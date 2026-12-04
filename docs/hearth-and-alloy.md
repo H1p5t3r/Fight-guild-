@@ -47,3 +47,15 @@ Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one 
 Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it.
 
 For example, if the opponent blocks **Use This! (Hatchet)**, Hearth can throw the broadsword to Alloy. Its wide arc has to reach the opponent from where he caught it. If it hits, **Back to the Shadows** brings the broadsword home quickly. The hatchet stays on the ground until Alloy retrieves it on his second trip.
+
+## Visual design
+
+The first color keys place Hearth and Alloy beside the six current standing guards. Hearth leans into the weight of her rack. Her exposed face, white hair and widely spaced hands keep the long reach of her polearm readable. Alloy has a narrow, upright silhouette, a V-shaped steel collar and two amber eyes inside a black hood. Worn steel, brass fasteners and oxblood cloth tie them to Anvil’s Blacksmiths palette.
+
+![Hearth and Alloy in neutral and at a common scale with all six existing fighters](../art/characters/hearth-and-alloy/roster-scale.webp)
+
+On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. The Daggers drawing shows one dagger left in the rack. In the Broadsword drawing the sword slot is also empty, Alloy holds the sword in both hands, and Hearth still has her polearm. These are staged key poses for visual review.
+
+![Three Tideforge Quay studies showing standby, the far-side Daggers hit and Broadsword sending Anvil toward Hearth](../art/characters/hearth-and-alloy/tideforge.webp)
+
+The transparent source sheets face right. Each character has a separate crop, boot pivot and drawing scale. Keep the same anatomical scale when mirroring, changing depth or drawing a lower attack pose. The rack, blade tips and cloth sit outside that measurement. [Neutral keys](../art/characters/hearth-and-alloy/guard.png) · [Daggers keys](../art/characters/hearth-and-alloy/daggers.png) · [Broadsword keys](../art/characters/hearth-and-alloy/broadsword.png) · [Pose registration](../art/characters/hearth-and-alloy/poses.json)

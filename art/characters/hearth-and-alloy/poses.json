@@ -1,0 +1,68 @@
+{
+  "status": "First visual pass",
+  "facing": "right",
+  "standby": {
+    "lift_world": 15,
+    "ink_mix": 0.36,
+    "ink_color": "#647280"
+  },
+  "sheets": {
+    "guard": {
+      "file": "guard.png",
+      "stock": {
+        "scythe": 1,
+        "hatchet": 1,
+        "broadsword": 1,
+        "daggers": 2
+      },
+      "hearth": {
+        "region": [0, 0, 1040, 887],
+        "pivot": [370, 881],
+        "pixels_per_world_unit": 5.65
+      },
+      "alloy": {
+        "region": [1040, 0, 734, 887],
+        "pivot": [355, 882],
+        "pixels_per_world_unit": 5.85
+      }
+    },
+    "daggers": {
+      "file": "daggers.png",
+      "stock": {
+        "scythe": 1,
+        "hatchet": 1,
+        "broadsword": 1,
+        "daggers": 1
+      },
+      "hearth": {
+        "region": [0, 0, 1000, 724],
+        "pivot": [377, 709],
+        "pixels_per_world_unit": 4.8
+      },
+      "alloy": {
+        "region": [1000, 0, 1172, 724],
+        "pivot": [427, 708],
+        "pixels_per_world_unit": 5.05
+      }
+    },
+    "broadsword": {
+      "file": "broadsword.png",
+      "stock": {
+        "scythe": 1,
+        "hatchet": 1,
+        "broadsword": 0,
+        "daggers": 1
+      },
+      "hearth": {
+        "region": [0, 0, 1000, 724],
+        "pivot": [365, 708],
+        "pixels_per_world_unit": 4.8
+      },
+      "alloy": {
+        "region": [1000, 0, 1172, 724],
+        "pivot": [470, 707],
+        "pixels_per_world_unit": 5.05
+      }
+    }
+  }
+}

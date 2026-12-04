@@ -834,6 +834,51 @@
       "path": "exports/FightGuild-Fillet-Shark-References-v6.pdf",
       "bytes": 9035235,
       "sha256": "40b976ecdab9e2edade1a6436856cf00372ae52881f7fe6706a1d77cd0142594"
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/guard.png",
+      "bytes": 1329031,
+      "sha256": "1a8cd414297f6caa68248030e7e5bed53fb3fa615b8a8f576618c514e2cc74b3",
+      "dimensions": [
+        1774,
+        887
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/daggers.png",
+      "bytes": 1170804,
+      "sha256": "e83d375f64903b2ead81589587142499594f730535f0b7941c5938171f24175b",
+      "dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/broadsword.png",
+      "bytes": 1185943,
+      "sha256": "2b5b4778cd23b2966ee7273f789984f83e3e3462f587b729f9423f4cbdc50b28",
+      "dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/roster-scale.webp",
+      "bytes": 187406,
+      "sha256": "ba38b22bf1e48d8cfd1f7c908dee28b92273ba3d64fd8fece4e62b7f4a322cb5",
+      "dimensions": [
+        1680,
+        882
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/tideforge.webp",
+      "bytes": 523022,
+      "sha256": "a67cc7e9a2b4561ef6502cbbc06042e9609b98655bacde163fa0a69e334ec048",
+      "dimensions": [
+        1600,
+        1190
+      ]
     }
   ]
 }
