@@ -1,6 +1,6 @@
 {
   "facing": "right",
-  "clock": "60 Hz art preview. Exposure lengths and vertical offsets are presentation only.",
+  "clock": "60 Hz. The contact exposure is active. Its first tick carries the swing smear, then the registered endpoint holds clean.",
   "frame_order": [
     "catch",
     "carry",
@@ -28,7 +28,7 @@
           "region": [48, 117, 551, 424],
           "pivot": [263, 403],
           "pixels_per_world_unit": 4.55,
-          "preview_ticks": 2,
+          "preview_ticks": 1,
           "travel_up": 0
         },
         {
@@ -36,14 +36,14 @@
           "region": [70, 106, 494, 459],
           "pivot": [440, 447],
           "pixels_per_world_unit": 4.0,
-          "preview_ticks": 2
+          "preview_ticks": 1
         },
         {
           "file": "daggers.png",
           "region": [656, 26, 612, 557],
           "pivot": [271, 547],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 3
+          "preview_ticks": 1
         },
         {
           "file": "daggers.png",
@@ -91,7 +91,7 @@
           "region": [649, 52, 579, 528],
           "pivot": [276, 514],
           "pixels_per_world_unit": 4.54,
-          "preview_ticks": 3,
+          "preview_ticks": 1,
           "travel_up": 4
         },
         {
@@ -99,7 +99,7 @@
           "region": [84, 67, 535, 536],
           "pivot": [245, 555],
           "pixels_per_world_unit": 4.45,
-          "preview_ticks": 4,
+          "preview_ticks": 2,
           "travel_up": 8
         },
         {
@@ -107,7 +107,7 @@
           "region": [706, 58, 451, 458],
           "pivot": [196, 632],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 5,
+          "preview_ticks": 2,
           "travel_up": 10
         },
         {
@@ -158,7 +158,7 @@
           "region": [44, 650, 557, 547],
           "pivot": [250, 529],
           "pixels_per_world_unit": 4.85,
-          "preview_ticks": 5,
+          "preview_ticks": 2,
           "travel_up": 8
         },
         {
@@ -166,7 +166,7 @@
           "region": [48, 703, 587, 300],
           "pivot": [261, 377],
           "pixels_per_world_unit": 4.45,
-          "preview_ticks": 5,
+          "preview_ticks": 2,
           "travel_up": 14
         },
         {
@@ -174,7 +174,7 @@
           "region": [761, 54, 388, 454],
           "pivot": [184, 701],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 7,
+          "preview_ticks": 3,
           "travel_up": 6
         },
         {
@@ -225,7 +225,7 @@
           "region": [650, 667, 607, 518],
           "pivot": [373, 497],
           "pixels_per_world_unit": 4.63,
-          "preview_ticks": 5,
+          "preview_ticks": 2,
           "travel_up": 3
         },
         {
@@ -233,7 +233,7 @@
           "region": [62, 691, 493, 425],
           "pivot": [247, 413],
           "pixels_per_world_unit": 4.0,
-          "preview_ticks": 7,
+          "preview_ticks": 3,
           "travel_up": 1
         },
         {
@@ -241,7 +241,7 @@
           "region": [665, 153, 568, 346],
           "pivot": [302, 415],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 9,
+          "preview_ticks": 4,
           "travel_up": 2
         },
         {

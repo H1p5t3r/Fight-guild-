@@ -166,6 +166,12 @@ func show_perch(s: Dictionary, seat: Dictionary) -> void:
 		if fx.plane == "seat":
 			smoke_cel(fx, seat, Vector2.ZERO, 0)
 
+func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face: int) -> void:
+	var action: Dictionary = data.actions[id]
+	actor(action.keys[frame.index], at, units, face, frame.phase)
+	if frame.index == data.frame_order.find("contact") and frame.tick == 0:
+		actor(action.smear, at, units, face)
+
 func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.plane != "pitch":
 		return
@@ -175,7 +181,7 @@ func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	elif s.intercept != "":
 		actor(data.intercept[s.intercept], at, units, s.face)
 	elif s.attack != "":
-		actor(data.actions[s.attack].keys[s.frame.index], at, units, s.face, s.frame.phase)
+		strike_actor(s.attack, s.frame, at, units, s.face)
 
 func shadow(at: Vector2, units: float) -> void:
 	canvas.draw_set_transform(at, 0, Vector2(39, 3.7)*units)

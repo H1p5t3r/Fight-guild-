@@ -85,10 +85,14 @@ def pack_rack(rack_art):
 def pack(name, keys, pivots, columns, units, rack_art):
     poses = []
     for i,(cel,pivot) in enumerate(zip(keys,pivots,strict=True)):
+        if name in ("turn", "catch"):
+            cel = rack.clear_victory_matte(cel)
+            if name == "turn" and i == 4:
+                cel = rack.arrival_dust(keys[i],cel)
         if name == "alloy-down" or (name == "turn" and i >= 4):
             poses.append((cel, pivot, []))
             continue
-        original = rack.clear_paper(cel) if name == "turn" else cel
+        original = cel
         cel, offset, butt, tip = fit(original, name, i, units, pivot[0])
         cel = register_rack(original, cel, offset, pivot, name, i, rack_art)
         marks = [np.round((point-pivot)/units,3).tolist() for point in (butt,tip)]

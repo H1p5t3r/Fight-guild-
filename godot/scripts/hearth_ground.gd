@@ -6,18 +6,18 @@ const CLOSE_RANGE := 128.0
 # Retreat begins after the clean pommel endpoint and ends before the steel lands.
 const CLOSE_RETREAT := [-5,-8,-12,-14,-14,-10,-6,-3]
 const MOVES := {
-	"c.S": {"startup":7, "active":2, "recovery":18, "damage":4, "stop":3, "stun":14, "blockstun":13,
-		"second_hit":{"startup":17, "active":3, "damage":6, "stop":4, "stun":24, "blockstun":16}},
-	"5K": {"startup":7, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
-	"2K": {"startup":9, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
-	"f.S": {"startup":10, "active":3, "recovery":18, "damage":11, "stop":4, "stun":25, "clip":"slash", "keys":[0,1,1,2,3]},
-	"5Hs": {"startup":16, "active":5, "recovery":26, "damage":16, "stop":5, "stun":22, "clip":"heavy", "keys":[0,4,1,2,3]},
+	"c.S": {"startup":11, "active":2, "recovery":18, "damage":4, "stop":3, "stun":20, "blockstun":20,
+		"second_hit":{"startup":26, "active":3, "damage":6, "stop":4, "stun":27, "blockstun":25}},
+	"5K": {"startup":10, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
+	"2K": {"startup":13, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
+	"f.S": {"startup":20, "active":3, "recovery":24, "damage":11, "stop":4, "stun":42, "clip":"slash", "keys":[0,1,1,2,3]},
+	"5Hs": {"startup":32, "active":5, "recovery":46, "damage":16, "stop":5, "stun":41, "blockstun":10, "clip":"heavy", "keys":[0,4,1,2,3]},
 }
 # Forward displacement in pitch units on each startup tick. The opening
 # stride transfers her weight before the held load and final push into contact.
 const FOOTWORK := {
-	"f.S": [1,2,3,2,0,0,0,0,1,3],
-	"5Hs": [2,3,4,5,5,5,4,4,3,3,0,0,0,2,4,8],
+	"f.S": [0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,2,4],
+	"5Hs": [0,0,0,1,2,3,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,3,2,1,0,3,7,12],
 }
 const GUARD_HURT := [[-42,-47,42,0], [-29,-89,23,-43], [-5,-113,22,-83]]
 var cels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_ground.json"))
@@ -32,6 +32,7 @@ var direction := 0
 var move := ""
 var tick := 0
 var last_hit := 0
+var last_hit_blocked := false
 var far_queued := false
 var starting_extended := false
 var trace_from: Array = []
@@ -52,6 +53,9 @@ func recovery_complete() -> bool:
 	var m: Dictionary = MOVES[move]
 	return tick >= end_of_strikes(m) + int(m.recovery) - 1
 
+func can_call() -> bool:
+	return move.is_empty() or recovery_complete() or (confirmed and (move != "5Hs" or not last_hit_blocked))
+
 func can_chain(id: String) -> bool:
 	return (move == "f.S" and confirmed and id == "5Hs") or (
 		move == "c.S" and last_hit == 2 and tick > int(MOVES["c.S"].second_hit.startup) and id == "f.S")
@@ -65,6 +69,7 @@ func start(id: String) -> bool:
 	move = id
 	tick = 0
 	last_hit = 0
+	last_hit_blocked = false
 	far_queued = false
 	idle_ticks = 0
 	break_tick = -1
@@ -77,6 +82,7 @@ func interrupt() -> void:
 	move = ""
 	tick = 0
 	last_hit = 0
+	last_hit_blocked = false
 	far_queued = false
 	idle_ticks = 0
 	break_tick = -1
@@ -133,7 +139,7 @@ func close_exposure(m: Dictionary, end_active: int) -> float:
 			clip = "kick"
 			key = 2
 		else:
-			var turn := ["draw_in","coil","rear_shoulder","crown","forward_shoulder","over_brow","over_brow"]
+			var turn := ["draw_in","coil","coil","rear_shoulder","rear_shoulder","crown","crown","crown","crown"]
 			swing_pose(turn[mini(i-1,turn.size()-1)])
 		if i < CLOSE_RETREAT.size(): return float(CLOSE_RETREAT[i])
 	elif tick < end_active:
@@ -163,49 +169,44 @@ func replant(t: int) -> void:
 
 func far_exposure(m: Dictionary, end_active: int) -> void:
 	if tick < m.startup:
-		# A confirmed cut already has the steel forward. Carry its weight
-		# onto the lead boot instead of replaying the upright walk entry.
-		if tick < 3:
-			swing_pose("brake" if starting_extended else "settle")
-		elif tick < 5 and starting_extended:
-			swing_pose("drive")
-		elif tick >= int(m.startup)-2:
-			swing_pose("over_brow")
-		else:
-			swing_pose("brace")
+		if tick <= 2 and starting_extended: swing_pose("brake")
+		elif tick <= 4 and starting_extended: swing_pose("drive")
+		elif tick <= 5: swing_pose("brace" if starting_extended else "settle")
+		elif tick <= 8: swing_pose("crown")
+		elif tick <= 15: swing_pose("rear_shoulder")
+		else: swing_pose("crown")
 	elif tick < end_active:
 		clip = "slash"
 		key = 1
 	elif tick < end_active+4:
 		clip = "slash"
 		key = 2
-	elif tick < end_active+7:
-		swing_pose("brake")
-	else:
-		replant(tick-end_active-7)
+	elif tick < end_active+7: swing_pose("brake")
+	else: replant((tick-end_active-7)*2/3)
 
 func heavy_exposure(m: Dictionary, end_active: int) -> void:
-	# Both hands carry the same pole through the wide rear load, over her
-	# shoulder and down onto the forward boot. Displacement is independent.
 	if tick < m.startup:
-		if starting_extended and tick <= 6:
-			const FROM_CUT := ["brake", "drive", "brace", "crown", "rear_shoulder", "coil"]
+		if starting_extended and tick <= 8:
+			const FROM_CUT := ["brake","brake","drive","drive","brace","crown","rear_shoulder","coil"]
 			swing_pose(FROM_CUT[tick-1])
-		elif tick <= 2: swing_pose("tip_back")
-		elif tick <= 4: swing_pose("coil")
-		elif tick <= 8:
+		elif tick <= 4: swing_pose("tip_back")
+		elif tick <= 9: swing_pose("coil")
+		elif tick <= 21:
 			clip = "heavy"
 			key = 0
-		elif tick <= 10: swing_pose("rear_shoulder")
-		elif tick <= 12: swing_pose("crown")
-		else: swing_pose("forward_shoulder")
-	elif tick < end_active + 3:
+		elif tick <= 28: swing_pose("rear_shoulder")
+		else: swing_pose("crown")
+	elif tick < end_active+9:
 		clip = "heavy"
-		key = 1 if tick < end_active - 2 else 2
-	elif tick < end_active + 6:
-		swing_pose("brake")
+		key = 1 if tick < end_active-2 else 2
+	elif tick < end_active+16: swing_pose("brake")
+	elif tick < end_active+22: swing_pose("drive")
+	elif tick < end_active+27: swing_pose("draw_up")
+	elif tick < end_active+34: swing_pose("brace")
+	elif tick < end_active+int(m.recovery)-1: swing_pose("settle")
 	else:
-		replant(tick - end_active - 6)
+		clip = "neutral"
+		key = 0
 
 func pommel_exposure(m: Dictionary, end_active: int) -> void:
 	var low := move == "2K"
@@ -270,7 +271,8 @@ func strike_number() -> int:
 	if m.has("second_hit") and tick >= m.second_hit.startup and tick < end_of_strikes(m): return 2
 	return 0
 
-func confirm_contact() -> Dictionary:
+func confirm_contact(guarded := false) -> Dictionary:
+	last_hit_blocked = guarded
 	last_hit = strike_number()
 	var m: Dictionary = MOVES[move]
 	return m.second_hit if last_hit == 2 else m

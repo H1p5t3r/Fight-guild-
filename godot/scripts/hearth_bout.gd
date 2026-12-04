@@ -21,6 +21,11 @@ const CONTACT_SOUNDS := {
 }
 const MAX_HP := 100
 const AREA := Study.AREA
+enum Counter { NONE, CHECK_ALLOY, STEP_TO_HEARTH }
+const SHIELD_CONTACT := {Counter.NONE:32, Counter.CHECK_ALLOY:7, Counter.STEP_TO_HEARTH:15}
+const SHIELD_END := {Counter.NONE:86, Counter.CHECK_ALLOY:25, Counter.STEP_TO_HEARTH:32}
+const SHIELD_STEP := 6.0
+const SHIELD_STEP_TICKS := 12
 const ANVIL_REACH := 110.0
 # The raised handoff reaches 247.1 world units. Frame that same height for
 # the entire bout so the weapon stays clear of the HUD without a zoom on attack.
@@ -50,8 +55,8 @@ var blocked := false
 var low_block := false
 var hearth_stun := 0
 var hearth_guarded := false
-var check_after_block := false
-var checking := false
+var pending_counter := Counter.NONE
+var counter := Counter.NONE
 var check_face := -1
 var impact := {}
 var reduced_motion := false
@@ -160,8 +165,8 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	hearth_stun = 0
 	hearth_guarded = false
 	low_block = false
-	check_after_block = false
-	checking = false
+	pending_counter = Counter.NONE
+	counter = Counter.NONE
 	impact.clear()
 	result_take = ""
 	joined_acting = false
@@ -219,7 +224,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton:
 		index = [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER].find(event.button_index)
 	if index >= 0 and index < WEAPONS.size():
-		if ground.move.is_empty() or ground.recovery_complete() or ground.confirmed:
+		if ground.can_call():
 			if stop_ticks > 0:
 				buffered = WEAPONS[index]
 			else:
@@ -239,7 +244,7 @@ func request_normal(id: String) -> void:
 		buffered = id
 
 func call_weapon(id: String) -> void:
-	if calls.use_this(id, calls.foe_x, "live"):
+	if hearth_stun == 0 and ground.can_call() and calls.use_this(id, calls.foe_x, "live"):
 		play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"), -10)
 		ground.interrupt()
 
@@ -346,6 +351,18 @@ func step_hearth(distance: float) -> void:
 	x = clampf(x + distance * side, 60, minf(850, foe - 80))
 	calls.hearth_x = x if side > 0 else 1000.0 - x
 
+func start_block_counter(side: int) -> void:
+	var target := pending_counter
+	pending_counter = Counter.NONE
+	if target == Counter.STEP_TO_HEARTH:
+		if absf(calls.foe_x-calls.hearth_x) > ANVIL_REACH + SHIELD_STEP*SHIELD_STEP_TICKS: return
+		check_face = -side
+	else:
+		if not sample.vulnerable or absf(float(sample.x)-calls.foe_x) > ANVIL_REACH: return
+		check_face = 1 if sample.x >= calls.foe_x else -1
+	counter = target
+	attack_age = 0
+
 func fight_tick() -> void:
 	var side := 1 if calls.foe_x >= calls.hearth_x else -1
 	calls.hearth_face = side
@@ -384,19 +401,16 @@ func fight_tick() -> void:
 	if normal_stun > 0:
 		normal_stun -= 1
 	if normal_stun == 0:
-		if check_after_block:
-			check_after_block = false
-			if sample.vulnerable and absf(float(sample.x)-calls.foe_x) <= ANVIL_REACH:
-				checking = true
-				check_face = 1 if sample.x >= calls.foe_x else -1
-				attack_age = 0
+		if pending_counter != Counter.NONE: start_block_counter(side)
 		if attack_age < 0:
 			calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + 94 * side, 1.35)
 			if absf(calls.foe_x - calls.hearth_x) <= 95: attack_age = 0
 		else:
 			attack_age += 1
+	if counter == Counter.STEP_TO_HEARTH and attack_age > 0 and attack_age <= SHIELD_STEP_TICKS:
+		calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + side*94.0, SHIELD_STEP)
 	var stance := rival_stance()
-	var enemy_face := check_face if checking else -side
+	var enemy_face := check_face if counter != Counter.NONE else -side
 	var boxes := ground.rival_hurtboxes(calls.foe_x, stance[0], stance[1], enemy_face)
 	sample = calls.next_frame(boxes, stance[0] == "block", stance[0] == "crouch_idle")
 	if sample.attack != "" and calls.clock - 1 - calls.strike_start == calls.beat(sample.attack,"turn"):
@@ -411,8 +425,8 @@ func fight_tick() -> void:
 		normal_stun = int(move_data.guard if blocked else move_data.stun)
 		stun_duration = normal_stun
 		recoil = "chest"
-		check_after_block = blocked
-		checking = false
+		pending_counter = Counter.CHECK_ALLOY if blocked else Counter.NONE
+		counter = Counter.NONE
 		attack_age = -1
 		stop_ticks = 3 if event.weapon == "daggers" else 5
 		contact_feedback(event.point, move_data.surface, blocked, sample.face, 1 if event.weapon == "daggers" else 3,
@@ -426,8 +440,8 @@ func fight_tick() -> void:
 		for body in boxes:
 			var overlap := strike.intersection(body)
 			if not overlap.has_area(): continue
-			var move_data := ground.confirm_contact()
 			blocked = stance[0] == "crouch_idle" or (stance[0] == "block" and ground.move != "2K")
+			var move_data := ground.confirm_contact(blocked)
 			low_block = blocked and stance[0] == "crouch_idle"
 			stop_ticks = maxi(stop_ticks, move_data.stop)
 			normal_stun = int(move_data.get("blockstun",7)) if blocked else int(move_data.stun)
@@ -437,17 +451,17 @@ func fight_tick() -> void:
 			contact_feedback(overlap.get_center(), "blunt" if pommel else "cut", blocked, side, 1 if pommel else 3)
 			if not blocked: rival_hp = maxi(0, rival_hp - int(move_data.damage))
 			attack_age = -1
-			checking = false
-			check_after_block = false
+			counter = Counter.NONE
+			pending_counter = Counter.STEP_TO_HEARTH if blocked and ground.move == "5Hs" else Counter.NONE
 			if rival_hp == 0: end_round(true)
 			break
 	if phase != "fight": return
 	# Anvil can turn to check a blocked cross-up with his seven-frame jab.
-	if attack_age == (7 if checking else 32):
+	if attack_age == SHIELD_CONTACT[counter]:
 		var reach := (float(sample.x) - calls.foe_x) * enemy_face
 		var front := (calls.hearth_x - calls.foe_x) * enemy_face
 		var shield := Ground.rect([0,-105,ANVIL_REACH,-21], calls.foe_x, enemy_face)
-		if sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and (front < 0 or reach <= front):
+		if counter != Counter.STEP_TO_HEARTH and sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and (front < 0 or reach <= front):
 			if calls.confirm_opponent_hit(sample):
 				contact_feedback(Vector2(sample.x,-80), "shield",false,enemy_face,2)
 		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,shield,side):
@@ -461,8 +475,8 @@ func fight_tick() -> void:
 		if hp == 0:
 			end_round(false)
 			return
-	if attack_age >= (25 if checking else 86):
-		checking = false
+	if attack_age >= SHIELD_END[counter]:
+		counter = Counter.NONE
 		attack_age = -1
 
 func end_round(won: bool) -> void:
@@ -629,14 +643,16 @@ func rival_stance() -> Array:
 	if normal_stun > 0:
 		if blocked: return ["crouch_idle" if low_block else "block", 0]
 		return ["ready", 0]
-	if checking: return ["windup" if attack_age < 7 else "active", 0]
+	if counter == Counter.STEP_TO_HEARTH:
+		if attack_age <= 10: return ["walk", mini(attack_age/2,FighterArt.sheet(0,"walk").frames.size()-1)]
+	if counter != Counter.NONE: return ["windup" if attack_age < SHIELD_CONTACT[counter] else "active", 0]
 	if attack_age >= 60: return ["crouch_idle" if attack_age >= 80 else "block", 0]
 	if attack_age >= 0 and attack_age < 48: return ["windup" if attack_age < 32 else "active", 0]
 	if attack_age < 0: return ["walk", (age / 9) % FighterArt.sheet(0,"walk").frames.size()]
 	return ["idle", 0]
 
 func draw_rival(at: Vector2, units: float) -> void:
-	var facing := check_face if checking else -calls.hearth_face
+	var facing := check_face if counter != Counter.NONE else -calls.hearth_face
 	anvil.position = Vector2.ZERO
 	if phase == "fall" and result_take != "loss" and age < FALL_TICKS:
 		var t := float(age) / FALL_TICKS

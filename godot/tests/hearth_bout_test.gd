@@ -37,9 +37,10 @@ func alloy_knockdown(bout: Bout) -> void:
 	bout.reset_round(false)
 	# Call into the approaching swing so Anvil hits Alloy on his reveal frame.
 	bout.calls.foe_x = Bout.Study.HEARTH_X + 94
-	bout.attack_age = 20
+	var reveal := Bout.Study.FLIGHT - Bout.Study.REVEAL
+	bout.attack_age = 32 - reveal - 1
 	press(bout, KEY_2)
-	for t in 12: bout._physics_process(0)
+	for t in reveal+1: bout._physics_process(0)
 	check(bout.sample.down_age == 0 and bout.sample.plane == "pitch", "Anvil must knock down an exposed Alloy on contact")
 	check(bout.hp == Bout.MAX_HP and bout.bars.size() == 2, "Only Hearth and Anvil have HP")
 	check(bout.sample.stock.scythe == 0 and bout.sample.throw.is_empty() and bout.sample.props.size() == 1, "Interrupted throw drops on impact")

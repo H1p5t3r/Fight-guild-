@@ -79,14 +79,14 @@ func footwork(bout: Bout) -> void:
 	var start := bout.calls.hearth_x
 	bout.calls.foe_x = start + 85
 	bout.ground.start("5Hs")
-	ticks(bout,16)
+	ticks(bout,Ground.MOVES["5Hs"].startup)
 	check(is_equal_approx(bout.calls.hearth_x,start+5), "Heavy step respects opponent pushbox")
 	bout.reset_round(false)
 	bout.calls.hearth_x = 848
 	bout.calls.foe_x = 960
 	bout.attack_age = 0
 	bout.ground.start("5Hs")
-	ticks(bout,16)
+	ticks(bout,Ground.MOVES["5Hs"].startup)
 	check(is_equal_approx(bout.calls.hearth_x,850), "Heavy step respects stage edge")
 
 func geometry(g: Ground) -> void:
@@ -162,15 +162,20 @@ func swing_continuity(g: Ground) -> void:
 	for chain in [false,true]:
 		g.interrupt()
 		g.start("c.S")
-		for t in 54:
+		for t in 110:
 			var prior: Array = g.frame().polearm
 			g.advance_attack()
 			if g.move.is_empty(): break
 			var marks: Array = g.frame().polearm
 			check(g.trace_from == prior, "Sweep starts at the last exposed grip and tip")
-			check(absf(pole_axis(prior).angle_to(pole_axis(marks))) < deg_to_rad(60),
-				"Pole continuously turns through retreat, pickup and replant")
-			if (g.move == "c.S" and g.tick in [8,18]) or (g.move == "f.S" and g.tick == 11):
+			var m: Dictionary = Ground.MOVES[g.move]
+			var impact := int(m.startup) if g.move == "f.S" else int(m.second_hit.startup)
+			var turn := absf(rad_to_deg(pole_axis(prior).angle_to(pole_axis(marks))))
+			if g.tick == impact:
+				check(turn > 80 and turn < 140, "Loaded steel covers its largest arc on first active")
+			else:
+				check(turn < 63, "Continuous carry through retreat, pickup and replant")
+			if g.tick == impact+1 or (g.move == "c.S" and g.tick == int(m.startup)+1):
 				check(marks == prior, "Clean endpoint holds for a tick after contact")
 			if chain and g.move == "c.S" and g.strike_number() > g.last_hit:
 				g.confirm_contact()
@@ -185,14 +190,16 @@ func heavy_continuity(g: Ground) -> void:
 			for t in Ground.MOVES["f.S"].startup: g.advance_attack()
 			g.confirm_contact()
 		g.start("5Hs")
-		for t in 46:
+		for t in 90:
 			var before: Array = g.frame().polearm
 			g.advance_attack()
 			if g.move.is_empty(): break
 			var after: Array = g.frame().polearm
 			var turn := absf(rad_to_deg(pole_axis(before).angle_to(pole_axis(after))))
-			check(turn < 63, "Heavy Slash turns continuously through its load and recovery, tick %d turned %.1f degrees" % [g.tick,turn])
-			if g.tick in [17,18]: check(before == after, "Heavy Slash holds the first-active blade and grip clean")
+			if g.tick == Ground.MOVES["5Hs"].startup:
+				check(turn > 90 and turn < 140, "Heavy delivers its weight on the first active")
+			else: check(turn < 63, "Heavy Slash turns continuously through its load and recovery, tick %d turned %.1f degrees" % [g.tick,turn])
+			if g.tick in [33,34]: check(before == after, "Heavy Slash holds the first-active blade and grip clean")
 	for id: String in ["5K","2K"]:
 		g.interrupt()
 		g.start(id)
@@ -203,15 +210,15 @@ func heavy_continuity(g: Ground) -> void:
 func close_geometry(g: Ground) -> void:
 	g.interrupt()
 	g.start("c.S")
-	for t in range(1,38):
+	for t in range(1,46):
 		g.advance_attack()
-		var beat := 1 if t in [7,8] else (2 if t in [17,18,19] else 0)
+		var beat := 1 if t in [11,12] else (2 if t in [26,27,28] else 0)
 		check(g.strike_number() == beat,"c.S active window %d" % t)
 		for face in [-1,1]:
-			var gap := 90 if t < 17 else 170
+			var gap := 90 if t < 26 else 170
 			check(g.hits_rival(0,gap*face,"ready",0,face) == (beat > 0), "c.S mirrored contact")
 			check(not g.hits_rival(0,340*face,"ready",0,face), "c.S misses outside polearm")
-		if t in [7,17]:
+		if t in [11,26]:
 			var clean: Dictionary = g.cels[g.clip].frames[1]
 			check(g.frame().strike == clean.strike and g.frame().polearm == clean.polearm
 				and g.frame().pivot == clean.pivot,"c.S smear matches clean contact")
@@ -224,7 +231,7 @@ func close_route(bout: Bout, root_x: int, gap: int, shield: bool, queue_on: int)
 	press(bout,KEY_L)
 	check(bout.ground.move == "c.S", "Slash selected up close")
 	var contacts: Array[String] = []
-	for t in 64:
+	for t in 90:
 		var frozen := bout.stop_ticks
 		var stun := bout.normal_stun
 		var before := Vector2(bout.calls.hearth_x,bout.calls.foe_x)
@@ -246,18 +253,18 @@ func close_cancel_limits(bout: Bout) -> void:
 	bout.attack_age = 0
 	bout.calls.foe_x = bout.calls.hearth_x + 100
 	press(bout,KEY_L)
-	ticks(bout,7)
+	ticks(bout,Ground.MOVES["c.S"].startup)
 	press(bout,KEY_L)
 	check(bout.ground.far_queued and bout.ground.last_hit == 1,"First contact buffers the follow-up")
 	bout.calls.foe_x += 250
-	ticks(bout,40)
+	ticks(bout,55)
 	check(bout.ground.move.is_empty() and not bout.ground.far_queued and bout.rival_hp == 96,
 		"Missing the return cut drops the queued follow-up")
 	bout.reset_round(false)
 	bout.attack_age = 0
 	bout.calls.foe_x = bout.calls.hearth_x+100
 	press(bout,KEY_L)
-	ticks(bout,54)
+	ticks(bout,65)
 	check(bout.rival_hp == 90 and bout.ground.move.is_empty(),"A single Slash press performs exactly two hits")
 
 func close_inputs(bout: Bout) -> void:
@@ -282,6 +289,59 @@ func close_inputs(bout: Bout) -> void:
 	check(bout.ground.move == "c.S" and not bout.ground.confirmed and bout.calls.foe_x == foe,
 		"A missed close Slash cannot push Anvil or cancel into far Slash")
 
+func heavy_defense(bout: Bout) -> void:
+	var m: Dictionary = Ground.MOVES["5Hs"]
+	for side in [-1,1]:
+		for late in [0,int(m.active)-1]:
+			bout.reset_round(false,side)
+			bout.calls.foe_x = bout.calls.hearth_x+side*430
+			press(bout,KEY_I)
+			ticks(bout,int(m.startup)-1+late)
+			# At the tip, the defender recovers without the walk-in counter.
+			bout.calls.foe_x = bout.calls.hearth_x+side*230
+			bout.attack_age = 64
+			ticks(bout,1)
+			check(bout.ground.last_hit_blocked and bout.ground.confirmed, "Heavy was blocked on the intended active frame")
+			var frozen := bout.stop_ticks
+			var delay := 0
+			var defender_free := -1
+			while not bout.ground.can_call() and delay < 90:
+				press(bout,KEY_1)
+				bout.request_normal("5K")
+				var pad := InputEventJoypadButton.new()
+				pad.button_index = JOY_BUTTON_RIGHT_SHOULDER
+				pad.pressed = true
+				bout._input(pad)
+				bout.call_weapon("hatchet")
+				check(bout.buffered.is_empty() and bout.calls.rack.stock("daggers") == 2 and bout.ground.move == "5Hs",
+					"No keyboard, pad or direct call escapes blocked Heavy")
+				ticks(bout,1)
+				delay += 1
+				if bout.normal_stun == 0 and defender_free < 0: defender_free = delay
+			check(defender_free == frozen + int(m.blockstun) and delay-defender_free == 40-late,
+				"Measured Heavy disadvantage at active offset %d is %d" % [late,defender_free-delay])
+			press(bout,KEY_1)
+			check(bout.calls.rack.stock("daggers") == 1, "Drive reopens exactly after recovery")
+		# Within his step-in range, Anvil can punish even while Hearth holds guard.
+		bout.reset_round(false,side)
+		bout.calls.foe_x = bout.calls.hearth_x+side*208
+		bout.attack_age = 40
+		press(bout,KEY_I)
+		ticks(bout,int(m.startup))
+		var foe_at_block := bout.calls.foe_x
+		bout.guard = true
+		ticks(bout,33)
+		check(bout.hp == Bout.MAX_HP-10 and not bout.hearth_guarded and absf(bout.calls.foe_x-foe_at_block)>25,
+			"Anvil steps inside and punishes blocked Heavy")
+		bout.reset_round(false,side)
+		bout.calls.foe_x = bout.calls.hearth_x+side*208
+		bout.attack_age = 0
+		press(bout,KEY_I)
+		ticks(bout,int(m.startup))
+		press(bout,KEY_1)
+		ticks(bout,int(m.stop)+1)
+		check(bout.calls.rack.stock("daggers") == 1 and bout.ground.move.is_empty(),"Clean Heavy still confirms into Drive")
+
 func run() -> void:
 	var bout := Bout.new()
 	bout.size = Vector2(1280,720)
@@ -296,6 +356,7 @@ func run() -> void:
 	close_geometry(bout.ground)
 	swing_continuity(bout.ground)
 	heavy_continuity(bout.ground)
+	heavy_defense(bout)
 	close_inputs(bout)
 	close_cancel_limits(bout)
 	for gap in range(80,int(Ground.CLOSE_RANGE)+1):
@@ -314,7 +375,7 @@ func run() -> void:
 	bout.attack_age = 0
 	bout.calls.foe_x = bout.calls.hearth_x+205
 	press(bout,KEY_L)
-	ticks(bout,10)
+	ticks(bout,Ground.MOVES["f.S"].startup)
 	press(bout,KEY_1)
 	ticks(bout,5)
 	check(bout.ground.move == "" and bout.calls.phase == "action" and bout.sample.stock.daggers == 1,
@@ -324,7 +385,7 @@ func run() -> void:
 	bout.calls.foe_x = bout.calls.hearth_x+150
 	press(bout,KEY_L)
 	bout.calls.foe_x = bout.calls.hearth_x+82
-	ticks(bout,12)
+	ticks(bout,Ground.MOVES["f.S"].startup+2)
 	press(bout,KEY_1)
 	press(bout,KEY_I)
 	check(bout.ground.move == "f.S" and not bout.ground.confirmed and bout.calls.phase == "perch", "Shaft whiff locks recovery")

@@ -72,8 +72,8 @@ func paired_daggers() -> void:
 	check(rack.deliver(6, PACK, 6, PACK) and rack.stock(&"daggers") == 2, "One complete paired delivery")
 
 func preview() -> void:
-	var file := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy/acrobatics/motion.json").simplify_path()
-	var study := Study.new(JSON.parse_string(FileAccess.get_file_as_string(file)))
+	var file := "res://data/hearth_pair.json"
+	var study := Study.new(JSON.parse_string(FileAccess.get_file_as_string(file)).motion)
 	for id: String in study.data.weapons:
 		var samples := study.attack_samples(id)
 		check(samples.front().props.is_empty() and samples.back().props[0].planted, "Release art reaches a planted prop for " + id)
@@ -121,6 +121,16 @@ func call_timing(data: Dictionary, id: String, direction: int) -> void:
 	var snapshot: Dictionary = demo.pending.duplicate()
 	var expected := enemy + direction*(Study.TARGET_GAP if id == "daggers" else -Study.TARGET_GAP)
 	demo.foe_x = enemy + direction*80
+	var release := demo.airborne_throw(snapshot,Study.THROW_RELEASE)
+	var catch_pose := demo.airborne_throw(snapshot,Study.FLIGHT)
+	var apex_tick := (Study.FLIGHT+Study.THROW_RELEASE)/2
+	var apex := demo.airborne_throw(snapshot,apex_tick)
+	var next := demo.airborne_throw(snapshot,apex_tick+1)
+	var flick := demo.airborne_throw(snapshot,Study.THROW_RELEASE+1)
+	check(Study.FLIGHT == 34 and apex.grip.y < (float(release.grip.y)+float(catch_pose.grip.y))*.5-60,
+		"The implement spends 34 ticks on its registered high arc")
+	check(absf(next.angle-apex.angle) < .4*absf(flick.angle-release.angle),
+		"The broad face turns slowly through the apex on either side")
 	for tick in Study.FLIGHT + 2:
 		var s := demo.next_frame()
 		if tick == 0:
@@ -140,8 +150,13 @@ func call_timing(data: Dictionary, id: String, direction: int) -> void:
 			check(Vector2(end.point).is_equal_approx(Vector2(expected, 0)+tip), "Thrown tip meets the drawn blade on both sides")
 		if tick == Study.FLIGHT+1:
 			check(s.frame.index == data.frame_order.find("carry"), "Weapon already moving on the frame after the catch")
-	var contact: Dictionary = {"daggers":8, "scythe":13, "hatchet":18, "broadsword":22}
-	check(demo.beat(id, "contact") == contact[id], "Preserve the existing contact timing for " + id)
+	var contact: Dictionary = {"daggers":4, "scythe":6, "hatchet":8, "broadsword":10}
+	check(demo.beat(id, "contact") == contact[id], "The catch snaps into contact on the designed tick for " + id)
+	var first := demo.exposure(id,contact[id])
+	var clean := demo.exposure(id,contact[id]+1)
+	check(first.index == clean.index and first.tick == 0 and clean.tick == 1 and data.actions[id].has("smear"),
+		"One smeared contact, then the identical clean drawing for "+id)
+	check(data.actions[id].keys[first.index].get("travel_up",0) == 0,"Contact keeps its root across the clean hold")
 
 func chain_and_return(data: Dictionary, first_id: String, second_id: String, result: String) -> void:
 	var demo := Study.new(data)
@@ -302,8 +317,8 @@ func _initialize() -> void:
 	check(second.stock(&"hatchet") == 1 and not second.collect(first_hatchet, 6, FLOOR), "Independent mirror-match inventory")
 	preview()
 	scene_registration()
-	var file := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy/acrobatics/motion.json").simplify_path()
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var file := "res://data/hearth_pair.json"
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).motion
 	for id: String in data.actions:
 		for face in [-1, 1]:
 			call_timing(data, id, face)

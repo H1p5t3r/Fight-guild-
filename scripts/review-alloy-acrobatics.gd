@@ -1,7 +1,6 @@
 extends SceneTree
 
 const Study := preload("alloy-retrieval-study.gd")
-const ART := "res://../art/characters/hearth-and-alloy"
 const ORDER := ["daggers", "scythe", "hatchet", "broadsword"]
 const LABELS := ["Catch", "Carry", "Takeoff", "Turn", "Contact", "Follow-through", "Land", "Discard"]
 const CREAM := Color("#f1ede4")
@@ -24,8 +23,6 @@ var live_sample := {}
 var study: Study
 var attacks := {}
 var film: Array[Dictionary] = []
-var atlases := {}
-var sources := {}
 var tick := 0
 var chapter := 0
 var first := 0
@@ -40,21 +37,10 @@ func _initialize() -> void:
 	call_deferred("start")
 
 func start() -> void:
-	var folder := ProjectSettings.globalize_path(ART).simplify_path()
-	data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("acrobatics/motion.json")))
-	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("poses.json")))
-	idle = poses.hearth_idle
-	standby = poses.standby
-	for key: Dictionary in idle.slots.values():
-		register(key, key.file)
-	for key: Dictionary in data.perch.values() + data.intercept.values() + data.smoke:
-		register(key, "acrobatics/" + key.file)
-	for id: String in ORDER:
-		for key: Dictionary in data.actions[id].keys:
-			register(key, "acrobatics/" + key.file)
-		register(data.weapons[id], "acrobatics/" + data.weapons[id].file)
-	for key: Dictionary in data.retrieval.values():
-		register(key, "acrobatics/" + key.file)
+	painter.load_match_art()
+	data = painter.data
+	idle = painter.idle
+	standby = painter.standby
 
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--area")
@@ -115,21 +101,6 @@ func _finalize() -> void:
 	if is_instance_valid(enemy):
 		enemy.free()
 
-func register(key: Dictionary, file: String) -> void:
-	var rect: Array = key.region
-	var name := file + str(rect)
-	key.atlas_id = name
-	if atlases.has(name):
-		return
-	if not sources.has(file):
-		var path := ProjectSettings.globalize_path(ART.path_join(file)).simplify_path()
-		sources[file] = ImageTexture.create_from_image(Image.load_from_file(path))
-	var frame := AtlasTexture.new()
-	frame.atlas = sources[file]
-	frame.region = Rect2(rect[0], rect[1], rect[2], rect[3])
-	frame.filter_clip = true
-	atlases[name] = frame
-
 func make_canvas(parent: Viewport, extent: Vector2i, paint: Callable) -> void:
 	canvas = Control.new()
 	canvas.size = extent
@@ -138,7 +109,6 @@ func make_canvas(parent: Viewport, extent: Vector2i, paint: Callable) -> void:
 	painter.idle = idle
 	painter.standby = standby
 	painter.data = data
-	painter.atlases = atlases
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	parent.add_child(canvas)
 	canvas.draw.connect(paint)
@@ -173,7 +143,7 @@ func words(value: String, pos: Vector2, font_size: int, color: Color, strong := 
 	canvas.draw_string(font, pos, value, align, width, font_size, color)
 
 func study_pose(id: String, sample: Dictionary, pin: Vector2, scale: float) -> void:
-	painter.actor(data.actions[id].keys[sample.index], pin, scale, 1, sample.phase)
+	painter.strike_actor(id, sample, pin, scale, 1)
 	for p: Dictionary in sample.get("props", []):
 		painter.weapon(p, pin, scale, pin.y)
 
@@ -181,7 +151,7 @@ func thumbnail(id: String, i: int, pin: Vector2, units: float) -> void:
 	if i == LABELS.size()-1:
 		study_pose(id, attacks[id].back(), pin - Vector2(13, 0) * units if id == "scythe" else pin, units)
 	else:
-		painter.actor(data.actions[id].keys[i], pin, units)
+		painter.strike_actor(id, {"index":i, "tick":0, "phase":0.0}, pin, units, 1)
 
 func draw_movie() -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, VIDEO_SIZE), CREAM)

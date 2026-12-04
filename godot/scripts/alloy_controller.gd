@@ -36,9 +36,9 @@ func exposure(id: String, clock: int) -> Dictionary:
 	for i in keys.size():
 		var length := int(keys[i].preview_ticks)
 		if clock < length:
-			return {"index":i, "phase":float(maxi(clock, 0)) / maxi(length - 1, 1)}
+			return {"index":i, "tick":clock, "phase":float(maxi(clock, 0)) / maxi(length - 1, 1)}
 		clock -= length
-	return {"index":keys.size() - 1, "phase":1.0}
+	return {"index":keys.size() - 1, "tick":clock, "phase":1.0}
 
 func release_tick(id: String) -> int:
 	var t := 0
@@ -95,7 +95,8 @@ func world_grip(p: Rack.Piece) -> Vector2:
 
 # The caller samples both the opponent and Alloy at input time. All ensuing
 # events use that snapshot, including after a side switch or camera movement.
-const FLIGHT := 14
+const FLIGHT := 34
+const THROW_RELEASE := 4
 const KNOCKDOWN_TICKS := 240
 const REVEAL := 3
 const DEPART := 3
@@ -110,10 +111,10 @@ const TARGET_GAP := 76.0
 # The crescent sweeps upwards; the hatchet cuts diagonally down. Each uses
 # the same registered arc on an opener, a chain and either side of the pitch.
 const STRIKES := {
-	"daggers": {"arc":[Rect2(50,-65,28,12)], "damage":16, "stun":44, "guard":8, "recovery":30, "surface":"pierce"},
-	"scythe": {"arc":[Rect2(39,-150,26,20),Rect2(48,-171,25,26),Rect2(45,-185,34,18)], "damage":21, "stun":23, "guard":14, "recovery":8, "surface":"cut"},
-	"hatchet": {"arc":[Rect2(43,-129,18,24),Rect2(57,-118,16,23)], "damage":24, "stun":24, "guard":15, "recovery":16, "surface":"cut"},
-	"broadsword": {"arc":[Rect2(29,-65,59,14)], "damage":27, "stun":25, "guard":18, "recovery":4, "surface":"cut"},
+	"daggers": {"arc":[Rect2(54,-66,29,12)], "damage":16, "stun":50, "guard":8, "recovery":30, "surface":"pierce"},
+	"scythe": {"arc":[Rect2(41,-151,25,21),Rect2(48,-173,28,26),Rect2(37,-185,44,18)], "damage":21, "stun":23, "guard":14, "recovery":8, "surface":"cut"},
+	"hatchet": {"arc":[Rect2(45,-129,20,24),Rect2(56,-117,24,24)], "damage":24, "stun":24, "guard":15, "recovery":16, "surface":"cut"},
+	"broadsword": {"arc":[Rect2(29,-66,66,16)], "damage":27, "stun":35, "guard":18, "recovery":4, "surface":"cut"},
 }
 const OPPONENT := 623.0
 const RELEASE_HAND := Vector2(72, -88)
@@ -270,10 +271,11 @@ func airborne_throw(call: Dictionary, age: int) -> Dictionary:
 	var end := socket(id, "catch", direction)
 	var start := Vector2(call.origin, 0) + signed_vector(RELEASE_HAND, call.throw_face)
 	var finish := Vector2(call.x, 0) + Vector2(end.hand)
-	var t := clampf(float(age-2) / (FLIGHT-2), 0, 1)
+	var t := clampf(float(age-THROW_RELEASE) / (FLIGHT-THROW_RELEASE), 0, 1)
 	var pack: Vector2 = call.pack
-	var grip := pack.lerp(start, age/2.0) if age < 2 else start.lerp(finish, t) + Vector2.UP * (4.0*t*(1.0-t)*41.0)
-	var angle: float = float(end.angle) - (1.0-t) * PI * 1.35 * call.throw_face * direction
+	var grip := pack.lerp(start, float(age)/THROW_RELEASE) if age < THROW_RELEASE else start.lerp(finish, t) + Vector2.UP * (4.0*t*(1.0-t)*68.0)
+	var rotation_progress := t + 0.62*sin(TAU*t)/TAU
+	var angle: float = float(end.angle) - (1.0-rotation_progress) * PI * 0.65 * call.throw_face * direction
 	var point := grip + grip_to_tip(id, angle, direction) * float(end.size)
 	return {"id":id, "point":point, "grip":grip, "facing":direction, "angle":angle, "size":end.size, "planted":false}
 

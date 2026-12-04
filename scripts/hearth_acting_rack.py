@@ -73,20 +73,58 @@ def empty_rack():
         return image.convert("RGBA")
 
 
-def clear_paper(cel):
-    # The turn master has white matte in the holes above the rack. Fine metal
-    # gleams and the white hair are smaller or warmer than these paper islands.
+def clear_victory_matte(cel):
+    """Remove paper connected to a silhouette or a hole between inked shapes."""
     pixels = np.array(cel)
-    rgb = pixels[:, :, :3].astype(int)
-    upper = np.arange(cel.height)[:, None] < 175
-    pale = (rgb.min(axis=2) > 223) & (np.ptp(rgb, axis=2) < 17) & upper & (pixels[:,:,3] > 0)
-    regions, count = ndimage.label(pale)
-    area = np.bincount(regions.ravel(), minlength=count + 1)
-    cores = np.bincount(regions.ravel(), weights=(rgb.min(axis=2) > 245).ravel(), minlength=count + 1)
-    paper = (area > 26) & (cores > 14)
-    paper[0] = False
-    pixels[paper[regions], 3] = 0
+    rgb = pixels[:, :, :3].astype(float)
+    alpha = pixels[:, :, 3]
+    inside = alpha > 8
+    distance = ndimage.distance_transform_edt(np.pad(inside, 1))[1:-1, 1:-1]
+    shade = rgb.min(axis=2)
+    chroma = np.ptp(rgb, axis=2)
+    paper = inside & (shade > 184) & (chroma < 26)
+    seeds = paper & (distance <= 3.1) & (shade > 208)
+    # A white paper pocket between the rack and shaft can be surrounded by ink.
+    labels, count = ndimage.label(paper)
+    cores = np.bincount(labels.ravel(), weights=(shade > 247).ravel(), minlength=count+1)
+    holes = cores > 14
+    holes[0] = False
+    removed = ndimage.binary_propagation(seeds | holes[labels], mask=paper)
+    pixels[removed, 3] = 0
+    if removed.any():
+        # Recover the subpixel ink on the inner side of the paper edge. Use
+        # the adjacent drawing for its color and the white mix for coverage.
+        halo = ndimage.binary_dilation(removed, iterations=2) & inside & ~removed
+        halo &= (chroma < 38) & (shade > 115)
+        solid = inside & ~removed & ~halo
+        dist, nearest = ndimage.distance_transform_edt(~solid, return_indices=True)
+        halo &= dist < 3.5
+        ink = rgb[tuple(nearest)]
+        coverage = np.clip((255-rgb.mean(axis=2)) / np.maximum(255-ink.mean(axis=2), 1), 0, 1)
+        pixels[halo, :3] = ink[halo]
+        pixels[halo, 3] = np.rint(alpha[halo] * coverage[halo])
     return Image.fromarray(pixels)
+
+
+def arrival_dust(original, cleaned):
+    """Keep the two painted dust puffs when Alloy lands beside the downed rival."""
+    image = np.asarray(original)
+    rgb = image[:, :, :3].astype(float)
+    tone = rgb.mean(axis=2)
+    lobes = Image.new("L",original.size)
+    pen = ImageDraw.Draw(lobes)
+    pen.polygon([(0,108),(59,112),(65,176),(130,198),(143,232),(0,232)],fill=255)
+    pen.polygon([(318,72),(401,70),(401,232),(332,232),(321,202),(301,186),
+                 (308,168),(294,163),(302,144),(317,132)],fill=255)
+    cloud = (np.asarray(lobes)>0) & (np.ptp(rgb,axis=2)<31) & (tone>152) & (tone<239)
+    # Cool the paper-lit puff to the stage's smoke palette. Below full alpha
+    # the painted dust still reveals the planks around his planted gauntlet.
+    ash = np.clip((tone-166)/64,0,1)[:,:,None]
+    value = (1-ash)*np.array([87,78,86]) + ash*np.array([177,159,150])
+    result = np.array(cleaned)
+    result[cloud,:3] = np.rint(value[cloud])
+    result[cloud,3] = np.rint(image[cloud,3] * .78)
+    return Image.fromarray(result)
 
 
 def separate(cel, name, index):

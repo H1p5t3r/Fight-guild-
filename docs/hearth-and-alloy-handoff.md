@@ -8,7 +8,9 @@ At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retr
 
 ## Current in-game review
 
-[Watch the 60 fps DLC bout review](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4). It shows the supported entrance, the close Slash chain into Heavy, the Daggers → Broadsword pickup in both facings, Anvil punishing a blocked Hatchet, Scythe and a two-weapon Takeout. The review sets starting positions, health and defensive timing between examples. Each contact, delivery, knockdown and round change plays through the local match controller.
+[Watch the current weapon pass at 60 fps](../exports/Project-G-Hearth-Alloy-Weapon-Pass.mp4) for the planted polearm load, the four throws, Anvil’s blocked Heavy punish and both cleaned victory takes.
+
+[Watch the earlier DLC bout review](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4). It shows the supported entrance, the close Slash chain into Heavy, the Daggers → Broadsword pickup in both facings, Anvil punishing a blocked Hatchet, Scythe and a two-weapon Takeout. The review sets starting positions, health and defensive timing between examples. Each contact, delivery, knockdown and round change plays through the local match controller.
 
 At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadsword → f.S** stays a combo against first-frame guard on either side. First-active block advantage for Alloy is **−30 Daggers, −5 Scythe, −12 Hatchet and +4 Broadsword**. Hearth can continue moving or attacking on her own clock. These values are provisional. [Move timing and strike arcs](hearth-and-alloy.md#starting-weapons) · [Live match regression](../godot/tests/hearth_bout_test.gd)
 
@@ -17,7 +19,7 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 ## What to carry into the next drawing
 
 - **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her polearm at 222 pitch units from pommel to tip in every drawing. Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Far Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
-- **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 11, catches on 14 and carries the weapon into the swing on 15, counting from zero. [Drawings and art timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
+- **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 31, catches on 34 and carries the weapon into the swing on 35, counting from zero. [Source drawings and timing](../art/characters/hearth-and-alloy/acrobatics/motion.json) · [Weapon head and smear registration](../scripts/bake-alloy-weapon-heads.py)
 
 | Use This! | Movement and gameplay intent |
 | --- | --- |
@@ -26,7 +28,7 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 | Broadsword | Two-handed butterfly turn into a slow, wide mid. Plus on block for frame traps. |
 | Daggers | Fast one-handed cartwheel. The opener crosses behind the target. A second-call dagger strikes from the catch side. Alloy is heavily punishable on block. |
 
-**Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The tested combo is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
+**Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Heavy Slash takes 32 frames to start and permits the cancel on hit. On block the defender has a 36–40 frame punish window, depending on the active tick. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The tested combo is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
 
 **Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. Every confirmed hit drops his load and hard-knocks him down for four seconds (240 ticks). On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
 
@@ -45,7 +47,7 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 From the repo root, launch the game with `bash scripts/godot.sh` and select **Matches → Hearth & Alloy**. **1–4** call Daggers, Scythe, Hatchet and Broadsword. The separate weapon study also accepts **Shift + number** for a scripted block and **P** for a test hit on Alloy.
 
 ```sh
-bash scripts/godot.sh --script ../scripts/review-hearth-bout.gd
+bash scripts/godot.sh --script ../scripts/review-hearth-bout.gd -- --weapon-pass
 bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live
 bash scripts/godot.sh --headless --script tests/hearth_bout_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_ground_test.gd
