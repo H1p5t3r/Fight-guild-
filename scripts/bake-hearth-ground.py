@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from hearth_polearm import fit, strike_box
+
 roster = importlib.import_module("bake-character-entrances")
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "art/characters/hearth-and-alloy/ground"
@@ -40,55 +42,6 @@ HURT = [
     [(97,198,387,350), (143,98,425,249), (266,85,338,163)],
     [(99,214,387,362), (141,94,339,224), (254,61,326,141)],
 ]
-CAP = {1: (499, 173, 535, 197), 4: (507, 263, 541, 289)}
-
-# Material intervals along the attacking hand/shaft, measured from each
-# registered load and endpoint. Narrow swept strips leave the leading cap clear.
-TRACES = [
-    ([(252,191),(282,180),(306,167),(383,135),(404,125)],
-     [(321,160),(365,173),(414,181),(496,182),(527,181)]),
-    ([(239,176),(269,183),(306,201),(377,225),(398,236)],
-     [(331,200),(375,221),(417,240),(498,266),(533,278)]),
-]
-INK = [(181,88,33,150), (179,135,92,146), (100,65,44,160), (166,153,139,176)]
-
-
-def smear(cel, attack, roots, heights):
-    previous, end = TRACES[attack]
-    load, contact = attack * 3, attack * 3 + 1
-    ox, oy = roots[contact] - roots[load], heights[contact] - heights[load]
-    # Only the last part of the travel has dense ink, behind the solid leading edge.
-    trail = [(round(x + (px + ox - x)*.72), round(y + (py + oy - y)*.72))
-             for (px, py), (x, y) in zip(previous, end)]
-    ink = Image.new("RGBA", cel.size)
-    pen = ImageDraw.Draw(ink)
-    for i, color in enumerate(INK):
-        pen.polygon([trail[i], trail[i+1], end[i+1], end[i]], fill=color)
-    return Image.alpha_composite(cel, ink)
-
-
-# The contact masters foreshorten the heavy shaft. Extend a clear band of
-# bare wood along its own slope, preserving the hand, steel and anatomy scale.
-def extend_shaft(cel):
-    cut, length = 440, 150
-    alpha = np.asarray(cel.getchannel("A"))
-    def center(x):
-        return np.flatnonzero(alpha[:,x] > 200).mean()
-    slope = (center(cut+15)-center(cut-15))/30
-    offset = round(length*slope)
-    page = Image.new("RGBA", (cel.width+length, cel.height))
-    page.paste(cel.crop((0,0,cut,cel.height)), (0,0))
-    strip = cel.crop((cut,0,cut+1,cel.height))
-    for x in range(length):
-        page.paste(strip, (cut+x,round(slope*x)))
-    page.paste(cel.crop((cut,0,cel.width,cel.height)), (cut+length,offset))
-    return page, offset
-
-
-# Blade steel only, in trimmed clean source pixels. Heavy's second active
-# exposure drops its rectangle together with its crescent.
-BLADES = {"slash": {1:(713,167,837,206)},
-          "heavy": {1:(632,180,751,214), 2:(570,262,692,298)}}
 BLADE_HURT = {
     "slash": [[(290,218,590,345),(285,87,520,221),(433,37,496,110)],
               [(20,201,322,363),(79,55,342,210),(160,42,224,109)],
@@ -100,72 +53,78 @@ BLADE_HURT = {
               [(18,205,310,353),(74,59,242,213),(176,47,242,121)]]}
 
 
-def blade_smear(cel, clip, root, scale, load_root, load_height, dy):
-    heavy = clip == "heavy"
-    # Rear elbow, wrist, forward grip, shaft collar, steel toe, spear tip.
-    before = ([(226,182),(204,115),(305,160),(73,46),(57,75),(2,25)] if heavy
-              else [(311,163),(320,127),(172,73),(72,40),(61,73),(2,23)])
-    before = [(x*2*.81-load_root+root,y*2*.81-load_height+cel.height) for x,y in before]
-    after = ([(105,134),(146,165),(320,177),(762,197+dy),(828,156+dy),(902,213+dy)] if heavy
-             else [(153,155),(229,195),(334,191),(701,191),(752,140),(837,188)])
-    # Ink the last part of the circular path. The trail lies above the solid
-    # edge as the axe comes down, with a lighter and wider band at the blade.
-    trail = []
-    for i, ((px,py),(x,y)) in enumerate(zip(before,after)):
-        trail.append((round(x+.17*(px-x)), round(y+.17*(py-y)-(i+1)*scale*1.4)))
+def contact_smear(cel, clip, contact, poses, feet, scale):
+    """Sweep the materials from the registered load to the solid contact cel."""
+    pommel = clip == "kick"
+    load = contact - 1
+    if pommel:
+        wrists = ([(252,191),(282,180),(306,167)], [(321,160),(365,173),(414,181)]) if contact == 1 else (
+                  [(239,176),(269,183),(306,201)], [(331,200),(375,221),(417,240)])
+    else:
+        before = [(226,182),(204,115),(305,160)] if clip == "heavy" else [(311,163),(320,127),(172,73)]
+        after = [(105,134),(146,165),(320,177)] if clip == "heavy" else [(153,155),(229,195),(334,191)]
+        wrists = np.asarray(before)*1.62, after
+
+    def path(i, hand):
+        _, _, butt, tip = poses[i]
+        axis = (tip-butt)/np.linalg.norm(tip-butt)
+        if pommel:
+            return np.array([*hand, butt + axis*8*scale, butt])
+        return np.array([*hand, tip-axis*44*scale, tip-axis*24*scale, tip])
+
+    end = path(contact, wrists[1])
+    previous = path(load, wrists[0]) + feet[contact] - feet[load]
+    trail = end + (.72 if pommel else .17) * (previous-end)
+    if not pommel:
+        trail[:,1] -= np.arange(1, len(end)+1)*scale*1.4
+    colors = [(181,88,33,150),(179,135,92,146),(100,65,44,160),(166,153,139,176)]
+    if not pommel:
+        colors[-1:] = [(159,118,75,128),(172,166,168,161)]
+    origin = poses[contact][1]
     ink = Image.new("RGBA", cel.size)
     pen = ImageDraw.Draw(ink)
-    colors = INK[:3]+[(159,118,75,128),(172,166,168,161)]
     for i,color in enumerate(colors):
-        pen.polygon([trail[i],trail[i+1],after[i+1],after[i]],fill=color)
-    return Image.alpha_composite(cel,ink)
+        corners = (trail[i], trail[i+1], end[i+1], end[i])
+        pen.polygon([tuple(np.rint(point+origin).astype(int)) for point in corners], fill=color)
+    return Image.alpha_composite(cel, ink)
 
 
 def bake(clip, scale, roots, sockets):
-    blade = clip in BLADES
+    blade = clip in BLADE_HURT
     columns = 2 if blade else 3
-    offsets = {}
     with Image.open(SOURCE / f"{clip}.png") as master:
-        cels = [roster.trim(c, 180) for c in roster.grid(master.convert("RGBA"), columns, 2)]
-    ids = list(range(len(cels)))
+        bodies = [roster.trim(c, 180) for c in roster.grid(master.convert("RGBA"), columns, 2)]
     if blade:
         with Image.open(SOURCE / "slash-loads.png") as loads:
             raw = roster.trim(roster.grid(loads.convert("RGBA"),1,2)[int(clip == "heavy")],180)
-            cels[0] = raw.resize((round(raw.width*.81),round(raw.height*.81)),Image.Resampling.LANCZOS)
-        if clip == "heavy":
-            for i in range(1,4):
-                cels[i], offsets[i] = extend_shaft(cels[i])
-        cels.append(blade_smear(cels[1],clip,roots[1],scale,roots[0],cels[0].height,offsets.get(1,0)))
-        ids.append(1)
-    if clip == "kick":
-        heights = [c.height for c in cels]
-        for attack, index in enumerate((1, 4)):
-            cels.append(smear(cels[index], attack, roots, heights))
-            ids.append(index)
-    w, h = max(c.width for c in cels)+4, max(c.height for c in cels)+4
-    atlas = Image.new("RGBA", (w*columns, h*((len(cels)+columns-1)//columns)))
+            bodies[0] = raw.resize((round(raw.width*.81),round(raw.height*.81)),Image.Resampling.LANCZOS)
+    feet = [np.array([root,cel.height-1]) for root,cel in zip(roots,bodies,strict=True)]
+    poses = [fit(cel,clip,i,scale) for i,cel in enumerate(bodies)]
+    drawings = [(pose[0],i) for i,pose in enumerate(poses)]
+    contacts = [1] if blade else ([1,4] if clip == "kick" else [])
+    for i in contacts:
+        drawings.append((contact_smear(poses[i][0],clip,i,poses,feet,scale),i))
+    w = max(c.width for c,_ in drawings)+4
+    h = max(c.height for c,_ in drawings)+4
+    atlas = Image.new("RGBA", (w*columns, h*((len(drawings)+columns-1)//columns)))
     frames = []
-    for index, (cel, source) in enumerate(zip(cels, ids)):
+    for index, (cel, source) in enumerate(drawings):
         x, y = index % columns*w+2, index//columns*h+2
         atlas.paste(cel, (x, y))
-        foot = roots[source], cel.height-1
+        _, offset, butt, tip = poses[source]
+        foot = feet[source]
 
-        def world(px, py):
-            return [round((px-foot[0])/scale, 3), round((py-foot[1])/scale, 3)]
+        def world(xy):
+            return np.round((xy-foot)/scale,3).tolist()
 
-        frame = {"region": [x, y, cel.width, cel.height], "pivot": foot,
-                 "rack": world(*sockets[source])}
-        if clip == "kick":
-            frame["hurt"] = [world(*r[:2])+world(*r[2:]) for r in HURT[source]]
-            if source in CAP:
-                cap = CAP[source]
-                frame["strike"] = world(*cap[:2])+world(*cap[2:])
-        if blade:
-            frame["hurt"] = [world(*r[:2])+world(*r[2:]) for r in BLADE_HURT[clip][source]]
-            if source in BLADES[clip]:
-                a,b,c,d = BLADES[clip][source]
-                dx,dy = (150,offsets[source]) if clip == "heavy" else (0,0)
-                frame["strike"] = world(a+dx,b+dy)+world(c+dx,d+dy)
+        frame = {"region": [x,y,cel.width,cel.height], "pivot": (foot+offset).tolist(),
+                 "rack": world(sockets[source]), "polearm": [world(butt),world(tip)]}
+        if blade or clip == "kick":
+            hurt = BLADE_HURT[clip][source] if blade else HURT[source]
+            frame["hurt"] = [world(r[:2])+world(r[2:]) for r in hurt]
+            if source in contacts or (clip == "heavy" and source == 2):
+                edges = strike_box(butt,tip,scale,not blade)
+                frame["strike"] = world(edges[:2])+world(edges[2:])
         frames.append(frame)
     atlas.save(OUTPUT / f"ground-{clip}.webp", lossless=True, exact=True, method=4)
     return {"units": scale, "frames": frames}

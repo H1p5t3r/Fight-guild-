@@ -18,6 +18,62 @@ func press(bout: Bout, code: Key, down := true) -> void:
 func ticks(bout: Bout, count: int) -> void:
 	for i in count: bout._physics_process(0)
 
+func verify_pole(marks: Array, pivot: Array, size_px: Vector2, scale: float, label: String) -> void:
+	var butt := Vector2(marks[0][0], marks[0][1])
+	var tip := Vector2(marks[1][0], marks[1][1])
+	check(absf(butt.distance_to(tip) - 222.0) < .002, label + " pole length")
+	for end in [butt,tip]:
+		var pixel: Vector2 = Vector2(pivot[0],pivot[1]) + end * scale
+		check(Rect2(Vector2.ZERO,size_px).has_point(pixel), label + " endpoint fits atlas region")
+
+func polearms(bout: Bout) -> void:
+	for clip: String in bout.ground.cels:
+		var sheet: Dictionary = bout.ground.cels[clip]
+		for cel: Dictionary in sheet.frames:
+			verify_pole(cel.polearm,cel.pivot,Vector2(cel.region[2],cel.region[3]),sheet.units,clip)
+			if cel.has("strike"):
+				var end: Array = cel.polearm[0 if clip == "kick" else 1]
+				var edge := Vector2(end[0],end[1])
+				for face in [-1,1]:
+					var box := Ground.rect(cel.strike,0,face)
+					check(box.grow(.002).has_point(Vector2(edge.x*face,edge.y)), clip+" striking end")
+	for clip: String in bout.art.acting:
+		var poses: Array = bout.art.acting[clip]
+		for i in poses.size():
+			if clip == "alloy-down" or (clip == "turn" and i >= 4): continue
+			var cel: Array = poses[i]
+			check(cel.size() == 9, clip+" carries Hearth's pole")
+			if cel.size() == 9:
+				verify_pole(cel.slice(7),cel.slice(4,6),Vector2(cel[2],cel[3]),cel[6],clip)
+
+func footwork(bout: Bout) -> void:
+	for id: String in Ground.MOVES:
+		bout.reset_round(false)
+		bout.attack_age = 0
+		var start := bout.calls.hearth_x
+		bout.calls.foe_x = start + 400
+		bout.ground.start(id)
+		var move: Dictionary = Ground.MOVES[id]
+		ticks(bout,move.startup)
+		var expected := 52.0 if id == "5Hs" else (12.0 if id == "f.S" else 0.0)
+		check(is_equal_approx(bout.calls.hearth_x-start,expected), id+" footwork at contact")
+		ticks(bout,move.active+move.recovery)
+		check(is_equal_approx(bout.calls.hearth_x-start,expected), id+" keeps gained ground")
+	bout.reset_round(false)
+	bout.attack_age = 0
+	var start := bout.calls.hearth_x
+	bout.calls.foe_x = start + 85
+	bout.ground.start("5Hs")
+	ticks(bout,16)
+	check(is_equal_approx(bout.calls.hearth_x,start+5), "Heavy step respects opponent pushbox")
+	bout.reset_round(false)
+	bout.calls.hearth_x = 848
+	bout.calls.foe_x = 960
+	bout.attack_age = 0
+	bout.ground.start("5Hs")
+	ticks(bout,16)
+	check(is_equal_approx(bout.calls.hearth_x,850), "Heavy step respects stage edge")
+
 func geometry(g: Ground) -> void:
 	for id: String in Ground.MOVES:
 		var m: Dictionary = Ground.MOVES[id]
@@ -77,8 +133,9 @@ func contact(bout: Bout, id: String, code: Key, distance: int, shield := false) 
 	check(bout.rival_hp == (100 if blocked else 100 - int(m.damage)), id+" damage")
 	var clock := bout.calls.clock
 	var key := bout.ground.key
+	var x := bout.calls.hearth_x
 	ticks(bout,m.stop)
-	check(bout.calls.clock == clock and bout.ground.key == key and bout.ground.tick == m.startup, id+" frozen contact")
+	check(bout.calls.clock == clock and bout.ground.key == key and bout.calls.hearth_x == x and bout.ground.tick == m.startup, id+" frozen contact")
 	ticks(bout,1)
 	check(bout.ground.key == m.keys[2], id+" clean contact after hitstop")
 
@@ -87,6 +144,8 @@ func run() -> void:
 	bout.size = Vector2(1280,720)
 	root.add_child(bout)
 	bout.set_physics_process(false)
+	polearms(bout)
+	footwork(bout)
 	geometry(bout.ground)
 	pad_inputs(bout)
 	contact(bout,"5K",KEY_K,100)

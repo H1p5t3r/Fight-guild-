@@ -16,7 +16,6 @@ const LEAD := 18
 const BETWEEN := 10
 
 var data: Dictionary
-var pair: Dictionary
 var idle: Dictionary
 var standby: Dictionary
 var area := Study.AREA
@@ -44,10 +43,9 @@ func start() -> void:
 	var folder := ProjectSettings.globalize_path(ART).simplify_path()
 	data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("acrobatics/motion.json")))
 	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("poses.json")))
-	pair = poses.sheets
 	idle = poses.hearth_idle
 	standby = poses.standby
-	for key: Dictionary in idle.slots.values() + [idle.empty, idle.release]:
+	for key: Dictionary in idle.slots.values():
 		register(key, key.file)
 	for key: Dictionary in data.perch.values() + data.intercept.values() + data.smoke:
 		register(key, "acrobatics/" + key.file)
@@ -57,7 +55,6 @@ func start() -> void:
 		register(data.weapons[id], "acrobatics/" + data.weapons[id].file)
 	for key: Dictionary in data.retrieval.values():
 		register(key, "acrobatics/" + key.file)
-	register(pair.guard.hearth, pair.guard.hearth.file)
 
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--area")
@@ -140,7 +137,6 @@ func make_canvas(parent: Viewport, extent: Vector2i, paint: Callable) -> void:
 	painter.study = study
 	painter.idle = idle
 	painter.standby = standby
-	painter.pair = pair
 	painter.data = data
 	painter.atlases = atlases
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR

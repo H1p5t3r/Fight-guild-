@@ -197,6 +197,9 @@ func play_foley(sound: AudioStream) -> void:
 	foley.volume_db = linear_to_db(effects_gain)
 	foley.play()
 
+func step_hearth(distance: float) -> void:
+	calls.hearth_x = clampf(calls.hearth_x + distance, 60, minf(850, calls.foe_x - 80))
+
 func fight_tick() -> void:
 	if ground.recovery_complete(): ground.interrupt()
 	if not buffered.is_empty():
@@ -210,10 +213,10 @@ func fight_tick() -> void:
 		var previous := calls.hearth_x
 		if not guard:
 			var stride := 1.55 if drive > 0 else 1.10
-			calls.hearth_x = clampf(previous + drive * stride, 60, minf(850, calls.foe_x - 80))
+			step_hearth(drive * stride)
 		ground.step_motion(calls.hearth_x - previous, guard)
 	else:
-		ground.advance_attack()
+		step_hearth(ground.advance_attack())
 	var post_hit := calls.clock - calls.contact_at
 	if normal_stun > 0:
 		normal_stun -= 1
@@ -334,7 +337,7 @@ func _draw() -> void:
 				elif age < 190:
 					art.acting_cel("handoff", key(HANDOFF, age), hearth, units)
 				else:
-					art.actor(art.pair.guard.hearth, hearth, units)
+					art.acting_cel("stacked-polearm", 0, hearth, units)
 					if age < 206:
 						art.smoke_cel({"age":age-190, "x":calls.hearth_x-55, "kind":"out", "direction":1, "plane":"pitch"}, seat, zero, units)
 					if age >= 202: art.show_perch(sample, seat)

@@ -7,7 +7,6 @@ var canvas: Control
 var study: Study
 var idle: Dictionary
 var standby: Dictionary
-var pair: Dictionary
 var data: Dictionary
 var atlases := {}
 var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
@@ -34,8 +33,8 @@ func load_match_art() -> void:
 	data = config.motion
 	standby = config.standby
 	idle = config.idle
-	pair = {"guard":{"hearth":config.guard}}
-	register_frames(config)
+	register_frames(data)
+	register_frames(idle.slots)
 
 func register_frames(value: Variant) -> void:
 	if value is Array:
@@ -99,9 +98,9 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint :
 func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
 	var stock: Dictionary = s.stock
 	if not s.cast and stock.daggers == 2 and stock.scythe + stock.hatchet + stock.broadsword == 3:
-		actor(pair.guard.hearth, at, units)
+		acting_cel("stacked-polearm", 0, at, units)
 		return
-	actor(idle.release if s.cast else idle.empty, at, units)
+	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units)
 	draw_stock(stock, at, units)
 
 func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:

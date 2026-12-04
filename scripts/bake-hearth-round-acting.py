@@ -3,7 +3,10 @@ import importlib
 import json
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
+
+from hearth_polearm import fit
 
 register = importlib.import_module("bake-character-entrances")
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,18 +36,34 @@ def bake(name, columns, matte, units, pegs):
     with Image.open(SOURCES / f"{name}.png") as master:
         cells = register.grid(master.convert("RGBA"), columns, 2)
     keys = [register.trim(cell, matte) for cell in cells]
-    width = max(c.width for c in keys) + 4
-    height = max(c.height for c in keys) + 4
-    page = Image.new("RGBA", (columns * width, 2 * height))
+    pivots = [(round(peg-units*offset), cel.height-1) for cel,(peg,offset) in zip(keys,pegs,strict=True)]
+    return pack(name, keys, pivots, columns, units)
+
+
+def pack(name, keys, pivots, columns, units):
+    poses = []
+    for i,(cel,pivot) in enumerate(zip(keys,pivots,strict=True)):
+        if name == "alloy-down" or (name == "turn" and i >= 4):
+            poses.append((cel, pivot, []))
+            continue
+        cel, offset, butt, tip = fit(cel, name, i, units, pivot[0])
+        marks = [np.round((point-pivot)/units,3).tolist() for point in (butt,tip)]
+        poses.append((cel, (offset+pivot).tolist(), marks))
+    width = max(c.width for c,_,_ in poses)+4
+    height = max(c.height for c,_,_ in poses)+4
+    page = Image.new("RGBA", (columns*width, ((len(poses)+columns-1)//columns)*height))
     regions = []
-    for i, (cel, (peg, offset)) in enumerate(zip(keys, pegs, strict=True)):
-        x, y = (i % columns) * width + 2, (i // columns) * height + 2
-        page.paste(cel, (x, y))
-        regions.append([x, y, cel.width, cel.height, round(peg - units*offset), cel.height-1, units])
-    page.save(OUTPUT / f"{name}.webp", lossless=True, exact=True, method=4)
+    for i,(cel,pivot,marks) in enumerate(poses):
+        x,y = i%columns*width+2, i//columns*height+2
+        page.paste(cel,(x,y))
+        regions.append([x,y,cel.width,cel.height,*pivot,units,*marks])
+    page.save(OUTPUT / f"{name if name != 'stacked' else 'stacked-polearm'}.webp",lossless=True,exact=True,method=4)
     return regions
 
 
 if __name__ == "__main__":
     frames = {name: bake(name, *spec) for name, spec in CLIPS.items()}
+    idle = SOURCES.parents[1] / "idle"
+    keys = [Image.open(idle/name).convert("RGBA") for name in ("stacked-hands.png","stacked-empty.webp","stacked-call.webp")]
+    frames["stacked-polearm"] = pack("stacked", keys, [(554,1435)]*3, 3, 8.855)
     (ROOT / "godot/data/hearth_acting.json").write_text(json.dumps(frames, indent=2) + "\n")

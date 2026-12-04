@@ -10,7 +10,7 @@ In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for 
 
 ## What to carry into the next drawing
 
-- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. One hand leaves it to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
+- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her polearm at 222 pitch units from pommel to tip in every drawing. Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
 - **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 11, catches on 14 and carries the weapon into the swing on 15, counting from zero. [Drawings and art timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
 
 | Use This! | Movement and gameplay intent |
