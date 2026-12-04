@@ -146,7 +146,67 @@ func mirror_match() -> void:
 	event(bout,KEY_ENTER)
 	for t in 60: bout._physics_process(0)
 	check(bout.score.wins==[0,0] and bout.area==4 and bout.teams[0].view.seat!=bout.teams[1].view.seat,"Rematch reinitializes both partners on selected stage")
+	if DisplayServer.get_name()!="headless": await rendered_palettes(bout)
 	game.free()
+
+# Render identical poses against clear alpha. A blocked and a clean contact share
+# the drawing on this tick, but only the clean hit grants Back to the Shadows.
+func rendered_palettes(bout: Bout) -> void:
+	var art := bout.art
+	var samples: Array[Dictionary] = []
+	for result in ["block","hit"]:
+		var sim := Study.new(motion)
+		sim.use_this("hatchet",sim.foe_x,result)
+		var sample := {}
+		for tick in Study.FLIGHT+sim.beat("hatchet","contact")+2:
+			sample = sim.next_frame()
+		samples.append(sample)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(640,500)
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	for owner in 2:
+		var board := Control.new()
+		viewport.add_child(board)
+		board.material = bout.layers[owner].material
+		board.position.y = owner*250
+		board.draw.connect(func():
+			art.canvas = board
+			for mode in 2:
+				var foot := Vector2(124+320*mode,219)
+				art.show_alloy(samples[mode],foot,1.08)
+				art.weapon({"id":"hatchet","point":Vector2.ZERO,"facing":1,"angle":0.0,"planted":false},foot+Vector2(152,-24),1.0)
+		)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var painted := viewport.get_texture().get_image()
+	var alternate_pixels := 0
+	for owner in 2:
+		var vivid := 0.0
+		var dull := 0.0
+		var prop_pixels := 0
+		var mismatches := 0
+		for yy in 250:
+			var y := owner*250 + yy
+			for x in 320:
+				var exposed := painted.get_pixel(x,y)
+				var safe := painted.get_pixel(x+320,y)
+				if absf(exposed.a-safe.a) > .01: mismatches += 1
+				if exposed.a < .96: continue
+				if x > 228:
+					prop_pixels += 1
+					if exposed != safe: mismatches += 1
+				else:
+					vivid += exposed.v - minf(exposed.r,minf(exposed.g,exposed.b))
+					dull += safe.v - minf(safe.r,minf(safe.g,safe.b))
+					if owner == 1 and exposed.g-exposed.r > .08 and painted.get_pixel(x,yy).r-exposed.r > .12:
+						alternate_pixels += 1
+		check(mismatches==0 and prop_pixels>150,"Safe-state palette preserves body alpha and the unheld prop")
+		check(vivid>50 and dull < vivid*.35,"Protected Alloy loses chroma in the owner's actual match material")
+	check(alternate_pixels>80,"P2's exposed cloth uses the alternate palette")
+	art.canvas = bout
+	viewport.free()
 
 func run() -> void:
 	perches()

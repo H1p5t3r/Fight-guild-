@@ -8,7 +8,9 @@ At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retr
 
 ## Current in-game review
 
-The current reel shows the four rebuilt strikes at match speed, a quarter-speed look at the weapon arcs and two independently controlled Alloys at Netmakers’ Landing. The final exchange shows Hearth’s billhook in Far Slash and Heavy Slash. [60 fps gameplay](../exports/Project-G-Alloy-Fieldwork.mp4) · [Weapon and contact sheet](../exports/Project-G-Alloy-Forged-Weapons.webp)
+The latest reel shows all four spinning throws at match speed, the invincibility colors on both players, and Alloy rolling back after Anvil punishes a blocked Hatchet. The replay shows the roll at one-third speed and compares the same Hatchet pose on hit and block. [Watch the 60 fps Alloy recovery review](../exports/Project-G-Alloy-Recovery.mp4)
+
+The fieldwork reel shows the four rebuilt strikes at match speed, a quarter-speed look at the weapon arcs and two independently controlled Alloys at Netmakers’ Landing. The final exchange shows Hearth’s billhook in Far Slash and Heavy Slash. [60 fps gameplay](../exports/Project-G-Alloy-Fieldwork.mp4) · [Weapon and contact sheet](../exports/Project-G-Alloy-Forged-Weapons.webp)
 
 For a mirror, pick **Hearth & Alloy · Player 2**. P1 uses the usual bindings. P2 uses **A / D** to walk, **S** to guard low, **F / G / H** to attack and **R / T / Y / U** for Daggers, Scythe, Hatchet and Broadsword. Hold away for a standing guard. Two connected pads use the same button layout, one per player. P2 wears a blue-green alternate. Each apprentice keeps his own inventory, smoke, exposure windows and delivery. [Mirror bout](../godot/scripts/hearth_mirror_bout.gd)
 
@@ -34,7 +36,7 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 
 **Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Heavy Slash takes 32 frames to start and permits the cancel on hit. On block the defender has a 36–40 frame punish window, depending on the active tick. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The tested combo is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
 
-**Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. Every confirmed hit drops his load and hard-knocks him down for four seconds (240 ticks). On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
+**Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. Every confirmed hit drops his load and hard-knocks him down for four seconds (240 ticks). His colors dull immediately on protection. The last 32 ticks take him over his shoulder and back into the retrieval lane. On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
 
 ## Markdown guides for designing a move
 
@@ -54,6 +56,7 @@ From the repo root, launch the game with `bash scripts/godot.sh` and select **Ma
 bash scripts/godot.sh --script ../scripts/review-hearth-bout.gd -- --weapon-pass
 bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live
 bash scripts/godot.sh --headless --script tests/hearth_bout_test.gd
+bash scripts/godot.sh --script ../scripts/review-alloy-recovery.gd
 bash scripts/godot.sh --script ../scripts/review-alloy-fieldwork.gd
 bash scripts/godot.sh --headless --script tests/hearth_fieldwork_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_ground_test.gd

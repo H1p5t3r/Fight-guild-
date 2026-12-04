@@ -41,6 +41,21 @@ def bake(name, columns, matte, units, pegs, rack_art):
     return pack(name, keys, pivots, columns, units, rack_art)
 
 
+def bake_roll():
+    # From supine to the near shoulder, over the back, palms down, knee and runner.
+    # The bottom-right drawing crosses the regular cell boundary by four pixels.
+    boxes = [(0, 0, 516, 512), (516, 0, 1002, 512), (1002, 0, 1536, 512),
+             (0, 512, 502, 1024), (502, 512, 994, 1024), (994, 512, 1536, 1024)]
+    roots = [283, 199, 176, 181, 196, 243]
+    with Image.open(SOURCES / "alloy-roll.webp") as master:
+        keys = []
+        for box in boxes:
+            drawing = master.crop(box)
+            keys.append(drawing.crop(drawing.getchannel("A").getbbox()))
+    pivots = [(x, cel.height - 2) for x, cel in zip(roots, keys, strict=True)]
+    return pack("alloy-roll", keys, pivots, 3, 3.35, [])
+
+
 def register_rack(original, rendered, offset, pivot, clip, index, rack_art):
     empty, weapons = rack.separate(original, clip, index)
     if not weapons:
@@ -89,7 +104,7 @@ def pack(name, keys, pivots, columns, units, rack_art):
             cel = rack.clear_victory_matte(cel)
             if name == "turn" and i == 4:
                 cel = rack.arrival_dust(keys[i],cel)
-        if name == "alloy-down" or (name == "turn" and i >= 4):
+        if name in ("alloy-down", "alloy-roll") or (name == "turn" and i >= 4):
             poses.append((cel, pivot, []))
             continue
         original = cel
@@ -127,4 +142,5 @@ if __name__ == "__main__":
     idle = SOURCES.parents[1] / "idle"
     keys = [Image.open(idle/name).convert("RGBA") for name in ("stacked-hands.png","stacked-empty.webp","stacked-call.webp")]
     frames["stacked-polearm"] = pack("stacked", keys, [(554,1435)]*3, 3, 8.855, rack_art)
+    frames["alloy-roll"] = bake_roll()
     (ROOT / "godot/data/hearth_acting.json").write_text(json.dumps(frames, indent=2) + "\n")

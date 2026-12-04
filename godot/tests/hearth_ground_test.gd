@@ -44,7 +44,7 @@ func polearms(bout: Bout) -> void:
 	for clip: String in bout.art.acting:
 		var poses: Array = bout.art.acting[clip]
 		for i in poses.size():
-			if clip == "alloy-down" or (clip == "turn" and i >= 4): continue
+			if clip in ["alloy-down", "alloy-roll"] or (clip == "turn" and i >= 4): continue
 			var cel: Array = poses[i]
 			check(cel.size() == 9, clip+" carries Hearth's pole")
 			if cel.size() == 9:

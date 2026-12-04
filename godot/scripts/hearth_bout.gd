@@ -96,6 +96,7 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 	art.canvas = self
+	material = art.palette()
 	art.load_match_art()
 	add_child(anvil)
 	anvil.hide() # Draw the current rival cel between the gameplay layers.

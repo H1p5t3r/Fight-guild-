@@ -9,17 +9,44 @@ var idle: Dictionary
 var standby: Dictionary
 var data: Dictionary
 var atlases := {}
+# Tag the batch without changing the sprite's alpha, filter or UV registration.
+enum Ink { BASE, EXPOSED, INVINCIBLE }
+var ink_atlases: Array[Dictionary] = [{}, {}, {}]
+var ink_markers := {}
 var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
 var acting_sheets := {}
 var acting_rack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting_rack.json"))
 
-func acting_cel(clip: String, index: int, at: Vector2, units: float, face := 1, tint := Color.WHITE) -> void:
+static func palette(alternate := false) -> ShaderMaterial:
+	var result := ShaderMaterial.new()
+	result.shader = preload("res://assets/fighters/hearth/mirror.gdshader")
+	result.set_shader_parameter("alternate_colors", alternate)
+	return result
+
+static func alloy_ink(vulnerable: bool) -> Ink:
+	return Ink.EXPOSED if vulnerable else Ink.INVINCIBLE
+
+func ink_texture(atlas: Texture2D, ink: Ink) -> Texture2D:
+	if ink == Ink.BASE: return atlas
+	var atlases_for_ink := ink_atlases[ink]
+	if not atlases_for_ink.has(atlas):
+		if not ink_markers.has(ink):
+			var pixel := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			pixel.fill(Color.BLUE if ink == Ink.INVINCIBLE else Color.GREEN)
+			ink_markers[ink] = ImageTexture.create_from_image(pixel)
+		var tagged := CanvasTexture.new()
+		tagged.diffuse_texture = atlas
+		tagged.specular_texture = ink_markers[ink]
+		atlases_for_ink[atlas] = tagged
+	return atlases_for_ink[atlas]
+
+func acting_cel(clip: String, index: int, at: Vector2, units: float, face := 1, tint := Color.WHITE, ink := Ink.BASE) -> void:
 	if not acting_sheets.has(clip):
 		acting_sheets[clip] = load(DIRECTORY + clip + ".webp")
 	var key: Array = acting[clip][index]
 	var region := Rect2(key[0], key[1], key[2], key[3])
 	canvas.draw_set_transform(at, 0, Vector2(face, 1) * units / float(key[6]))
-	canvas.draw_texture_rect_region(acting_sheets[clip], Rect2(-Vector2(key[4], key[5]), region.size), region, tint)
+	canvas.draw_texture_rect_region(ink_texture(acting_sheets[clip], ink), Rect2(-Vector2(key[4], key[5]), region.size), region, tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func stocked(stock: Dictionary, slot: String) -> bool:
@@ -43,11 +70,17 @@ func result_actor(clip: String, index: int, at: Vector2, units: float, face: int
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func down_cel(s: Dictionary, at: Vector2, units: float, tint := Color.WHITE) -> void:
+	var age: int = s.down_age
+	if age < Study.ROLL_START:
+		acting_cel("alloy-down", 0 if age < 6 else 1, at, units, s.face, tint, Ink.INVINCIBLE)
+		return
+	# Gather, tip across the shoulder, plant both palms, step under, push, exit.
+	var roll_age := age - Study.ROLL_START
 	var key := 0
-	if s.down_age >= Study.KNOCKDOWN_TICKS - 10: key = 3
-	elif s.down_age >= Study.KNOCKDOWN_TICKS - 24: key = 2
-	elif s.down_age >= 6: key = 1
-	acting_cel("alloy-down", key, at, units, s.face, tint)
+	for next_key_at: int in [6, 10, 14, 19, 25]:
+		if roll_age < next_key_at: break
+		key += 1
+	acting_cel("alloy-roll", key, at, units, s.face, tint, Ink.INVINCIBLE)
 
 func load_match_art() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_pair.json"))
@@ -72,18 +105,18 @@ func register_frames(value: Variant) -> void:
 		else:
 			for entry: Variant in value.values(): register_frames(entry)
 
-func actor(key: Dictionary, origin: Vector2, units: float, facing := 1, phase := 0.0, color := Color.WHITE) -> void:
+func actor(key: Dictionary, origin: Vector2, units: float, facing := 1, phase := 0.0, color := Color.WHITE, ink := Ink.BASE) -> void:
 	var texture: AtlasTexture = atlases[key.atlas_id]
 	var scale := units / float(key.pixels_per_world_unit)
 	origin.y -= float(key.get("travel_up", 0)) * phase * units
 	canvas.draw_set_transform(origin, 0, Vector2(facing, 1)*scale)
-	canvas.draw_texture_rect(texture, Rect2(-Study.xy(key.pivot), texture.get_size()), false, color)
+	canvas.draw_texture_rect_region(ink_texture(texture.atlas, ink), Rect2(-Study.xy(key.pivot), texture.region.size), texture.region, color)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
 # Clip the rotated sprite against the actual floor. Preserve partial UVs so
 # the tip penetrates the plank and the grip and exposed blade keep their shape.
-func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint := Color.WHITE) -> void:
+func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint := Color.WHITE, ink := Ink.BASE) -> void:
 	var key: Dictionary = data.weapons[p.id]
 	var texture: AtlasTexture = atlases[key.atlas_id]
 	var size := texture.region.size
@@ -110,7 +143,7 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint :
 			visible.append(b)
 			mapped.append(uv[j])
 	if visible.size() >= 3:
-		canvas.draw_polygon(visible, PackedColorArray([tint]), mapped, texture.atlas)
+		canvas.draw_polygon(visible, PackedColorArray([tint]), mapped, ink_texture(texture.atlas, ink))
 	if p.planted:
 		var foot := Vector2(anchor.x, floor_y)
 		canvas.draw_line(foot - Vector2(5.5, -0.2)*units, foot + Vector2(4.2, -0.7)*units, Color("#392f2b"), maxf(1, units), true)
@@ -160,17 +193,17 @@ func show_perch(s: Dictionary, seat: Dictionary) -> void:
 		canvas.draw_set_transform(pos, 0, Vector2(16, 1.5)*float(seat.units))
 		canvas.draw_circle(Vector2.ZERO, 1, Color("#19202656"), true, -1, true)
 		canvas.draw_set_transform(Vector2.ZERO)
-		actor(data.perch[s.pose], pos, seat.units, seat.face, 0, tint)
+		actor(data.perch[s.pose], pos, seat.units, seat.face, 0, tint, alloy_ink(s.vulnerable))
 	for fx: Dictionary in s.smoke:
 		if fx.plane == "seat":
 			smoke_cel(fx, seat, Vector2.ZERO, 0)
 
-func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face: int) -> void:
+func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face: int, ink := Ink.BASE) -> void:
 	var action: Dictionary = data.actions[id]
 	var cel := Study.strike_key(id,action,frame)
-	actor(cel, at+Study.signed_vector(Study.strike_offset(id,frame),face)*units, units, face, frame.phase)
+	actor(cel, at+Study.signed_vector(Study.strike_offset(id,frame),face)*units, units, face, frame.phase, Color.WHITE, ink)
 	if frame.index == data.frame_order.find("contact") and frame.tick == 0:
-		actor(action.smear, at, units, face)
+		actor(action.smear, at, units, face, 0, Color.WHITE, ink)
 
 func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.plane != "pitch":
@@ -179,9 +212,9 @@ func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.down_age >= 0:
 		down_cel(s, at, units)
 	elif s.intercept != "":
-		actor(data.intercept[s.intercept], at, units, s.face)
+		actor(data.intercept[s.intercept], at, units, s.face, 0, Color.WHITE, alloy_ink(s.vulnerable))
 	elif s.attack != "":
-		strike_actor(s.attack, s.frame, at, units, s.face)
+		strike_actor(s.attack, s.frame, at, units, s.face, alloy_ink(s.vulnerable))
 
 func shadow(at: Vector2, units: float) -> void:
 	canvas.draw_set_transform(at, 0, Vector2(39, 3.7)*units)
@@ -191,7 +224,7 @@ func shadow(at: Vector2, units: float) -> void:
 func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -> void:
 	var view := Study.return_projection(s, zero, units, lane)
 	var scale: float = view.units
-	var tint := Color.WHITE.lerp(Color(standby.ink), .40 * s.depth)
+	var tint := Color.WHITE if s.vulnerable else Color.WHITE.lerp(Color(standby.ink), .40 * s.depth)
 	shadow(view.at, scale)
 	if s.down_age >= 0:
 		down_cel(s, view.at, scale, tint)
@@ -207,8 +240,8 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 			angle = s.carry_angle
 		var wrist: Vector2 = view.at + study.hand(s.pose, s.face)*scale
 		weapon({"id":id, "point":study.grip_to_tip(id, angle, facing), "facing":facing, "angle":angle,
-			"planted":false}, wrist, prop_scale, zero.y, tint)
-	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint)
+			"planted":false}, wrist, prop_scale, zero.y, tint, alloy_ink(s.vulnerable))
+	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint, alloy_ink(s.vulnerable))
 
 func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 	if g.trace_from.is_empty(): return

@@ -1,6 +1,5 @@
 extends "res://scripts/hearth_bout.gd"
 ## Local, simultaneous Hearth mirror. Both sides own the same normal and assist controllers.
-const ALT := preload("res://assets/fighters/hearth/mirror.gdshader")
 const BACK := 0
 const CAPTAIN := 1
 const PARTNER := 2
@@ -37,8 +36,7 @@ func _ready() -> void:
 	rack_two.add_theme_font_size_override("font_size",17)
 	rack_two.add_theme_constant_override("outline_size",4)
 	add_child(rack_two)
-	var alternate := ShaderMaterial.new()
-	alternate.shader = ALT
+	var alternate := art.palette(true)
 	for depth in 3:
 		for owner in 2:
 			var layer := Control.new()
@@ -46,7 +44,7 @@ func _ready() -> void:
 			add_child(layer)
 			move_child(layer,layers.size())
 			layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-			if owner == 1: layer.material = alternate
+			layer.material = alternate if owner == 1 else material
 			layer.draw.connect(draw_team.bind(layer,owner,depth))
 			layers.append(layer)
 	var front := Control.new()

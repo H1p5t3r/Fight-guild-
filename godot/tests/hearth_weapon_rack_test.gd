@@ -127,10 +127,12 @@ func call_timing(data: Dictionary, id: String, direction: int) -> void:
 	var apex := demo.airborne_throw(snapshot,apex_tick)
 	var next := demo.airborne_throw(snapshot,apex_tick+1)
 	var flick := demo.airborne_throw(snapshot,Study.THROW_RELEASE+1)
-	check(Study.FLIGHT == 34 and apex.grip.y < (float(release.grip.y)+float(catch_pose.grip.y))*.5-60,
+	check(Study.FLIGHT == 34 and apex.center.y < (float(release.center.y)+float(catch_pose.center.y))*.5-60,
 		"The implement spends 34 ticks on its registered high arc")
 	check(absf(next.angle-apex.angle) < .4*absf(flick.angle-release.angle),
 		"The broad face turns slowly through the apex on either side")
+	check(Vector2(release.grip).is_equal_approx(Vector2(snapshot.origin,0)+Study.signed_vector(Study.RELEASE_HAND,direction)), "Release stays in Hearth's hand")
+	check_throw_spin(demo,snapshot)
 	for tick in Study.FLIGHT + 2:
 		var s := demo.next_frame()
 		if tick == 0:
@@ -158,6 +160,26 @@ func call_timing(data: Dictionary, id: String, direction: int) -> void:
 		"One smeared contact, then the identical clean drawing for "+id)
 	check(data.actions[id].keys[first.index].get("travel_up",0) == 0,"Contact keeps its root across the clean hold")
 
+func check_throw_spin(demo: Study, call: Dictionary) -> void:
+	var release := demo.airborne_throw(call, Study.THROW_RELEASE)
+	var end := demo.airborne_throw(call, Study.FLIGHT)
+	var previous := release
+	var radius := Vector2(release.center).distance_to(release.grip)
+	var turned := 0.0
+	for tick in range(Study.THROW_RELEASE+1, Study.FLIGHT+1):
+		var prop := demo.airborne_throw(call, tick)
+		# Measure the visible on-screen motion, including the mirrored cross-up.
+		var a := Vector2(previous.point)-Vector2(previous.grip)
+		var b := Vector2(prop.point)-Vector2(prop.grip)
+		var step := a.angle_to(b) * float(call.throw_face)
+		turned += step
+		check(step > 0 and step < PI/2, "Each exposure rotates forward without spinning backward")
+		check(is_equal_approx(Vector2(prop.center).distance_to(prop.grip),radius), "Grip orbits the balance point at a fixed radius")
+		previous = prop
+	var turns := 2 if call.piece.kind == &"daggers" else 1
+	check(turned > TAU*turns and turned < TAU*(turns+1), "Weapon completes the intended visible tumble")
+	check(end.grip.distance_to(end.center) > 3.0, "The throw rotates around the weapon, clear of the catch grip")
+
 func chain_and_return(data: Dictionary, first_id: String, second_id: String, result: String) -> void:
 	var demo := Study.new(data)
 	check(demo.use_this(first_id, 610, result), "Accept opener")
@@ -172,6 +194,7 @@ func chain_and_return(data: Dictionary, first_id: String, second_id: String, res
 	var facing := demo.face
 	var spent: Rack.Piece = demo.active
 	check(demo.use_this(second_id, 535, result), "One follow-up on " + result)
+	check_throw_spin(demo,demo.pending)
 	var delivered := false
 	var last := {}
 	for t in 850:
@@ -271,6 +294,37 @@ func interrupted_return(data: Dictionary, at: String, pair_daggers: bool) -> voi
 			break
 	check(demo.phase == "perch" and demo.rack.stock(id) == (2 if pair_daggers else 1), "Resume retrieval after an interruption")
 
+func roll_recovery(data: Dictionary, direction: int, from_rear: bool) -> void:
+	var demo := Study.new(data)
+	var enemy := Study.HEARTH_X + direction*205
+	demo.use_this("hatchet", enemy, "block")
+	var s := demo.next_frame()
+	for t in 350:
+		if s.vulnerable and ((demo.phase == "return") if from_rear else (s.intercept != "")): break
+		s = demo.next_frame()
+	var flying: Dictionary = s.throw
+	check(demo.confirm_opponent_hit(s), "Interrupt the real assist in either lane")
+	if not from_rear:
+		check(Vector2(s.props[0].point).is_equal_approx(flying.point) and is_equal_approx(s.props[0].size,flying.size),
+			"Interrupted tumbling prop drops at its displayed blade tip and scale")
+	var lane := Vector2(0,Study.REAR_Y)
+	var start: Vector2 = Study.return_projection(s,Vector2.ZERO,1.0,lane).at
+	var last := start
+	var start_face: int = s.face
+	for t in range(1,Study.KNOCKDOWN_TICKS):
+		s = demo.next_frame()
+		var foot: Vector2 = Study.return_projection(s,Vector2.ZERO,1.0,lane).at
+		if t == Study.ROLL_START: start = foot
+		if t >= Study.ROLL_START:
+			check(not s.vulnerable and foot.y <= last.y+0.01, "Roll descends in depth without reopening a hurtbox")
+			check((foot.x-last.x)*start_face < .01 and foot.distance_to(last) < 5.0, "Roll travels continuously away from the strike")
+		last = foot
+	check(s.plane == "rear" and last.y < start.y-5 and absf(last.x-start.x)>30, "Both knockdown origins roll back across the pitch")
+	s = demo.next_frame()
+	var wake: Vector2 = Study.return_projection(s,Vector2.ZERO,1.0,lane).at
+	check(s.down_age == -1 and wake.distance_to(last) < 1, "The last roll drawing and first retrieval share a landing")
+	check(demo.use_this("scythe",enemy), "The roll finishes within the original 240 ticks")
+
 func repeated_knockdown(data: Dictionary) -> void:
 	var demo := Study.new(data)
 	for id in ["scythe", "hatchet"]:
@@ -326,6 +380,9 @@ func _initialize() -> void:
 			call_timing(data, id, face)
 			for result in ["block", "hit", "whiff"]:
 				return_windows(data, id, result, face)
+	for side in [-1,1]:
+		roll_recovery(data,side,false)
+		roll_recovery(data,side,true)
 	repeated_knockdown(data)
 	interrupted_return(data, "return", true)
 	interrupted_return(data, "offer", false)

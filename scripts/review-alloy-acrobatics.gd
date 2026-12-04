@@ -105,6 +105,7 @@ func make_canvas(parent: Viewport, extent: Vector2i, paint: Callable) -> void:
 	canvas = Control.new()
 	canvas.size = extent
 	painter.canvas = canvas
+	canvas.material = painter.palette()
 	painter.study = study
 	painter.idle = idle
 	painter.standby = standby

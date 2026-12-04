@@ -299,6 +299,11 @@ def main():
         item=motion["weapons"][name]
         impl=implement(name)
         item.update(grip=ints(impl["grip"]),tip=ints(impl["tip"]),pixels_per_world_unit=UNIT,plant_angle=round(impl["plant_angle"],6))
+        # A broad axe head moves the center away from the handle. Register the
+        # actual painted mass so even the off-axis implements tumble naturally.
+        alpha = np.asarray(impl["im"].getchannel("A"), dtype=float)
+        yy, xx = np.indices(alpha.shape)
+        item["balance"] = [round(float(np.average(axis, weights=alpha)), 3) for axis in (xx, yy)]
         loose.append((impl["im"],item))
         rows=[]; rigs=[]
         for i,socket in enumerate(SOCKETS[name]):

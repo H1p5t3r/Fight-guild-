@@ -148,6 +148,9 @@ func world_grip(p: Rack.Piece) -> Vector2:
 const FLIGHT := 34
 const THROW_RELEASE := 4
 const KNOCKDOWN_TICKS := 240
+const ROLL_START := KNOCKDOWN_TICKS - 32
+const ROLL_DISTANCE := 42.0
+const REAR_ROLL_DEPTH := 1.36
 const REVEAL := 3
 const DEPART := 3
 const WITHDRAW_TICKS := 10
@@ -203,6 +206,9 @@ var caption := ""
 var vulnerable := false
 var down_plane := "pitch"
 var down_contact := {}
+var down_x := 0.0
+var roll_end_x := 0.0
+var down_depth := 0.0
 var wake_tick := -KNOCKDOWN_TICKS
 var recovered_empty_handed := false
 
@@ -266,6 +272,12 @@ func confirm_opponent_hit(sample: Dictionary) -> bool:
 		return false
 	vulnerable = false
 	down_plane = sample.plane
+	down_x = ax
+	down_depth = sample.depth
+	# Keep a corner fall at its original mark. Room for the retreat can shorten,
+	# but the body never jumps to a new starting point or rolls past the stage.
+	var space := maxf(0, down_x - 25.0 if face > 0 else 975.0 - down_x)
+	roll_end_x = down_x - face * minf(ROLL_DISTANCE, space)
 	down_contact = sample.contact
 	release_load(sample)
 	confirmed = false
@@ -286,6 +298,7 @@ func release_load(sample: Dictionary) -> void:
 	if not pending.is_empty():
 		var flying := airborne_throw(pending, clampi(clock-1-int(pending.age_zero), 0, FLIGHT))
 		plant(rack, pending.piece, flying.grip.x, flying.point, flying.facing, flying.angle, true)
+		pending.piece.release_scale = flying.size
 	var carry_index := 0
 	for p in rack.pieces:
 		if p.state == Rack.State.HELD:
@@ -328,12 +341,22 @@ func airborne_throw(call: Dictionary, age: int) -> Dictionary:
 	var start := Vector2(call.origin, 0) + signed_vector(RELEASE_HAND, call.throw_face)
 	var finish := Vector2(call.x, 0) + Vector2(end.hand)
 	var t := clampf(float(age-THROW_RELEASE) / (FLIGHT-THROW_RELEASE), 0, 1)
-	var pack: Vector2 = call.pack
-	var grip := pack.lerp(start, float(age)/THROW_RELEASE) if age < THROW_RELEASE else start.lerp(finish, t) + Vector2.UP * (4.0*t*(1.0-t)*68.0)
-	var rotation_progress := t + 0.62*sin(TAU*t)/TAU
-	var angle: float = float(end.angle) - (1.0-rotation_progress) * PI * 0.65 * call.throw_face * direction
+	var item: Dictionary = data.weapons[id]
+	var balance := (xy(item.balance) - xy(item.grip)) / float(item.pixels_per_world_unit) * float(end.size)
+	var rotation_progress := t + 0.62 * sin(TAU * t) / TAU
+	var turns := 2 if id == "daggers" else 1
+	var spin: float = (TAU * turns + PI * 0.65) * call.throw_face * direction
+	var release_angle: float = end.angle - spin
+	var angle: float = release_angle + rotation_progress * spin
+	var start_center := start + signed_vector(balance.rotated(release_angle), direction)
+	var end_center := finish + signed_vector(balance.rotated(end.angle), direction)
+	var center := start_center.lerp(end_center, t) + Vector2.UP * (4.0 * t * (1.0-t) * 68.0)
+	var arm := signed_vector(balance.rotated(angle), direction)
+	if age < THROW_RELEASE:
+		center = Vector2(call.pack).lerp(start, float(age)/THROW_RELEASE) + arm
+	var grip := center - arm
 	var point := grip + grip_to_tip(id, angle, direction) * float(end.size)
-	return {"id":id, "point":point, "grip":grip, "facing":direction, "angle":angle, "size":end.size, "planted":false}
+	return {"id":id, "point":point, "grip":grip, "center":center, "facing":direction, "angle":angle, "size":end.size, "planted":false}
 
 # Drop from the visible wrist even if a punish or a late chain interrupts a
 # follow-through. The head, wrist and facing all come from the displayed cel.
@@ -581,7 +604,11 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 			vulnerable = not entry.is_empty() or (active != null and
 				(outcome != "hit" or not resolved))
 	elif phase == "knockdown":
+		var roll_age := clock-phase_start-ROLL_START
 		plane = down_plane
+		if roll_age >= 0:
+			ax = lerpf(down_x, roll_end_x, smoothstep(2, 28, roll_age))
+			if roll_age >= 5: plane = "rear"
 		if clock-phase_start >= KNOCKDOWN_TICKS:
 			plane = "rear"
 			pose = "run_a"
@@ -629,11 +656,13 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 	var depth := smoothstep(0, WITHDRAW_TICKS, clock-phase_start) if phase == "withdraw" else 1.0
 	var contact := return_contact(clock) if plane == "rear" else {}
 	if phase == "knockdown":
+		var roll_depth := REAR_ROLL_DEPTH if down_plane == "rear" else 1.0
+		depth = lerpf(down_depth, roll_depth, smoothstep(5, 28, clock-phase_start-ROLL_START))
 		contact = down_contact.duplicate()
 		if not contact.is_empty():
 			contact.weight *= 1.0 - smoothstep(0, 6, clock-phase_start)
-	elif down_plane == "pitch" and plane == "rear":
-		depth *= smoothstep(0, WITHDRAW_TICKS, clock-wake_tick)
+	elif down_plane == "rear" and plane == "rear" and clock-wake_tick < WITHDRAW_TICKS:
+		depth = lerpf(REAR_ROLL_DEPTH, depth, smoothstep(0, WITHDRAW_TICKS, clock-wake_tick))
 	var s := {"seat":seat, "x":ax, "face":face, "pose":pose, "plane":plane, "attack":attack, "frame":frame,
 		"vulnerable":vulnerable, "down_age":clock-phase_start if phase == "knockdown" else -1,
 		"depth":depth if plane == "rear" else 0.0, "contact":contact,
