@@ -32,8 +32,8 @@ Two calls are the limit for one outing. After the second swing, Hearth must wait
 
 ## Returning weapons
 
-Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That uses both calls for the outing.
+Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That uses both calls for the outing. A single Daggers delivery refills the pair to two uses, even when both were spent.
 
-Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it. How many Daggers uses one delivery restores is still open.
+Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it.
 
 For example, if the opponent blocks **Use This! (Hatchet)**, Hearth can throw the broadsword to Alloy. Its wide arc has to reach the opponent from where he caught it. If it hits, **Back to the Shadows** brings the broadsword home quickly. The hatchet stays on the ground until Alloy retrieves it on his second trip.
