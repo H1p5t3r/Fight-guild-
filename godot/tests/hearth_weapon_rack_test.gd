@@ -296,13 +296,15 @@ func scene_registration() -> void:
 	for area in 9:
 		var bounds := Vector2(1280,460)
 		var name := ArenaStage.plane_file(area,1).get_file().trim_suffix("-mid.webp")
-		var seat: Array = poses.standby.perches[name]
+		var pins: Array = poses.standby.perches[name]
+		check(pins==Study.supports(area) and pins.size()==6,"Six matching stage and runtime registrations")
 		for camera in [{"center":0.33,"zoom":1.32,"lift":0.0},{"center":0.72,"zoom":1.61,"lift":44.0}]:
-			var prop := Study.perch_projection(poses.standby, area, bounds, camera)
-			var rect := ArenaStage.layer_rect(bounds, ArenaStage.PLATE_SIZE, ArenaStage.DEPTHS[1], camera.center, camera.zoom, camera.lift)
-			var pixel: Vector2 = (Vector2(prop.at)-rect.position)/rect.size*ArenaStage.PLATE_SIZE
-			check(pixel.is_equal_approx(Vector2(seat[0],seat[1])), "Seat tracks the painted mid-plane under zoom and pan")
-			check(prop.units < bounds.x*camera.zoom/1000.0*0.68, "Background plane stays well behind combat scale")
+			var rect := ArenaStage.layer_rect(bounds,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[1],camera.center,camera.zoom,camera.lift)
+			for i in pins.size():
+				var prop := Study.perch_projection(poses.standby,area,bounds,camera,i)
+				var pixel: Vector2 = (Vector2(prop.at)-rect.position)/rect.size*ArenaStage.PLATE_SIZE
+				check(pixel.is_equal_approx(Study.xy(pins[i])),"Hips stay on the same painted support under zoom and pan")
+				check(prop.units < bounds.x*camera.zoom/1000.0*.68,"Seated depth is independent of the nearer delivery lane")
 
 func _initialize() -> void:
 	for id in [&"scythe", &"hatchet", &"broadsword", &"daggers"]:

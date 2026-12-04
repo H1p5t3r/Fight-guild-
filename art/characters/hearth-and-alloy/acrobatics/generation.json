@@ -151,5 +151,12 @@
       "prompt": "Edit the supplied close-up of Hearth’s weapon rack IN PLACE as a 2D game inventory layer. Keep the EXACT same image layout, scale, crop, flat warm grey-ivory background, leather case contour, materials, two iron mounting straps, same angle and every surrounding pixel possible. The rack is EMPTY. Remove entirely the crescent scythe sticking out of the TOP LEFT, the long leather broadsword grip and rectangular guard sticking out of the TOP RIGHT, the silver hatchet on the upper FACE of the case and the TWO small knives (pommel, wrap and tips) attached to the LOWER FACE of the case. Correctly paint what is behind them: exposed dark chestnut case leather with elongated vertical channels and empty dark narrow slots behind the existing horizontal leather retaining bands. Keep all of the brunette leather case, rims, buckles, brass rivets, Hearth's right-edge armor and cloth exactly registered in their ORIGINAL position; do not redesign, shift or enlarge the case or add new objects, lighting or lines. The missing tall blades above the top should just reveal the existing flat background. No text or extra imagery. Portrait composition with original image ratio; this is a registered backing plate.",
       "registration": "The emptied channels are masked into five slots in the original drawing. rack-slots.webp contains the removed original weapon artwork at the same registration."
     }
-  ]
+  ],
+  "forged_weapon_pass": {
+    "medium": "Three transparent 2D illustrations created with ImageGen and registered at fixed gameplay scale.",
+    "forged-implements.webp": "One blade-up master each for the rondel dagger, crescent scythe, bearded hatchet and straight broadsword. The socket bake also fits the exposed steel and grips to the five rack slots.",
+    "acrobat-breakdowns.webp": "One-palm pass, rear-leg push, opening somersault and edge-on butterfly turn, painted against the four original attack strips.",
+    "acrobat-landings.webp": "Dagger cartwheel exit, ascending scythe, descending hatchet and broadsword brake. Empty gloved hands receive the registered gear.",
+    "registration": "scripts/bake-alloy-weapon-heads.py builds the held poses, material traces, loose props and rack hardware. Run scripts/bake-hearth-round-acting.py afterward to mount the same hardware on the round-end rack."
+  }
 }

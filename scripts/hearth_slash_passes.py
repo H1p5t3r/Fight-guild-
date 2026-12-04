@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from hearth_polearm import LENGTH, render_pole
+from hearth_polearm import HEAD_SIDES, LENGTH, render_pole
 
 # Landmarks in a 900-pixel-wide proof of each master. For each drawing the
 # first fist is nearer the ferrule, the second nearer the blade. Grip station
@@ -50,7 +50,7 @@ def register(cell, spec, proof_scale, pixels_per_unit):
 
     # Include the full steel and cap on both sides of the axis, even on
     # steep keys where they project above the source sheet.
-    points = np.array([p+side*w*UNITS for p in (butt,tip) for w in (-23,8)])
+    points = np.array([p+side*w*UNITS for p in (butt,tip) for w in HEAD_SIDES])
     low = np.floor(np.minimum([0,0],points.min(axis=0)-2)).astype(int)
     high = np.ceil(np.maximum(cell.size,points.max(axis=0)+2)).astype(int)
     size = tuple(high-low)
@@ -69,7 +69,7 @@ def register(cell, spec, proof_scale, pixels_per_unit):
     hands.putalpha(Image.fromarray(np.minimum(np.array(hold),np.array(cell.getchannel("A")))))
     page.alpha_composite(hands,tuple(-low))
     bounds = page.getbbox()
-    # Retain a transparent pixel at the mathematical spear tip.
+    # Retain a transparent pixel at the mathematical bill point.
     point_min = np.floor(np.minimum(tip,butt)-low).astype(int)
     point_max = np.ceil(np.maximum(tip,butt)-low).astype(int)+1
     bounds = (*np.minimum(bounds[:2],point_min),*np.maximum(bounds[2:],point_max))

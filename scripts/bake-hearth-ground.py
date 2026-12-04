@@ -5,9 +5,9 @@ import json
 import numpy as np
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
-from hearth_polearm import fit, strike_box
+from hearth_polearm import EDGES, fit, strike_box, sweep_bands
 import hearth_slash_passes
 
 roster = importlib.import_module("bake-character-entrances")
@@ -87,6 +87,21 @@ def contact_smear(cel, clip, contact, poses, feet, scale):
     for i,color in enumerate(colors):
         corners = (trail[i], trail[i+1], end[i+1], end[i])
         pen.polygon([tuple(np.rint(point+origin).astype(int)) for point in corners], fill=color)
+    if not pommel:
+        def edge_points(i, points):
+            _,_,butt,tip = poses[i]
+            axis = (tip-butt)/np.linalg.norm(tip-butt)
+            across = np.array([-axis[1],axis[0]])
+            return np.array([tip+scale*(-back*axis+side*across) for back,side in points])
+
+        for edge in EDGES:
+            points = [segment[0] for segment in edge] + [edge[-1][1]]
+            solid = edge_points(contact,points)
+            sweep = solid+.17*(edge_points(load,points)+feet[contact]-feet[load]-solid)
+            for i,(_,_,color) in enumerate(edge):
+                quad = [sweep[i],sweep[i+1],solid[i+1],solid[i]]
+                pen.polygon([tuple(np.rint(p+origin).astype(int)) for p in quad],
+                            fill=(*ImageColor.getrgb(color),150))
     return Image.alpha_composite(cel, ink)
 
 
@@ -134,4 +149,5 @@ def bake(clip, scale, roots, sockets):
 if __name__ == "__main__":
     data = {name: bake(name, *spec) for name, spec in CLIPS.items()}
     data["swing"] = hearth_slash_passes.bake(SOURCE,OUTPUT)
+    data["swing"]["smear_bands"] = sweep_bands()
     (ROOT / "godot/data/hearth_ground.json").write_text(json.dumps(data, indent=2)+"\n")

@@ -121,49 +121,292 @@
     "units_per_plate_pixel": 0.9,
     "perches": {
       "tideforge": [
-        852,
-        515,
-        -1
+        [
+          187,
+          588,
+          1
+        ],
+        [
+          358,
+          621,
+          1
+        ],
+        [
+          552,
+          660,
+          1
+        ],
+        [
+          852,
+          513,
+          -1
+        ],
+        [
+          1106,
+          611,
+          -1
+        ],
+        [
+          1338,
+          654,
+          -1
+        ]
       ],
       "keystone": [
-        846,
-        527,
-        -1
+        [
+          225,
+          627,
+          1
+        ],
+        [
+          408,
+          627,
+          1
+        ],
+        [
+          638,
+          531,
+          1
+        ],
+        [
+          846,
+          524,
+          -1
+        ],
+        [
+          1107,
+          626,
+          -1
+        ],
+        [
+          1284,
+          627,
+          -1
+        ]
       ],
       "coppermarket": [
-        937,
-        641,
-        -1
-      ],
-      "alchemist": [
-        840,
-        672,
-        -1
-      ],
-      "brewer": [
-        844,
-        647,
-        -1
-      ],
-      "butcher": [
-        778,
-        613,
-        -1
-      ],
-      "fisher": [
-        864,
-        593,
-        -1
-      ],
-      "smith": [
-        940,
-        581,
-        -1
+        [
+          233,
+          620,
+          1
+        ],
+        [
+          379,
+          633,
+          1
+        ],
+        [
+          613,
+          632,
+          1
+        ],
+        [
+          785,
+          635,
+          -1
+        ],
+        [
+          937,
+          641,
+          -1
+        ],
+        [
+          1237,
+          625,
+          -1
+        ]
       ],
       "mason": [
-        922,
-        640,
-        -1
+        [
+          170,
+          641,
+          1
+        ],
+        [
+          296,
+          618,
+          1
+        ],
+        [
+          517,
+          618,
+          1
+        ],
+        [
+          765,
+          618,
+          -1
+        ],
+        [
+          922,
+          640,
+          -1
+        ],
+        [
+          1237,
+          619,
+          -1
+        ]
+      ],
+      "brewer": [
+        [
+          224,
+          579,
+          1
+        ],
+        [
+          409,
+          636,
+          1
+        ],
+        [
+          633,
+          647,
+          1
+        ],
+        [
+          844,
+          648,
+          -1
+        ],
+        [
+          1087,
+          582,
+          -1
+        ],
+        [
+          1312,
+          581,
+          -1
+        ]
+      ],
+      "butcher": [
+        [
+          262,
+          656,
+          1
+        ],
+        [
+          424,
+          613,
+          1
+        ],
+        [
+          616,
+          626,
+          1
+        ],
+        [
+          778,
+          613,
+          -1
+        ],
+        [
+          997,
+          655,
+          -1
+        ],
+        [
+          1133,
+          615,
+          -1
+        ]
+      ],
+      "alchemist": [
+        [
+          265,
+          530,
+          1
+        ],
+        [
+          453,
+          499,
+          1
+        ],
+        [
+          672,
+          525,
+          1
+        ],
+        [
+          840,
+          672,
+          -1
+        ],
+        [
+          1120,
+          497,
+          -1
+        ],
+        [
+          1296,
+          502,
+          -1
+        ]
+      ],
+      "fisher": [
+        [
+          190,
+          589,
+          1
+        ],
+        [
+          408,
+          575,
+          1
+        ],
+        [
+          559,
+          587,
+          1
+        ],
+        [
+          747,
+          587,
+          -1
+        ],
+        [
+          864,
+          594,
+          -1
+        ],
+        [
+          1146,
+          586,
+          -1
+        ]
+      ],
+      "smith": [
+        [
+          196,
+          632,
+          1
+        ],
+        [
+          397,
+          640,
+          1
+        ],
+        [
+          660,
+          626,
+          1
+        ],
+        [
+          793,
+          588,
+          -1
+        ],
+        [
+          940,
+          582,
+          -1
+        ],
+        [
+          1189,
+          630,
+          -1
+        ]
       ]
     }
   },
@@ -190,84 +433,127 @@
             "region": [
               2,
               2,
-              542,
-              399
+              537,
+              403
             ],
             "pivot": [
               268,
               389
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 1
+            "preview_ticks": 1,
+            "travel_up": 0,
+            "held_grip": [
+              3.904,
+              -28.021
+            ],
+            "held_tip": [
+              32.194,
+              -15.345
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
-              697,
+              800,
               2,
-              551,
-              424
+              550,
+              416
             ],
             "pivot": [
-              263,
+              262,
               403
             ],
             "pixels_per_world_unit": 4.55,
             "preview_ticks": 1,
-            "travel_up": 0
+            "travel_up": 0,
+            "held_grip": [
+              -0.038,
+              -36.014
+            ],
+            "held_tip": [
+              27.217,
+              -21.244
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
-              1392,
+              1598,
               2,
-              494,
-              459
+              499,
+              453
             ],
             "pivot": [
-              440,
+              439,
               447
             ],
             "pixels_per_world_unit": 4.0,
-            "preview_ticks": 1
+            "preview_ticks": 1,
+            "travel_up": 0,
+            "held_grip": [
+              -28.49,
+              -50.932
+            ],
+            "held_tip": [
+              -1.16,
+              -36.302
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
               2,
-              563,
               612,
-              557
+              606,
+              552
             ],
             "pivot": [
-              271,
-              547
+              270,
+              542
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 1
+            "preview_ticks": 1,
+            "travel_up": 0,
+            "held_grip": [
+              -12.958,
+              -50.544
+            ],
+            "held_tip": [
+              13.7,
+              -34.721
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
-              697,
-              563,
-              691,
-              450
+              800,
+              612,
+              714,
+              448
             ],
             "pivot": [
-              344,
-              439
+              338,
+              437
             ],
             "pixels_per_world_unit": 4.1,
             "preview_ticks": 3,
-            "travel_up": 0
+            "travel_up": 0,
+            "held_grip": [
+              50.996,
+              -59.988
+            ],
+            "held_tip": [
+              81.931,
+              -61.993
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
-              1392,
-              563,
-              600,
+              1598,
+              612,
+              613,
               452
             ],
             "pivot": [
@@ -275,14 +561,23 @@
               442
             ],
             "pixels_per_world_unit": 4.0,
-            "preview_ticks": 3
+            "preview_ticks": 3,
+            "travel_up": 0,
+            "held_grip": [
+              49.555,
+              -61.91
+            ],
+            "held_tip": [
+              76.442,
+              -46.48
+            ]
           },
           {
             "file": "daggers.webp",
             "region": [
               2,
-              1124,
-              635,
+              1222,
+              711,
               415
             ],
             "pivot": [
@@ -290,7 +585,16 @@
               404
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 2
+            "preview_ticks": 2,
+            "travel_up": 0,
+            "held_grip": [
+              51.263,
+              -38.817
+            ],
+            "held_tip": [
+              75.606,
+              -19.622
+            ]
           },
           {
             "file": "release.webp",
@@ -310,17 +614,61 @@
         ],
         "smear": {
           "pivot": [
-            5,
-            285
+            37,
+            261
           ],
-          "pixels_per_world_unit": 4.1,
+          "pixels_per_world_unit": 4,
+          "file": "edge-trails.webp",
           "region": [
             2,
             2,
-            353,
-            155
+            367,
+            139
+          ]
+        },
+        "pass": {
+          "pivot": [
+            460,
+            551
           ],
-          "file": "edge-trails.webp"
+          "pixels_per_world_unit": 4.3,
+          "held_grip": [
+            -5.188,
+            -59.434
+          ],
+          "held_tip": [
+            25.796,
+            -60.403
+          ],
+          "file": "daggers.webp",
+          "region": [
+            800,
+            1222,
+            649,
+            606
+          ]
+        },
+        "brake": {
+          "pivot": [
+            359,
+            549
+          ],
+          "pixels_per_world_unit": 4.48,
+          "held_grip": [
+            56.391,
+            -55.849
+          ],
+          "held_tip": [
+            87.264,
+            -58.654
+          ],
+          "file": "daggers.webp",
+          "region": [
+            1598,
+            1222,
+            794,
+            604
+          ]
         }
       },
       "scythe": {
@@ -332,110 +680,168 @@
             "region": [
               2,
               2,
-              585,
-              395
+              520,
+              434
             ],
             "pivot": [
-              225,
-              344
+              220,
+              368
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 1
-          },
-          {
-            "file": "scythe.webp",
-            "region": [
-              714,
-              2,
-              643,
-              599
-            ],
-            "pivot": [
-              276,
-              585
-            ],
-            "pixels_per_world_unit": 4.54,
             "preview_ticks": 1,
-            "travel_up": 4
+            "travel_up": 0,
+            "held_grip": [
+              -20.483,
+              -36.589
+            ],
+            "held_tip": [
+              23.522,
+              -70.253
+            ]
           },
           {
             "file": "scythe.webp",
             "region": [
-              1426,
+              655,
               2,
-              592,
-              536
-            ],
-            "pivot": [
-              245,
-              555
-            ],
-            "pixels_per_world_unit": 4.45,
-            "preview_ticks": 2,
-            "travel_up": 8
-          },
-          {
-            "file": "scythe.webp",
-            "region": [
-              2,
-              680,
-              505,
-              458
-            ],
-            "pivot": [
-              196,
-              632
-            ],
-            "pixels_per_world_unit": 4.1,
-            "preview_ticks": 2,
-            "travel_up": 10
-          },
-          {
-            "file": "scythe.webp",
-            "region": [
-              714,
-              680,
-              608,
-              674
-            ],
-            "pivot": [
-              236,
-              802
-            ],
-            "pixels_per_world_unit": 4.1,
-            "preview_ticks": 4,
-            "travel_up": 0
-          },
-          {
-            "file": "scythe.webp",
-            "region": [
-              1426,
-              680,
-              656,
+              578,
               652
             ],
             "pivot": [
-              255,
-              735
+              275,
+              638
+            ],
+            "pixels_per_world_unit": 4.54,
+            "preview_ticks": 1,
+            "travel_up": 4,
+            "held_grip": [
+              -13.096,
+              -65.533
+            ],
+            "held_tip": [
+              -2.04,
+              -119.823
+            ]
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              1308,
+              2,
+              533,
+              600
+            ],
+            "pivot": [
+              244,
+              622
             ],
             "pixels_per_world_unit": 4.45,
-            "preview_ticks": 5,
-            "travel_up": -12
+            "preview_ticks": 2,
+            "travel_up": 8,
+            "held_grip": [
+              -21.994,
+              -89.066
+            ],
+            "held_tip": [
+              27.797,
+              -113.366
+            ]
           },
           {
             "file": "scythe.webp",
             "region": [
               2,
-              1358,
-              708,
-              540
+              804,
+              469,
+              476
+            ],
+            "pivot": [
+              196,
+              651
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 2,
+            "travel_up": 10,
+            "held_grip": [
+              -0.175,
+              -79.302
+            ],
+            "held_tip": [
+              3.876,
+              -134.558
+            ]
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              655,
+              804,
+              620,
+              798
+            ],
+            "pivot": [
+              235,
+              875
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 4,
+            "travel_up": 0,
+            "held_grip": [
+              25.363,
+              -136.518
+            ],
+            "held_tip": [
+              33.02,
+              -191.391
+            ]
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              1308,
+              804,
+              620,
+              749
+            ],
+            "pivot": [
+              255,
+              805
+            ],
+            "pixels_per_world_unit": 4.45,
+            "preview_ticks": 5,
+            "travel_up": -12,
+            "held_grip": [
+              15.979,
+              -100.82
+            ],
+            "held_tip": [
+              18.813,
+              -156.152
+            ]
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              2,
+              1606,
+              636,
+              564
             ],
             "pivot": [
               206,
-              529
+              559
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 2
+            "preview_ticks": 2,
+            "travel_up": 0,
+            "held_grip": [
+              14.885,
+              -62.85
+            ],
+            "held_tip": [
+              27.865,
+              -116.712
+            ]
           },
           {
             "file": "release.webp",
@@ -455,17 +861,61 @@
         ],
         "smear": {
           "pivot": [
-            -53,
-            751
+            -61,
+            768
           ],
-          "pixels_per_world_unit": 4.1,
+          "pixels_per_world_unit": 4,
+          "file": "edge-trails.webp",
           "region": [
+            456,
             2,
             364,
-            332,
-            327
+            382
+          ]
+        },
+        "pass": {
+          "pivot": [
+            147,
+            597
           ],
-          "file": "edge-trails.webp"
+          "pixels_per_world_unit": 4.65,
+          "held_grip": [
+            31.689,
+            -61.586
+          ],
+          "held_tip": [
+            58.67,
+            -109.977
+          ],
+          "file": "scythe.webp",
+          "region": [
+            655,
+            1606,
+            649,
+            606
+          ]
+        },
+        "brake": {
+          "pivot": [
+            142,
+            751
+          ],
+          "pixels_per_world_unit": 4.55,
+          "held_grip": [
+            47.968,
+            -80.894
+          ],
+          "held_tip": [
+            42.412,
+            -136.019
+          ],
+          "file": "scythe.webp",
+          "region": [
+            1308,
+            1606,
+            648,
+            731
+          ]
         }
       },
       "hatchet": {
@@ -478,69 +928,102 @@
               2,
               2,
               497,
-              534
+              548
             ],
             "pivot": [
               211,
-              523
+              537
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 1
+            "preview_ticks": 1,
+            "travel_up": 0,
+            "held_grip": [
+              7.328,
+              -96.048
+            ],
+            "held_tip": [
+              48.785,
+              -92.686
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
-              679,
+              768,
               2,
               557,
-              609
+              664
             ],
             "pivot": [
-              250,
-              591
+              247,
+              646
             ],
             "pixels_per_world_unit": 4.85,
             "preview_ticks": 2,
-            "travel_up": 8
+            "travel_up": 8,
+            "held_grip": [
+              9.322,
+              -94.41
+            ],
+            "held_tip": [
+              50.903,
+              -93.417
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
-              1356,
+              1534,
               2,
-              673,
-              337
+              635,
+              438
             ],
             "pivot": [
-              261,
-              450
+              260,
+              546
             ],
             "pixels_per_world_unit": 4.45,
             "preview_ticks": 2,
-            "travel_up": 14
+            "travel_up": 14,
+            "held_grip": [
+              62.046,
+              -69.202
+            ],
+            "held_tip": [
+              66.322,
+              -110.575
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
               2,
-              615,
-              388,
-              466
+              748,
+              396,
+              483
             ],
             "pivot": [
               184,
-              816
+              685
             ],
             "pixels_per_world_unit": 4.1,
             "preview_ticks": 3,
-            "travel_up": 6
+            "travel_up": 6,
+            "held_grip": [
+              23.637,
+              -101.422
+            ],
+            "held_tip": [
+              -3.768,
+              -70.134
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
-              679,
-              615,
-              633,
+              768,
+              748,
+              673,
               491
             ],
             "pivot": [
@@ -549,15 +1032,23 @@
             ],
             "pixels_per_world_unit": 4.1,
             "preview_ticks": 4,
-            "travel_up": 0
+            "travel_up": 0,
+            "held_grip": [
+              49.021,
+              -122.684
+            ],
+            "held_tip": [
+              67.387,
+              -85.365
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
-              1356,
-              615,
-              606,
-              420
+              1534,
+              748,
+              674,
+              462
             ],
             "pivot": [
               250,
@@ -565,22 +1056,39 @@
             ],
             "pixels_per_world_unit": 4.45,
             "preview_ticks": 5,
-            "travel_up": -12
+            "travel_up": -12,
+            "held_grip": [
+              43.236,
+              -44.156
+            ],
+            "held_tip": [
+              75.899,
+              -18.404
+            ]
           },
           {
             "file": "hatchet.webp",
             "region": [
               2,
-              1228,
-              530,
-              391
+              1494,
+              554,
+              452
             ],
             "pivot": [
-              270,
+              266,
               324
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 2
+            "preview_ticks": 2,
+            "travel_up": 0,
+            "held_grip": [
+              18.171,
+              -19.378
+            ],
+            "held_tip": [
+              43.157,
+              13.874
+            ]
           },
           {
             "file": "release.webp",
@@ -600,17 +1108,61 @@
         ],
         "smear": {
           "pivot": [
-            -71,
-            739
+            -88,
+            637
           ],
-          "pixels_per_world_unit": 4.1,
+          "pixels_per_world_unit": 4,
+          "file": "edge-trails.webp",
           "region": [
-            474,
-            364,
-            278,
-            358
+            2,
+            388,
+            256,
+            298
+          ]
+        },
+        "pass": {
+          "pivot": [
+            349,
+            851
           ],
-          "file": "edge-trails.webp"
+          "pixels_per_world_unit": 4.75,
+          "held_grip": [
+            31.755,
+            -138.0
+          ],
+          "held_tip": [
+            73.284,
+            -140.317
+          ],
+          "file": "hatchet.webp",
+          "region": [
+            768,
+            1494,
+            762,
+            742
+          ]
+        },
+        "brake": {
+          "pivot": [
+            398,
+            577
+          ],
+          "pixels_per_world_unit": 4.35,
+          "held_grip": [
+            32.964,
+            -42.694
+          ],
+          "held_tip": [
+            49.993,
+            -4.746
+          ],
+          "file": "hatchet.webp",
+          "region": [
+            1534,
+            1494,
+            755,
+            628
+          ]
         }
       },
       "broadsword": {
@@ -622,109 +1174,168 @@
             "region": [
               2,
               2,
-              555,
-              445
+              611,
+              444
             ],
             "pivot": [
-              306,
+              362,
               421
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 1
+            "preview_ticks": 1,
+            "travel_up": 0,
+            "held_grip": [
+              -15.592,
+              -53.407
+            ],
+            "held_tip": [
+              -68.363,
+              -91.358
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
-              683,
+              775,
               2,
-              675,
-              518
+              608,
+              517
             ],
             "pivot": [
-              441,
+              376,
               497
             ],
             "pixels_per_world_unit": 4.63,
             "preview_ticks": 2,
-            "travel_up": 3
+            "travel_up": 3,
+            "held_grip": [
+              -9.767,
+              -56.998
+            ],
+            "held_tip": [
+              -72.499,
+              -74.016
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
-              1364,
+              1548,
               2,
-              537,
-              436
+              559,
+              425
             ],
             "pivot": [
-              291,
-              424
+              314,
+              413
             ],
             "pixels_per_world_unit": 4.0,
             "preview_ticks": 3,
-            "travel_up": 1
+            "travel_up": 1,
+            "held_grip": [
+              -5.794,
+              -70.312
+            ],
+            "held_tip": [
+              -66.67,
+              -93.099
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
               2,
-              524,
               612,
+              561,
               346
             ],
             "pivot": [
-              346,
+              296,
               415
             ],
             "pixels_per_world_unit": 4.1,
             "preview_ticks": 4,
-            "travel_up": 2
+            "travel_up": 2,
+            "held_grip": [
+              -3.005,
+              -68.307
+            ],
+            "held_tip": [
+              -67.768,
+              -73.851
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
-              683,
-              524,
-              661,
+              775,
+              612,
+              634,
               432
             ],
             "pivot": [
-              267,
+              265,
               422
             ],
             "pixels_per_world_unit": 4.1,
             "preview_ticks": 4,
-            "travel_up": 0
+            "travel_up": 0,
+            "held_grip": [
+              24.407,
+              -57.514
+            ],
+            "held_tip": [
+              89.403,
+              -58.21
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
-              1364,
-              524,
-              677,
+              1548,
+              612,
+              658,
               445
             ],
             "pivot": [
-              244,
+              261,
               434
             ],
             "pixels_per_world_unit": 4.0,
-            "preview_ticks": 4
+            "preview_ticks": 4,
+            "travel_up": 0,
+            "held_grip": [
+              29.979,
+              -63.778
+            ],
+            "held_tip": [
+              94.207,
+              -53.789
+            ]
           },
           {
             "file": "broadsword.webp",
             "region": [
               2,
-              1046,
-              672,
-              397
+              1222,
+              634,
+              396
             ],
             "pivot": [
               294,
               386
             ],
             "pixels_per_world_unit": 4.1,
-            "preview_ticks": 2
+            "preview_ticks": 2,
+            "travel_up": 0,
+            "held_grip": [
+              16.94,
+              -46.216
+            ],
+            "held_tip": [
+              81.91,
+              -48.207
+            ]
           },
           {
             "file": "release.webp",
@@ -744,17 +1355,61 @@
         ],
         "smear": {
           "pivot": [
-            75,
-            265
+            90,
+            271
           ],
-          "pixels_per_world_unit": 4.1,
+          "pixels_per_world_unit": 4,
+          "file": "edge-trails.webp",
           "region": [
-            474,
-            2,
-            468,
-            104
+            456,
+            388,
+            450,
+            167
+          ]
+        },
+        "pass": {
+          "pivot": [
+            483,
+            589
           ],
-          "file": "edge-trails.webp"
+          "pixels_per_world_unit": 4.38,
+          "held_grip": [
+            -32.304,
+            -82.614
+          ],
+          "held_tip": [
+            -14.599,
+            -78.4
+          ],
+          "file": "broadsword.webp",
+          "region": [
+            775,
+            1222,
+            649,
+            606
+          ]
+        },
+        "brake": {
+          "pivot": [
+            360,
+            548
+          ],
+          "pixels_per_world_unit": 4.55,
+          "held_grip": [
+            23.803,
+            -57.992
+          ],
+          "held_tip": [
+            88.747,
+            -55.287
+          ],
+          "file": "broadsword.webp",
+          "region": [
+            1548,
+            1222,
+            769,
+            605
+          ]
         }
       }
     },
@@ -764,171 +1419,171 @@
         "region": [
           2,
           2,
-          198,
-          473
+          193,
+          216
         ],
         "grip": [
-          99,
-          94
+          91,
+          53
         ],
         "tip": [
-          99,
-          453
+          91,
+          177
         ],
-        "pixels_per_world_unit": 11.5,
+        "pixels_per_world_unit": 4,
         "release_hand": [
-          60,
-          -24
+          51.263,
+          -38.817
         ],
-        "release_angle": -0.85,
-        "plant_angle": -0.24,
+        "release_angle": -0.903079,
+        "plant_angle": -0.241701,
         "plant_forward": 60,
         "embed_depth": 3,
         "fall_ticks": 6,
         "catch_grip": [
-          284,
-          274
+          284.008,
+          274.113
         ],
         "catch_tip": [
-          424,
-          337
+          399.996,
+          326.087
         ],
         "contact_grip": [
-          553,
-          193
+          547.085,
+          191.05
         ],
         "contact_tip": [
-          682,
-          184
+          673.919,
+          182.83
         ]
       },
       "scythe": {
         "file": "implements.webp",
         "region": [
+          383,
           2,
-          710,
-          496,
-          704
+          377,
+          385
         ],
         "grip": [
-          310,
-          234
+          155,
+          83
         ],
         "tip": [
-          325,
-          653
+          338,
+          208
         ],
-        "pixels_per_world_unit": 5.9,
+        "pixels_per_world_unit": 4,
         "release_hand": [
-          48,
-          -55
+          14.885,
+          -62.85
         ],
-        "release_angle": -2.25,
-        "plant_angle": 0.26,
+        "release_angle": -1.933599,
+        "plant_angle": 1.260721,
         "plant_forward": 70,
         "embed_depth": 3,
         "fall_ticks": 9,
         "catch_grip": [
-          141,
-          194
+          136.021,
+          217.984
         ],
         "catch_tip": [
-          443,
-          147
+          316.439,
+          79.964
         ],
         "contact_grip": [
-          340,
-          189
+          338.989,
+          314.975
         ],
         "contact_tip": [
-          387,
-          61
+          370.381,
+          89.997
         ]
       },
       "hatchet": {
         "file": "implements.webp",
         "region": [
-          502,
-          710,
-          464,
-          631
+          2,
+          391,
+          258,
+          279
         ],
         "grip": [
-          278,
-          78
+          151,
+          73
         ],
         "tip": [
-          261,
-          605
+          75,
+          221
         ],
-        "pixels_per_world_unit": 10.0,
+        "pixels_per_world_unit": 4,
         "release_hand": [
-          17,
-          -18
+          18.171,
+          -19.378
         ],
-        "release_angle": -0.9,
-        "plant_angle": 0.16,
+        "release_angle": -1.11881,
+        "plant_angle": -0.229864,
         "plant_forward": 50,
         "embed_depth": 3.4,
         "fall_ticks": 6,
         "catch_grip": [
-          241,
-          129
+          241.045,
+          143.204
         ],
         "catch_tip": [
-          365,
-          93
+          411.02,
+          156.985
         ],
         "contact_grip": [
-          469,
-          262
+          468.986,
+          261.998
         ],
         "contact_tip": [
-          569,
-          382
+          544.286,
+          415.005
         ]
       },
       "broadsword": {
         "file": "implements.webp",
         "region": [
-          502,
-          2,
-          205,
-          691
+          383,
+          391,
+          279,
+          341
         ],
         "grip": [
-          101,
-          84
+          140,
+          69
         ],
         "tip": [
-          102,
-          675
+          140,
+          329
         ],
-        "pixels_per_world_unit": 9.1,
+        "pixels_per_world_unit": 4,
         "release_hand": [
-          57,
-          -42
+          16.94,
+          -46.216
         ],
-        "release_angle": -1.47,
-        "plant_angle": 0.19,
+        "release_angle": -1.601434,
+        "plant_angle": 0.188186,
         "plant_forward": 82,
         "embed_depth": 5,
         "fall_ticks": 8,
         "catch_grip": [
-          242,
-          202
+          298.072,
+          202.03
         ],
         "catch_tip": [
-          28,
-          36
+          81.713,
+          46.431
         ],
         "contact_grip": [
-          367,
-          186
+          365.067,
+          186.192
         ],
         "contact_tip": [
-          654,
-          178
+          631.552,
+          183.34
         ]
       }
     },

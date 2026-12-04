@@ -1,9 +1,10 @@
 """Separate the painted implements in Hearth's round-end drawings at their rack sockets.
 
 The source backing is her approved empty leather rack. Only the implement
-silhouettes change with stock. The master supplies every visible stocked pixel.
+silhouettes change with stock. The shared forged weapon drawing supplies the exposed steel and grips.
 All registration is in the trimmed source drawing, before the rigid pole is fitted.
 """
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -127,6 +128,35 @@ def arrival_dust(original, cleaned):
     return Image.fromarray(result)
 
 
+@lru_cache(maxsize=1)
+def stocked_art():
+    root=Path(__file__).resolve().parents[1]/"godot"
+    slots=json.loads((root/"data/hearth_pair.json").read_text())["idle"]["slots"]
+    with Image.open(root/"assets/fighters/hearth/rack-slots.webp") as atlas:
+        frames={}
+        for name,k in slots.items():
+            x,y,w,h=k["region"]
+            frames[name]=atlas.crop((x,y,x+w,y+h))
+    return frames
+
+def mounted(cel, weapon, projection, key):
+    points=OUTLINES[weapon]
+    matrix=projection
+    if key=="turn3" and weapon in BACK_VIEW:
+        points=BACK_VIEW[weapon]
+        matrix=np.array([[1.,0.,0.],[0.,1.,0.]])
+    low=np.floor(np.min(points,axis=0)).astype(int)
+    high=np.ceil(np.max(points,axis=0)).astype(int)+1
+    block=stocked_art()[weapon].resize(tuple(high-low),Image.Resampling.LANCZOS)
+    inv=np.linalg.inv(matrix[:,:2])
+    sample=np.column_stack([inv,-low-inv@matrix[:,2]])
+    image=block.transform(cel.size,Image.Transform.AFFINE,sample.flatten(),Image.Resampling.BICUBIC)
+    if key in APPRENTICE:
+        alpha=image.getchannel("A")
+        ImageDraw.Draw(alpha).polygon(APPRENTICE[key],fill=0)
+        image.putalpha(alpha)
+    return image
+
 def separate(cel, name, index):
     key = f"{name}{index}"
     if key not in MARKS:
@@ -141,6 +171,7 @@ def separate(cel, name, index):
     original = np.asarray(source)
     base = np.array(source)
     owner = np.zeros(base.shape[:2], dtype=np.uint8)
+    transforms = {}
     for number, (weapon, polygon) in enumerate(OUTLINES.items(), 1):
         if key in ("catch3", "catch4", "catch5", "catch6") and weapon in ("dagger_a", "dagger_b", "hatchet"):
             continue
@@ -149,6 +180,7 @@ def separate(cel, name, index):
             transform = affine(REFERENCE[:3], marks[:3])
         elif weapon == "broadsword":
             transform = affine(sword_marks(REFERENCE), sword_marks(marks))
+        transforms[weapon] = transform
         vertices = np.asarray(polygon) @ transform[:, :2].T + transform[:, 2]
         mask = Image.new("L", cel.size)
         ImageDraw.Draw(mask).polygon([tuple(point) for point in vertices], fill=255)
@@ -161,8 +193,8 @@ def separate(cel, name, index):
         area = (np.asarray(mask) > 0) & (original[:,:,3] > 0)
         owner[area] = number
     amended = np.asarray(backing)
-    # Preserve the original coverage at a partially transparent ink edge. With
-    # every slot back in the rack the layers reproduce the original cel exactly.
+    # Preserve the original coverage at a partially transparent ink edge. Keep
+    # original paper and colored remnants out of the newly mounted silhouettes.
     base[owner != 0] = amended[owner != 0]
     base[(owner != 0) & (original[:,:,3] < 255), 3] = 0
     # Tiny detached slivers at the edges of a curved blade belong to that blade.
@@ -178,7 +210,5 @@ def separate(cel, name, index):
     for number, weapon in enumerate(OUTLINES, 1):
         if not (owner == number).any():
             continue
-        rgba = np.array(source)
-        rgba[owner != number, 3] = 0
-        layers[weapon] = Image.fromarray(rgba)
+        layers[weapon] = mounted(cel,weapon,transforms[weapon],key)
     return Image.fromarray(base), layers

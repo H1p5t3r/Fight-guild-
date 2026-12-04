@@ -7,15 +7,39 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
-LENGTH = 222.0  # world pixels, bottom of the ferrule to spear point
+LENGTH = 222.0  # pitch units from ferrule to bill point
 MODEL_SCALE = 4
 AXIS = 88
+HEAD_HEIGHT = 54  # pitch units from the bill point to the bottom of its socket
+HEAD_SIDES = (-22, 32)  # rear bill and forward axe, relative to the shaft
+MODEL_WIDTH = AXIS + HEAD_SIDES[1]*MODEL_SCALE
 MODEL_HEIGHT = round(LENGTH * MODEL_SCALE)
+
+# Points are (distance back from the tip, breadth toward the opponent in guard).
+# Draw the two edges separately so their open throats survive the active smear.
+EDGES = (
+    [((12,-2),(17,-14),"#9d9291"),((17,-14),(26,-19),"#cec1ae"),
+     ((26,-19),(31.5,-18.4),"#e1d8c8")],
+    [((12,24.9),(22.5,29.3),"#c8b9a9"),((22.5,29.3),(34.0,26.0),"#e3d9c8"),
+     ((34.0,26.0),(42.6,17.7),"#c8bcad")],
+)
+
+
+def sweep_bands():
+    # The game uses the same model-space edge coordinates as the baked contacts.
+    bands = [[0,0,8,0,"#b5a59b"],[8,0,36,0,"#78513e"],
+             [36,0,76,0,"#654934"],[76,0,168,0,"#815438"],
+             [168,0,176,0,"#655d60"],[176,0,177.5,0,"#bd9861"],
+             [177.5,0,204,0,"#777376"],[204,0,222,0,"#d5c8ba"]]
+    for edge in EDGES:
+        for (a,side_a),(b,side_b),color in edge:
+            bands.append([LENGTH-a,side_a,LENGTH-b,side_b,color])
+    return bands
 
 
 @lru_cache
 def model():
-    """Sample steel, wood and ferrule from the forge-orange Stacked Hands master."""
+    """Fit the painted billhook to the wood and ferrule from Stacked Hands."""
     src = Image.open(ROOT / "art/characters/hearth-and-alloy/idle/stacked-empty.webp").convert("RGBA")
     # Straighten the slight tilt before sampling. Every pose rotates this same image.
     factor = 8.855 / MODEL_SCALE
@@ -29,20 +53,29 @@ def model():
             alpha[:,:AXIS-half_width] = alpha[:,AXIS+half_width+1:] = 0
             patch.putalpha(Image.fromarray(alpha))
         return patch
-    result = Image.new("RGBA", (116,MODEL_HEIGHT+1))
-    head_h, cap_h = 186, 36
-    head = band(head_h,17,factor)
-    # At the lower left of the source crop the backpack rises behind the blade.
-    a = np.array(head.getchannel("A"))
-    labels, _ = ndimage.label(a > 0)
-    a[labels != labels[12,AXIS]] = 0
-    head.putalpha(Image.fromarray(a))
-    result.paste(head)
-    shaft_h = MODEL_HEIGHT+1-head_h-cap_h
-    # A clear run below the hands. Stretch wood grain along the shaft only.
-    result.paste(band(shaft_h,955,(1329-955)/shaft_h,13), (0,head_h))
+    result = Image.new("RGBA", (MODEL_WIDTH,MODEL_HEIGHT+1))
+    head_h, cap_h = HEAD_HEIGHT*MODEL_SCALE, 36
+    head = Image.open(ROOT / "art/characters/hearth-and-alloy/ground/billhook.webp").convert("RGBA")
+    head = head.resize((result.width,head_h),Image.Resampling.LANCZOS)
+    # The shaft seats a little way inside the open end of the metal socket.
+    wood_top = head_h-4
+    shaft_h = MODEL_HEIGHT+1-wood_top-cap_h
+    result.paste(band(shaft_h,955,(1329-955)/shaft_h,13),(0,wood_top))
+    result.alpha_composite(head)
     result.paste(band(cap_h,1359,(1437-1359)/cap_h,18), (0,MODEL_HEIGHT+1-cap_h))
     return result
+
+
+@lru_cache
+def resting_axis():
+    """Angle the fallen pole so the visible axe edge rests on the pitch."""
+    yy,xx = np.nonzero(np.asarray(model().getchannel("A"))[:HEAD_HEIGHT*MODEL_SCALE] > 128)
+    station = LENGTH-yy/MODEL_SCALE
+    breadth = (xx-AXIS)/MODEL_SCALE
+    # The ferrule is already five units above the floor in the loss drawings.
+    lean = max(0.0, float(np.max(np.arctan2(breadth,station)
+               - np.arcsin(5.0/np.hypot(station,breadth)))))
+    return np.array([np.cos(lean), -np.sin(lean)])
 
 
 def render_pole(size, origin, tip, direction, scale):
@@ -135,7 +168,7 @@ def fit(im, clip, index, scale, root=None):
         # Shared stage mark through the body check, even after the master
         # occludes the pole or omits the prop entirely.
         butt = np.array([root-35*scale,h-1-5*scale])
-        u = np.array([1.,0.])
+        u = resting_axis()
         tip = butt + u*LENGTH*scale
         old_tip = None
     elif clip in ATTACKS:
@@ -162,7 +195,7 @@ def fit(im, clip, index, scale, root=None):
         u /= np.linalg.norm(u)
         tip = butt + u * LENGTH * scale
     side = np.array([-u[1],u[0]])
-    # For the fallen pole, turn its crescent up off the floor.
+    # The fallen pole faces along the floor with its hook turned upward.
     yy,xx = np.ogrid[:h,:w]
     alpha = np.array(im.getchannel("A"))
     corridor = np.zeros(alpha.shape, dtype=bool)
@@ -221,7 +254,10 @@ def fit(im, clip, index, scale, root=None):
         alpha[np.asarray(old_steel) > 0] = 0
     body = im.copy()
     body.putalpha(Image.fromarray(remove_pole_offcuts(alpha, scale, corridor)))
-    corners = [butt,tip,tip-u*47*scale-side*22*scale,tip-u*47*scale+side*8*scale]
+    corners = [butt,tip]
+    for station in (0,HEAD_HEIGHT):
+        for breadth in HEAD_SIDES:
+            corners.append(tip-u*station*scale+side*breadth*scale)
     low = np.floor(np.minimum([0,0],np.min(corners,axis=0)-2)).astype(int)
     high = np.ceil(np.maximum([w,h],np.max(corners,axis=0)+2)).astype(int)
     size = tuple(high-low)
@@ -236,7 +272,11 @@ def strike_box(butt, tip, scale, pommel):
     if pommel:
         vertices = [p+n*side*scale*3.3 for p in (butt,butt+u*8*scale) for side in (-1,1)]
     else:
-        # Spear point, collar, outside of the crescent and its rear toe.
+        # Extend the existing steel envelope to the forward axe and the rear bill.
+        # The shaft still has no strike box.
         landmarks = [(0,0),(23,5.25),(33,-18.25),(45.5,-13.75)]
+        for edge in EDGES:
+            landmarks.extend(segment[0] for segment in edge)
+            landmarks.append(edge[-1][1])
         vertices = [tip+scale*(-u*length+n*width) for length,width in landmarks]
     return [*np.min(vertices,axis=0),*np.max(vertices,axis=0)]

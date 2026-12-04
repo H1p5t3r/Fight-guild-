@@ -1,6 +1,6 @@
 # Hearth & Alloy handoff
 
-Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. The first-frame guard test passes for the Daggers → Broadsword pickup. Final balance and integration with the six-fighter Versus roster and rollback are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy lets you choose a pitch area and either Anvil (CPU) or a second local Hearth. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. The first-frame guard test passes for the Daggers → Broadsword pickup. Final balance and integration with the six-fighter Versus roster and rollback are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
 
 In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
 
@@ -8,7 +8,11 @@ At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retr
 
 ## Current in-game review
 
-[Watch the current weapon pass at 60 fps](../exports/Project-G-Hearth-Alloy-Weapon-Pass.mp4) for the planted polearm load, the four throws, Anvil’s blocked Heavy punish and both cleaned victory takes.
+The current reel shows the four rebuilt strikes at match speed, a quarter-speed look at the weapon arcs and two independently controlled Alloys at Netmakers’ Landing. The final exchange shows Hearth’s billhook in Far Slash and Heavy Slash. [60 fps gameplay](../exports/Project-G-Alloy-Fieldwork.mp4) · [Weapon and contact sheet](../exports/Project-G-Alloy-Forged-Weapons.webp)
+
+For a mirror, pick **Hearth & Alloy · Player 2**. P1 uses the usual bindings. P2 uses **A / D** to walk, **S** to guard low, **F / G / H** to attack and **R / T / Y / U** for Daggers, Scythe, Hatchet and Broadsword. Hold away for a standing guard. Two connected pads use the same button layout, one per player. P2 wears a blue-green alternate. Each apprentice keeps his own inventory, smoke, exposure windows and delivery. [Mirror bout](../godot/scripts/hearth_mirror_bout.gd)
+
+The earlier review covers Hearth’s polearm load, Anvil’s blocked Heavy punish and both victory takes. [Polearm and victory reel](../exports/Project-G-Hearth-Alloy-Weapon-Pass.mp4)
 
 [Watch the earlier DLC bout review](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4). It shows the supported entrance, the close Slash chain into Heavy, the Daggers → Broadsword pickup in both facings, Anvil punishing a blocked Hatchet, Scythe and a two-weapon Takeout. The review sets starting positions, health and defensive timing between examples. Each contact, delivery, knockdown and round change plays through the local match controller.
 
@@ -18,12 +22,12 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 
 ## What to carry into the next drawing
 
-- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her polearm at 222 pitch units from pommel to tip in every drawing. Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Far Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
-- **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 31, catches on 34 and carries the weapon into the swing on 35, counting from zero. [Source drawings and timing](../art/characters/hearth-and-alloy/acrobatics/motion.json) · [Weapon head and smear registration](../scripts/bake-alloy-weapon-heads.py)
+- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her billhook at 222 pitch units from pommel to point in every drawing. The axe faces the opponent in guard, with the open billhook behind the shaft and the point above it. Use the [painted billhook master](../art/characters/hearth-and-alloy/ground/billhook.webp) and [in-game registration](../exports/Project-G-Hearth-Billhook.webp). Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Far Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
+- **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 31, catches on 34 and carries the weapon into the swing on 35, counting from zero. [Source drawings and timing](../art/characters/hearth-and-alloy/acrobatics/motion.json) · [Weapon drawings, grip sockets and smear registration](../scripts/bake-alloy-weapon-heads.py)
 
 | Use This! | Movement and gameplay intent |
 | --- | --- |
-| Scythe | Rising corkscrew into an upward anti-air sweep. |
+| Scythe | Low catch and rear-leg drive into an upward anti-air sweep. |
 | Hatchet | Forward somersault into a strong overhead. Punishable on block. |
 | Broadsword | Two-handed butterfly turn into a slow, wide mid. Plus on block for frame traps. |
 | Daggers | Fast one-handed cartwheel. The opener crosses behind the target. A second-call dagger strikes from the catch side. Alloy is heavily punishable on block. |
@@ -50,6 +54,8 @@ From the repo root, launch the game with `bash scripts/godot.sh` and select **Ma
 bash scripts/godot.sh --script ../scripts/review-hearth-bout.gd -- --weapon-pass
 bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live
 bash scripts/godot.sh --headless --script tests/hearth_bout_test.gd
+bash scripts/godot.sh --script ../scripts/review-alloy-fieldwork.gd
+bash scripts/godot.sh --headless --script tests/hearth_fieldwork_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_ground_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_weapon_rack_test.gd
 ```

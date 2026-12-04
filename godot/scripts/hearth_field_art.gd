@@ -118,9 +118,6 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint :
 
 func hearth_actor(s: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var stock: Dictionary = s.stock
-	if not s.cast and stock.daggers == 2 and stock.scythe + stock.hatchet + stock.broadsword == 3:
-		acting_cel("stacked-polearm", 0, at, units, facing)
-		return
 	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units, facing)
 	draw_stock(stock, at, units, facing)
 
@@ -136,6 +133,8 @@ func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, la
 	if fx.plane == "rear":
 		depth = units * Study.REAR_SCALE
 		anchor = zero + Vector2(fx.x, 0)*units + lane + Vector2.UP*60.0*depth
+	if fx.plane == "seat" and fx.has("seat"):
+		anchor += Vector2(seat.offsets[int(fx.seat)]) - Vector2(seat.offsets[int(seat.slot)])
 	var cell: int
 	var opacity: float
 	match fx.kind:
@@ -168,7 +167,8 @@ func show_perch(s: Dictionary, seat: Dictionary) -> void:
 
 func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face: int) -> void:
 	var action: Dictionary = data.actions[id]
-	actor(action.keys[frame.index], at, units, face, frame.phase)
+	var cel := Study.strike_key(id,action,frame)
+	actor(cel, at+Study.signed_vector(Study.strike_offset(id,frame),face)*units, units, face, frame.phase)
 	if frame.index == data.frame_order.find("contact") and frame.tick == 0:
 		actor(action.smear, at, units, face)
 
@@ -191,7 +191,7 @@ func shadow(at: Vector2, units: float) -> void:
 func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -> void:
 	var view := Study.return_projection(s, zero, units, lane)
 	var scale: float = view.units
-	var tint := Color.WHITE.lerp(Color(standby.ink), s.depth)
+	var tint := Color.WHITE.lerp(Color(standby.ink), .40 * s.depth)
 	shadow(view.at, scale)
 	if s.down_age >= 0:
 		down_cel(s, view.at, scale, tint)
@@ -209,20 +209,6 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 		weapon({"id":id, "point":study.grip_to_tip(id, angle, facing), "facing":facing, "angle":angle,
 			"planted":false}, wrist, prop_scale, zero.y, tint)
 	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint)
-
-# Distances are measured from the ferrule along the actual rigid pole. The
-# crescent has its own off-axis toe; a straight tip-to-tip chord cuts through it.
-const SWEEP_BANDS := [
-	[0.0, 0.0, 8.0, 0.0, Color("#b5a59b")],
-	[8.0, 0.0, 36.0, 0.0, Color("#78513e")],
-	[36.0, 0.0, 76.0, 0.0, Color("#654934")],
-	[76.0, 0.0, 175.0, 0.0, Color("#815438")],
-	[175.0, 0.0, 186.0, 0.0, Color("#ba9066")],
-	[186.0, 0.0, 205.0, -2.0, Color("#9e9391")],
-	[205.0, -2.0, 222.0, 0.0, Color("#d7c6b5")],
-	[177.0, -14.0, 191.0, -18.0, Color("#c5b6a8")],
-	[191.0, -18.0, 203.0, -12.0, Color("#968988")],
-]
 
 func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 	if g.trace_from.is_empty(): return
@@ -248,7 +234,7 @@ func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 		var origin := grip.lerp(end_grip,t) - axis*grip_distance
 		slices.append(Transform2D(axis,Vector2(-axis.y,axis.x),origin))
 	canvas.draw_set_transform(at,0,Vector2(facing,1)*units)
-	for band: Array in SWEEP_BANDS:
+	for band: Array in g.cels.swing.smear_bands:
 		var inner := Vector2(band[0],band[1])
 		var outer := Vector2(band[2],band[3])
 		var previous_a := Vector2.ZERO

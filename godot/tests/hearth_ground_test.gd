@@ -37,6 +37,10 @@ func polearms(bout: Bout) -> void:
 				for face in [-1,1]:
 					var box := Ground.rect(cel.strike,0,face)
 					check(box.grow(.002).has_point(Vector2(edge.x*face,edge.y)), clip+" striking end")
+					if clip != "kick":
+						var axis := pole_axis(cel.polearm).normalized()
+						var steel := edge-axis*22.5+Vector2(-axis.y,axis.x)*29.3
+						check(box.grow(.002).has_point(Vector2(steel.x*face,steel.y)),clip+" forward axe edge")
 	for clip: String in bout.art.acting:
 		var poses: Array = bout.art.acting[clip]
 		for i in poses.size():
@@ -45,6 +49,39 @@ func polearms(bout: Bout) -> void:
 			check(cel.size() == 9, clip+" carries Hearth's pole")
 			if cel.size() == 9:
 				verify_pole(cel.slice(7),cel.slice(4,6),Vector2(cel[2],cel[3]),cel[6],clip)
+
+func billhook_art(bout: Bout) -> void:
+	# Check both the metal and its negative space on exposed upright, horizontal
+	# and grounded drawings. Endpoint tests alone also pass with the old axe art.
+	var poses := {"neutral":0,"walk":2,"retreat":3,"slash":1,"heavy":1,
+		"stacked-polearm":2,"handoff":5,"turn":2,"catch":5,"loss":4}
+	for name: String in poses:
+		var page := name
+		var origin: Vector2
+		var scale: float
+		var ends: Array
+		if bout.ground.cels.has(name):
+			page = "ground-" + name
+			var sheet: Dictionary = bout.ground.cels[name]
+			var cel: Dictionary = sheet.frames[poses[name]]
+			origin = Vector2(cel.region[0]+cel.pivot[0],cel.region[1]+cel.pivot[1])
+			scale = sheet.units
+			ends = cel.polearm
+		else:
+			var cel: Array = bout.art.acting[name][poses[name]]
+			origin = Vector2(cel[0]+cel[4],cel[1]+cel[5])
+			scale = cel[6]
+			ends = cel.slice(7)
+		var texture: Texture2D = load(Bout.FieldArt.DIRECTORY+page+".webp")
+		var pixels := texture.get_image()
+		var point := Vector2(ends[1][0],ends[1][1])
+		var axis := pole_axis(ends).normalized()
+		var side := Vector2(-axis.y,axis.x)
+		for landmark: Vector3 in [Vector3(10,0,1),Vector3(23,-16.5,1),Vector3(35,-11,0),
+				Vector3(23,26,1),Vector3(44,16,0)]:
+			var sample := origin+(point-landmark.x*axis+landmark.y*side)*scale
+			var opacity := pixels.get_pixelv(Vector2i(sample.round())).a
+			check(absf(opacity-landmark.z) < .2, name+" billhook point, rear hook, forward axe and open throats")
 
 func framing(bout: Bout) -> void:
 	var highest := 0.0
@@ -349,6 +386,7 @@ func run() -> void:
 	root.add_child(bout)
 	bout.set_physics_process(false)
 	polearms(bout)
+	billhook_art(bout)
 	framing(bout)
 	footwork(bout)
 	geometry(bout.ground)

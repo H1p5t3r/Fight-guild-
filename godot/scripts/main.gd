@@ -651,7 +651,7 @@ func menu_action(action: String) -> void:
 	match action:
 		"matches": show_screen("matches")
 		"combo_trials": open_combo_trials()
-		"hearth_bout": open_hearth_bout()
+		"hearth_bout": open_hearth_bout(true)
 		"local", "online", "training", "development": choose_activity(action)
 		"confirm_fighters": confirm_selection()
 		"confirm_sides": confirm_sides()
@@ -684,7 +684,7 @@ func menu_action(action: String) -> void:
 			cancel_connection()
 			show_screen("online")
 
-func open_hearth_bout() -> void:
+func open_hearth_bout(setup := false) -> void:
 	if has_open_dialog() or connection.active: return
 	var window := Window.new()
 	window.hide()
@@ -695,20 +695,32 @@ func open_hearth_bout() -> void:
 	window.content_scale_size = Vector2i(1280, 720)
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	add_child(window)
-	var bout := preload("res://scripts/hearth_bout.gd").new()
-	bout.effects_gain = combat_audio.volume if combat_audio.enabled else 0.0
-	bout.reduced_motion = motion.reduced
-	bout.main_menu_requested.connect(func(): show_screen("home"))
-	window.add_child(bout)
-	bout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var leave := func():
 		window.hide()
 		window.queue_free()
 		if screen == "matches": menus.versus_poster.choices[2].grab_focus()
-	bout.finished.connect(leave)
 	window.close_requested.connect(leave)
-	window.focus_exited.connect(func(): bout.guard = false)
+	if setup:
+		var select := preload("res://scripts/hearth_bout_setup.gd").new()
+		window.add_child(select)
+		select.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		select.finished.connect(leave)
+		select.chosen.connect(func(area: int, mirror: bool):
+			window.remove_child(select)
+			select.queue_free()
+			start_hearth_bout(window,leave,area,mirror))
+	else: start_hearth_bout(window,leave,6,false)
 	window.popup(Rect2i(Vector2i.ZERO, Vector2i(get_viewport().get_visible_rect().size)))
+
+func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool) -> void:
+	var bout := preload("res://scripts/hearth_mirror_bout.gd").new() if mirror else preload("res://scripts/hearth_bout.gd").new()
+	bout.area = area
+	bout.effects_gain = combat_audio.volume if combat_audio.enabled else 0.0
+	bout.reduced_motion = motion.reduced
+	bout.main_menu_requested.connect(func(): show_screen("home"))
+	bout.finished.connect(leave)
+	window.add_child(bout)
+	bout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func open_combo_trials() -> void:
 	if connection.active or has_open_dialog(): return

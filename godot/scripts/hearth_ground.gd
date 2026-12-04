@@ -41,6 +41,8 @@ var confirmed: bool:
 	get: return last_hit > 0
 
 func _init() -> void:
+	for band: Array in cels.swing.smear_bands:
+		band[4] = Color.html(band[4])
 	var collision: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fighter_collision.json"))
 	anvil_poses = collision.fighters[0].poses
 

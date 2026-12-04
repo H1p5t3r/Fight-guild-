@@ -1,6 +1,11 @@
 {
   "generator": "OpenAI ImageGen",
   "masters": {
+    "billhook": {
+      "file": "billhook.webp",
+      "sha256": "50be7b1ff47b8990443cdede6144865f2fc2431398dae74c24577e9248e0d0e4",
+      "registration": "The forward axe faces the opponent in guard. Register the dark rear bill, bright front axe, point and socket once to the original Stacked Hands wood and ferrule for all movement, combat and round acting."
+    },
     "neutral": {
       "file": "neutral.png",
       "sha256": "b4ab146c3bf5d69d7ddf8069724e75cf39e6149b44c21a248b5060c7d7d69d8d",

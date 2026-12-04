@@ -216,6 +216,8 @@ func run() -> void:
 	var bout: Bout
 	for child in game.get_children():
 		if child is Window and child.title == "Project G · Hearth & Alloy":
+			var setup = child.get_child(0)
+			setup.play.pressed.emit()
 			bout = child.get_child(0) as Bout
 	if bout == null:
 		printerr("DLC match menu could not open the bout")

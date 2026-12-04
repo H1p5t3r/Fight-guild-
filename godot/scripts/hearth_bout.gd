@@ -46,6 +46,7 @@ const CATCH := [0, 14, 23, 32, 41, 56, 72, 90]
 const TURN := [0, 14, 26, 44]
 const CHECK := [52, 62, 76, 99]
 
+var area := AREA
 var ground := Ground.new()
 var left := false
 var right := false
@@ -150,7 +151,7 @@ func release_directions() -> void:
 	triggers.clear()
 
 func reset_round(entrance: bool, facing := 1) -> void:
-	calls = Study.new(art.data, AREA)
+	calls = Study.new(art.data, area)
 	art.study = calls
 	calls.hearth_face = facing
 	if facing < 0:
@@ -579,9 +580,9 @@ func _draw() -> void:
 	var zero := Vector2(size.x * (0.5 - camera.center * camera.zoom), ArenaStage.floor_line(size))
 	var hearth := zero + Vector2.RIGHT * calls.hearth_x * units
 	var rival := zero + Vector2.RIGHT * calls.foe_x * units
-	var seat := Study.perch_projection(art.standby, AREA, size, camera)
+	var seat := Study.perch_projection(art.standby, area, size, camera, sample.seat)
 	var lane := Study.rear_offset(size, camera)
-	ArenaStage.draw(self, false, AREA, camera.center, camera.zoom)
+	ArenaStage.draw(self, false, area, camera.center, camera.zoom)
 	art.shadow(hearth,units)
 	art.shadow(rival,units*1.12)
 	match phase:
@@ -595,7 +596,7 @@ func _draw() -> void:
 			elif age < POMMEL_KNOCK:
 				art.acting_cel("handoff", handoff_key(age), hearth, units, side)
 			else:
-				art.acting_cel("stacked-polearm", 0, hearth, units, side)
+				art.hearth_actor(sample,hearth,units,side)
 				if age < POMMEL_KNOCK + 16:
 					art.smoke_cel({"age":age-POMMEL_KNOCK, "x":calls.hearth_x-55*side, "kind":"out", "direction":side, "plane":"pitch"}, seat, zero, units)
 				if age >= POMMEL_KNOCK + 12: art.show_perch(sample, seat)
@@ -689,16 +690,20 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 		art.ground_actor(ground, sample.stock, hearth, units,calls.hearth_face)
 	for prop: Dictionary in sample.props:
 		art.weapon(prop, zero + Vector2(lane.x * float(prop.rear_parallax), 0), units, zero.y)
-	var tell: Array = []
-	if sample.attack == "hatchet" and not sample.frame.is_empty():
-		var t := calls.clock - 1 - calls.strike_start
-		var contact := calls.beat("hatchet","contact")
-		if t < contact + 2:
-			var foot := zero + Vector2.RIGHT * calls.ax * units
-			tell.append({"age":t, "key":2 if t >= contact else (1 if t >= 4 or reduced_motion else 0),
-				"alpha":0.5 if reduced_motion else 0.75, "flash":0.0 if reduced_motion else maxf(0,1.0-t/8.0),
-				"reduced":reduced_motion,"facing":sample.face,"root":foot+Vector2.UP*20*units,"chest":foot+Vector2.UP*98*units})
+	var tell := hatchet_tell(sample,calls,zero,units)
 	CombatOverhead.draw_behind(self,tell,units)
 	art.show_alloy(sample, zero + Vector2.RIGHT * calls.ax * units, units)
 	CombatOverhead.draw_front(self,tell,units)
 	if not sample.throw.is_empty(): art.weapon(sample.throw, zero, units)
+
+func hatchet_tell(s: Dictionary,owner: Study,zero: Vector2,units: float) -> Array:
+	var tell: Array = []
+	if s.attack == "hatchet" and not s.frame.is_empty():
+		var t := owner.clock - 1 - owner.strike_start
+		var contact := owner.beat("hatchet","contact")
+		if t < contact + 2:
+			var foot := zero + Vector2.RIGHT * owner.ax * units
+			tell.append({"age":t, "key":2 if t >= contact else (1 if t >= 4 or reduced_motion else 0),
+				"alpha":0.5 if reduced_motion else 0.75, "flash":0.0 if reduced_motion else maxf(0,1.0-t/8.0),
+				"reduced":reduced_motion,"facing":s.face,"root":foot+Vector2.UP*20*units,"chest":foot+Vector2.UP*98*units})
+	return tell

@@ -151,7 +151,8 @@ func thumbnail(id: String, i: int, pin: Vector2, units: float) -> void:
 	if i == LABELS.size()-1:
 		study_pose(id, attacks[id].back(), pin - Vector2(13, 0) * units if id == "scythe" else pin, units)
 	else:
-		painter.strike_actor(id, {"index":i, "tick":0, "phase":0.0}, pin, units, 1)
+		var moment := int(data.actions[id].keys[i].preview_ticks)-1 if i==3 else 0
+		painter.strike_actor(id,study.exposure(id,study.beat(id,data.frame_order[i])+moment),pin,units,1)
 
 func draw_movie() -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, VIDEO_SIZE), CREAM)
@@ -221,7 +222,7 @@ func draw_return(s: Dictionary) -> void:
 	var hearth := zero + Vector2(Study.HEARTH_X, 0)*units
 	var foe := zero + Vector2(s.foe_x, 0)*units
 	var root_pos := zero + Vector2(s.x, 0)*units
-	var perch := Study.perch_projection(standby, area, STAGE_SIZE, camera)
+	var perch := Study.perch_projection(standby, area, STAGE_SIZE, camera, s.seat)
 	perch.at += Vector2(0, STAGE_Y)
 	var lane := Study.rear_offset(STAGE_SIZE, camera)
 	painter.show_perch(s, perch)

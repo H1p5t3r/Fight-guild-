@@ -11,9 +11,23 @@ const HELD_BEATS := 26
 var data: Dictionary
 var field_id: int
 
-func _init(registration: Dictionary, stage_id := AREA) -> void:
+# Each mirror owner has three interleaved, disjoint physical seats on the same plate.
+# A presentation-only smoke hop leaves the Use This clock available on every tick.
+static var standby: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_pair.json")).standby
+const PERCH_BOUNDS := Vector2(1280,720)
+const PERCH_WAIT := 14
+var bank: int
+var seat := -1
+var candidate := -1
+var dwell := 0
+var hop_to := -1
+var hop_start := -100
+var seat_area := -1
+
+func _init(registration: Dictionary, stage_id := AREA, owner_bank := -1) -> void:
 	data = registration
 	field_id = stage_id
+	bank = owner_bank
 	caption = perch_caption()
 
 static func xy(pair: Array) -> Vector2:
@@ -39,6 +53,42 @@ func exposure(id: String, clock: int) -> Dictionary:
 			return {"index":i, "tick":clock, "phase":float(maxi(clock, 0)) / maxi(length - 1, 1)}
 		clock -= length
 	return {"index":keys.size() - 1, "tick":clock, "phase":1.0}
+
+static func strike_key(id: String, action: Dictionary, frame: Dictionary) -> Dictionary:
+	var index := int(frame.index)
+	var tick := int(frame.tick)
+	var cel: Dictionary = action.keys[index]
+	match id:
+		"daggers":
+			# Catch low, plant, invert on the empty palm and cut out of the cartwheel.
+			if index == 1: cel = action.keys[2]
+			elif index == 2: cel = action.keys[3]
+			elif index == 3: cel = action["pass"]
+			elif index == 5 and tick > 0: cel = action.brake
+		"scythe":
+			# Plant and push with the shaft low, then bring both fists up together.
+			if index == 1: cel = action.keys[2]
+			elif index == 2: cel = action["pass"]
+			elif index == 3: cel = action.brake
+			elif index == 5 and tick < 2: cel = action.keys[4]
+		"hatchet":
+			if index == 3 and tick > 0: cel = action["pass"]
+			elif index == 5 and tick < 3: cel = action.brake
+		"broadsword":
+			# Show the edge-on part of the waist-high turn before the flat comes around.
+			if index == 3 and tick >= 2: cel = action["pass"]
+			elif index == 5 and tick < 2: cel = action.brake
+	return cel
+
+# Only airborne spacing moves the root. A registered palm, planted boot or
+# clean active endpoint stays fixed. The same offset follows a released prop.
+static func strike_offset(id: String,frame: Dictionary) -> Vector2:
+	var tick := int(frame.tick)
+	if id == "hatchet" and frame.index == 3 and tick == 2: return Vector2(0,-4)
+	if id == "hatchet" and frame.index == 5: return Vector2(0,[-47,-34,-21,-11,-2][tick])
+	if id == "scythe" and frame.index == 2: return Vector2(0,-4*tick)
+	if id == "scythe" and frame.index == 3: return Vector2(0,-7*tick)
+	return Vector2.ZERO
 
 func release_tick(id: String) -> int:
 	var t := 0
@@ -102,8 +152,8 @@ const REVEAL := 3
 const DEPART := 3
 const WITHDRAW_TICKS := 10
 const RACK_FRAME := 14
-const REAR_SCALE := 0.70
-const REAR_TRAVEL := 0.86
+const REAR_SCALE := 0.88
+const REAR_TRAVEL := 0.36
 const REAR_Y := ((ArenaStage.FAR_TOUCHLINE - ArenaStage.SCENE_BASELINE) * ArenaStage.SCENE_WORLD_WIDTH
 	* ArenaStage.PLATE_SIZE.y / ArenaStage.PLATE_SIZE.x * REAR_TRAVEL)
 const TARGET_GAP := 76.0
@@ -130,9 +180,9 @@ var face := 1
 var foe_x := OPPONENT
 var calls := 0
 var pending := {}
+var last_held := {}
 var active: Rack.Piece
 var strike_start := 0
-var throw_direction := 1
 var outcome := ""
 var confirmed := false
 var resolved := false
@@ -157,7 +207,7 @@ var wake_tick := -KNOCKDOWN_TICKS
 var recovered_empty_handed := false
 
 func perch_caption() -> String:
-	return "Alloy watches from the forge ledge" if field_id == AREA else "Alloy watches from his perch"
+	return "Alloy watches from his perch"
 
 func beat(id: String, name: String) -> int:
 	var t := 0
@@ -170,7 +220,7 @@ func set_phase(value: String) -> void:
 	phase_start = clock
 
 func smoke(plane: String, x: float, style: String, direction: int) -> void:
-	clouds.append({"plane":plane, "x":x, "kind":style, "direction":direction, "start":clock})
+	clouds.append({"seat":seat, "plane":plane, "x":x, "kind":style, "direction":direction, "start":clock})
 
 func pack_position() -> Vector2:
 	return Vector2(hearth_x, 0) + signed_vector(PACK - Vector2(HEARTH_X, 0) + rack_offset, hearth_face)
@@ -191,8 +241,14 @@ func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 	var direction := face if chain else -side
 	pending = {"piece":piece, "age_zero":clock, "x":aim, "face":direction,
 		"chain":chain, "field_call":field_call, "result":result, "throw_face":towards, "origin":hearth_x, "pack":pack_position()}
+	if seat < 0 or field_id != seat_area: track_perch()
+	var vanishing := hop_to >= 0 and clock-hop_start >= DEPART and clock-hop_start < 8
+	pending.hide_departure = vanishing
+	hop_to = -1
+	candidate = -1
+	dwell = 0
 	var departure := "rear" if field_call else ("pitch" if chain else "seat")
-	smoke(departure, ax, "out", face)
+	if not vanishing: smoke(departure, ax, "out", face)
 	recovered_empty_handed = false
 	pick = null
 	vulnerable = false
@@ -233,7 +289,7 @@ func release_load(sample: Dictionary) -> void:
 	var carry_index := 0
 	for p in rack.pieces:
 		if p.state == Rack.State.HELD:
-			drop(rack, p, Vector2(ax, 0), face)
+			discard_held(p)
 		elif p.state == Rack.State.CARRIED:
 			var contact: Dictionary = sample.contact
 			var view := return_projection({"x":ax, "depth":1.0, "contact":contact},
@@ -279,13 +335,28 @@ func airborne_throw(call: Dictionary, age: int) -> Dictionary:
 	var point := grip + grip_to_tip(id, angle, direction) * float(end.size)
 	return {"id":id, "point":point, "grip":grip, "facing":direction, "angle":angle, "size":end.size, "planted":false}
 
+# Drop from the visible wrist even if a punish or a late chain interrupts a
+# follow-through. The head, wrist and facing all come from the displayed cel.
+func discard_held(piece: Rack.Piece) -> void:
+	if last_held.get("piece") != piece:
+		drop(rack,piece,Vector2(ax,0),face)
+		return
+	plant(rack,piece,ax,last_held.tip,last_held.face,last_held.angle)
+	piece.release_scale = last_held.scale
+
+func remember_grip(id: String, frame: Dictionary, offset: Vector2) -> void:
+	var cel := strike_key(id,data.actions[id],frame)
+	if not cel.has("held_tip"): return
+	var tip := strike_offset(id,frame) + xy(cel.held_tip) - Vector2.DOWN*float(cel.get("travel_up",0))*float(frame.phase)
+	var grip := strike_offset(id,frame) + xy(cel.held_grip) - Vector2.DOWN*float(cel.get("travel_up",0))*float(frame.phase)
+	var reference := grip_to_tip(id,0,1)
+	last_held = {"piece":active,"face":face,"tip":Vector2(ax,0)+offset+signed_vector(tip,face),
+		"angle":reference.angle_to(tip-grip),"scale":(tip-grip).length()/reference.length()}
+
 func drop_on_chain() -> void:
 	if active == null or active.state != Rack.State.HELD:
 		return
-	var id: String = active.kind
-	var contact := socket(id, "contact", face)
-	var tip := Vector2(ax, 0) + Vector2(contact.hand) + grip_to_tip(id, contact.angle, face) * float(contact.size)
-	plant(rack, active, ax, tip, face, contact.angle)
+	discard_held(active)
 
 func shadow_return() -> bool:
 	return deliveries == 0 and outcome == "hit"
@@ -409,6 +480,7 @@ func send_opponent(id: String) -> void:
 	to_x = clampf(foe_x + face * distance, 25, 975)
 
 func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false) -> Dictionary:
+	track_perch()
 	rack.step()
 	vulnerable = false
 	var attack := ""
@@ -420,13 +492,21 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 	var art_offset := Vector2.ZERO
 	if phase == "perch":
 		plane = "seat"
-		var idle_tick := posmod(clock, 144)
+		var idle_tick := posmod(clock + (53 if bank == 1 else 0), 144)
 		if idle_tick >= 43 and idle_tick < 63:
 			pose = "glance"
 		elif idle_tick >= 35 and idle_tick < 71:
 			pose = "swing_foot"
 		else:
 			pose = "rest"
+		if hop_to >= 0:
+			var hop_age := clock-hop_start
+			if hop_age < DEPART:
+				pose = "prime" if hop_age == 0 else "release"
+			elif hop_age < 9:
+				plane = "hidden"
+			else:
+				pose = "glance" if hop_age < 15 else "rest"
 	elif phase == "action":
 		if not pending.is_empty():
 			var age := clock-int(pending.age_zero)
@@ -439,7 +519,6 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 				if not rack.catch_weapon(pending.piece):
 					push_error("Alloy could not receive the outbound weapon")
 				active = pending.piece
-				throw_direction = pending.throw_face
 				strike_start = clock
 				outcome = pending.result
 				resolved = false
@@ -450,7 +529,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 					plane = "rear"
 					pose = "lift"
 				elif age < DEPART and not pending.chain:
-					plane = "seat"
+					plane = "hidden" if pending.hide_departure else "seat"
 					pose = "prime" if age == 0 else "release"
 				elif age >= DEPART and age < FLIGHT-REVEAL:
 					plane = "hidden"
@@ -467,8 +546,8 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 			var age := clock-strike_start
 			attack = id
 			frame = exposure(id, age)
-			if frame.index == 1:
-				art_offset.x = throw_direction * 3.5 * sin(lerpf(0.55, PI, frame.phase))
+			if plane == "pitch" and active.state == Rack.State.HELD:
+				remember_grip(id,frame,art_offset)
 			if frame.index == data.frame_order.find("contact") and not resolved:
 				var overlap := strike_overlap(id, hurt)
 				if outcome == "live" and overlap.has_area():
@@ -491,7 +570,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 				outcome = "whiff"
 				caption = "%s misses" % id.capitalize()
 			if age == release_tick(id) and active.state == Rack.State.HELD:
-				drop(rack, active, Vector2(ax, 0), face)
+				discard_held(active)
 			if pending.is_empty() and age >= release_tick(id) + int(STRIKES[id].recovery):
 				active = null
 				confirmed = false
@@ -555,7 +634,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 			contact.weight *= 1.0 - smoothstep(0, 6, clock-phase_start)
 	elif down_plane == "pitch" and plane == "rear":
 		depth *= smoothstep(0, WITHDRAW_TICKS, clock-wake_tick)
-	var s := {"x":ax, "face":face, "pose":pose, "plane":plane, "attack":attack, "frame":frame,
+	var s := {"seat":seat, "x":ax, "face":face, "pose":pose, "plane":plane, "attack":attack, "frame":frame,
 		"vulnerable":vulnerable, "down_age":clock-phase_start if phase == "knockdown" else -1,
 		"depth":depth if plane == "rear" else 0.0, "contact":contact,
 		"intercept":entry, "art_offset":art_offset, "props":loose(rack), "held_items":carried,
@@ -568,7 +647,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 
 func filming() -> Array[Dictionary]:
 	# The recorded sequence uses the same input and clock as the live preview.
-	var demo = get_script().new(data, field_id)
+	var demo = get_script().new(data, field_id, bank)
 	var frames: Array[Dictionary] = []
 	var issued_second := false
 	for t in 1000:
@@ -583,7 +662,7 @@ func filming() -> Array[Dictionary]:
 
 static func rear_offset(bounds: Vector2, camera: Dictionary) -> Vector2:
 	var rows := ArenaStage.floor_rows(bounds, camera.center, camera.zoom)
-	# Keep the planted boot just inside the painted far touchline.
+	# Ground the runner a little behind the fighters on the same projected floor.
 	return Vector2((rows.x-rows.y)*REAR_TRAVEL, REAR_Y*bounds.x*float(camera.zoom)/1000.0)
 
 static func return_projection(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -> Dictionary:
@@ -596,11 +675,71 @@ static func return_projection(s: Dictionary, zero: Vector2, units: float, lane: 
 		at += correction * float(contact.weight)
 	return {"at":at, "units":scale}
 
-static func perch_projection(standby: Dictionary, area: int, bounds: Vector2, camera: Dictionary) -> Dictionary:
-	var plane := ArenaStage.plane_file(area, int(standby.layer)).get_file().trim_suffix("-mid.webp")
-	var pin: Array = standby.perches[plane]
-	var rect := ArenaStage.layer_rect(bounds, ArenaStage.PLATE_SIZE, ArenaStage.DEPTHS[int(standby.layer)],
-		camera.center, camera.zoom, camera.lift)
-	var scale := rect.size.x / ArenaStage.PLATE_SIZE.x
-	return {"at":rect.position + Vector2(pin[0],pin[1])*scale,
-		"units":scale*float(standby.units_per_plate_pixel), "face":int(pin[2])}
+static func supports(area: int) -> Array:
+	var plate := ArenaStage.plane_file(area,1).get_file().trim_suffix("-mid.webp")
+	return standby.perches[plate]
+
+func preferred_seat() -> int:
+	var mid := (hearth_x + foe_x) * .5
+	var aim := mid + 74.0 * hearth_face if bank < 0 else lerpf(mid, hearth_x, .7)
+	var camera := ArenaStage.camera({"players":[{"x":hearth_x*100},{"x":foe_x*100}]}, PERCH_BOUNDS,false,250)
+	var screen_x := PERCH_BOUNDS.x * (.5 + (aim/1000.0-float(camera.center))*float(camera.zoom))
+	var rect := ArenaStage.layer_rect(PERCH_BOUNDS,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[1],camera.center,camera.zoom,camera.lift)
+	var target := (clampf(screen_x,190,PERCH_BOUNDS.x-190)-rect.position.x)*ArenaStage.PLATE_SIZE.x/rect.size.x
+	# The stands pan more slowly than the foreground. Use pitch position as
+	# well as camera framing so a fight travelling along a rail passes seats.
+	var world_target := lerpf(130,1406,clampf(aim/1000.0,0,1))
+	target = lerpf(target,world_target,.72)
+	var pins := supports(field_id)
+	var best := -1
+	var cost := INF
+	for i in range(maxi(bank,0),pins.size(),2 if bank >= 0 else 1):
+		var miss := absf(float(pins[i][0])-target) - (58.0 if i == seat else 0.0)
+		var screen_seat := rect.position.x+float(pins[i][0])*rect.size.x/ArenaStage.PLATE_SIZE.x
+		miss += 2.0*absf(screen_seat-clampf(screen_seat,95,PERCH_BOUNDS.x-95))
+		if miss < cost:
+			best = i
+			cost = miss
+	return best
+
+func track_perch() -> void:
+	if field_id != seat_area:
+		seat_area = field_id
+		seat = -1
+		seat = preferred_seat()
+		hop_to = -1
+		candidate = -1
+		dwell = 0
+		clouds = clouds.filter(func(c: Dictionary) -> bool: return c.plane != "seat")
+		return
+	if hop_to >= 0:
+		var hop_age := clock-hop_start
+		if hop_age == 8:
+			seat = hop_to
+			smoke("seat",0,"in",face)
+		if hop_age >= 17: hop_to = -1
+		return
+	if phase != "perch":
+		if phase == "reseat" and clock-phase_start <= 1: seat = preferred_seat()
+		return
+	var wanted := preferred_seat()
+	if candidate != wanted:
+		candidate = wanted
+		dwell = 0
+	if seat == wanted: return
+	dwell += 1
+	if dwell >= PERCH_WAIT:
+		hop_to = wanted
+		hop_start = clock
+		smoke("seat",0,"out",face)
+		dwell = 0
+
+static func perch_projection(config: Dictionary, area: int, bounds: Vector2, camera: Dictionary, slot := 0) -> Dictionary:
+	var plate := ArenaStage.plane_file(area,int(config.layer)).get_file().trim_suffix("-mid.webp")
+	var pins: Array = config.perches[plate]
+	var rect := ArenaStage.layer_rect(bounds,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[int(config.layer)],camera.center,camera.zoom,camera.lift)
+	var scale := rect.size.x/ArenaStage.PLATE_SIZE.x
+	var offsets := PackedVector2Array()
+	for pin: Array in pins: offsets.append(xy(pin)*scale)
+	return {"at":rect.position+offsets[slot], "offsets":offsets, "slot":slot,
+		"units":scale*float(config.units_per_plate_pixel), "face":int(pins[slot][2])}
