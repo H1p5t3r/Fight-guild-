@@ -106,6 +106,15 @@ const REAR_TRAVEL := 0.86
 const REAR_Y := ((ArenaStage.FAR_TOUCHLINE - ArenaStage.SCENE_BASELINE) * ArenaStage.SCENE_WORLD_WIDTH
 	* ArenaStage.PLATE_SIZE.y / ArenaStage.PLATE_SIZE.x * REAR_TRAVEL)
 const TARGET_GAP := 76.0
+# Blade-only regions in pitch units about Alloy’s attack pivot, facing right.
+# The crescent sweeps upwards; the hatchet cuts diagonally down. Each uses
+# the same registered arc on an opener, a chain and either side of the pitch.
+const STRIKES := {
+	"daggers": {"arc":[Rect2(50,-65,28,12)], "damage":16, "stun":44, "guard":8, "recovery":30, "surface":"pierce"},
+	"scythe": {"arc":[Rect2(39,-150,26,20),Rect2(48,-171,25,26),Rect2(45,-185,34,18)], "damage":21, "stun":23, "guard":14, "recovery":8, "surface":"cut"},
+	"hatchet": {"arc":[Rect2(43,-129,18,24),Rect2(57,-118,16,23)], "damage":24, "stun":24, "guard":15, "recovery":16, "surface":"cut"},
+	"broadsword": {"arc":[Rect2(29,-65,59,14)], "damage":27, "stun":25, "guard":18, "recovery":4, "surface":"cut"},
+}
 const OPPONENT := 623.0
 const RELEASE_HAND := Vector2(72, -88)
 var rack := Rack.new()
@@ -113,6 +122,8 @@ var clock := 0
 var phase := "perch"
 var phase_start := 0
 var hearth_x := HEARTH_X
+var hearth_face := 1
+var rack_offset := Vector2.ZERO
 var ax := HEARTH_X
 var face := 1
 var foe_x := OPPONENT
@@ -123,6 +134,7 @@ var strike_start := 0
 var throw_direction := 1
 var outcome := ""
 var confirmed := false
+var resolved := false
 var last_throw := -100
 var contact_at := -100
 var pushed := false
@@ -160,7 +172,7 @@ func smoke(plane: String, x: float, style: String, direction: int) -> void:
 	clouds.append({"plane":plane, "x":x, "kind":style, "direction":direction, "start":clock})
 
 func pack_position() -> Vector2:
-	return PACK + Vector2.RIGHT * (hearth_x - HEARTH_X)
+	return Vector2(hearth_x, 0) + signed_vector(PACK - Vector2(HEARTH_X, 0) + rack_offset, hearth_face)
 
 func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 	if not data.actions.has(id) or not pending.is_empty():
@@ -174,10 +186,10 @@ func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 		return false
 	var towards := 1 if opponent_x >= hearth_x else -1
 	var side := towards if id == "daggers" else -towards
-	var aim := ax if chain else clampf(opponent_x + side * TARGET_GAP, 17, 983)
+	var aim := ax if chain else opponent_x + side * TARGET_GAP
 	var direction := face if chain else -side
 	pending = {"piece":piece, "age_zero":clock, "x":aim, "face":direction,
-		"chain":chain, "field_call":field_call, "result":result, "throw_face":towards, "origin":hearth_x}
+		"chain":chain, "field_call":field_call, "result":result, "throw_face":towards, "origin":hearth_x, "pack":pack_position()}
 	var departure := "rear" if field_call else ("pitch" if chain else "seat")
 	smoke(departure, ax, "out", face)
 	recovered_empty_handed = false
@@ -198,27 +210,7 @@ func confirm_opponent_hit(sample: Dictionary) -> bool:
 	vulnerable = false
 	down_plane = sample.plane
 	down_contact = sample.contact
-	if not pending.is_empty():
-		var flying := airborne_throw(pending, clampi(clock-1-int(pending.age_zero), 0, FLIGHT))
-		plant(rack, pending.piece, flying.grip.x, flying.point, flying.facing, flying.angle, true)
-	var carry_index := 0
-	for p in rack.pieces:
-		if p.state == Rack.State.HELD:
-			drop(rack, p, Vector2(ax, 0), face)
-		elif p.state == Rack.State.CARRIED:
-			var contact := down_contact
-			var view := return_projection({"x":ax, "depth":1.0, "contact":contact},
-				Vector2.ZERO, 1.0, Vector2(0, REAR_Y))
-			var grip: Vector2 = view.at + hand(pose, face)*float(view.units)
-			var angle := carry_angle + carry_index * 0.24
-			var tip := grip + grip_to_tip(p.kind, angle, face) * float(view.units)
-			plant(rack, p, grip.x, tip, face, angle, true)
-			p.release_scale = view.units
-			p.rear_parallax = 1.0-float(contact.get("weight", 0))
-			carry_index += 1
-	active = null
-	pending.clear()
-	pick = null
+	release_load(sample)
 	confirmed = false
 	outcome = "punished"
 	calls = 0
@@ -230,6 +222,34 @@ func confirm_opponent_hit(sample: Dictionary) -> bool:
 		"art_offset":Vector2.ZERO, "throw":{}, "held_items":[], "carried":"",
 		"lifting":-1, "props":loose(rack), "caption":caption}, true)
 	return true
+
+# A post-round acting cue can also call Alloy away from an unfinished delivery.
+# Leave every piece where it came free; only a genuine rack handoff refills it.
+func release_load(sample: Dictionary) -> void:
+	if not pending.is_empty():
+		var flying := airborne_throw(pending, clampi(clock-1-int(pending.age_zero), 0, FLIGHT))
+		plant(rack, pending.piece, flying.grip.x, flying.point, flying.facing, flying.angle, true)
+	var carry_index := 0
+	for p in rack.pieces:
+		if p.state == Rack.State.HELD:
+			drop(rack, p, Vector2(ax, 0), face)
+		elif p.state == Rack.State.CARRIED:
+			var contact: Dictionary = sample.contact
+			var view := return_projection({"x":ax, "depth":1.0, "contact":contact},
+				Vector2.ZERO, 1.0, Vector2(0, REAR_Y))
+			var grip: Vector2 = view.at + hand(pose, face)*float(view.units)
+			var angle := carry_angle + carry_index * 0.24
+			var tip := grip + grip_to_tip(p.kind, angle, face) * float(view.units)
+			plant(rack, p, grip.x, tip, face, angle, true)
+			p.release_scale = view.units
+			p.rear_parallax = 1.0-float(contact.get("weight", 0))
+			carry_index += 1
+	pending.clear()
+	active = null
+	pick = null
+	sample.props = loose(rack)
+	sample.throw = {}
+	sample.held_items = []
 
 # Measure the orientation of the photographed implement from its grip to its
 # point in the actual cel. The separate in-flight sprite finishes on that grip.
@@ -251,7 +271,7 @@ func airborne_throw(call: Dictionary, age: int) -> Dictionary:
 	var start := Vector2(call.origin, 0) + signed_vector(RELEASE_HAND, call.throw_face)
 	var finish := Vector2(call.x, 0) + Vector2(end.hand)
 	var t := clampf(float(age-2) / (FLIGHT-2), 0, 1)
-	var pack := PACK + Vector2.RIGHT * (float(call.origin) - HEARTH_X)
+	var pack: Vector2 = call.pack
 	var grip := pack.lerp(start, age/2.0) if age < 2 else start.lerp(finish, t) + Vector2.UP * (4.0*t*(1.0-t)*41.0)
 	var angle: float = float(end.angle) - (1.0-t) * PI * 1.35 * call.throw_face * direction
 	var point := grip + grip_to_tip(id, angle, direction) * float(end.size)
@@ -328,21 +348,25 @@ func retrieve() -> void:
 				else:
 					set_phase("choose")
 		"return":
-			var home := pack_position().x - hand("rack", 1).x
+			var home := pack_position().x - hand("rack", hearth_face).x
 			ax = move_toward(ax, home, 15 if shadow_return() else 6.4)
 			pose = RUN[(age / 4) % RUN.size()]
 			if is_equal_approx(ax, home):
-				face = 1
+				face = hearth_face
 				pose = "rack"
 				caption = "Alloy fits the weapon into Hearth’s rack"
 				set_phase("offer")
 		"offer":
-			ax = pack_position().x - hand("rack", 1).x
+			face = hearth_face
+			ax = pack_position().x - hand("rack", hearth_face).x
 			pose = "rack"
 			carry_angle = lerpf(-1.40, -0.16, minf(1.0, age/10.0))
-			if age == RACK_FRAME and rack.deliver(field_id, Vector2(ax, 0)+hand(pose, face), field_id, pack_position()):
-				deliveries += 1
-				caption = "Hearth’s rack is full" if rack.next_pickup() == null else "The earlier weapon is still planted"
+			if age >= RACK_FRAME and rack.ready_to_deliver():
+				var view := return_projection({"x":ax, "depth":1.0, "contact":return_contact(clock)}, Vector2.ZERO, 1.0, Vector2(0,REAR_Y))
+				var wrist: Vector2 = view.at + hand("rack", face) * float(view.units)
+				if rack.deliver(field_id, wrist, field_id, pack_position()):
+					deliveries += 1
+					caption = "Hearth’s rack is full" if rack.next_pickup() == null else "The earlier weapon is still planted"
 			if age >= 31:
 				set_phase("choose")
 
@@ -356,20 +380,40 @@ func return_contact(at_tick: int) -> Dictionary:
 			w *= 1.0 - smoothstep(0, 13, age)
 		return {"x":dest, "target":world_grip(pick), "offset":hand(pick_pose, face), "weight":w}
 	if phase in ["return", "offer"]:
-		var home := pack_position().x - hand("rack", 1).x
+		var home := pack_position().x - hand("rack", hearth_face).x
 		var w := 1.0 - smoothstep(0, 45, absf(ax-home))
 		if phase == "offer":
 			w *= 1.0 - smoothstep(RACK_FRAME, 29, age)
-		return {"x":home, "target":pack_position(), "offset":hand("rack", 1), "weight":w}
+		return {"x":home, "target":pack_position(), "offset":hand("rack", hearth_face), "weight":w}
 	return {}
 
-func next_frame() -> Dictionary:
+func strike_overlap(id: String, hurt: Array[Rect2]) -> Rect2:
+	for local: Rect2 in STRIKES[id].arc:
+		var strike := Rect2(Vector2(ax, 0) + signed_vector(local.position, face), signed_vector(local.size, face)).abs()
+		for body in hurt:
+			var overlap := strike.intersection(body)
+			if overlap.has_area(): return overlap
+	return Rect2()
+
+func send_opponent(id: String) -> void:
+	pushed = id == "broadsword"
+	if not pushed: return
+	from_x = foe_x
+	var distance := 72.0
+	if (hearth_x - foe_x) * face > 0:
+		# Brake outside Hearth’s blade gap. A point-blank target never moves
+		# away from Hearth to manufacture a pickup.
+		distance = clampf(absf(hearth_x - foe_x) - 142.0, 0, distance)
+	to_x = clampf(foe_x + face * distance, 25, 975)
+
+func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false) -> Dictionary:
 	rack.step()
 	vulnerable = false
 	var attack := ""
 	var frame := {}
 	var plane := "pitch"
 	var throw_prop := {}
+	var contact_event := {}
 	var entry := ""
 	var art_offset := Vector2.ZERO
 	if phase == "perch":
@@ -396,6 +440,7 @@ func next_frame() -> Dictionary:
 				throw_direction = pending.throw_face
 				strike_start = clock
 				outcome = pending.result
+				resolved = false
 				pending = {}
 			else:
 				throw_prop = airborne_throw(pending, age)
@@ -422,22 +467,30 @@ func next_frame() -> Dictionary:
 			frame = exposure(id, age)
 			if frame.index == 1:
 				art_offset.x = throw_direction * 3.5 * sin(lerpf(0.55, PI, frame.phase))
-			if age == beat(id, "contact"):
-				confirmed = outcome in ["hit", "block"]
-				if outcome == "hit":
-					contact_at = clock
-					pushed = id == "broadsword"
-					from_x = foe_x
-					to_x = clampf(foe_x+face*72, 25, 975)
-				if outcome == "hit":
-					caption = "Broadsword sends the opponent toward Hearth" if pushed and (to_x-hearth_x)*face < 0 else "%s connects" % id.capitalize()
-				elif outcome == "block":
-					caption = "The opponent blocks %s" % id.capitalize()
-				else:
-					caption = "%s misses" % id.capitalize()
+			if frame.index == data.frame_order.find("contact") and not resolved:
+				var overlap := strike_overlap(id, hurt)
+				if outcome == "live" and overlap.has_area():
+					outcome = "block" if high_guard or (low_guard and id != "hatchet") else "hit"
+				if outcome != "live":
+					resolved = true
+					confirmed = outcome in ["hit", "block"]
+					if confirmed:
+						contact_event = {"weapon":id, "result":outcome, "point":overlap.get_center()}
+					if outcome == "hit":
+						contact_at = clock
+						send_opponent(id)
+						caption = "Broadsword sends the opponent toward Hearth" if pushed and (hearth_x-from_x)*face > 0 else "%s connects" % id.capitalize()
+					elif outcome == "block":
+						caption = "The opponent blocks %s" % id.capitalize()
+					else:
+						caption = "%s misses" % id.capitalize()
+			elif not resolved and age >= beat(id, "follow"):
+				resolved = true
+				outcome = "whiff"
+				caption = "%s misses" % id.capitalize()
 			if age == release_tick(id) and active.state == Rack.State.HELD:
 				drop(rack, active, Vector2(ax, 0), face)
-			if pending.is_empty() and age >= release_tick(id) + maxi(data.weapons[id].fall_ticks, 12) + 12:
+			if pending.is_empty() and age >= release_tick(id) + int(STRIKES[id].recovery):
 				active = null
 				confirmed = false
 				pose = "lift"
@@ -445,7 +498,7 @@ func next_frame() -> Dictionary:
 				caption = "Alloy steps back behind the fighters"
 		if plane == "pitch" and phase == "action":
 			vulnerable = not entry.is_empty() or (active != null and
-				(outcome != "hit" or clock-strike_start < beat(active.kind, "contact")))
+				(outcome != "hit" or not resolved))
 	elif phase == "knockdown":
 		plane = down_plane
 		if clock-phase_start >= KNOCKDOWN_TICKS:
@@ -474,6 +527,7 @@ func next_frame() -> Dictionary:
 				caption = perch_caption()
 	if pushed:
 		foe_x = lerpf(from_x, to_x, clampf((clock-contact_at)/10.0, 0, 1))
+		if clock - contact_at >= 10: pushed = false
 	var carried: Array[String] = []
 	var lifting := -1
 	for p in rack.pieces:
@@ -506,7 +560,7 @@ func next_frame() -> Dictionary:
 		"carried":carried.front() if not carried.is_empty() else "", "carry_angle":carry_angle, "throw":throw_prop,
 		"lifting":lifting, "plant_face":pick.facing if lifting >= 0 else face,
 		"stock":stock, "daggers":stock.daggers, "broadsword":stock.broadsword, "cast":clock-last_throw in range(1, 8),
-		"caption":caption, "smoke":smoke_now, "foe_x":foe_x, "reaction":clock-contact_at if clock-contact_at < 20 else -1}
+		"strike":contact_event, "caption":caption, "smoke":smoke_now, "foe_x":foe_x, "reaction":clock-contact_at if clock-contact_at < 20 else -1}
 	clock += 1
 	return s
 

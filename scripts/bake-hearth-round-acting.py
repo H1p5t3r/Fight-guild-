@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 from hearth_polearm import fit
+import hearth_acting_rack as rack
 
 register = importlib.import_module("bake-character-entrances")
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,23 +33,77 @@ CLIPS = {
 }
 
 
-def bake(name, columns, matte, units, pegs):
+def bake(name, columns, matte, units, pegs, rack_art):
     with Image.open(SOURCES / f"{name}.png") as master:
         cells = register.grid(master.convert("RGBA"), columns, 2)
     keys = [register.trim(cell, matte) for cell in cells]
     pivots = [(round(peg-units*offset), cel.height-1) for cel,(peg,offset) in zip(keys,pegs,strict=True)]
-    return pack(name, keys, pivots, columns, units)
+    return pack(name, keys, pivots, columns, units, rack_art)
 
 
-def pack(name, keys, pivots, columns, units):
+def register_rack(original, rendered, offset, pivot, clip, index, rack_art):
+    empty, weapons = rack.separate(original, clip, index)
+    if not weapons:
+        return rendered
+    # The refitted polearm and fingers are in front of the rack. Preserve every
+    # pixel the pole bake changed, even when a sheath crosses its silhouette.
+    x,y = map(int, offset)
+    box = (x,y,x+original.width,y+original.height)
+    fitted = np.array(rendered.crop(box))
+    same_ink = np.all(fitted == np.asarray(original), axis=2)
+    fitted[same_ink] = np.asarray(empty)[same_ink]
+    rendered.paste(Image.fromarray(fitted),(x,y))
+    for weapon,layer in weapons.items():
+        rgba = np.array(layer)
+        rgba[~same_ink,3] = 0
+        layer = Image.fromarray(rgba)
+        bounds = layer.getchannel("A").getbbox()
+        if bounds:
+            rack_art.append((clip, index, weapon, layer.crop(bounds), bounds[0]-pivot[0], bounds[1]-pivot[1]))
+    return rendered
+
+
+def pack_rack(rack_art):
+    rows = {}
+    width = 1024
+    x,y,row_height = 2,2,0
+    placements = []
+    for clip,index,weapon,layer,dx,dy in rack_art:
+        if x + layer.width + 2 > width:
+            x,y,row_height = 2,y+row_height+4,0
+        rows.setdefault(clip+str(index), {})[weapon] = [x,y,layer.width,layer.height,dx,dy]
+        placements.append((layer,(x,y)))
+        x += layer.width+4
+        row_height = max(row_height,layer.height)
+    page = Image.new("RGBA", (width,y+row_height+2))
+    for layer,at in placements:
+        page.paste(layer,at)
+    page.save(OUTPUT / "acting-rack.webp", lossless=True, exact=True, method=4)
+    (ROOT / "godot/data/hearth_acting_rack.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+
+def pack(name, keys, pivots, columns, units, rack_art):
     poses = []
     for i,(cel,pivot) in enumerate(zip(keys,pivots,strict=True)):
         if name == "alloy-down" or (name == "turn" and i >= 4):
             poses.append((cel, pivot, []))
             continue
-        cel, offset, butt, tip = fit(cel, name, i, units, pivot[0])
+        original = rack.clear_paper(cel) if name == "turn" else cel
+        cel, offset, butt, tip = fit(original, name, i, units, pivot[0])
+        cel = register_rack(original, cel, offset, pivot, name, i, rack_art)
         marks = [np.round((point-pivot)/units,3).tolist() for point in (butt,tip)]
         poses.append((cel, (offset+pivot).tolist(), marks))
+    if name == "handoff":
+        # Closed lips from the adjacent settled drawing. Only this patch changes
+        # during an utterance; the eyes, hood, rack, planted feet and hand stay put.
+        closed = keys[4].copy()
+        mouth = keys[5].crop((378,159,398,177))
+        mask = Image.new("L", mouth.size)
+        ImageDraw.Draw(mask).ellipse((0,3,19,17), fill=255)
+        closed.paste(mouth,(351,162),mask.filter(ImageFilter.GaussianBlur(.8)))
+        cel, offset, butt, tip = fit(closed, name, 4, units, pivots[4][0])
+        poses.append((cel,(offset+pivots[4]).tolist(),poses[4][2]))
+
     width = max(c.width for c,_,_ in poses)+4
     height = max(c.height for c,_,_ in poses)+4
     page = Image.new("RGBA", (columns*width, ((len(poses)+columns-1)//columns)*height))
@@ -62,8 +117,10 @@ def pack(name, keys, pivots, columns, units):
 
 
 if __name__ == "__main__":
-    frames = {name: bake(name, *spec) for name, spec in CLIPS.items()}
+    rack_art = []
+    frames = {name: bake(name, *spec, rack_art) for name, spec in CLIPS.items()}
+    pack_rack(rack_art)
     idle = SOURCES.parents[1] / "idle"
     keys = [Image.open(idle/name).convert("RGBA") for name in ("stacked-hands.png","stacked-empty.webp","stacked-call.webp")]
-    frames["stacked-polearm"] = pack("stacked", keys, [(554,1435)]*3, 3, 8.855)
+    frames["stacked-polearm"] = pack("stacked", keys, [(554,1435)]*3, 3, 8.855, rack_art)
     (ROOT / "godot/data/hearth_acting.json").write_text(json.dumps(frames, indent=2) + "\n")

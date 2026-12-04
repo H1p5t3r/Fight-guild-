@@ -26,13 +26,13 @@ Press **L / LT** once at close range for both hits. Tap Slash again after either
 
 Hearth loads the pommel through tick 6 and checks the opponent at waist height on 7–8. On 9–16 she retreats 72 pitch units. She pulls the grip across her hip, takes the weight on her rear boot, brings the blade over her shoulder and catches the downswing on her lead leg. The chained Far Slash begins from that extended cut. On recovery she draws the wood back to her chest before leaning on the ferrule. The return cut lands on 17–19. Each first active exposure uses its material smear, followed by the same clean endpoint. Both hits use the registered 222-unit polearm. If Hearth's wall arrests her retreat after contact, Anvil slides back by the remaining distance over those same ticks. A whiff moves Hearth alone.
 
-The provisional damage is 4 + 6, then 11 for Far Slash. On an early buffer the three hits connect before Anvil can recover. A guarding Anvil can block all three. [Watch the match-speed route, slow replay and corner guard](../exports/Project-G-Hearth-Close-Slash.mp4)
+When Far Slash cancels into Heavy Slash, the extended steel brakes at the hip and travels back over her shoulder before the downward strike. The provisional damage is 4 + 6, then 11 for Far Slash. On an early buffer the three hits connect before Anvil can recover. A guarding Anvil can block all three. [Watch the match-speed route, slow replay and corner guard](../exports/Project-G-Hearth-Close-Slash.mp4)
 
 ### Stance and travel
 
 Hearth breathes over the planted pole with both hands stacked. During a longer rest she looks down, opens her upper hand to ease its stiffness and stacks it again. An input can interrupt the gesture immediately. Forward walking places the pole ahead and brings her weight onto the lead boot. Retreat has six separate drawings in which she slides the rear boot back while still watching Anvil. Both cycles advance by distance traveled. The remaining weapons follow the rack in each pose, and Alloy returns spent weapons to Hearth’s current position.
 
-The local bout keeps Hearth facing right. The geometry tests also reflect each attack and Anvil’s hurtboxes at the same spacing. The full route through an Alloy call and back into a Hearth normal still needs match tuning. [In-game capture](../exports/Project-G-Hearth-Grounded-Toolkit.mp4) · [Source sprites and registration](../art/characters/hearth-and-alloy/ground/) · [Godot regression test](../godot/tests/hearth_ground_test.gd)
+The local bout starts with Hearth on the left. Facing, footwork, the throw origin, strike arcs, opponent hurtboxes and sendback share the same stage coordinates when the matchup is mirrored. The input replay demonstrates the confirmed string from both sides. [In-game capture](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4) · [Source sprites and registration](../art/characters/hearth-and-alloy/ground/) · [Godot regression test](../godot/tests/hearth_ground_test.gd)
 
 ## Hearth’s standing polearm normals
 
@@ -42,7 +42,7 @@ Use the [forge-orange design sheet](../art/characters/hearth-and-alloy/design-re
 
 ### Provisional exposure and collision
 
-Count action ticks from one, with startup naming the first active tick. These are paper timings for the first match prototype. At full spacing f.S steps forward 12 pitch units and 5Hs lunges 52. The wall and the opponent’s pushbox limit the step. Hearth recovers where her lead boot landed. Read the actual attack age for presentation, including when it freezes on hit or block. Damage, stun and hitstop use provisional values in the local bout. Pushback and final match tuning remain open.
+Count action ticks from one, with startup naming the first active tick. These timings run in the local DLC bout. At full spacing f.S steps forward 12 pitch units and 5Hs lunges 52. The wall and the opponent’s pushbox limit the step. Hearth recovers where her lead boot landed. Read the actual attack age for presentation, including when it freezes on hit or block. Damage, stun and hitstop use provisional values in the local bout. Pushback and final match tuning remain open.
 
 | Move | Loaded hold | First active and smear | Clean contact and follow-through | Locked recovery |
 | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Support f.S → 5Hs and allow either move to cancel into a stocked **Use This!**
 - Record **f.S → Daggers → Broadsword → f.S** with Hearth on each side. Have the defender guard as soon as possible after the starter. Both of Alloy’s swings must keep the combo continuous, and Broadsword must place a body hurtbox inside f.S’s active blade but outside the shaft gap. Log action ticks, defender stun expiry and defender position relative to Hearth at each contact. Try 5Hs as a pickup once the f.S route holds in both facings.
 - Tune the combo in the live match using Daggers hitstun for the second throw and catch, then Broadsword sendback and hitstun for the pickup. Preserve the blade gap when changing that spacing. The prototype’s smoke/catch exposures are provisional alongside the new normal timings.
 
-Both cuts now have registered drawings and playable data in the local DLC bout. Versus integration, combo validation against first-frame guard and final balance are open.
+The live regression starts the route at 170, 205 and 236 pitch units in each facing. All six trials land four hits against a defender instructed to guard on the first available frame. Versus integration and final balance are open. [Regression](../godot/tests/hearth_bout_test.gd) · [In-game examples](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4)
 
 ## Use This!
 
@@ -87,12 +87,16 @@ Two calls are the limit for one outing. After the second swing, Hearth must wait
 
 ## Starting weapons
 
-| Weapon | Attack and role | On block |
-| --- | --- | --- |
-| Scythe | An upward anti-air sweep to intercept jumps. | Advantage to be tuned. |
-| Hatchet | A strong overhead that threatens a crouching opponent. | Negative. |
-| Broadsword | A slower mid with a wide swing. Hearth’s main frame-trap tool after her plus-on-block options. | Plus. |
-| Daggers | A fast strike. The opener places Alloy behind the target. On the second call he strikes from the side where he catches the daggers, even if he is in front. | Extremely negative for Alloy. |
+The call input is tick zero. The table gives the first active tick measured from that input, followed by active duration, damage, hitstun and first-active block advantage. Positive means Alloy leaves his vulnerable attack recovery before the defender can act. Hearth acts independently. Hitstop pauses both clocks. These are the working values for the local bout.
+
+| Weapon | Strike | First active | Active ticks | Damage | Hitstun | On block |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Daggers | Fast cartwheel cut. Crosses behind on the opener and keeps the catch side on the follow-up. | 22 | 3 | 16 | 44 | −30 |
+| Scythe | A rising crescent that reaches above the standing head. | 27 | 4 | 21 | 23 | −5 |
+| Hatchet | A descending overhead that opens crouching guard. | 32 | 4 | 24 | 24 | −12 |
+| Broadsword | A slow, wide mid for frame traps and the sendback. | 36 | 4 | 27 | 25 | +4 |
+
+Each active tick checks the same weapon-specific arc against Anvil’s current body regions. Stepping out can make a locked throw miss. Stepping in on the last active tick can still take the hit. A blocked attack opens one follow-up opportunity. When Hearth lets the blocked opener finish, Anvil’s seven-frame response punishes Daggers and Hatchet. [Collision and timing](../godot/scripts/alloy_controller.gd) · [Block and late-contact tests](../godot/tests/hearth_bout_test.gd)
 
 ## Daggers into Broadsword
 
@@ -100,7 +104,7 @@ Two calls are the limit for one outing. After the second swing, Hearth must wait
 
 Hearth confirms her normal into Daggers, putting Alloy behind the opponent. When Daggers hits, she throws him the Broadsword at that same spot. He swings toward Hearth and knocks the opponent back into her reach. The hit sends them left when Hearth is on the left and right when she is on the right. Both calls are spent. Hearth lands the follow-up herself while Alloy retreats.
 
-Tune Daggers’ hitstun to cover the second throw, catch and slower Broadsword startup. Broadsword’s knockback and hitstun should give Hearth time to connect a normal at its actual striking range. For a Slash or Heavy Slash pickup, that puts the opponent beyond the polearm’s inner dead zone.
+Far Slash gives 25 ticks of hitstun. Daggers gives 44 to cover the second throw, catch and slower Broadsword startup. Broadsword sends Anvil up to 72 pitch units toward Hearth and brakes at far Slash spacing when the target begins outside it. Its 25 ticks of hitstun allow the returning cut to connect beyond the shaft gap.
 
 Playtest from normal polearm spacing at midscreen with Hearth on each side. A defender guarding at the first possible frame after the opening hit must stay in one uninterrupted combo through Hearth’s follow-up normal.
 

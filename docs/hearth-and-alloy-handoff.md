@@ -1,14 +1,18 @@
 # Hearth & Alloy handoff
 
-Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. Match tuning and Versus integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. The first-frame guard test passes for the Daggers → Broadsword pickup. Final balance and integration with the six-fighter Versus roster and rollback are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
 
 In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
 
 At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retreating blade cut. Tap Slash again after either contact to chain Far Slash when the blade connects. The passing drawings track the steel over her shoulder and into the follow-up. [Compare the previous and revised swings in-game](../exports/Project-G-Hearth-Close-Slash.mp4)
 
-## Current animation pass
+## Current in-game review
 
-[Entrance and round-end acting](hearth-and-alloy-round-acting.md) covers the supported arrival, protective loss and two health-based victories. [Watch the in-game capture](../exports/Project-G-Hearth-Alloy-Round-Acting.mp4).
+[Watch the 60 fps DLC bout review](../exports/Project-G-Hearth-Alloy-DLC-Audit.mp4). It shows the supported entrance, the close Slash chain into Heavy, the Daggers → Broadsword pickup in both facings, Anvil punishing a blocked Hatchet, Scythe and a two-weapon Takeout. The review sets starting positions, health and defensive timing between examples. Each contact, delivery, knockdown and round change plays through the local match controller.
+
+At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadsword → f.S** stays a combo against first-frame guard on either side. First-active block advantage for Alloy is **−30 Daggers, −5 Scythe, −12 Hatchet and +4 Broadsword**. Hearth can continue moving or attacking on her own clock. These values are provisional. [Move timing and strike arcs](hearth-and-alloy.md#starting-weapons) · [Live match regression](../godot/tests/hearth_bout_test.gd)
+
+[Entrance and round-end acting](hearth-and-alloy-round-acting.md) covers the three-line entrance, protective loss and two health-based victories. The floor weapons and the five visible rack slots keep their inventory through the result.
 
 ## What to carry into the next drawing
 
@@ -22,7 +26,7 @@ At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retr
 | Broadsword | Two-handed butterfly turn into a slow, wide mid. Plus on block for frame traps. |
 | Daggers | Fast one-handed cartwheel. The opener crosses behind the target. A second-call dagger strikes from the catch side. Alloy is heavily punishable on block. |
 
-**Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The combo to prove on both sides is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
+**Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The tested combo is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
 
 **Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. Every confirmed hit drops his load and hard-knocks him down for four seconds (240 ticks). On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
 
@@ -38,11 +42,14 @@ At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retr
 
 ## Run the current version
 
-From the repo root, run the study or its test. **1–4** call Daggers, Scythe, Hatchet and Broadsword. **Shift + number** simulates a block. **P** tests opponent contact.
+From the repo root, launch the game with `bash scripts/godot.sh` and select **Matches → Hearth & Alloy**. **1–4** call Daggers, Scythe, Hatchet and Broadsword. The separate weapon study also accepts **Shift + number** for a scripted block and **P** for a test hit on Alloy.
 
 ```sh
+bash scripts/godot.sh --script ../scripts/review-hearth-bout.gd
 bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live
+bash scripts/godot.sh --headless --script tests/hearth_bout_test.gd
+bash scripts/godot.sh --headless --script tests/hearth_ground_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_weapon_rack_test.gd
 ```
 
-For implementation, follow the prototype’s inventory and timing into the native 60 Hz simulation when adding Versus and rollback. [Weapon rack](../godot/scripts/hearth_weapon_rack.gd) · [Alloy controller](../scripts/alloy-retrieval-study.gd) · [Viewer](../scripts/review-alloy-acrobatics.gd) · [Combat architecture](combat-architecture.md)
+The local opponent and input loop live in the bout. Reuse the tested weapon and inventory rules when moving this fighter into the native Versus simulation. [Local bout](../godot/scripts/hearth_bout.gd) · [Hearth’s normals](../godot/scripts/hearth_ground.gd) · [Alloy’s controller](../godot/scripts/alloy_controller.gd) · [Weapon rack](../godot/scripts/hearth_weapon_rack.gd) · [Combat architecture](combat-architecture.md)

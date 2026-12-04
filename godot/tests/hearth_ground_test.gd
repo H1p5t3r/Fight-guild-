@@ -46,6 +46,20 @@ func polearms(bout: Bout) -> void:
 			if cel.size() == 9:
 				verify_pole(cel.slice(7),cel.slice(4,6),Vector2(cel[2],cel[3]),cel[6],clip)
 
+func framing(bout: Bout) -> void:
+	var highest := 0.0
+	for clip: Dictionary in bout.ground.cels.values():
+		for cel: Dictionary in clip.frames:
+			for end: Array in cel.polearm: highest = maxf(highest,-float(end[1]))
+	for keys: Array in bout.art.acting.values():
+		for cel: Array in keys:
+			for end: Array in cel.slice(7): highest = maxf(highest,-float(end[1]))
+	check(highest <= Bout.FRAME_HEIGHT, "All registered poles fit the fixed bout headroom")
+	for bounds: Vector2 in [Vector2(1280,720),Vector2(960,540),Vector2(1440,810)]:
+		var camera := ArenaStage.camera({"players":[{"x":46000},{"x":55500}]},bounds,false,Bout.FRAME_HEIGHT)
+		var tip := ArenaStage.floor_line(bounds) - highest * bounds.x * float(camera.zoom)/1000.0
+		check(tip >= FightHud.TOP_CLEARANCE*minf(1,bounds.x/1248), "Pole clears the HUD at close range")
+
 func footwork(bout: Bout) -> void:
 	for id: String in Ground.MOVES:
 		bout.reset_round(false)
@@ -163,6 +177,29 @@ func swing_continuity(g: Ground) -> void:
 				g.far_queued = true
 		check(g.move.is_empty() and g.trace_from.is_empty(),"Recovery clears the sweep")
 
+func heavy_continuity(g: Ground) -> void:
+	for chained in [false,true]:
+		g.interrupt()
+		if chained:
+			g.start("f.S")
+			for t in Ground.MOVES["f.S"].startup: g.advance_attack()
+			g.confirm_contact()
+		g.start("5Hs")
+		for t in 46:
+			var before: Array = g.frame().polearm
+			g.advance_attack()
+			if g.move.is_empty(): break
+			var after: Array = g.frame().polearm
+			var turn := absf(rad_to_deg(pole_axis(before).angle_to(pole_axis(after))))
+			check(turn < 63, "Heavy Slash turns continuously through its load and recovery, tick %d turned %.1f degrees" % [g.tick,turn])
+			if g.tick in [17,18]: check(before == after, "Heavy Slash holds the first-active blade and grip clean")
+	for id: String in ["5K","2K"]:
+		g.interrupt()
+		g.start(id)
+		for t in g.end_of_strikes(Ground.MOVES[id]) + int(Ground.MOVES[id].recovery) - 1:
+			g.advance_attack()
+		check(g.clip == ("neutral" if id == "5K" else "kick") and g.key == (0 if id == "5K" else 3), "Pommel recovers on its supported standing or crouching drawing")
+
 func close_geometry(g: Ground) -> void:
 	g.interrupt()
 	g.start("c.S")
@@ -248,14 +285,17 @@ func close_inputs(bout: Bout) -> void:
 func run() -> void:
 	var bout := Bout.new()
 	bout.size = Vector2(1280,720)
+	bout.effects_gain = 0
 	root.add_child(bout)
 	bout.set_physics_process(false)
 	polearms(bout)
+	framing(bout)
 	footwork(bout)
 	geometry(bout.ground)
 	pad_inputs(bout)
 	close_geometry(bout.ground)
 	swing_continuity(bout.ground)
+	heavy_continuity(bout.ground)
 	close_inputs(bout)
 	close_cancel_limits(bout)
 	for gap in range(80,int(Ground.CLOSE_RANGE)+1):
@@ -289,8 +329,13 @@ func run() -> void:
 	press(bout,KEY_I)
 	check(bout.ground.move == "f.S" and not bout.ground.confirmed and bout.calls.phase == "perch", "Shaft whiff locks recovery")
 	bout.reset_round(false)
-	ticks(bout,113)
-	check(bout.ground.clip == "neutral" and bout.ground.key == 4, "Idle break flexes the upper hand")
+	for t in 270:
+		bout.ground.step_motion(0,false)
+		check(bout.ground.key < 3, "Three standing loops before a break")
+	for t in 6000:
+		bout.ground.step_motion(0,false)
+		if bout.ground.key == 4: break
+	check(bout.ground.key == 4, "A later idle break flexes the upper hand")
 	var x := bout.calls.hearth_x
 	bout.calls.foe_x = x + 245
 	press(bout,KEY_LEFT)
@@ -314,6 +359,8 @@ func run() -> void:
 			break
 	check(delivered and bout.sample.stock.scythe == 1, "Delivery finds the moving rack")
 	check(bout.calls.hearth_x >= 60 and bout.calls.foe_x >= bout.calls.hearth_x+80, "Wall and pushbox limits")
+	bout.free()
+	await process_frame
 	print("Hearth ground: %d failures" % failures)
 	quit(1 if failures else 0)
 

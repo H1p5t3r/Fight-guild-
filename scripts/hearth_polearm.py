@@ -107,6 +107,25 @@ def apex(im):
     return np.array([np.median(x[y <= y.min()+2]), y.min()], dtype=float)
 
 
+def remove_pole_offcuts(alpha, scale, corridor):
+    """Discard isolated ink left by the old blade matte, before fitting the new pole.
+
+    Work in world area so a fragment in a high-resolution guard receives the
+    same treatment as one in the entrance. The separate apprentice and the
+    original body silhouette each form their own large connected island.
+    """
+    labels, _ = ndimage.label(alpha > 16, structure=np.ones((3, 3), dtype=bool))
+    areas = np.bincount(labels.ravel())
+    remnants = (areas < 70 * scale**2)
+    remnants &= np.isin(np.arange(len(areas)), np.unique(labels[corridor]))
+    remnants[0] = False
+    offcuts = remnants[labels]
+    if offcuts.any():
+        fringe = ndimage.binary_dilation(offcuts, iterations=2) & (alpha <= 16)
+        alpha[offcuts | fringe] = 0
+    return alpha
+
+
 def fit(im, clip, index, scale, root=None):
     """Return registered image, original-origin offset, butt and tip in original pixels."""
     h,w = im.height,im.width
@@ -146,6 +165,7 @@ def fit(im, clip, index, scale, root=None):
     # For the fallen pole, turn its crescent up off the floor.
     yy,xx = np.ogrid[:h,:w]
     alpha = np.array(im.getchannel("A"))
+    corridor = np.zeros(alpha.shape, dtype=bool)
     if dropped:
         # Isolate the floor prop, preserving fingers and the apprentice in
         # front. Old pommel / shaft band / old blade polygon per drawing.
@@ -159,9 +179,11 @@ def fit(im, clip, index, scale, root=None):
             rgb = np.asarray(im).astype(float)
             skin = (rgb[:,:,0]>147)&(rgb[:,:,0]>rgb[:,:,1]*1.18)&(rgb[:,:,1]>rgb[:,:,2]*1.15)
             alpha[mask & ~skin] = 0
+            corridor = ndimage.binary_dilation(mask, iterations=6)
     else:
         dist = (old_tip[0]-xx)*u[0]+(old_tip[1]-yy)*u[1]
         across = (xx-old_tip[0])*side[0]+(yy-old_tip[1])*side[1]
+        corridor = (dist > -4*scale) & (dist < seam+18*scale) & (np.abs(across) < seam*.95)
         if clip == "kick":
             poly = Image.new("L",im.size)
             ImageDraw.Draw(poly).polygon(KICK_HEAD[index],fill=255)
@@ -190,8 +212,15 @@ def fit(im, clip, index, scale, root=None):
             labels,_ = ndimage.label(mask)
             top = (dist<5)&(np.abs(across)<6)&(labels>0)
             alpha[np.isin(labels,np.unique(labels[top]))] = 0
+    if clip == "handoff" and index == 4:
+        original_head = [(325,0),(338,0),(337,51),(328,87),(326,106),(303,106),
+                         (303,87),(289,88),(283,102),(264,102),(270,85),
+                         (265,78),(252,78),(223,100),(225,70),(239,43),(294,40)]
+        old_steel = Image.new("L", im.size)
+        ImageDraw.Draw(old_steel).polygon(original_head, fill=255)
+        alpha[np.asarray(old_steel) > 0] = 0
     body = im.copy()
-    body.putalpha(Image.fromarray(alpha))
+    body.putalpha(Image.fromarray(remove_pole_offcuts(alpha, scale, corridor)))
     corners = [butt,tip,tip-u*47*scale-side*22*scale,tip-u*47*scale+side*8*scale]
     low = np.floor(np.minimum([0,0],np.min(corners,axis=0)-2)).astype(int)
     high = np.ceil(np.maximum([w,h],np.max(corners,axis=0)+2)).astype(int)

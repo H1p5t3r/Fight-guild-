@@ -51,6 +51,7 @@ static func family(cue: Dictionary) -> String:
 	# Melee contact follows the striking surface, including knife jabs and the
 	# dagger end of Shark's hook. Smoke's elemental releases and projectiles
 	# retain the material carried by the original event.
+	if cue.has("surface"): return str(cue.surface)
 	if int(cue.kind) in [1,4] and int(cue.character)!=2 and (int(cue.get("flags",0))&1)==0:
 		var part := AttackMotion.striking_surface(int(cue.character), int(cue.move))
 		if part == "hook": return "pierce"
@@ -96,8 +97,9 @@ static func drawing(cue: Dictionary) -> Dictionary:
 			key=mini(key,2)
 			extent*=.68 if name=="armor" else .78
 		elif name in ["cut","blunt","pierce","counter"] and (int(cue.get("flags",0))&1)==0:
-			var recipe := AttackMotion.recipe_for(int(cue.character),int(cue.move))
-			var arc: String = recipe.get("arc", "")
+			var arc: String = cue.get("arc", "")
+			if not cue.has("arc"):
+				arc = AttackMotion.recipe_for(int(cue.character),int(cue.move)).get("arc", "")
 			# Shark's crouching heavy sweeps the legs before the rising hook.
 			if int(cue.character) == 4 and int(cue.move) == 7 and (int(cue.get("flags", 0)) & 6) == 2:
 				arc = "low"

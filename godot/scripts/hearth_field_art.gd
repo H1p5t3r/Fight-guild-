@@ -11,6 +11,7 @@ var data: Dictionary
 var atlases := {}
 var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
 var acting_sheets := {}
+var acting_rack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting_rack.json"))
 
 func acting_cel(clip: String, index: int, at: Vector2, units: float, face := 1, tint := Color.WHITE) -> void:
 	if not acting_sheets.has(clip):
@@ -19,6 +20,26 @@ func acting_cel(clip: String, index: int, at: Vector2, units: float, face := 1, 
 	var region := Rect2(key[0], key[1], key[2], key[3])
 	canvas.draw_set_transform(at, 0, Vector2(face, 1) * units / float(key[6]))
 	canvas.draw_texture_rect_region(acting_sheets[clip], Rect2(-Vector2(key[4], key[5]), region.size), region, tint)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+func stocked(stock: Dictionary, slot: String) -> bool:
+	if slot == "dagger_a": return stock.daggers == 2
+	if slot == "dagger_b": return stock.daggers >= 1
+	return stock[slot] > 0
+
+func result_actor(clip: String, index: int, at: Vector2, units: float, face: int, stock: Dictionary) -> void:
+	acting_cel(clip,index,at,units,face)
+	var slots: Dictionary = acting_rack.get(clip+str(index), {})
+	if slots.is_empty(): return
+	if not acting_sheets.has("acting-rack"):
+		acting_sheets["acting-rack"] = load(DIRECTORY + "acting-rack.webp")
+	var source_scale := float(acting[clip][index][6])
+	canvas.draw_set_transform(at,0,Vector2(face,1)*units/source_scale)
+	for slot: String in slots:
+		if stocked(stock,slot):
+			var item: Array = slots[slot]
+			var rect := Rect2(item[0],item[1],item[2],item[3])
+			canvas.draw_texture_rect_region(acting_sheets["acting-rack"],Rect2(Vector2(item[4],item[5]),rect.size),rect)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func down_cel(s: Dictionary, at: Vector2, units: float, tint := Color.WHITE) -> void:
@@ -95,22 +116,17 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint :
 		canvas.draw_line(foot - Vector2(5.5, -0.2)*units, foot + Vector2(4.2, -0.7)*units, Color("#392f2b"), maxf(1, units), true)
 		canvas.draw_line(foot - Vector2(2.0, 0)*units, foot - Vector2(4.3, 2.8)*units, Color("#c59c73"), maxf(1, units*0.65), true)
 
-func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
+func hearth_actor(s: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var stock: Dictionary = s.stock
 	if not s.cast and stock.daggers == 2 and stock.scythe + stock.hatchet + stock.broadsword == 3:
-		acting_cel("stacked-polearm", 0, at, units)
+		acting_cel("stacked-polearm", 0, at, units, facing)
 		return
-	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units)
-	draw_stock(stock, at, units)
+	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units, facing)
+	draw_stock(stock, at, units, facing)
 
 func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	for id: String in idle.slots:
-		var present: bool
-		match id:
-			"dagger_a": present = stock.daggers == 2
-			"dagger_b": present = stock.daggers >= 1
-			_: present = stock[id] != 0
-		if present:
+		if stocked(stock,id):
 			actor(idle.slots[id], at, units, facing)
 
 func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, lane := Vector2.ZERO) -> void:
@@ -193,6 +209,7 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 const SWEEP_BANDS := [
 	[0.0, 0.0, 8.0, 0.0, Color("#b5a59b")],
 	[8.0, 0.0, 36.0, 0.0, Color("#78513e")],
+	[36.0, 0.0, 76.0, 0.0, Color("#654934")],
 	[76.0, 0.0, 175.0, 0.0, Color("#815438")],
 	[175.0, 0.0, 186.0, 0.0, Color("#ba9066")],
 	[186.0, 0.0, 205.0, -2.0, Color("#9e9391")],
@@ -245,7 +262,8 @@ func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
-	pole_sweep(ground,at,units,facing)
+	var in_front := ground.strike_number() > 0
+	if not in_front: pole_sweep(ground,at,units,facing)
 	var clip: String = ground.clip
 	var page := "ground-" + clip
 	if not acting_sheets.has(page):
@@ -259,3 +277,4 @@ func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, 
 	# The eyelet on the original empty rack fixes all five inventory layers.
 	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
 	draw_stock(stock, at + Study.signed_vector(rack_offset, facing)*units, units, facing)
+	if in_front: pole_sweep(ground,at,units,facing)

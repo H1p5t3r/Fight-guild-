@@ -92,7 +92,7 @@ static func tile(file: String, index: int, columns: int) -> AtlasTexture:
 		regions[key] = result
 	return regions[key]
 
-static func camera(state: Dictionary, bounds: Vector2, _reduced: bool = false) -> Dictionary:
+static func camera(state: Dictionary, bounds: Vector2, _reduced: bool = false, frame_height: float = FRAME_HEAD_HEIGHT) -> Dictionary:
 	if state.is_empty() or bounds.x <= 0 or bounds.y <= 0: return {"center": 0.5, "zoom": 1.0, "offset": Vector2.ZERO}
 	var separation := absf(float(state.players[0].x - state.players[1].x)) / 100000.0
 	var floor_y := floor_line(bounds)
@@ -106,7 +106,7 @@ static func camera(state: Dictionary, bounds: Vector2, _reduced: bool = false) -
 	# Essential framing also applies with reduced motion: both fighters stay visible.
 	# No pose-dependent zoom or retained tween; pauses and rollback render identically.
 	zoom = minf(zoom, 1.0 / (separation + HORIZONTAL_MARGIN * 2.0))
-	zoom = minf(zoom, maxf(1.0, floor_y - hud_bottom) / ((highest - lift_world + FRAME_HEAD_HEIGHT) * bounds.x / 1000.0))
+	zoom = minf(zoom, maxf(1.0, floor_y - hud_bottom) / ((highest - lift_world + frame_height) * bounds.x / 1000.0))
 	# Narrow development views need enough world-space room for a body beyond its
 	# pushbox, even when the minimum screen-relative margin would be too small.
 	var wall_margin := maxf(WALL_SCREEN_MARGIN, 0.055 * zoom)

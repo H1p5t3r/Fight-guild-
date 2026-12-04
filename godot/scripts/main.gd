@@ -697,12 +697,14 @@ func open_hearth_bout() -> void:
 	add_child(window)
 	var bout := preload("res://scripts/hearth_bout.gd").new()
 	bout.effects_gain = combat_audio.volume if combat_audio.enabled else 0.0
+	bout.reduced_motion = motion.reduced
+	bout.main_menu_requested.connect(func(): show_screen("home"))
 	window.add_child(bout)
 	bout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var leave := func():
 		window.hide()
 		window.queue_free()
-		menus.versus_poster.choices[2].grab_focus()
+		if screen == "matches": menus.versus_poster.choices[2].grab_focus()
 	bout.finished.connect(leave)
 	window.close_requested.connect(leave)
 	window.focus_exited.connect(func(): bout.guard = false)
