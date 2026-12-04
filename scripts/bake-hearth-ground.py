@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from hearth_polearm import fit, strike_box
+import hearth_slash_passes
 
 roster = importlib.import_module("bake-character-entrances")
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,4 +133,5 @@ def bake(clip, scale, roots, sockets):
 
 if __name__ == "__main__":
     data = {name: bake(name, *spec) for name, spec in CLIPS.items()}
+    data["swing"] = hearth_slash_passes.bake(SOURCE,OUTPUT)
     (ROOT / "godot/data/hearth_ground.json").write_text(json.dumps(data, indent=2)+"\n")

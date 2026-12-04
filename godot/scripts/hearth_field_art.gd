@@ -188,7 +188,64 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 			"planted":false}, wrist, prop_scale, zero.y, tint)
 	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint)
 
+# Distances are measured from the ferrule along the actual rigid pole. The
+# crescent has its own off-axis toe; a straight tip-to-tip chord cuts through it.
+const SWEEP_BANDS := [
+	[0.0, 0.0, 8.0, 0.0, Color("#b5a59b")],
+	[8.0, 0.0, 36.0, 0.0, Color("#78513e")],
+	[76.0, 0.0, 175.0, 0.0, Color("#815438")],
+	[175.0, 0.0, 186.0, 0.0, Color("#ba9066")],
+	[186.0, 0.0, 205.0, -2.0, Color("#9e9391")],
+	[205.0, -2.0, 222.0, 0.0, Color("#d7c6b5")],
+	[177.0, -14.0, 191.0, -18.0, Color("#c5b6a8")],
+	[191.0, -18.0, 203.0, -12.0, Color("#968988")],
+]
+
+func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
+	if g.trace_from.is_empty(): return
+	var end: Array = g.frame().polearm
+	var butt := Study.xy(g.trace_from[0]) - Vector2.RIGHT * g.trace_step
+	var tip := Study.xy(g.trace_from[1]) - Vector2.RIGHT * g.trace_step
+	var end_butt := Study.xy(end[0])
+	var end_tip := Study.xy(end[1])
+	var speed := maxf(tip.distance_to(end_tip),butt.distance_to(end_butt))
+	if speed < 15.0: return
+	var grip := butt.lerp(tip, .30)
+	var end_grip := end_butt.lerp(end_tip, .30)
+	var angle := (tip-butt).angle()
+	var turn := angle_difference(angle,(end_tip-end_butt).angle())
+	# Show only the last slice of travel. Fade into the solid edge; hands
+	# and apron occlude the inner edge when the head passes behind her.
+	var exposure := clampf(speed/180.0, .22, .55)
+	var slices: Array[Transform2D] = []
+	var grip_distance := .30 * butt.distance_to(tip)
+	for i in 7:
+		var t := 1.0-exposure + exposure*i/6.0
+		var axis := Vector2.from_angle(angle + turn*t)
+		var origin := grip.lerp(end_grip,t) - axis*grip_distance
+		slices.append(Transform2D(axis,Vector2(-axis.y,axis.x),origin))
+	canvas.draw_set_transform(at,0,Vector2(facing,1)*units)
+	for band: Array in SWEEP_BANDS:
+		var inner := Vector2(band[0],band[1])
+		var outer := Vector2(band[2],band[3])
+		var previous_a := Vector2.ZERO
+		var previous_b := Vector2.ZERO
+		for i in slices.size():
+			var a := slices[i] * inner
+			var b := slices[i] * outer
+			if i:
+				var ink: Color = band[4]
+				ink.a = lerpf(.07,.43,i/6.0)
+				if absf((previous_b-previous_a).cross(b-previous_a)) > .01:
+					canvas.draw_colored_polygon(PackedVector2Array([previous_a,previous_b,b]),ink)
+				if absf((b-previous_a).cross(a-previous_a)) > .01:
+					canvas.draw_colored_polygon(PackedVector2Array([previous_a,b,a]),ink)
+			previous_a = a
+			previous_b = b
+	canvas.draw_set_transform(Vector2.ZERO)
+
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
+	pole_sweep(ground,at,units,facing)
 	var clip: String = ground.clip
 	var page := "ground-" + clip
 	if not acting_sheets.has(page):

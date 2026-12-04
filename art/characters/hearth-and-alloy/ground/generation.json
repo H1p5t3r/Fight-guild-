@@ -60,6 +60,34 @@
         "heavy.png",
         "../idle/stacked-empty.webp"
       ]
+    },
+    "slash-passes": {
+      "file": "slash-passes.png",
+      "sha256": "46f34824dc9ba87f21d42e2a0972358d05fa1a1040119059ce1196b901f2e3c7",
+      "references": [
+        "../design-reference.png",
+        "kick.png",
+        "../idle/stacked-empty.webp"
+      ],
+      "prompt": "Create the missing six PRODUCTION BODY INBETWEENS for Hearth's side-on 2D fighter attack animation. One landscape sprite master sheet, exactly 3 equal columns and 2 equal rows, exactly one complete separate full-body Hearth per cell centered with generous empty space. Every pose faces SCREEN RIGHT. Flat pure solid white background, no floor or shadow, no text, guides, effects or borders. Match the second reference grounded master exactly in line weight, aged gray-haired face, brown hood, forge-orange apron, torn cream hem, empty brown leather tool backpack with the visible brass ring and shoulder plates, compact stooped proportions, massive boots. Body height uniform across keys, all feet visible. The weapon is a separate game layer! For hand registration draw only a tiny plain straight brown grip segment going hand to hand, with NO weapon at either end and just one inch showing beyond either fist. Keep both hands visibly gripping this same short piece. Treat it as though the long axe head off the upper end weighs 12 pounds. Top row LEFT: coming off planted guard, raised near hand in front of cheek, lower hand farther forward at belt level; grip slopes like a backslash from up LEFT to down RIGHT, weight starting to sink. Top CENTER: backing onto rear heel, shaft horizontal by belly, left fist withdrawn, elbows close, loaded shoulders; separate fists 1 head width. Top RIGHT: winding the pole up over the REAR shoulder, hands at cheek and above/behind head on a steep backslash from upper LEFT to lower RIGHT, backward braced weight, left boot catches her. Bottom LEFT: passing forward OVERHEAD under its weight, hands above brow steeply *forward* diagonal from lower LEFT to upper RIGHT, bent elbows, front boot bracing under the load. Bottom CENTER: braking at the end of the cut, both hands extended to right at waist height, grip very shallow diagonal sloping down to right, front knee bent and rear boot stretched back. Bottom RIGHT: drawing the handle back to her chest against the weight, fists by hip and forward shoulder, grip rising to the RIGHT around 40 degrees, front leg braking, the back heel beginning to settle. Each is a distinct hand-drawn full body timing key. No actual long weapons, no polearm heads, no glowing arcs, only the short register grip. Exactly six evenly gridded clean full bodies."
+    },
+    "slash-turn": {
+      "file": "slash-turn.png",
+      "sha256": "f969a58c565055f036ad3a2f41f745e75a15fe40dc6129b08ae8dad8d35f3861",
+      "references": [
+        "slash-passes.png",
+        "kick.png"
+      ],
+      "prompt": "A supplemental production sprite sheet for the same Hearth character as first reference. WIDE horizontal sheet of exactly THREE full-body sprites in one row, same feet baseline, identical body scale, evenly spaced on pure white, no accessories floating. Match her forge-orange/apron colors, gray hair, elderly hunched posture, hood, strapped empty brown toolpack, shoulder plates, stubby boots and outline exactly. Face RIGHT. Each pose holds ONLY a short plain wooden handle clenched in BOTH fists, only an inch of wood protruding beyond either hand, the long polearm will be inserted by compositor. Left: low chamber for pommel: her rear left hand drawn back at the lower ribs, her right fist ahead at the belt, hands separate by a head width on the shallow downhill handle, line from left fist to right fist slopes DOWN TO RIGHT about 25 degrees; boots planted, front knee just settling. Center: vertical passing pose during a heavy overhead swing: BOTH fists OVER her forehead, one directly ABOVE the other, wooden handle NEARLY VERTICAL like a clock at twelve. Foreshortened elbows staying bent, shoulders driving rear to front, rear foot pressing hard, tipped stance. Right: recovering to guard as the pole rises up again in FRONT of her: rear low hand at belt, forward hand up in front of eyes, handle STEEPLY RISING from left to right, like one o'clock, leaning toward the forward boot. Clear visibly separated gripping fingers around one short straight handle for all three; NO long weapons, actual blades, effects, text, borders, drop shadows or ground line. Exactly THREE distinct isolated characters all facing right, feet fully visible."
+    },
+    "slash-catches": {
+      "file": "slash-catches.png",
+      "sha256": "fb248b82bab29c0ddf7cfe97908460d4edf8400a39005676c37cd7d7cc82df15",
+      "references": [
+        "slash-turn.png",
+        "slash-passes.png"
+      ],
+      "prompt": "Create 3 specific missing passing frames for this professional 2D fighting game sprite animation. Wide one-row sheet with exactly three evenly spaced isolated full figures, aligned feet, identical body height. Copy the references precisely, elderly gray-haired bent-backed Hearth with brown hood, orange apron, white torn trailing hem, brown EMPTY toolpack brass top buckle, shoulder plates and boots. She faces right in every drawing. Both gloved hands hold the same tiny wood grip; the long pole and blade are a different layer, draw ONLY the wood between the fists and one inch sticking out. Clean white background, no captions or effects. FRAME LEFT: transition between the middle overhead key on reference 1 and the overhead forward key on reference 2; BACK HAND AT HER EYEBROW, FRONT HAND ABOVE and A LITTLE RIGHT of it, orient the short handle like the hands of a clock at ONE O'CLOCK, steeply forward approx 65 degrees above horizontal. Elbows bent taking weight, shoulder plates rolling forward and knee firm. FRAME CENTER: shallow far slash release-load, both hands AT WAIST TO LOWER RIB HEIGHT, lower fist by left hip, leading fist one head-width further RIGHT and a bit higher, short handle angled about twenty degrees UP to the right. Old woman commits from driving rear boot, chest inclined and lead knee bent, ready to snap the pole forward. FRAME RIGHT: returning from a forward thrust into a supported upright guard, one hand at navel near center of her body and upper hand just in front of nose and a little to the RIGHT, a VERY STEEP 75-degree upright grip; elbows DOWN; knees softened and boot sole lowered, deliberately easing her weight back ONTO the staff. Same scale/color/detail as the first reference. Exactly THREE Hearth figures, no long weapon or shadows."
     }
   }
 }

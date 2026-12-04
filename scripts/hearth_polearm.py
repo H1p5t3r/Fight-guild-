@@ -45,6 +45,16 @@ def model():
     return result
 
 
+def render_pole(size, origin, tip, direction, scale):
+    """Draw the registered model at uniform scale in a source-pixel viewport."""
+    side = np.array([-direction[1],direction[0]])
+    k = MODEL_SCALE/scale
+    offset = origin-tip
+    inverse = (k*side[0], k*side[1], AXIS+k*offset.dot(side),
+               -k*direction[0], -k*direction[1], -k*offset.dot(direction))
+    return model().transform(size,Image.Transform.AFFINE,inverse,Image.Resampling.BICUBIC)
+
+
 # The planted ferrule fixes the world location. Tip x on the upright masters
 # is the apex of the rightmost spear, the only ink on the first occupied row.
 # Walk keys with a lifted ferrule also record its height above the baseline.
@@ -186,12 +196,7 @@ def fit(im, clip, index, scale, root=None):
     low = np.floor(np.minimum([0,0],np.min(corners,axis=0)-2)).astype(int)
     high = np.ceil(np.maximum([w,h],np.max(corners,axis=0)+2)).astype(int)
     size = tuple(high-low)
-    # Inverse rigid transform. Uniform scale on both axes, including the head.
-    k = MODEL_SCALE/scale
-    o = low-tip
-    coeff = (k*side[0], k*side[1], AXIS+k*o.dot(side),
-             -k*u[0], -k*u[1], -k*o.dot(u))
-    weapon = model().transform(size,Image.Transform.AFFINE,coeff,Image.Resampling.BICUBIC)
+    weapon = render_pole(size,low,tip,u,scale)
     weapon.alpha_composite(body,tuple(-low))
     return weapon, -low, butt, tip
 

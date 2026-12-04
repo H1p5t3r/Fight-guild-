@@ -4,7 +4,7 @@ Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`.
 
 In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
 
-At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retreating blade cut. Tap Slash again after either contact to chain Far Slash when the blade connects. [Watch Close Slash into Far Slash](../exports/Project-G-Hearth-Close-Slash.mp4)
+At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retreating blade cut. Tap Slash again after either contact to chain Far Slash when the blade connects. The passing drawings track the steel over her shoulder and into the follow-up. [Compare the previous and revised swings in-game](../exports/Project-G-Hearth-Close-Slash.mp4)
 
 ## Current animation pass
 

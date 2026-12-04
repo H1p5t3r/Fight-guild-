@@ -10,7 +10,7 @@ const MOVES := {
 		"second_hit":{"startup":17, "active":3, "damage":6, "stop":4, "stun":21, "blockstun":16}},
 	"5K": {"startup":7, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
 	"2K": {"startup":9, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
-	"f.S": {"startup":10, "active":3, "recovery":18, "damage":11, "stop":4, "stun":18, "clip":"slash", "keys":[0,4,1,2,3]},
+	"f.S": {"startup":10, "active":3, "recovery":18, "damage":11, "stop":4, "stun":18, "clip":"slash", "keys":[0,1,1,2,3]},
 	"5Hs": {"startup":16, "active":5, "recovery":26, "damage":16, "stop":5, "stun":22, "clip":"heavy", "keys":[0,4,1,2,3]},
 }
 # Forward displacement in pitch units on each startup tick. The opening
@@ -31,6 +31,9 @@ var move := ""
 var tick := 0
 var last_hit := 0
 var far_queued := false
+var far_from_cut := false
+var trace_from: Array = []
+var trace_step := 0.0
 var confirmed: bool:
 	get: return last_hit > 0
 
@@ -55,6 +58,8 @@ func start(id: String) -> bool:
 	if not MOVES.has(id): return false
 	if not move.is_empty() and not recovery_complete() and not can_chain(id):
 		return false
+	var pole: Array = frame().polearm
+	far_from_cut = id == "f.S" and float(pole[1][0])-float(pole[0][0]) > 130
 	move = id
 	tick = 0
 	last_hit = 0
@@ -64,6 +69,8 @@ func start(id: String) -> bool:
 	return true
 
 func interrupt() -> void:
+	trace_from = []
+	trace_step = 0
 	move = ""
 	tick = 0
 	last_hit = 0
@@ -74,6 +81,7 @@ func interrupt() -> void:
 	key = 0
 
 func step_motion(delta_x: float, crouched: bool) -> void:
+	trace_from = []
 	var next_direction := signi(roundi(delta_x * 1000.0))
 	if next_direction != direction:
 		travel = 0
@@ -96,38 +104,80 @@ func step_motion(delta_x: float, crouched: bool) -> void:
 			key = [0,1,0,2][FighterArt.idle_key([22,17,16,35], t)]
 		idle_ticks += 1
 
+func swing_pose(name: String) -> void:
+	clip = "swing"
+	key = cels.swing.names[name]
+
 func close_exposure(m: Dictionary, end_active: int) -> float:
 	var withdraw := int(m.startup) + int(m.active)
-	if tick < withdraw:
+	if tick < m.startup - 3:
+		swing_pose("tip_back" if tick == 1 else "coil")
+	elif tick < withdraw:
 		clip = "kick"
 		key = 0
 		if tick >= m.startup: key = 6 if tick == m.startup else 1
 	elif tick < m.second_hit.startup:
 		var i := tick - withdraw
-		if i < 2:
+		if i == 0:
 			clip = "kick"
 			key = 2
-		elif i < 5:
-			clip = "retreat"
-			key = i-1
 		else:
-			clip = "heavy"
-			key = 0
+			var turn := ["draw_in","coil","rear_shoulder","crown","forward_shoulder","over_brow","over_brow"]
+			swing_pose(turn[mini(i-1,turn.size()-1)])
 		if i < CLOSE_RETREAT.size(): return float(CLOSE_RETREAT[i])
-	elif tick < end_active + 9:
+	elif tick < end_active:
 		clip = "heavy"
-		if tick < end_active:
-			key = 4 if tick == m.second_hit.startup else 1
-		else:
-			key = 2 if tick < end_active+4 else 3
+		key = 1
+	elif tick < end_active+3:
+		clip = "heavy"
+		key = 2
+	elif tick < end_active+6:
+		swing_pose("brake")
+	else:
+		replant(tick-end_active-6)
+	return 0.0
+
+func replant(t: int) -> void:
+	if t < 2:
+		swing_pose("drive")
+	elif t < 4:
+		swing_pose("draw_up")
+	elif t < 6:
+		swing_pose("brace")
+	elif t < 9:
+		swing_pose("settle")
 	else:
 		clip = "neutral"
 		key = 0
-	return 0.0
+
+func far_exposure(m: Dictionary, end_active: int) -> void:
+	if tick < m.startup:
+		# A confirmed cut already has the steel forward. Carry its weight
+		# onto the lead boot instead of replaying the upright walk entry.
+		if tick < 3:
+			swing_pose("brake" if far_from_cut else "settle")
+		elif tick < 5 and far_from_cut:
+			swing_pose("drive")
+		elif tick >= int(m.startup)-2:
+			swing_pose("over_brow")
+		else:
+			swing_pose("brace")
+	elif tick < end_active:
+		clip = "slash"
+		key = 1
+	elif tick < end_active+4:
+		clip = "slash"
+		key = 2
+	elif tick < end_active+7:
+		swing_pose("brake")
+	else:
+		replant(tick-end_active-7)
 
 func advance_attack() -> float:
 	if far_queued and can_chain("f.S"):
 		start("f.S")
+	trace_from = frame().polearm if move in ["c.S","f.S"] else []
+	trace_step = 0.0
 	var m: Dictionary = MOVES[move]
 	tick += 1
 	var end_active := end_of_strikes(m)
@@ -135,6 +185,10 @@ func advance_attack() -> float:
 		interrupt()
 		return 0.0
 	if move == "c.S": return close_exposure(m,end_active)
+	if move == "f.S":
+		far_exposure(m,end_active)
+		var stride: Array = FOOTWORK[move]
+		return float(stride[tick-1]) if tick <= stride.size() else 0.0
 	clip = m.clip
 	var keys: Array = m.keys
 	key = keys[0]
@@ -149,7 +203,7 @@ func advance_attack() -> float:
 			key = 0
 	var steps: Array = FOOTWORK.get(move, [])
 	if tick <= steps.size():
-		var stride_ticks := 4 if move == "f.S" else 10
+		var stride_ticks := 10
 		if tick <= stride_ticks:
 			clip = "walk"
 			key = mini(2, floori((tick-1)*3.0/stride_ticks))

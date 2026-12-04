@@ -141,6 +141,28 @@ func contact(bout: Bout, id: String, code: Key, distance: int, shield := false) 
 	ticks(bout,1)
 	check(bout.ground.key == m.keys[2], id+" clean contact after hitstop")
 
+func pole_axis(marks: Array) -> Vector2:
+	return Vector2(marks[1][0]-marks[0][0],marks[1][1]-marks[0][1])
+
+func swing_continuity(g: Ground) -> void:
+	for chain in [false,true]:
+		g.interrupt()
+		g.start("c.S")
+		for t in 54:
+			var prior: Array = g.frame().polearm
+			g.advance_attack()
+			if g.move.is_empty(): break
+			var marks: Array = g.frame().polearm
+			check(g.trace_from == prior, "Sweep starts at the last exposed grip and tip")
+			check(absf(pole_axis(prior).angle_to(pole_axis(marks))) < deg_to_rad(60),
+				"Pole continuously turns through retreat, pickup and replant")
+			if (g.move == "c.S" and g.tick in [8,18]) or (g.move == "f.S" and g.tick == 11):
+				check(marks == prior, "Clean endpoint holds for a tick after contact")
+			if chain and g.move == "c.S" and g.strike_number() > g.last_hit:
+				g.confirm_contact()
+				g.far_queued = true
+		check(g.move.is_empty() and g.trace_from.is_empty(),"Recovery clears the sweep")
+
 func close_geometry(g: Ground) -> void:
 	g.interrupt()
 	g.start("c.S")
@@ -233,6 +255,7 @@ func run() -> void:
 	geometry(bout.ground)
 	pad_inputs(bout)
 	close_geometry(bout.ground)
+	swing_continuity(bout.ground)
 	close_inputs(bout)
 	close_cancel_limits(bout)
 	for gap in range(80,int(Ground.CLOSE_RANGE)+1):

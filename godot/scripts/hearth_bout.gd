@@ -224,6 +224,7 @@ func fight_tick() -> void:
 		var before := calls.hearth_x
 		var step := ground.advance_attack()
 		step_hearth(step)
+		ground.trace_step = calls.hearth_x - before
 		if step < 0 and ground.confirmed:
 			# At Hearth's wall the catching opponent absorbs unused recoil.
 			var remainder := calls.hearth_x - before - step
