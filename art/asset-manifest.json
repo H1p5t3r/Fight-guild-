@@ -837,8 +837,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/guard.png",
-      "bytes": 1329031,
-      "sha256": "1a8cd414297f6caa68248030e7e5bed53fb3fa615b8a8f576618c514e2cc74b3",
+      "bytes": 1324053,
+      "sha256": "3e7d07c77d6da71583c6b8134a01af9958d53a7e5b5c537f88a75cc5918ed09e",
       "dimensions": [
         1774,
         887
@@ -846,8 +846,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/daggers.png",
-      "bytes": 1170804,
-      "sha256": "e83d375f64903b2ead81589587142499594f730535f0b7941c5938171f24175b",
+      "bytes": 1152621,
+      "sha256": "326ecc557bc609a058d91882e2f22bd8f600124bd2204a61cce980695605d37f",
       "dimensions": [
         2172,
         724
@@ -855,8 +855,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/broadsword.png",
-      "bytes": 1185943,
-      "sha256": "2b5b4778cd23b2966ee7273f789984f83e3e3462f587b729f9423f4cbdc50b28",
+      "bytes": 1168518,
+      "sha256": "936caabf643e2a5c581b4420df2abf27dea428d85681f9ebe79a8438624ed540",
       "dimensions": [
         2172,
         724
@@ -864,8 +864,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/roster-scale.webp",
-      "bytes": 187406,
-      "sha256": "ba38b22bf1e48d8cfd1f7c908dee28b92273ba3d64fd8fece4e62b7f4a322cb5",
+      "bytes": 457730,
+      "sha256": "d1cee4278236b8573033c20081844c25228b6ea6bff048855ccdd0b25a7b6d94",
       "dimensions": [
         1680,
         882
@@ -873,8 +873,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/tideforge.webp",
-      "bytes": 301822,
-      "sha256": "f2819faee218ca2e83984547715a52d2618e5c085b140dc27179e55e6e1d993f",
+      "bytes": 303188,
+      "sha256": "22248b648670d9cb1312213fbcc460db5d70abaa07f56c340cca30aba3d76ef4",
       "dimensions": [
         1440,
         937
@@ -882,8 +882,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/broadsword.png",
-      "bytes": 1042282,
-      "sha256": "3aad1b08f47153a4333511da6eb98227fa8f0412b2c590294ec8bd4fef07f9a4",
+      "bytes": 999080,
+      "sha256": "933eebe85b8cbd810c75b4bc02423fffaf4bcf56b7886e9fc87e0d509a577249",
       "dimensions": [
         1312,
         1199
@@ -891,8 +891,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/daggers-broadsword-passing.png",
-      "bytes": 1057288,
-      "sha256": "ad73a021f82adb39c78ae6d5c49565d008cd9ca1efc682c754f2f650a39d33a0",
+      "bytes": 1008703,
+      "sha256": "b14dda7daa5fb988ab12e13c679dc02e28936cd228677224334a1c9716c2bee4",
       "dimensions": [
         1312,
         1199
@@ -900,8 +900,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/daggers.png",
-      "bytes": 1149998,
-      "sha256": "715a012c9efc04c6f23191bb591535d505f32f35996dc631e576ca38ff638929",
+      "bytes": 1109720,
+      "sha256": "a8eeec2253a595b3645b4d8129cf538ca4482fa9604df57912231b7891a30432",
       "dimensions": [
         1312,
         1199
@@ -909,8 +909,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/hatchet.png",
-      "bytes": 1082342,
-      "sha256": "0d8335e9c5f162fcd804f2f2ad59e97623c6886c5eb507779d937eb7da3aa568",
+      "bytes": 1039225,
+      "sha256": "838519990fe3dcce0701df31aef678003e1513d6357dd460c8637909e79d7b25",
       "dimensions": [
         1312,
         1199
@@ -918,8 +918,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/scythe-hatchet-passing.png",
-      "bytes": 1229668,
-      "sha256": "90b3c8b996c341b4c5ac3cf050d03839698790817fe2a89bb4eca20844f0efa6",
+      "bytes": 1181260,
+      "sha256": "9878c46c1c4254fd9130146957d85a4793f9786ed1e4b1c0c2ce1dc98e0b9e48",
       "dimensions": [
         1312,
         1199
@@ -927,8 +927,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/scythe.png",
-      "bytes": 1061703,
-      "sha256": "da614a013c0dadcc20d6f440748da8800fac20e88c2b2385305ea4cc861ecb20",
+      "bytes": 1026386,
+      "sha256": "bad5e5d5b9d1ae08daffa1ba11bd7d75e632f0b9b5bd9fddc0088df7d9ab66e2",
       "dimensions": [
         1254,
         1254
@@ -936,8 +936,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/carry-run.png",
-      "bytes": 1313275,
-      "sha256": "6e7370d484ea5899df8853b83a1f993920fa913db069e954bd35d223eef38d32",
+      "bytes": 1271647,
+      "sha256": "7b06728ee655b4a531f4e7606934efabba122e17e76424106d4897f9840d0615",
       "dimensions": [
         1281,
         1228
@@ -954,8 +954,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/release.png",
-      "bytes": 2060616,
-      "sha256": "f5d0ff1642c3c5d58d41d24815d2deac736eab6b4b9ba14273ad8c0bf9a49750",
+      "bytes": 2042613,
+      "sha256": "31659a922ca706b411f3ffe429ad945e85a79d1d4ca3dfbd864e8418296c0e5e",
       "dimensions": [
         1424,
         1104
@@ -963,8 +963,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/retrieve.png",
-      "bytes": 1285037,
-      "sha256": "54836e80e3827fe7a21a7769e24507965a0b23b9b8c1b944e7d99b45bc42a9ed",
+      "bytes": 1243057,
+      "sha256": "71fbc76c2cb8833acb2d19273888ba58f480c019ca345d025bf2f4e8c2c892df",
       "dimensions": [
         1281,
         1228
@@ -972,8 +972,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/studies.webp",
-      "bytes": 185160,
-      "sha256": "b544ce05b018cc7b7a7fefb553604787c0224e451d7df57a567b05fcd89a104b",
+      "bytes": 190014,
+      "sha256": "c2ceeb9520f606b8a186af17050c9e2d573d0a04f23f3353dbfd91a8e88aa3ad",
       "dimensions": [
         1736,
         1164
@@ -981,13 +981,13 @@
     },
     {
       "path": "exports/Project-G-Alloy-Acrobatics.mp4",
-      "bytes": 2772116,
-      "sha256": "93392e5bd40df251dae3cef140625e8123fbbe0baa8a883771596b07fbbbb68a"
+      "bytes": 2824657,
+      "sha256": "40fedadd5ae7c5e56640dbba1bec3cb082f892251bd834368a378413689605c0"
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/walking-stick.png",
-      "bytes": 639581,
-      "sha256": "e3862ba25ad5b7a8e35783ccb9e7c822f1ba5efccead9b0dde1095acb31c16d6",
+      "bytes": 651248,
+      "sha256": "b534d68df5a4a5e9dee2268d1a3d88c7be7ba04ff3bbd6890684c2e6f52e94ed",
       "dimensions": [
         570,
         827
@@ -995,8 +995,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/stacked-hands.png",
-      "bytes": 1572639,
-      "sha256": "538e055989aa415e111a86a597f3e4a43e414197d7cdda922ca78c1802057ac9",
+      "bytes": 1597253,
+      "sha256": "d5a7dab6768268578af4397756b1c3b1cac071f141799d27a07a1ef18307d426",
       "dimensions": [
         1016,
         1454
@@ -1004,8 +1004,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/underarm-brace.png",
-      "bytes": 599984,
-      "sha256": "8803e97067272596f653317f110f25ccc54e1925807c518fd19d63291d5e6fe3",
+      "bytes": 609778,
+      "sha256": "801283dcc70730988bc1af91beadd918dbc761b418d4906591c1ed3928c2806e",
       "dimensions": [
         586,
         828
@@ -1013,8 +1013,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/stances.webp",
-      "bytes": 845770,
-      "sha256": "ef3f24028b92afb68c5e505af0e89130e3353059824f4ec244ad54fefdb86b33",
+      "bytes": 847664,
+      "sha256": "5946746f6bae9ae6845dee50920912067f9ffb080efe02d821300e47fb77d24d",
       "dimensions": [
         1584,
         1106
@@ -1022,8 +1022,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/perch.webp",
-      "bytes": 937528,
-      "sha256": "1fd09fc1b2b0017032a10221c0a138c3178396ea2ddb59f0f03f355f0fd1c00d",
+      "bytes": 958394,
+      "sha256": "3e7a2e5dc2e32c9081850cba824c3df89ab74d7b1afcacf490ef8bbfe740d618",
       "dimensions": [
         1254,
         1254
@@ -1031,8 +1031,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/perch-passing.webp",
-      "bytes": 202308,
-      "sha256": "4b14afc05fc119040613b41c000a8c37680a258fb384d40d45d9b3e0ef272d17",
+      "bytes": 206364,
+      "sha256": "486664a0b4fac2014fb186bab697677b8d84a27045bf84132db977538ef2aa91",
       "dimensions": [
         543,
         724
@@ -1040,8 +1040,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/intercept.webp",
-      "bytes": 1019668,
-      "sha256": "4612c8829bb0abca555dbc9b69afbcad65bc7e3cde65e2888e3a2a4db2deb483",
+      "bytes": 1044626,
+      "sha256": "84db377f55857ef2b048fdc40565af4b44160a3751c91877401f14de9c57cf24",
       "dimensions": [
         1254,
         1254
@@ -1049,8 +1049,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/carry-catch.webp",
-      "bytes": 934206,
-      "sha256": "3c3d5c5620e789569c5f4d0372a07706a8eb3f39fcd7e1d3abebb040a01dda93",
+      "bytes": 956980,
+      "sha256": "db9561148c3499945c7291503b2744f279416329259c9cb2c885ff988a5c6a22",
       "dimensions": [
         1340,
         1254
@@ -1067,8 +1067,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/stacked-empty.webp",
-      "bytes": 1042614,
-      "sha256": "c45ff95fa6626990be4a9c6b3bea719cec32dd7401464cdbd0563adebaf9c77b",
+      "bytes": 1064478,
+      "sha256": "4d989a00a2ace41b835bb3f7f7f1e1fef24e03f30a452d8069fefb857145723b",
       "dimensions": [
         1016,
         1454
@@ -1076,8 +1076,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/stacked-call.webp",
-      "bytes": 1118240,
-      "sha256": "cf4c461ca53bfddef93c2d58322fcfb2493db1613aa19101d21124a3cbfe0e4d",
+      "bytes": 1145298,
+      "sha256": "b321bb330d9791b933a7531effe6c8c8633cf235b08a924bd0c2b5194ec2806f",
       "dimensions": [
         1340,
         1454
@@ -1094,8 +1094,22 @@
     },
     {
       "path": "exports/Project-G-Hearth-Alloy-Smoke-Call.mp4",
-      "bytes": 1465096,
-      "sha256": "dbcbe92cf3341e8eb7672690a76349f56658342734da6fa4ff7047468e6c55c2"
+      "bytes": 1468061,
+      "sha256": "256e9e1941e8c63a4ac5d4f89c23bc82fa4748ab571b477bd815b75eeed43918"
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/design-reference.pdf",
+      "bytes": 4857453,
+      "sha256": "ca603af2664377c7b247c80ded2a06c57f3e016c03e8f5bbe10f3fa3fc416274"
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/design-reference.png",
+      "bytes": 1378072,
+      "sha256": "29cc39df35206f1d66f3d5e376558063a9d0e4b0575c777e97f5d8821429761e",
+      "dimensions": [
+        2400,
+        1698
+      ]
     }
   ]
 }

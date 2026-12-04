@@ -52,7 +52,13 @@ For example, a blocked Hatchet followed by a clean Broadsword leaves both plante
 
 ## Visual design
 
-The original scale study places Hearth and Alloy beside the six standing guards. Hearth’s heavy rack and light hair distinguish her upper body. Alloy’s lean frame, V-shaped steel collar and two amber eyes identify him even at background scale. Worn steel, brass fasteners and oxblood cloth tie them to Anvil’s Blacksmiths palette.
+Hearth wears forge orange on her undersleeves and torn apron. Alloy carries the same dye on his tabard hems and the anvil marks printed on ivory. The base cloth is `#E66F18`, with a `#974911` shadow and a `#F47920` highlight. Their worn steel, brass fasteners and leather follow the Blacksmiths Guild’s other equipment.
+
+![Hearth in her stacked-hands idle, Alloy at the same gameplay scale, his perched idle and dagger cartwheel, their weapon rack and costume palette](../art/characters/hearth-and-alloy/design-reference.png)
+
+[Print the one-page A3 design reference](../art/characters/hearth-and-alloy/design-reference.pdf)
+
+The original scale study places the pair beside the six standing guards. Hearth’s heavy rack and light hair distinguish her upper body. Alloy’s lean frame, V-shaped steel collar and two amber eyes identify him even at background scale.
 
 ![Hearth and Alloy in neutral and at a common scale with all six existing fighters](../art/characters/hearth-and-alloy/roster-scale.webp)
 

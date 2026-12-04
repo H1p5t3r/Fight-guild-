@@ -1,5 +1,15 @@
 {
   "medium": "2D image generation on transparent backgrounds",
+  "current_costume": {
+    "reference": "design-reference.png",
+    "fabric": "Forge orange",
+    "shade": "#974911",
+    "base": "#E66F18",
+    "light": "#F47920",
+    "hearth": "Use the orange on her undersleeves and torn apron panels. Keep the rack leather brown and the plates worn steel.",
+    "alloy": "Use the orange for the tabard hems and anvil prints on ivory. Keep the hood charcoal and the eyes amber.",
+    "source_history": "The original generation prompts below describe the earlier oxblood colorway."
+  },
   "identity_references": [
     "User-supplied Hearth character sheet and full-body reference",
     "User-supplied Alloy character sheet and full-body reference"
