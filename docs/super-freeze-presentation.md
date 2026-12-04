@@ -65,6 +65,18 @@ match the approximately 4:1 band; keep the eyes, mouth and chin inside its jagge
 safe area, hair trailing backward. The renderer never substitutes the reference
 video's character or lettering.
 
+### Hearth and Alloy
+
+Each super uses one full-resolution painting with a separate crop for each face.
+Instruction leads with Hearth giving the signal. Skewered! leads with Alloy.
+The rectangles in `hearth_bout.gd` mark faces from left to right on the original
+painting, in normalized texture coordinates. Frame the eye line through the chin
+or gorget in each crop. The renderer mirrors the composition once for facing.
+
+The cutaway test checks both faces in the rendered hold across costumes, facings,
+arena sizes and Reduced Motion. [In-game comparison](../exports/screenshots/super-freeze/Project-G-Hearth-Alloy-Supers.webp)
+· [Cutaway test](../godot/tests/hearth_cutaway_test.gd)
+
 ## Integration boundary
 
 `SuperFreeze.present(character, facing, elapsed_ticks, total_ticks, title = "")` renders a

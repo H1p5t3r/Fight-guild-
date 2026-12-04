@@ -143,7 +143,8 @@ def outline(cel, pivot, pixels_per_unit):
 
 def bake_portrait(source, output, name="skyhook"):
     with Image.open(source/(name+".png")) as master:
-        art = master.convert("RGB").resize((1536,512),Image.Resampling.LANCZOS)
+        # The paired cut-ins crop into each hood independently at match resolution.
+        art = master.convert("RGB")
     art.save(output/(name+".webp"),quality=92,method=5)
     # Match the playable mirror's forge-cloth pigment mask on the printed art.
     rgb = np.asarray(art,dtype=float)/255

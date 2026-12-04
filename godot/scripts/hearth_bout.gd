@@ -8,6 +8,10 @@ const Ground := preload("res://scripts/hearth_ground.gd")
 const Personal := preload("res://scripts/hearth_personal.gd")
 const Capture := preload("res://scripts/hearth_capture.gd")
 const FieldArt := preload("res://scripts/hearth_field_art.gd")
+# Face landmarks in the unmirrored paintings, ordered from left to right.
+# Instruction shows Hearth giving the signal. Skewered! leads with Alloy.
+const INSTRUCTION_FACES: Array[Rect2] = [Rect2(.25, .115, .112, .285), Rect2(.802, .125, .069, .230)]
+const SKEWERED_FACES: Array[Rect2] = [Rect2(.207, .098, .139, .405), Rect2(.687, .109, .133, .377)]
 const WEAPONS := ["daggers", "scythe", "hatchet", "broadsword"]
 const TAKEOUT_TICKS := 48
 const FALL_TICKS := 22
@@ -360,7 +364,9 @@ func advance_flash(direction: int) -> void:
 		strip.present(flash_assist.instruction.program,flash_owner,program_pad,float(flash_left)/total)
 	else:
 		portrait = preload("res://assets/fighters/hearth/skyhook-alt.webp") if alternate else preload("res://assets/fighters/hearth/skyhook.webp")
-	flash.present_art(portrait,Color("408f99") if alternate else Color("dd732e"),direction,total-flash_left,"Instruction" if programming else "Skewered!",total)
+	flash.present_art(portrait, Color("408f99") if alternate else Color("dd732e"),
+		direction, total - flash_left, "Instruction" if programming else "Skewered!", total,
+		INSTRUCTION_FACES if programming else SKEWERED_FACES)
 	flash_left -= 1
 	if flash_left == 0:
 		if programming:

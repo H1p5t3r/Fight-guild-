@@ -52,7 +52,7 @@ Programmed Daggers / Scythe / Hatchet / Broadsword deal **6 / 8 / 9 / 10** damag
 
 Instruction is available while Alloy is perched, collecting, carrying or handing steel back. His knockdown, attack (including the initial weapon flight), attack recovery, retreat and an active super lock it out. A rejected attempt preserves the meter. Only pieces Alloy caught for a swing need a new delivery, whether the strike hit, was blocked or missed. If he is interrupted, any uncaught pieces from the satchel go straight back into Hearth’s stock. Weapons already spent before the super still need their original pickup. Alloy returns used kinds in first-use order, bundles spent daggers on one trip, then collects other outstanding pieces newest first. Four Broadswords leave one broadsword to retrieve. Skewered! can interrupt Instruction, even after an Alloy punish, and leaves outstanding weapons available for collection.
 
-[Watch both supers in local matches](../exports/Project-G-Hearth-Instruction.mp4) · [Program and inventory regression tests](../godot/tests/hearth_instruction_test.gd)
+[Compare the two cutaways](../exports/screenshots/super-freeze/Project-G-Hearth-Alloy-Supers.webp) · [Watch both supers in local matches](../exports/Project-G-Hearth-Instruction.mp4) · [Program and inventory regression tests](../godot/tests/hearth_instruction_test.gd)
 
 ### Close Slash into Far Slash
 

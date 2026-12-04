@@ -17,6 +17,7 @@ var custom_portrait := false
 var portrait_records: Dictionary = {}
 var move_portraits: Dictionary = {}
 var active_record: Dictionary = {}
+var featured_faces: Array[Rect2] = []
 var textures: Dictionary = {}
 var tear_material: ShaderMaterial
 var screen_copy: BackBufferCopy
@@ -69,11 +70,13 @@ func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS
 	duration = total
 	move_title.text = title.to_upper()
 	move_title.modulate.a = float(composition().alpha)
+	featured_faces = []
 	portrait = portrait_for(character, title)
 	visible = true
 	update_material()
 
-func present_art(image: Texture2D, color: Color, direction: int, tick: int, title: String, total := DEFAULT_TICKS) -> void:
+func present_art(image: Texture2D, color: Color, direction: int, tick: int, title: String,
+		total := DEFAULT_TICKS, faces: Array[Rect2] = []) -> void:
 	if image == null or tick < 0 or tick >= total:
 		clear()
 		return
@@ -81,6 +84,7 @@ func present_art(image: Texture2D, color: Color, direction: int, tick: int, titl
 	accent = color
 	portrait = image
 	custom_portrait = true
+	featured_faces = faces
 	active_record = {"width":1.0,"center_y":.5}
 	facing = direction
 	elapsed = tick
@@ -118,6 +122,23 @@ func composition() -> Dictionary:
 	return {"opening": opening, "closing": closing, "phase": phase,
 		"rip_front": rip_front, "alpha": minf(opening * 2.0, 1.0) * (1.0 - closing)}
 
+func paired_face_box(face: Rect2, right: bool, source_size: Vector2) -> Vector4:
+	# Size the face against the height of the tear. Keep real paint under the
+	# whole angled panel even when the arena is resized or inset.
+	var aspect := maxf(size.x, 1.0) / maxf(size.y, 1.0)
+	var texture_aspect := source_size.x / source_size.y
+	var top_limit := 0.245 if right else 0.295
+	var cover_height := maxf(0.75 - top_limit, 0.60 * aspect / texture_aspect)
+	var height := maxf(0.255 / face.size.y, cover_height)
+	var width := height * texture_aspect / aspect
+	var target_x := 0.77 if right else 0.29
+	var x := target_x - face.get_center().x * width
+	var y := (0.565 - 0.13 * target_x) - face.get_center().y * height
+	# Each pane covers the centre divider and both ragged edges.
+	x = clampf(x, (1.0 if right else 0.60) - width, 0.40 if right else 0.0)
+	y = clampf(y, 0.75 - height, top_limit)
+	return Vector4(x, y, width, height)
+
 func update_material() -> void:
 	if tear_material == null or portrait == null: return
 	var cue := composition()
@@ -128,10 +149,16 @@ func update_material() -> void:
 	tear_material.set_shader_parameter("face_atlas", texture)
 	tear_material.set_shader_parameter("face_region", Vector4(region.position.x / texture_size.x,
 		region.position.y / texture_size.y, region.size.x / texture_size.x, region.size.y / texture_size.y))
-	var width := float(active_record.get("width", 1.0)) if custom_portrait else 0.68
-	var height := width * (size.x / maxf(size.y, 1.0)) / (region.size.x / maxf(region.size.y, 1.0))
-	var center_y := float(active_record.get("center_y",0.5)) if custom_portrait else 0.5
-	tear_material.set_shader_parameter("face_box", Vector4((1.0 - width) * 0.5, center_y - height * 0.5, width, height))
+	var paired := featured_faces.size() == 2 and featured_faces[0].has_area() and featured_faces[1].has_area()
+	tear_material.set_shader_parameter("paired", paired)
+	if paired:
+		tear_material.set_shader_parameter("face_box", paired_face_box(featured_faces[0], false, region.size))
+		tear_material.set_shader_parameter("right_face_box", paired_face_box(featured_faces[1], true, region.size))
+	else:
+		var width := float(active_record.get("width", 1.0)) if custom_portrait else 0.68
+		var height := width * (size.x / maxf(size.y, 1.0)) / (region.size.x / maxf(region.size.y, 1.0))
+		var center_y := float(active_record.get("center_y",0.5)) if custom_portrait else 0.5
+		tear_material.set_shader_parameter("face_box", Vector4((1.0 - width) * 0.5, center_y - height * 0.5, width, height))
 	tear_material.set_shader_parameter("panel_pixels", size.max(Vector2.ONE))
 	tear_material.set_shader_parameter("guild", accent)
 	tear_material.set_shader_parameter("direction", facing)

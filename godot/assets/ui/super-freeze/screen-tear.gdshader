@@ -8,6 +8,8 @@ uniform sampler2D frozen_scene : hint_screen_texture, filter_linear, repeat_disa
 uniform sampler2D face_atlas : source_color, filter_linear, repeat_disable;
 uniform vec4 face_region = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 face_box = vec4(0.16, 0.0, 0.68, 1.0);
+uniform bool paired = false;
+uniform vec4 right_face_box = vec4(0.5, 0.0, 0.5, 1.0);
 uniform vec4 guild : source_color = vec4(0.863, 0.078, 0.235, 1.0);
 uniform vec4 ink : source_color = vec4(0.031, 0.035, 0.051, 1.0);
 uniform vec4 paper : source_color = vec4(1.0, 0.969, 0.910, 1.0);
@@ -29,7 +31,9 @@ float fiber_noise(float x, float frequency) {
 
 vec3 portrait_at(vec2 point) {
 	// Fixed artwork coordinates: the opening reveals rather than squashes a face.
-	vec2 face_uv = (point - face_box.xy) / face_box.zw;
+	float divider = 0.525 - (point.y - 0.5) * 0.32;
+	vec4 box = (paired && point.x > divider) ? right_face_box : face_box;
+	vec2 face_uv = (point - box.xy) / box.zw;
 	float inside = step(0.0, face_uv.x) * step(face_uv.x, 1.0)
 		* step(0.0, face_uv.y) * step(face_uv.y, 1.0);
 	vec2 texel = 0.5 / vec2(textureSize(face_atlas, 0));
@@ -39,7 +43,12 @@ vec3 portrait_at(vec2 point) {
 	float streak = step(0.87, hash(floor((point.y + point.x * 0.12) * 130.0)))
 		* (1.0 - smoothstep(0.02, 0.24, min(point.x, 1.0 - point.x)));
 	vec3 field = mix(guild.rgb, ink.rgb, streak * 0.48);
-	return mix(field, face.rgb, face.a * inside);
+	vec3 paint = mix(field, face.rgb, face.a * inside);
+	if (paired) {
+		float gutter = abs(point.x - divider) * panel_pixels.x;
+		paint = mix(ink.rgb, paint, smoothstep(2.0, 3.0, gutter));
+	}
+	return paint;
 }
 
 void fragment() {
