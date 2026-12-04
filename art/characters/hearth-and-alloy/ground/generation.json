@@ -1,0 +1,65 @@
+{
+  "generator": "OpenAI ImageGen",
+  "masters": {
+    "neutral": {
+      "file": "neutral.png",
+      "sha256": "b4ab146c3bf5d69d7ddf8069724e75cf39e6149b44c21a248b5060c7d7d69d8d",
+      "references": [
+        "../design-reference.png",
+        "../idle/stacked-empty.webp"
+      ]
+    },
+    "walk": {
+      "file": "walk.png",
+      "sha256": "a51dd406ddee033126b440e4c1c025ef7ef46fcad98cc50f7f54b835088fda70",
+      "references": [
+        "../design-reference.png",
+        "../idle/stacked-empty.webp"
+      ]
+    },
+    "kick": {
+      "file": "kick.png",
+      "sha256": "3e7aee0e3a56b968286e4e5ce58b017deae95465cd70200431d1f7d049a35fb7",
+      "references": [
+        "../design-reference.png",
+        "../idle/stacked-empty.webp"
+      ]
+    },
+    "retreat": {
+      "file": "retreat.png",
+      "sha256": "92b9ef575ef013e3f83d5b9eb9606f234ae87bae60f0cd4909a82297e0b6ff50",
+      "references": [
+        "walk.png",
+        "../idle/stacked-empty.webp",
+        "../design-reference.png"
+      ]
+    },
+    "slash": {
+      "file": "slash.png",
+      "sha256": "ac0ef4c1abde086ee2a25004071fb8dec5b2201a374e11dcc857b18104dfaee3",
+      "references": [
+        "../design-reference.png",
+        "../idle/stacked-empty.webp",
+        "kick.png"
+      ]
+    },
+    "heavy": {
+      "file": "heavy.png",
+      "sha256": "cd1ec00e936523f824e65469dd0523871c4ea2fa293981b78ff3965bc5d0c039",
+      "references": [
+        "../design-reference.png",
+        "../idle/stacked-empty.webp",
+        "kick.png"
+      ]
+    },
+    "slash-loads": {
+      "file": "slash-loads.png",
+      "sha256": "a67cee3041e041a48d6403f2abfebe85a8283cc504af5f941fa1fc42342a94b8",
+      "references": [
+        "slash.png",
+        "heavy.png",
+        "../idle/stacked-empty.webp"
+      ]
+    }
+  }
+}

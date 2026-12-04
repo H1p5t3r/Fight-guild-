@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Study := preload("res://scripts/alloy_controller.gd")
+const Ground := preload("res://scripts/hearth_ground.gd")
 const DIRECTORY := "res://assets/fighters/hearth/"
 var canvas: Control
 var study: Study
@@ -101,6 +102,9 @@ func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
 		actor(pair.guard.hearth, at, units)
 		return
 	actor(idle.release if s.cast else idle.empty, at, units)
+	draw_stock(stock, at, units)
+
+func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	for id: String in idle.slots:
 		var present: bool
 		match id:
@@ -108,7 +112,7 @@ func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
 			"dagger_b": present = stock.daggers >= 1
 			_: present = stock[id] != 0
 		if present:
-			actor(idle.slots[id], at, units)
+			actor(idle.slots[id], at, units, facing)
 
 func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, lane := Vector2.ZERO) -> void:
 	var age: int = fx.age
@@ -184,3 +188,18 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 		weapon({"id":id, "point":study.grip_to_tip(id, angle, facing), "facing":facing, "angle":angle,
 			"planted":false}, wrist, prop_scale, zero.y, tint)
 	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint)
+
+func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
+	var clip: String = ground.clip
+	var page := "ground-" + clip
+	if not acting_sheets.has(page):
+		acting_sheets[page] = load(DIRECTORY + page + ".webp")
+	var key: Dictionary = ground.frame()
+	var region := Rect2(Study.xy(key.region), Vector2(key.region[2],key.region[3]))
+	var scale := units / float(ground.cels[clip].units)
+	canvas.draw_set_transform(at, 0, Vector2(facing, 1)*scale)
+	canvas.draw_texture_rect_region(acting_sheets[page], Rect2(-Study.xy(key.pivot), region.size), region)
+	canvas.draw_set_transform(Vector2.ZERO)
+	# The eyelet on the original empty rack fixes all five inventory layers.
+	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
+	draw_stock(stock, at + Study.signed_vector(rack_offset, facing)*units, units, facing)

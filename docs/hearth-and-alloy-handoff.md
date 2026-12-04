@@ -1,6 +1,8 @@
 # Hearth & Alloy handoff
 
-Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The first [standing polearm normal designs](hearth-and-alloy.md#hearths-standing-polearm-normals) cover far Slash and standing Heavy Slash. Their art, playable implementation, match tuning and roster integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. Match tuning and Versus integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+
+In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
 
 ## Current animation pass
 

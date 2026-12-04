@@ -6,6 +6,25 @@ Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on 
 
 For the entrance, loss and both victory takes, see the [round acting study](hearth-and-alloy-round-acting.md).
 
+## Playable grounded toolkit
+
+In **Matches → Hearth & Alloy**, use left and right to walk, down to guard, **K** for Kick, **L** for far Slash, and **I** for Heavy Slash. On a pad use the D-pad, **A**, **LT** and **RT** respectively. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
+
+| Normal | Acting and striking surface | Startup / active / recovery |
+| --- | --- | --- |
+| **5K** | Hearth keeps both boots planted, turns the shaft across her hip and drives its blunt ferrule out at waist height. A standing guard can stop this mid. | 7 / 3 / 13 |
+| **2K** | Hold down and press Kick. She bends under the rack, tips the shaft and sends the same ferrule out at shin height. The low catches Anvil’s standing guard. | 9 / 3 / 16 |
+| **f.S** | A shallow cut with the steel head. The bare shaft leaves a gap at close range. | 10 / 3 / 18 |
+| **5Hs** | An overhead load opens into the longer diagonal. The steel drops to a second active rectangle on ticks 19–20. | 16 / 5 / 26 |
+
+The first active drawing carries a material-colored smear. The next tick keeps the same boot, grip and endpoint clean. Each normal can hit once and can cancel into a stocked **Use This!** on hit or block. A confirmed f.S also chains into 5Hs. During hitstop the drawing and action clocks hold. A buffered cancel starts when play resumes. A whiff spends the whole recovery.
+
+### Stance and travel
+
+Hearth breathes over the planted pole with both hands stacked. During a longer rest she looks down, opens her upper hand to ease its stiffness and stacks it again. An input can interrupt the gesture immediately. Forward walking places the pole ahead and brings her weight onto the lead boot. Retreat has six separate drawings in which she slides the rear boot back while still watching Anvil. Both cycles advance by distance traveled. The remaining weapons follow the rack in each pose, and Alloy returns spent weapons to Hearth’s current position.
+
+The local bout keeps Hearth facing right. The geometry tests also reflect each attack and Anvil’s hurtboxes at the same spacing. The full route through an Alloy call and back into a Hearth normal still needs match tuning. [In-game capture](../exports/Project-G-Hearth-Grounded-Toolkit.mp4) · [Source sprites and registration](../art/characters/hearth-and-alloy/ground/) · [Godot regression test](../godot/tests/hearth_ground_test.gd)
+
 ## Hearth’s standing polearm normals
 
 First design pass for **standing far Slash (f.S)** and **standing Heavy Slash (5Hs)**. Both are grounded mids. Use f.S as the quicker spacing check and the first candidate for the Daggers → Broadsword pickup. Use 5Hs as the slower, longer-reaching commitment off a confirmed f.S or a deeper sendback. Both leave a close opponent inside the blade. The close-Slash slot is outside this pass.
@@ -14,7 +33,7 @@ Use the [forge-orange design sheet](../art/characters/hearth-and-alloy/design-re
 
 ### Provisional exposure and collision
 
-Count action ticks from one, with startup naming the first active tick. These are paper timings for the first match prototype. Both attacks start with zero authored root travel. Read the actual attack age for presentation, including when it freezes on hit or block. Damage, stun, hitstop and pushback remain open for the first playable pass.
+Count action ticks from one, with startup naming the first active tick. These are paper timings for the first match prototype. Both attacks start with zero authored root travel. Read the actual attack age for presentation, including when it freezes on hit or block. Damage, stun and hitstop use provisional values in the local bout. Pushback and final match tuning remain open.
 
 | Move | Loaded hold | First active and smear | Clean contact and follow-through | Locked recovery |
 | --- | --- | --- | --- | --- |
@@ -36,7 +55,7 @@ Support f.S → 5Hs and allow either move to cancel into a stocked **Use This!**
 - Record **f.S → Daggers → Broadsword → f.S** with Hearth on each side. Have the defender guard as soon as possible after the starter. Both of Alloy’s swings must keep the combo continuous, and Broadsword must place a body hurtbox inside f.S’s active blade but outside the shaft gap. Log action ticks, defender stun expiry and defender position relative to Hearth at each contact. Try 5Hs as a pickup once the f.S route holds in both facings.
 - Tune the combo in the live match using Daggers hitstun for the second throw and catch, then Broadsword sendback and hitstun for the pickup. Preserve the blade gap when changing that spacing. The prototype’s smoke/catch exposures are provisional alongside the new normal timings.
 
-This pass records choreography and candidate timing for the first two normals. Registered drawings, playable move data and match results are pending.
+Both cuts now have registered drawings and playable data in the local DLC bout. Versus integration, combo validation against first-frame guard and final balance are open.
 
 ## Use This!
 
