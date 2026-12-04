@@ -479,7 +479,7 @@ func partner_foley(assist: Study, view: Dictionary) -> void:
 	var tick := assist.clock-1
 	if view.attack != "" and tick-assist.strike_start==assist.beat(view.attack,"turn"):
 		play_foley(preload("res://assets/audio/combat-v2/swing_cut_2.wav"),-10)
-	if tick-assist.instruction.launch_clock==Study.Instruction.SPLIT:
+	if tick-assist.instruction.launch_clock==Study.Instruction.SPLIT and assist.instruction.has_packed_weapon():
 		play_foley(preload("res://assets/audio/combat-v2/armor_2.wav"),-7)
 	if not view.get("vault",{}).is_empty() and view.vault.age==21:
 		play_foley(preload("res://assets/audio/combat-v2/swing_spear.wav"),-5)
@@ -915,6 +915,7 @@ func draw_rival(at: Vector2, units: float) -> void:
 
 func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, seat: Dictionary, lane: Vector2) -> void:
 	art.show_perch(sample, seat)
+	art.instruction_bag(sample,zero,units,true)
 	if sample.plane == "rear": art.draw_retriever(sample, zero, units, lane)
 	for fx: Dictionary in sample.smoke:
 		if fx.plane != "seat": art.smoke_cel(fx, seat, zero, units, lane)

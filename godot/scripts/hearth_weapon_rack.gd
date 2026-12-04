@@ -3,7 +3,7 @@ extends RefCounted
 ## One physical set per Hearth. Positions are pitch-local world coordinates.
 ## The combat caller decides when Alloy may attack or retreat. His recovery,
 ## invulnerability and offline timer never advance a weapon to Hearth's rack.
-enum State { STOCKED, OUTBOUND, HELD, FALLING, PLANTED, CARRIED }
+enum State { STOCKED, OUTBOUND, HELD, FALLING, PLANTED, CARRIED, PACKED }
 const LOADOUT := [&"daggers", &"daggers", &"scythe", &"hatchet", &"broadsword"]
 const REACH := 4.0
 
@@ -15,7 +15,6 @@ class Piece:
 	var facing := 1
 	var release := Vector2.ZERO
 	var release_angle := 0.0
-	var turns := 0
 	var release_scale := 1.0
 	var rear_parallax := 0.0
 	var anchor := Vector2.ZERO
@@ -60,39 +59,44 @@ func issue(kind: StringName) -> Piece:
 			return p
 	return null
 
-## Instruction empties the rack in one throw. Pieces already on the pitch keep their identity.
-func empty_pack(program: Array[String]) -> Array[Piece]:
-	delivery_order.clear()
-	for kind in program:
-		if not delivery_order.has(kind):
-			delivery_order.append(kind)
-	var launched: Array[Piece] = []
+## Plan against physical pieces: a deployed dagger goes first, its twin second,
+## and further slots cycle the pair. A single sword always keeps its identity.
+func pack_instruction(program: Array[String]) -> Array[Piece]:
+	var available := {}
 	for p in pieces:
+		if not available.has(p.kind): available[p.kind] = []
+		var options: Array = available[p.kind]
 		if p.state == State.STOCKED:
-			sequence += 1
-			p.serial = sequence
-			p.state = State.OUTBOUND
-			launched.append(p)
-	return launched
+			options.append(p)
+		elif p.state in [State.PLANTED,State.FALLING]:
+			options.push_front(p)
+	var slots: Array[Piece] = []
+	for kind in program:
+		if not available.has(kind) or available[kind].is_empty(): return []
+		var options: Array = available[kind]
+		var piece: Piece = options.pop_front()
+		options.append(piece)
+		slots.append(piece)
+	for piece in slots:
+		if piece.state == State.STOCKED: piece.state = State.PACKED
+	return slots
 
-func field_weapon(kind: String) -> Piece:
-	for p in pieces:
-		if p.state == State.HELD:
-			return null
-	var choice: Piece
-	for p in pieces:
-		if p.kind == StringName(kind) and p.state in [State.FALLING, State.PLANTED]:
-			if choice == null or p.serial < choice.serial:
-				choice = p
-	return choice
-
-func take_field_weapon(p: Piece) -> bool:
-	if p == null or p != field_weapon(String(p.kind)):
+## A weapon becomes a return obligation when Alloy actually catches it.
+func begin_instruction_strike(p: Piece, first: bool) -> bool:
+	if not pieces.has(p) or p.state not in [State.PACKED,State.PLANTED,State.FALLING]:
+		return false
+	if pieces.any(func(other: Piece) -> bool: return other.state == State.HELD):
 		return false
 	p.state = State.HELD
 	sequence += 1
 	p.serial = sequence
+	if first: delivery_order.clear()
+	if not delivery_order.has(String(p.kind)): delivery_order.append(String(p.kind))
 	return true
+
+func unpack_unused() -> void:
+	for p in pieces:
+		if p.state == State.PACKED: p.state = State.STOCKED
 
 func pickup_rank(p: Piece) -> int:
 	var i := delivery_order.find(String(p.kind))
@@ -117,7 +121,6 @@ func discard(p: Piece, area: int, tip: Vector2, floor_mark: Vector2, facing: int
 	p.area = area
 	p.release = tip
 	p.release_angle = angle
-	p.turns = 0
 	p.release_scale = 1.0
 	p.rear_parallax = 0.0
 	p.anchor = floor_mark
@@ -145,7 +148,7 @@ func next_pickup() -> Piece:
 			bundling_daggers = true
 	var newest: Piece
 	for p in pieces:
-		if p.state in [State.STOCKED, State.CARRIED]:
+		if p.state in [State.STOCKED, State.PACKED, State.CARRIED]:
 			continue
 		if bundling_daggers and p.kind != &"daggers":
 			continue
@@ -170,7 +173,7 @@ func ready_to_deliver() -> bool:
 				return true
 	if carrying:
 		for p in pieces:
-			if p.kind == &"daggers" and p.state not in [State.STOCKED, State.CARRIED]:
+			if p.kind == &"daggers" and p.state not in [State.STOCKED, State.PACKED, State.CARRIED]:
 				return false
 	return carrying
 

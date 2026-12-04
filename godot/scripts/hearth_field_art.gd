@@ -213,9 +213,9 @@ func instruction_throw(index: int, stock: Dictionary, at: Vector2, units: float,
 	var rack_offset := Study.xy(sheet.frames[index].rack)-Vector2(-38,-112)
 	draw_stock(stock,at+Study.signed_vector(rack_offset,face)*units,units,face)
 
-func instruction_bag(s: Dictionary, zero: Vector2, units: float) -> void:
+func instruction_bag(s: Dictionary, zero: Vector2, units: float, grounded := false) -> void:
 	var b: Dictionary = s.get("instruction_bag",{})
-	if b.is_empty(): return
+	if b.is_empty() or b.get("grounded",false) != grounded: return
 	capture_cel(Study.Instruction.art.bag,"instruction-bag",b.cel,zero+Vector2(b.at)*units,units,b.face,b.angle,Ink.BASE,Color(1,1,1,b.alpha))
 
 func vault_actor(v: Dictionary, zero: Vector2, units: float) -> void:

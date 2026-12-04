@@ -56,15 +56,24 @@ func simulate(program: Array, results: Array, outside := 0) -> void:
 	var view := sim.next_frame()
 	for i in outside: deploy(sim,sim.rack.pieces[i],210+i*55)
 	var identities := sim.rack.pieces.duplicate()
+	var deployed := sim.rack.pieces.slice(0,outside)
+	var before := {}
+	for kind: String in Bout.WEAPONS: before[kind] = sim.rack.stock(kind)
 	sim.instruction.begin(sim,view)
 	for id: String in program: check(sim.instruction.enter(id),"Accept "+id)
 	if program.size()==4: check(not sim.instruction.enter("hatchet"),"Fifth call rejected")
 	sim.instruction.launch(sim,view)
-	check(sim.rack.pieces.all(func(p: Rack.Piece) -> bool: return p.state!=Rack.State.STOCKED),"Bag empties at release")
+	for kind: String in Bout.WEAPONS:
+		var capacity := Rack.LOADOUT.count(StringName(kind))
+		var retained := mini(before[kind],maxi(capacity-program.count(kind),0))
+		check(view.stock[kind]==retained and sim.rack.stock(kind)==retained,"Only required copies leave at release: "+str([kind,program,outside]))
+	var last_recovery := -1
+	var spacing_checks := 0
+	var caught := {}
 	var slots: Array = []
 	var contacts: Array = []
 	var delivery: Array = []
-	var prev := {}
+	var prev: Dictionary = view.stock.duplicate()
 	var finish := 0
 	var end_kind := ""
 	var contact_tip := Vector2.ZERO
@@ -79,8 +88,24 @@ func simulate(program: Array, results: Array, outside := 0) -> void:
 		var boxes: Array[Rect2] = []
 		if result!="whiff": boxes.assign(hurt)
 		view=sim.next_frame(boxes,result=="block",false)
+		if sim.instruction.state=="relay":
+			if sim.clock-1==sim.instruction.since:
+				last_recovery=sim.clock-1
+			else:
+				check(view.attack.is_empty() and view.strike.is_empty(),"No active weapon during the programmed gap")
 		if sim.instruction.state=="strike" and sim.clock-1==sim.strike_start:
+			if last_recovery>=0:
+				spacing_checks+=1
+				check(sim.strike_start-last_recovery-1==18,"Exactly 18 clear frames after recovery")
+				last_recovery=-1
 			slots.append(String(sim.active.kind))
+			caught[sim.active]=true
+			check(view.intercept.is_empty() and view.throw.is_empty() and view.frame.index==0,"Flying steel hands straight off to the first held catch drawing")
+		for piece in sim.rack.pieces:
+			if not deployed.has(piece) and not caught.has(piece):
+				check(piece.state in [Rack.State.STOCKED,Rack.State.PACKED],"Unswung weapons never create a floor pickup")
+		if not view.throw.is_empty():
+			check(view.throw.id==program[i],"Only the next selected weapon can leave the satchel")
 		if not view.strike.is_empty():
 			if view.strike.get("finisher",false):
 				finish+=1
@@ -106,13 +131,23 @@ func simulate(program: Array, results: Array, outside := 0) -> void:
 	for i in results.size():
 		if results[i]!="whiff": expected.append([i,results[i]])
 	var expect_finish: bool = not results.is_empty() and results.back()=="hit"
-	check(slots==program,"Program order "+str([program,slots]))
+	check(slots==program and spacing_checks==maxi(0,program.size()-1),"Program order and number of gaps "+str([program,slots]))
+	for kind: String in Bout.WEAPONS:
+		var used:=0
+		for piece: Rack.Piece in caught:
+			if String(piece.kind)==kind: used+=1
+		check(used==mini(program.count(kind),Rack.LOADOUT.count(StringName(kind))),"Reuse physical pieces: "+str([kind,used,program]))
+
 	check(contacts==expected,"Only true contacts resolve "+str([program,contacts,expected]))
 	check(finish==int(expect_finish) and crossed==expect_finish and (not expect_finish or end_kind==program.back()),"Final hit alone starts one vault "+str([program,results,finish,crossed]))
 	var order: Array = []
 	for id: String in program:
 		if not order.has(id): order.append(id)
-	check(delivery.size()==4 and delivery.slice(0,order.size())==order,"Delivery order "+str([program,delivery]))
+	for j in range(outside-1,-1,-1):
+		var kind:=String(Rack.LOADOUT[j])
+		if not order.has(kind): order.append(kind)
+	check(delivery==order,"Only spent and previously deployed weapons return, in order "+str([program,delivery,order]))
+
 	check(sim.phase=="perch" and sim.rack.pieces==identities and sim.rack.delivery_order.is_empty(),"Every physical piece home, normal priority restored")
 
 func gates_and_interrupt(b: Bout) -> void:
@@ -139,7 +174,8 @@ func gates_and_interrupt(b: Bout) -> void:
 			check(sim.confirm_opponent_hit(v) and sim.phase=="knockdown","Windup punish cancels Instruction")
 		b.ground.body.meter=COST
 		check(b.begin_move(b.ground,sim,v,Ground.SUPER,0),"Skewered! always recalls Alloy during "+state)
-		check(sim.instruction.state.is_empty() and sim.rack.pieces.all(func(p: Rack.Piece) -> bool: return p.state in [Rack.State.FALLING,Rack.State.PLANTED]),"Recall leaves all five pieces recoverable")
+		check(sim.instruction.state.is_empty() and sim.rack.stock("broadsword")==int(state=="bag"),"Only a caught Broadsword needs collecting after recall")
+		check(sim.rack.stock("daggers")==2 and sim.rack.stock("scythe")==1 and sim.rack.stock("hatchet")==1,"Uncalled weapons stay in the pack on recall")
 	b.reset_round(false)
 	cast(b,1,0)
 	check(b.flash_left==0 and b.calls.phase=="perch","Insufficient meter leaves the rack untouched")
@@ -158,11 +194,44 @@ func gates_and_interrupt(b: Bout) -> void:
 	step(b,I.FREEZE-1)
 	check(b.flash_left==1 and b.calls.clock==clock and b.calls.rack.stock("daggers")==2,"Both simulation and inventory wait for last freeze tick")
 	step(b)
-	check(b.flash_left==0 and b.calls.rack.stock("daggers")==0 and b.ground.move.is_empty(),"Exact release frame is actionable")
+	check(b.flash_left==0 and b.calls.rack.stock("daggers")==2 and b.calls.rack.stock("hatchet")==1 and b.calls.rack.stock("scythe")==0 and b.calls.rack.stock("broadsword")==0 and b.ground.move.is_empty(),"Exact release frame is actionable")
 	key(b,KEY_J)
 	check(b.ground.move=="5P","Hearth can immediately attack")
 	b.reset_round(false)
 	check(not b.programming and b.calls.instruction.state.is_empty() and b.calls.rack.stock("daggers")==2,"Reset clears input and recovers stock")
+
+func interrupt_between_slots(b: Bout) -> void:
+	for interruption in ["punish","skewered","takeout"]:
+		b.reset_round(false)
+		var sim := b.calls
+		deploy(sim,sim.rack.pieces[0],426)
+		deploy(sim,sim.rack.pieces[2],555)
+		var view := sim.next_frame()
+		sim.instruction.begin(sim,view)
+		for kind: String in ["daggers","broadsword","daggers","hatchet"]: sim.instruction.enter(kind)
+		sim.instruction.launch(sim,view)
+		var hurt: Array[Rect2] = [Rect2(0,-250,1000,260)]
+		var caught := false
+		for t in 200:
+			view=sim.next_frame(hurt,true)
+			if sim.instruction.state=="strike" and sim.instruction.index==0 and sim.clock-1==sim.strike_start:
+				caught=sim.active==sim.rack.pieces[0]
+			if sim.instruction.state=="relay" and view.intercept=="broadsword": break
+		check(caught and sim.instruction.index==1 and not view.throw.is_empty(),"Field dagger reused; fresh sword in flight before second catch")
+		match interruption:
+			"punish": check(sim.confirm_opponent_hit(view),"Punish Alloy before he spends the sword")
+			"skewered":
+				b.ground.body.meter=COST
+				check(b.begin_move(b.ground,sim,view,Ground.SUPER,0),"Recall Alloy in the gap")
+			"takeout": sim.instruction.round_ended(sim,view)
+		check(sim.instruction.state.is_empty() and view.throw.is_empty() and view.instruction_bag.is_empty(),"Clear cancelled program and flight "+interruption)
+		check(sim.rack.stock("daggers")==1 and sim.rack.stock("scythe")==0,"Prior field obligations remain "+interruption)
+		check(view.stock.broadsword==1 and view.stock.hatchet==1 and view.stock.daggers==1,"Uncaught packed weapons immediately available "+interruption)
+		check(sim.rack.delivery_order==["daggers"],"Only executed calls set return priority "+interruption)
+		var count:=0
+		for p in sim.rack.pieces:
+			if p.state in [Rack.State.FALLING,Rack.State.PLANTED]: count+=1
+		check(count==2,"Only the used dagger and pre-existing scythe need pickup "+interruption)
 
 func interrupt_a_delivery(b: Bout) -> void:
 	b.reset_round(false)
@@ -189,7 +258,7 @@ func interrupt_a_delivery(b: Bout) -> void:
 		if cuts==4 and sim.clock>last_clock+65: break
 	check(cuts==4 and sim.instruction.state.is_empty(),"Four whiffs finish and begin retrieval")
 	b.ground.body.meter=COST
-	check(b.begin_move(b.ground,sim,view,Ground.INSTRUCTION,0),"Another program may start during retrieval with an empty rack")
+	check(b.begin_move(b.ground,sim,view,Ground.INSTRUCTION,0),"Another program may start during Hatchet retrieval")
 	b.reset_round(false)
 
 func cancel_rules(b: Bout) -> void:
@@ -250,6 +319,34 @@ func mirror(m: Mirror) -> void:
 		check(jump and down and other.health==43 and p.moves.body.meter==0,"Four real 10-damage swings, 17-damage dive, free Hearth during vault "+str([player,jump,down,other.health]))
 		check(other.assist.rack.stock("daggers")==2,"Opponent inventory independent")
 
+func defend_between_swings(m: Mirror) -> void:
+	m.reset_round(false)
+	var attacker:=m.teams[0]
+	var defender:=m.teams[1]
+	attacker.moves.body.meter=COST
+	cast(m,1,0)
+	for i in 2:
+		key(m,KEY_4)
+		key(m,KEY_4,false)
+	step(m,I.FREEZE)
+	key(m,KEY_S)
+	var blocked:=false
+	for t in 160:
+		step(m)
+		blocked = blocked or attacker.view.strike.get("result","")=="block"
+		if attacker.assist.instruction.state=="relay" and defender.stun==0: break
+	check(blocked and attacker.assist.instruction.state=="relay" and defender.stun==0,"The blocked defender has an actionable gap")
+	key(m,KEY_S,false)
+	key(m,KEY_W)
+	check(defender.moves.body.air_tick==0,"Jump starts between Alloy's strikes")
+	var saw_second := false
+	for t in 160:
+		step(m)
+		if attacker.assist.instruction.state=="strike" and attacker.assist.instruction.index==1: saw_second=true
+		if attacker.assist.instruction.state.is_empty(): break
+	check(saw_second and defender.health==100,"Real jump avoids the next Broadsword")
+	check(attacker.assist.rack.stock("daggers")==2 and attacker.assist.rack.stock("hatchet")==1 and attacker.assist.rack.stock("scythe")==1,"Four available unused pieces on the attacker's rack")
+
 func overlapping_programs(m: Mirror) -> void:
 	m.reset_round(false)
 	for p in m.teams: p.moves.body.meter=COST
@@ -267,7 +364,7 @@ func overlapping_programs(m: Mirror) -> void:
 	check(first.assist.clock==frozen and first.assist.instruction.state=="bag" and second.assist.instruction.state=="bag","Second player's freeze suspends the first live program")
 	check(first.assist.instruction.program==["daggers"] and second.assist.instruction.program==["broadsword"],"Simultaneous programs retain separate inputs")
 	step(m,60)
-	check(first.assist.clock>frozen and first.assist.rack.stock("daggers")==0 and second.assist.rack.stock("broadsword")==0,"Both bags and partner clocks resume independently")
+	check(first.assist.clock>frozen and first.assist.rack.stock("daggers")==1 and first.assist.rack.stock("broadsword")==1 and second.assist.rack.stock("daggers")==2 and second.assist.rack.stock("broadsword")==0,"Both bags and partner clocks resume independently")
 
 func run() -> void:
 	var b:=Bout.new()
@@ -276,6 +373,10 @@ func run() -> void:
 	b.set_physics_process(false)
 	data=b.art.data
 	simulate([],[])
+	simulate([],[],3)
+	simulate(["broadsword","broadsword","broadsword","broadsword"],["block","block","block","block"])
+	simulate(["daggers"],["hit"])
+	simulate(["daggers","daggers","daggers","daggers"],["hit","block","whiff","hit"],1)
 	simulate(["broadsword"],["hit"],5)
 	simulate(["daggers","hatchet"],["hit","block"],3)
 	simulate(["scythe","daggers","broadsword"],["block","hit","whiff"])
@@ -284,6 +385,7 @@ func run() -> void:
 		simulate([weapon,weapon,weapon,weapon],["hit","block","whiff","hit"],5)
 	gates_and_interrupt(b)
 	interrupt_a_delivery(b)
+	interrupt_between_slots(b)
 	cancel_rules(b)
 	b.free()
 	var m:=Mirror.new()
@@ -291,6 +393,7 @@ func run() -> void:
 	root.add_child(m)
 	m.set_physics_process(false)
 	mirror(m)
+	defend_between_swings(m)
 	overlapping_programs(m)
 	m.free()
 	await process_frame

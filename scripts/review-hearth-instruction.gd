@@ -2,7 +2,7 @@ extends SceneTree
 ## Input-driven local match footage. Only the starting meter, stage and spacing are staged.
 const Mirror := preload("res://scripts/hearth_mirror_bout.gd")
 const Ground := Mirror.Ground
-const ORDER := [KEY_1,KEY_2,KEY_3,KEY_4]
+const ORDER := [KEY_1,KEY_4,KEY_1]
 var match_scene: Mirror
 var chapter := -1
 var tick := 0
@@ -15,6 +15,8 @@ var jumped := false
 var struck := false
 var last_block := false
 var hold := 0
+var step_from := -1.0
+var stepped := false
 
 func _initialize() -> void: setup.call_deferred()
 
@@ -52,7 +54,9 @@ func set_note(title: String, subtitle: String) -> void:
 func next() -> void:
 	if chapter>=0:
 		print("Chapter ",chapter," at ",tick," · ",slots," · vault ",dive," · returns ",returned)
-		var ok:=dive and jumped and returned==["daggers","scythe","hatchet","broadsword"] if chapter==0 else (last_block and slots.size()==4 and not dive if chapter==1 else struck)
+		var ok := struck
+		if chapter==0: ok = dive and jumped and slots==["daggers","broadsword","daggers"] and returned==["daggers","broadsword"]
+		if chapter==1: ok = stepped and last_block and slots.count("broadsword")==4 and not dive and returned==["broadsword"]
 		if not ok:
 			printerr("The recorded match missed its cue")
 			quit(1)
@@ -70,6 +74,8 @@ func next() -> void:
 	struck=false
 	last_block=false
 	hold=0
+	step_from=-1
+	stepped=false
 	slots.clear()
 	returned.clear()
 	previous.clear()
@@ -87,6 +93,7 @@ func next() -> void:
 		team.assist.hearth_x=500+(i-.5)*gap
 		team.assist.foe_x=1000-team.assist.hearth_x
 		team.moves.body.meter=Ground.Personal.SUPER_COST if i==(1 if chapter==1 else 0) else 0
+	previous=match_scene.teams[1 if chapter==1 else 0].view.stock.duplicate()
 	note=Label.new()
 	note.position=Vector2(52,130)
 	note.add_theme_font_override("font",GuildTheme.SEMIBOLD)
@@ -95,7 +102,7 @@ func next() -> void:
 	note.modulate=Color("#ffedc7")
 	match_scene.add_child(note)
 	match chapter:
-		0: set_note("Instruction","Four different calls")
+		0: set_note("Instruction","Daggers → Broadsword → Daggers")
 		1: set_note("Instruction","Player 2 · Four Broadswords")
 		2: set_note("Skewered!","Anti-air confirm")
 
@@ -107,7 +114,9 @@ func advance() -> void:
 	if chapter<=1:
 		if tick==8: motion(owner,false)
 		if tick>=21 and tick<=69 and (tick-21)%16==0:
-			tap(ORDER[(tick-21)/16] if chapter==0 else KEY_U)
+			var slot := (tick-21)/16
+			if chapter==1: tap(KEY_U)
+			elif slot<ORDER.size(): tap(ORDER[slot])
 		if chapter==1 and tick==95: key(KEY_DOWN)
 		if chapter==0:
 			if tick==94: key(KEY_RIGHT)
@@ -117,8 +126,18 @@ func advance() -> void:
 				jumped=p.moves.body.air_tick>=0
 				set_note("Vault finisher","Hearth jumps while Alloy drives the blade")
 		else:
+			if p.assist.instruction.state=="relay" and p.assist.instruction.index==1 and other.stun==0:
+				if step_from<0:
+					key(KEY_DOWN,false)
+					key(KEY_RIGHT)
+					step_from=other.assist.hearth_x
+					set_note("18-frame gap","Player 1 steps in after the block")
+				elif not stepped and other.assist.hearth_x-step_from>=9:
+					key(KEY_RIGHT,false)
+					key(KEY_DOWN)
+					stepped=true
 			if p.assist.instruction.state=="strike" and p.assist.instruction.index==3:
-				set_note("Final Broadsword","Guard the last hit to prevent the dive")
+				set_note("Fourth Broadsword","One blade to bring home")
 	else:
 		if tick==10: tap(KEY_W)
 		if tick==17: motion(0,true)
@@ -128,13 +147,13 @@ func advance() -> void:
 	if not p.view.strike.is_empty():
 		if p.view.strike.get("finisher",false): dive=true
 		if p.view.strike.get("last",false) and p.view.strike.result=="block": last_block=true
-	if chapter==0 and tick>92:
+	if chapter<=1:
 		for kind: String in Mirror.WEAPONS:
 			if p.view.stock[kind]>previous.get(kind,0):
 				returned.append(kind)
-				if dive: set_note("Weapon returns"," → ".join(returned).capitalize())
+				set_note("Weapon returns"," → ".join(returned).capitalize())
 		previous=p.view.stock.duplicate()
 	if chapter==2 and other.moves.body.down_left>0: struck=true
 	tick+=1
-	if chapter==0 and returned.size()==4: hold+=1
-	if (chapter==0 and (hold==28 or tick==1400)) or (chapter==1 and tick==320) or (chapter==2 and tick==220): next()
+	if (chapter==0 and returned.size()==2) or (chapter==1 and returned.size()==1): hold+=1
+	if hold==28 or tick>=1400 or (chapter==2 and tick==220): next()

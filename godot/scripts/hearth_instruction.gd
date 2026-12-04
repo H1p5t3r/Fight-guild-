@@ -4,7 +4,8 @@ const Rack := preload("res://scripts/hearth_weapon_rack.gd")
 const FREEZE := 84
 const SPLIT := 16
 const FIRST := 33
-const RELAY := 8
+const GAP_FRAMES := 18
+const HANDOFF_FLIGHT := 10
 const DRIVE := 24
 const FINISH := 39
 const DAMAGE := {"daggers":6,"scythe":8,"hatchet":9,"broadsword":10}
@@ -16,7 +17,8 @@ var since := 0
 var bag_from := Vector2.ZERO
 var bag_to := Vector2.ZERO
 var bag_face := 1
-var thrown: Array[Rack.Piece] = []
+var pieces_for_calls: Array[Rack.Piece] = []
+var bag_empty_at := -1
 var launch_clock := -1000
 var side := 1
 var vault_from := 0.0
@@ -52,47 +54,66 @@ func launch(sim, view: Dictionary) -> void:
 	bag_to = Vector2(clampf(sim.foe_x-36*bag_face,70,930),-88)
 	launch_clock = sim.clock
 	since = sim.clock
-	thrown = sim.rack.empty_pack(program)
+	pieces_for_calls = sim.rack.pack_instruction(program)
+	if pieces_for_calls.size() != program.size(): program.clear()
 	side = -bag_face if not program.is_empty() and program[0] == "daggers" else bag_face
-	state = "bag"
-	for kind in DAMAGE: view.stock[kind] = sim.rack.stock(kind)
-	view.daggers = view.stock.daggers
-	view.broadsword = view.stock.broadsword
+	bag_empty_at = -1 if has_packed_weapon() else launch_clock+SPLIT
+	if program.is_empty():
+		state = ""
+		sim.outcome = ""
+		sim.pose = "lift"
+		sim.start_pickup()
+	else:
+		state = "bag"
+	sync_stock(view,sim.rack)
 	view.instruction_bag = bag(sim.clock)
 	view.instruction_throw = 2
 
+func sync_stock(view: Dictionary, rack: Rack) -> void:
+	var stock: Dictionary = view.get("stock",{})
+	for kind in DAMAGE: stock[kind] = rack.stock(kind)
+	view.stock = stock
+	view.daggers = stock.daggers
+	view.broadsword = stock.broadsword
+
+func has_packed_weapon() -> bool:
+	return pieces_for_calls.any(func(p: Rack.Piece) -> bool: return p.state == Rack.State.PACKED)
+
+func bag_position(clock: int) -> Vector2:
+	var age := clock-launch_clock
+	var flight := clampf(float(age)/SPLIT,0,1)
+	var at := bag_from.lerp(bag_to,flight) + Vector2.UP*48*sin(PI*flight)
+	var fall := clampf(float(age-SPLIT)/17.0,0,1)
+	at.x += bag_face*20.0*fall
+	at.y = lerpf(at.y,-16,fall*fall)
+	return at
+
 func bag(clock: int) -> Dictionary:
 	var age := clock-launch_clock
-	if age < 0 or age > SPLIT+12: return {}
-	var t := clampf(float(age)/SPLIT,0,1)
-	var at := bag_from.lerp(bag_to,t) + Vector2.UP*48*sin(PI*t)
-	var after := maxi(0,age-SPLIT)
-	at += Vector2(bag_face*after*1.2,after*(after*.37-2))
-	return {"at":at,"face":bag_face,"angle":bag_face*(.42*t+.055*after),"cel":2 if age>=SPLIT else (1 if age>7 else 0),"alpha":1.0-smoothstep(5,12,after)}
+	if launch_clock < 0 or age < 0: return {}
+	var fade := clock-bag_empty_at if bag_empty_at >= 0 else 0
+	if fade > 12: return {}
+	var at := bag_position(clock)
+	var tilt := .42*smoothstep(0,SPLIT,age)*(1-smoothstep(SPLIT,FIRST,age))
+	return {"at":at,"face":bag_face,"grounded":age>=FIRST,"angle":bag_face*tilt,"cel":2 if age>=SPLIT else (1 if age>7 else 0),"alpha":1.0-smoothstep(4,12,fade)}
 
-func scatter(sim, at: Vector2) -> void:
-	for p in thrown:
-		if p.state != Rack.State.OUTBOUND: continue
-		var slot: int = sim.rack.pieces.find(p)
-		var spread := (slot-2)*38.0*bag_face
-		var mark := Vector2(clampf(at.x+spread,24,976),0)
-		var tip := at + Vector2(spread*.14,-absi(slot-2)*3)
-		if sim.rack.discard(p,sim.field_id,tip,mark,bag_face,14+slot*2,-.9+slot*.42,true):
-			p.turns = 1 if slot%2==0 else -1
-	thrown.clear()
-
-func cancel(sim) -> void:
-	if not thrown.is_empty():
-		var b := bag(sim.clock)
-		scatter(sim,b.get("at",bag_to))
+func cancel(sim, view: Dictionary) -> void:
+	if has_packed_weapon():
+		sim.smoke("pitch",bag_position(sim.clock).x,"out",bag_face)
+		sim.rack.unpack_unused()
+		sync_stock(view,sim.rack)
+	view.instruction_bag = {}
+	view.instruction_throw = -1
 	state = ""
 	program.clear()
+	pieces_for_calls.clear()
 	index = 0
 	launch_clock = -1000
+	bag_empty_at = -1
 
 func round_ended(sim, view: Dictionary) -> void:
 	if state.is_empty() or (state=="vault" and sim.clock-since>=DRIVE): return
-	cancel(sim)
+	cancel(sim,view)
 	sim.release_load(view)
 	sim.vulnerable = false
 	sim.confirmed = false
@@ -102,7 +123,9 @@ func round_ended(sim, view: Dictionary) -> void:
 func status(rack: Rack) -> String:
 	if state in ["bag","relay","strike","vault"] and not program.is_empty():
 		var kind := program[index].capitalize()
-		return "Vault  ·  " + kind if state=="vault" else "Instruction  %d/%d  ·  %s" % [index+1,program.size(),kind]
+		if state == "vault": return "Vault  ·  " + kind
+		var label := "Next" if state == "relay" else "Instruction"
+		return "%s  %d/%d  ·  %s" % [label,index+1,program.size(),kind]
 	if not rack.delivery_order.is_empty():
 		for kind in rack.delivery_order:
 			if rack.stock(kind) < (2 if kind=="daggers" else 1):
@@ -128,6 +151,7 @@ static func strike_data(event: Dictionary, ordinary: Dictionary) -> Dictionary:
 func go_home(sim) -> void:
 	state = ""
 	program.clear()
+	pieces_for_calls.clear()
 	index = 0
 	sim.active = null
 	sim.confirmed = false
@@ -182,31 +206,36 @@ func vault_frame(sim, age: int) -> Dictionary:
 func target_x(sim) -> float:
 	return clampf(sim.foe_x-side*sim.TARGET_GAP,12,988)
 
-## Each relay takes one real implement off the floor. The destination and guard are
+## Each catch takes a real implement from the satchel or the floor. Position and guard are
 ## evaluated afresh at catch and contact, respectively; prior results never branch the list.
 func step(sim) -> Dictionary:
-	var view := {"plane":"hidden","entry":"","vault":{},"event":{}}
+	var view := {"plane":"hidden","entry":"","throw":{},"vault":{},"event":{}}
 	var age: int = sim.clock-since
 	if state == "input": return view
-	if state == "bag" and age == SPLIT: scatter(sim,bag_to)
 	if state in ["bag","relay"]:
-		var catch_at := FIRST if state=="bag" else RELAY
-		if not program.is_empty() and age == catch_at-4:
-			var source = sim.rack.field_weapon(program[index])
-			if source != null: sim.smoke("pitch",source.tip_position().x,"trail",side)
+		# next_slot records the previous recovery's final tick. Ages 1..GAP_FRAMES
+		# contain no strike. The next catch begins on the following gameplay tick.
+		var catch_at := FIRST if state=="bag" else GAP_FRAMES+1
+		var piece := pieces_for_calls[index]
+		var flight_start := catch_at-HANDOFF_FLIGHT
+		if piece.state == Rack.State.PACKED and age >= flight_start and age < catch_at:
+			var start := bag_position(since+flight_start) + Vector2.UP*12
+			var t := float(age-flight_start)/HANDOFF_FLIGHT
+			view.throw = sim.spinning_throw(program[index],side,bag_face,start,target_x(sim),t,38)
+		if age == catch_at-4:
+			if piece.state != Rack.State.PACKED: sim.smoke("pitch",piece.tip_position().x,"trail",side)
 			sim.smoke("pitch",target_x(sim),"in",side)
-		if not program.is_empty() and age >= catch_at-3:
+		if age >= catch_at-3:
 			sim.ax = target_x(sim)
 			sim.face = side
 			view.plane = "pitch"
-			view.entry = program[index]
-		if age >= catch_at:
-			if program.is_empty():
-				sim.outcome = ""
+			if age < catch_at: view.entry = program[index]
+		if age == catch_at:
+			if not sim.rack.begin_instruction_strike(piece,index==0):
+				cancel(sim,view)
 				go_home(sim)
 				return view
-			var piece = sim.rack.field_weapon(program[index])
-			if not sim.rack.take_field_weapon(piece): return view
+			if bag_empty_at < 0 and not has_packed_weapon(): bag_empty_at = sim.clock
 			sim.active = piece
 			sim.strike_start = sim.clock
 			sim.resolved = false

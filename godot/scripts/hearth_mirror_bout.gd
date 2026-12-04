@@ -479,6 +479,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 			var seat := Study.perch_projection(art.standby,area,size,cam,s.seat)
 			if not p.joined:
 				art.show_perch(s,seat)
+				art.instruction_bag(s,zero,units,true)
 				if s.plane=="rear": art.draw_retriever(s,zero,units,lane)
 				for fx: Dictionary in s.smoke:
 					if fx.plane!="seat": art.smoke_cel(fx,seat,zero,units,lane)

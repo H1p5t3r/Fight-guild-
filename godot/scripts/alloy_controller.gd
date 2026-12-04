@@ -122,7 +122,7 @@ func loose(rack: Rack) -> Array[Dictionary]:
 		var point := p.tip_position() + Vector2.DOWN * float(key.embed_depth) * t
 		props.append({"id":p.kind, "point":point, "facing":p.facing,
 			"size":lerpf(p.release_scale, 1.0, t), "rear_parallax":p.rear_parallax*(1.0-t),
-			"angle":lerp_angle(p.release_angle, key.plant_angle, t) + p.turns * TAU * t, "planted":p.state == Rack.State.PLANTED})
+			"angle":lerp_angle(p.release_angle, key.plant_angle, t), "planted":p.state == Rack.State.PLANTED})
 	return props
 
 func attack_samples(id: String) -> Array[Dictionary]:
@@ -281,7 +281,7 @@ func confirm_opponent_hit(sample: Dictionary) -> bool:
 	var space := maxf(0, down_x - 25.0 if face > 0 else 975.0 - down_x)
 	roll_end_x = down_x - face * minf(ROLL_DISTANCE, space)
 	down_contact = sample.contact
-	instruction.cancel(self)
+	instruction.cancel(self,sample)
 	release_load(sample)
 	confirmed = false
 	outcome = "punished"
@@ -338,28 +338,28 @@ func socket(id: String, key_name: String, direction: int) -> Dictionary:
 		"angle":reference.angle_to(offset), "size":offset.length()/reference.length()}
 
 func airborne_throw(call: Dictionary, age: int) -> Dictionary:
-	var id: String = call.piece.kind
-	var direction: int = call.face
+	var start := Vector2(call.origin,0) + signed_vector(RELEASE_HAND,call.throw_face)
+	if age < THROW_RELEASE: start = Vector2(call.pack).lerp(start,float(age)/THROW_RELEASE)
+	var t := clampf(float(age-THROW_RELEASE)/(FLIGHT-THROW_RELEASE),0,1)
+	return spinning_throw(call.piece.kind,call.face,call.throw_face,start,call.x,t,68)
+
+## Both throws arrive with the same registered grip, blade angle and size as the catch cel.
+func spinning_throw(id: String, direction: int, throw_face: int, start: Vector2, target: float, t: float, height: float) -> Dictionary:
 	var end := socket(id, "catch", direction)
-	var start := Vector2(call.origin, 0) + signed_vector(RELEASE_HAND, call.throw_face)
-	var finish := Vector2(call.x, 0) + Vector2(end.hand)
-	var t := clampf(float(age-THROW_RELEASE) / (FLIGHT-THROW_RELEASE), 0, 1)
+	var finish := Vector2(target,0) + Vector2(end.hand)
 	var item: Dictionary = data.weapons[id]
 	var balance := (xy(item.balance) - xy(item.grip)) / float(item.pixels_per_world_unit) * float(end.size)
 	var rotation_progress := t + 0.62 * sin(TAU * t) / TAU
 	var turns := 2 if id == "daggers" else 1
-	var spin: float = (TAU * turns + PI * 0.65) * call.throw_face * direction
+	var spin: float = (TAU * turns + PI * 0.65) * throw_face * direction
 	var release_angle: float = end.angle - spin
 	var angle: float = release_angle + rotation_progress * spin
 	var start_center := start + signed_vector(balance.rotated(release_angle), direction)
 	var end_center := finish + signed_vector(balance.rotated(end.angle), direction)
-	var center := start_center.lerp(end_center, t) + Vector2.UP * (4.0 * t * (1.0-t) * 68.0)
-	var arm := signed_vector(balance.rotated(angle), direction)
-	if age < THROW_RELEASE:
-		center = Vector2(call.pack).lerp(start, float(age)/THROW_RELEASE) + arm
-	var grip := center - arm
-	var point := grip + grip_to_tip(id, angle, direction) * float(end.size)
-	return {"id":id, "point":point, "grip":grip, "center":center, "facing":direction, "angle":angle, "size":end.size, "planted":false}
+	var center := start_center.lerp(end_center, t) + Vector2.UP * (4.0*t*(1.0-t)*height)
+	var grip := center - signed_vector(balance.rotated(angle),direction)
+	var point := grip + grip_to_tip(id,angle,direction)*float(end.size)
+	return {"id":id,"point":point,"grip":grip,"center":center,"facing":direction,"angle":angle,"size":end.size,"planted":false}
 
 # Drop from the visible wrist even if a punish or a late chain interrupts a
 # follow-through. The head, wrist and facing all come from the displayed cel.
@@ -386,7 +386,7 @@ func drop_on_chain() -> void:
 
 func recall_for_super(sample: Dictionary) -> void:
 	# Even a punished Alloy answers. Unstocked steel keeps its actual location.
-	instruction.cancel(self)
+	instruction.cancel(self,sample)
 	sample.instruction_bag = {}
 	sample.vault = {}
 	sample.instruction_throw = -1
@@ -549,6 +549,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 		plane = cue.plane
 		entry = cue.entry
 		contact_event = cue.event
+		throw_prop = cue.throw
 		vault = cue.vault
 		vulnerable = not entry.is_empty() and phase == "instruction"
 	if phase == "perch":
@@ -642,7 +643,8 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 				else:
 					discard_held(active)
 			if programmed and instruction.state == "strike":
-				var end := release + (int(STRIKES[id].recovery) if last else 2)
+				var recovery := 2 if not last and outcome == "hit" else int(STRIKES[id].recovery)
+				var end := release + recovery
 				if age >= end: instruction.next_slot(self)
 			elif not programmed and pending.is_empty() and age >= release + int(STRIKES[id].recovery):
 				active = null
