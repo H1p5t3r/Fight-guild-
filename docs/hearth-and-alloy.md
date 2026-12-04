@@ -1,5 +1,7 @@
 # Hearth and Alloy
 
+[Start here to continue the DLC work](hearth-and-alloy-handoff.md). The handoff links the design sheet, animation and attack guides, and live prototype.
+
 Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on a ledge in the far background and watches the pitch between calls. Hearth is weak up close. Her polearm gives Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
 
 ## Use This!
