@@ -11,7 +11,7 @@ Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**.
 
 Alloy starts the weapon’s attack as soon as he catches it. Each weapon follows its own fixed arc and hitbox. An opponent who moves out of that arc can make the swing miss.
 
-The call adds zero recovery frames to Hearth. Alloy runs through his own startup, active frames and recovery while Hearth can act. Alloy has a hurtbox only during those three phases of a **Use This!** attack.
+The call adds zero recovery frames to Hearth. Alloy runs through his own startup, active frames and recovery while Hearth can act. He becomes vulnerable when he appears for the catch. A clean hit gives him Back to the Shadows protection from contact through the first delivery. A block or whiff leaves his attack recovery punishable.
 
 | First swing | Follow-up | If Hearth lets the swing finish |
 | --- | --- | --- |
@@ -47,6 +47,10 @@ Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one 
 After **every swing**, Alloy lets go. The dagger and broadsword bury point-first, the hatchet catches on its bit, and the scythe lodges on its crescent. The weapon stays at its landing spot on hit, block, whiff or interruption. It also stays there when Hearth chains another call or Alloy disappears into smoke. A planted weapon causes no hit and stays on the pitch while Alloy is offline.
 
 Left to himself, Alloy goes to the weapon, pulls it free, carries it back and puts it into Hearth’s rack. The rack slot becomes usable at that handoff. For two different weapons he collects and returns the **most recent weapon first**, then goes back for the earlier one. On a Daggers → Daggers string he collects both physical daggers and delivers them together. If Hearth spent only one, the other remains available throughout.
+
+After attack recovery, Alloy moves to the far edge of the pitch. He travels behind both fighters for the whole retrieval. The run out, the pickup and the pull from the ground are safe, including the trip between two dropped daggers. On a normal delivery, his vulnerable window opens when he turns home with the weapon and closes on the frame it enters the rack. Back to the Shadows protects the fast delivery following a clean hit. A later, separate delivery follows the normal rule.
+
+A confirmed hit during an exposed return takes Alloy offline and drops what he is carrying at that spot. Hearth’s slot stays empty. When the lockout expires, Alloy resumes collection.
 
 For example, a blocked Hatchet followed by a clean Broadsword leaves both planted. Alloy can take the quick **Back to the Shadows** trip with the broadsword once he picks it up. The hatchet stays where it landed through that entire delivery.
 
@@ -93,4 +97,6 @@ The flips happen at Alloy’s catch location. Daggers can appear behind the targ
 
 The motion study plays each swing and discard at full and half speed, then follows the Daggers → Broadsword string on Tideforge Quay. Watch the dagger during the broadsword delivery. It stays in the same plank until Alloy comes back. The counts beside Hearth’s rack update at each handoff. The exposure lengths are for art review.
 
-Run `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live` to try a call on the pitch. Press **1** for Daggers, **2** for Scythe, **3** for Hatchet or **4** for Broadsword. A second key after contact chains from Alloy’s current position. The viewer also accepts `--area 0` through `--area 8`. Use `--returns-only` for the recorded two-weapon outing or omit the options for the full study. [Tideforge smoke call at 60 fps](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4) · [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
+Run `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live` to try a call on the pitch. Press **1** for Daggers, **2** for Scythe, **3** for Hatchet or **4** for Broadsword. Hold **Shift** with the number to have the opponent block. Press **P** to test opponent contact on that frame. The review uses a two-second lockout so the next collection is easy to see. Match lockout duration is still open for tuning.
+
+A second call after contact chains from Alloy’s current position. The viewer also accepts `--area 0` through `--area 8`. Use `--returns-only` for the recorded two-weapon outing or omit the options for the full study. [Tideforge smoke call at 60 fps](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4) · [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)

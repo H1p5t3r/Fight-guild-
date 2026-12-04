@@ -14,6 +14,7 @@ const STAGE_SIZE := Vector2i(1280, 460)
 const STAGE_Y := 89
 const LEAD := 18
 const BETWEEN := 10
+const REVIEW_OFFLINE_TICKS := 120
 
 var data: Dictionary
 var pair: Dictionary
@@ -143,7 +144,9 @@ func live_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var index := int(event.keycode) - KEY_1
 		if index >= 0 and index < ORDER.size():
-			study.use_this(ORDER[index], study.foe_x)
+			study.use_this(ORDER[index], study.foe_x, "block" if event.shift_pressed else "hit")
+		elif event.keycode == KEY_P:
+			study.confirm_opponent_hit(REVIEW_OFFLINE_TICKS)
 
 func advance() -> void:
 	tick += 1
@@ -176,7 +179,7 @@ func actor(key: Dictionary, origin: Vector2, units: float, facing := 1, phase :=
 
 # Clip the rotated sprite against the actual floor. Preserve partial UVs so
 # the tip penetrates the plank and the grip and exposed blade keep their shape.
-func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF) -> void:
+func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint := Color.WHITE) -> void:
 	var key: Dictionary = data.weapons[p.id]
 	var texture: AtlasTexture = atlases[key.atlas_id]
 	var size := texture.region.size
@@ -203,7 +206,7 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF) -> voi
 			visible.append(b)
 			mapped.append(uv[j])
 	if visible.size() >= 3:
-		canvas.draw_polygon(visible, PackedColorArray([Color.WHITE]), mapped, texture.atlas)
+		canvas.draw_polygon(visible, PackedColorArray([tint]), mapped, texture.atlas)
 	if p.planted:
 		var foot := Vector2(anchor.x, floor_y)
 		canvas.draw_line(foot - Vector2(5.5, -0.2)*units, foot + Vector2(4.2, -0.7)*units, Color("#392f2b"), maxf(1, units), true)
@@ -287,10 +290,13 @@ func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
 		if present:
 			actor(idle.slots[id], at, units)
 
-func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float) -> void:
+func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, lane := Vector2.ZERO) -> void:
 	var age: int = fx.age
 	var depth := float(seat.units) if fx.plane == "seat" else units
 	var anchor: Vector2 = seat.at + Vector2(0, -19)*depth if fx.plane == "seat" else zero+Vector2(fx.x, -60)*units
+	if fx.plane == "rear":
+		depth = units * Study.REAR_SCALE
+		anchor = zero + Vector2(fx.x, 0)*units + lane + Vector2.UP*60.0*depth
 	var cell: int
 	var opacity: float
 	match fx.kind:
@@ -304,7 +310,7 @@ func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float) ->
 			cell = 0 if age < 2 else (1 if age < 6 else (2 if age < 10 else 3))
 			opacity = clampf((16-age)/7.0, 0, 1)
 	if opacity > 0:
-		var tint := Color(standby.ink) if fx.plane == "seat" else Color.WHITE
+		var tint := Color.WHITE if fx.plane == "pitch" else Color(standby.ink)
 		tint.a = opacity
 		var expansion := 0.92 + minf(age, 11)*0.025
 		actor(data.smoke[cell], anchor - Vector2.DOWN*maxi(age-5, 0)*depth, depth*expansion, int(fx.direction), 0, tint)
@@ -338,13 +344,30 @@ func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 		actor(data.intercept[s.intercept], at, units, s.face)
 	elif s.attack != "":
 		actor(data.actions[s.attack].keys[s.frame.index], at, units, s.face, s.frame.phase)
-	else:
-		for i in s.held_items.size():
-			var id: String = s.held_items[i]
-			var angle: float = s.carry_angle + i * 0.24
-			var tip := study.hand(s.pose, s.face) + study.grip_to_tip(id, angle, s.face)
-			weapon({"id":id, "point":tip, "facing":s.face, "angle":angle, "planted":false}, at, units)
-		actor(data.retrieval[s.pose], at, units, s.face)
+
+func shadow(at: Vector2, units: float) -> void:
+	canvas.draw_set_transform(at, 0, Vector2(39, 3.7)*units)
+	canvas.draw_circle(Vector2.ZERO, 1, Color("#191d275e"), true, -1, true)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -> void:
+	var view := Study.return_projection(s, zero, units, lane)
+	var scale: float = view.units
+	var tint := Color.WHITE.lerp(Color(standby.ink), s.depth)
+	shadow(view.at, scale)
+	for i in s.held_items.size():
+		var id: String = s.held_items[i]
+		var angle: float = s.carry_angle + i * 0.24
+		var facing: int = s.face
+		var prop_scale := scale
+		if i == s.lifting:
+			facing = s.plant_face
+			prop_scale = lerpf(scale, units, s.contact.weight)
+			angle = s.carry_angle
+		var wrist: Vector2 = view.at + study.hand(s.pose, s.face)*scale
+		weapon({"id":id, "point":study.grip_to_tip(id, angle, facing), "facing":facing, "angle":angle,
+			"planted":false}, wrist, prop_scale, zero.y, tint)
+	actor(data.retrieval[s.pose], view.at, scale, s.face, 0, tint)
 
 func draw_return(s: Dictionary) -> void:
 	canvas.draw_texture(stage_texture, Vector2(0, STAGE_Y))
@@ -355,20 +378,23 @@ func draw_return(s: Dictionary) -> void:
 	var root_pos := zero + Vector2(s.x, 0)*units
 	var perch := Study.perch_projection(standby, area, STAGE_SIZE, camera)
 	perch.at += Vector2(0, STAGE_Y)
+	var lane := Study.rear_offset(STAGE_SIZE, camera)
 	show_perch(s, perch)
-	var marks: Array[Vector2] = [hearth, foe]
+	if s.plane == "rear":
+		draw_retriever(s, zero, units, lane)
+	for fx: Dictionary in s.smoke:
+		if fx.plane == "rear":
+			smoke_cel(fx, perch, zero, units, lane)
+	shadow(hearth, units)
+	shadow(foe, units)
 	if s.plane == "pitch":
-		marks.append(root_pos)
-	for point in marks:
-		canvas.draw_set_transform(point, 0, Vector2(39, 3.7)*units)
-		canvas.draw_circle(Vector2.ZERO, 1, Color("#191d275e"), true, -1, true)
-	canvas.draw_set_transform(Vector2.ZERO)
+		shadow(root_pos, units)
 	for fx: Dictionary in s.smoke:
 		if fx.plane == "pitch" and fx.kind != "out":
 			smoke_cel(fx, perch, zero, units)
 	draw_foe(s, foe, units)
 	for prop: Dictionary in s.props:
-		weapon(prop, zero, units, zero.y)
+		weapon(prop, zero + Vector2(lane.x*float(prop.rear_parallax), 0), units, zero.y)
 	if s.attack != "" or s.intercept != "":
 		hearth_actor(s, hearth, units)
 		show_alloy(s, root_pos, units)
@@ -392,7 +418,10 @@ func draw_return(s: Dictionary) -> void:
 		for i in ORDER.size():
 			var id: String = ORDER[i]
 			words("%d   %s   ×%d" % [i+1, id.capitalize(), s.stock[id]], Vector2(186+258*i, 680), 27, INK, true)
+		words("Shift + number   Block        P   Test opponent contact", Vector2(39, 708), 19, ASH)
 	else:
 		words("HEARTH’S RACK", Vector2(39, 679), 22, RUST, true)
 		words("Daggers   %d / 2" % s.daggers, Vector2(222, 680), 31, INK, true)
 		words("Broadsword   %d / 1" % s.broadsword, Vector2(467, 680), 31, INK, true)
+	words("Alloy can be hit" if s.vulnerable else "Alloy is safe", Vector2(922, 708 if live else 680), 25,
+		RUST if s.vulnerable else ASH, s.vulnerable, 320, HORIZONTAL_ALIGNMENT_RIGHT)

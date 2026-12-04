@@ -94,6 +94,7 @@ func preview() -> void:
 	var both := false
 	var first_delivery := false
 	var carrying_dagger := false
+	var exposed_second_trip := false
 	for s in frames:
 		both = both or s.props.size() == 2
 		for prop: Dictionary in s.props:
@@ -104,8 +105,12 @@ func preview() -> void:
 				first_delivery = first_delivery or (both and s.broadsword == 1)
 		if s.carried == "daggers":
 			carrying_dagger = true
+			exposed_second_trip = exposed_second_trip or s.vulnerable
 			check(s.daggers == 1 and s.broadsword == 1 and s.props.is_empty(), "Dagger pulled before handoff")
+		elif s.carried == "broadsword":
+			check(not s.vulnerable, "Back to the Shadows covers the finisher’s delivery")
 	check(both and first_delivery and carrying_dagger, "Show both grounded, sword delivered, then dagger carried")
+	check(exposed_second_trip, "The earlier weapon comes home on a separate normal delivery")
 	check(frames.back().daggers == 2 and frames.back().broadsword == 1, "End fully stocked")
 
 func call_timing(data: Dictionary, id: String, direction: int) -> void:
@@ -172,6 +177,81 @@ func chain_and_return(data: Dictionary, first_id: String, second_id: String, res
 	check(delivered and last.plane == "seat", "Outing returns to the perch")
 	check(demo.rack.stock(&"daggers") == 2 and demo.rack.stock(first_id) >= 1 and demo.rack.stock(second_id) >= 1, "Inventory replenished only after collection and delivery")
 
+func return_windows(data: Dictionary, id: String, result: String, side: int) -> void:
+	var demo := Study.new(data)
+	demo.use_this(id, Study.HEARTH_X + side*160, result)
+	var pickup_seen := false
+	var offer_seen := false
+	var returning := false
+	for tick in 600:
+		var s := demo.next_frame()
+		if demo.phase == "action" and (s.intercept != "" or s.attack != ""):
+			var protected_hit: bool = result == "hit" and s.attack != "" and tick >= Study.FLIGHT+demo.beat(id,"contact")
+			check(s.vulnerable != protected_hit, "Punishable startup and clean-hit protection for " + id)
+		if demo.phase in ["approach", "pickup", "pull", "return", "offer", "choose"]:
+			check(s.plane == "rear" and s.depth == 1.0, "The entire retrieval stays behind the fighters")
+			var view := Study.return_projection(s, Vector2.ZERO, 1.8, Vector2(-38,-95))
+			check(is_equal_approx(view.units, 1.8 * Study.REAR_SCALE), "Constant rear-lane body scale")
+			var age := demo.clock - 1 - demo.phase_start
+			if demo.phase == "pull" and age == 0:
+				pickup_seen = true
+				var wrist: Vector2 = view.at + demo.hand(s.pose,s.face)*float(view.units)
+				check(wrist.is_equal_approx(demo.world_grip(demo.pick)*1.8), "Glove meets the planted grip for " + id)
+				var point := wrist+demo.grip_to_tip(id,s.carry_angle,s.plant_face)*1.8
+				check(point.is_equal_approx((demo.pick.anchor+Vector2.DOWN*float(data.weapons[id].embed_depth))*1.8), "Tip stays registered when the weapon changes hands")
+			if demo.phase == "offer" and age == Study.RACK_FRAME:
+				offer_seen = true
+				var wrist: Vector2 = view.at + demo.hand("rack",1)*float(view.units)
+				check(wrist.is_equal_approx(Study.PACK*1.8) and not s.vulnerable, "Rack contact closes the window on the same frame")
+			var inbound := demo.phase == "return" or (demo.phase == "offer" and age < Study.RACK_FRAME)
+			returning = returning or inbound
+			check(s.vulnerable == (inbound and result != "hit"), "Return window for %s on %s during %s" % [id,result,demo.phase])
+			if not s.vulnerable:
+				check(not demo.confirm_opponent_hit(4), "Protected contact has no effect")
+		if demo.phase == "perch":
+			break
+	check(pickup_seen and returning and offer_seen and demo.phase == "perch", "Complete the round trip for " + id)
+
+func interrupted_return(data: Dictionary, at: String, pair_daggers: bool) -> void:
+	var demo := Study.new(data)
+	var id := "daggers" if pair_daggers else "broadsword"
+	demo.use_this(id, 610, "block")
+	var chained := false
+	var hit := false
+	var bundled := false
+	var tips: Array[Vector2] = []
+	for t in 800:
+		var s := demo.next_frame()
+		if pair_daggers and demo.confirmed and not chained:
+			chained = demo.use_this(id, 610, "block")
+		if s.carried == "daggers" and demo.phase in ["choose", "approach", "pickup"] and demo.rack.next_pickup() != null:
+			bundled = true
+			check(not demo.confirm_opponent_hit(3), "Fetching the second dagger stays safe with the first in hand")
+		if demo.phase == at and s.vulnerable:
+			var view := Study.return_projection(s, Vector2.ZERO, 1.0, Vector2(-32, Study.REAR_Y))
+			var grip: Vector2 = view.at + demo.hand(s.pose, s.face)*float(view.units)
+			for i in s.held_items.size():
+				tips.append(grip + demo.grip_to_tip(s.held_items[i], s.carry_angle+i*0.24, s.face)*float(view.units))
+			hit = demo.confirm_opponent_hit(3)
+			break
+	check(hit and (bundled or not pair_daggers), "Contact interrupts the exposed " + at)
+	if not hit:
+		return
+	var drops := demo.rack.pieces.filter(func(p: Rack.Piece) -> bool: return p.state == Rack.State.FALLING)
+	check(drops.size() == (2 if pair_daggers else 1) and demo.rack.stock(id) == 0, "A hit drops only the carried weapons without refilling the rack")
+	var props := demo.loose(demo.rack)
+	for i in mini(tips.size(), props.size()):
+		var point: Vector2 = props[i].point + Vector2(-32*float(props[i].rear_parallax), 0)
+		check(point.is_equal_approx(tips[i]) and is_equal_approx(props[i].size, Study.REAR_SCALE), "Interrupted weapon leaves the displayed hand at its existing size")
+	for t in 3:
+		var s := demo.next_frame()
+		check(s.plane == "hidden" and not demo.confirm_opponent_hit(120) and not demo.use_this("hatchet",610), "Offline cannot be hit again or issue another weapon")
+	for t in 750:
+		demo.next_frame()
+		if demo.phase == "perch":
+			break
+	check(demo.phase == "perch" and demo.rack.stock(id) == (2 if pair_daggers else 1), "Resume retrieval after an interruption")
+
 func scene_registration() -> void:
 	var dir := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy").simplify_path()
 	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("poses.json")))
@@ -209,6 +289,10 @@ func _initialize() -> void:
 	for id: String in data.actions:
 		for face in [-1, 1]:
 			call_timing(data, id, face)
+			for result in ["block", "hit", "whiff"]:
+				return_windows(data, id, result, face)
+	interrupted_return(data, "return", true)
+	interrupted_return(data, "offer", false)
 	for opening: String in data.actions:
 		for followup: String in data.actions:
 			if opening != followup or opening == "daggers":

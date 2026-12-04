@@ -15,6 +15,8 @@ class Piece:
 	var facing := 1
 	var release := Vector2.ZERO
 	var release_angle := 0.0
+	var release_scale := 1.0
+	var rear_parallax := 0.0
 	var anchor := Vector2.ZERO
 	var fall_ticks := 1
 	var age := 0
@@ -67,12 +69,16 @@ func catch_weapon(p: Piece) -> bool:
 
 ## Hit, block, whiff, interrupt and a cancel into the next call all release
 ## the same physical piece. This is idempotent across overlapping end events.
-func discard(p: Piece, area: int, tip: Vector2, floor_mark: Vector2, facing: int, flight_ticks: int, angle := 0.0) -> bool:
-	if not pieces.has(p) or p.state != State.HELD:
+func discard(p: Piece, area: int, tip: Vector2, floor_mark: Vector2, facing: int, flight_ticks: int, angle := 0.0, interrupted := false) -> bool:
+	if not pieces.has(p):
+		return false
+	if p.state != State.HELD and not (interrupted and p.state in [State.OUTBOUND, State.CARRIED]):
 		return false
 	p.area = area
 	p.release = tip
 	p.release_angle = angle
+	p.release_scale = 1.0
+	p.rear_parallax = 0.0
 	p.anchor = floor_mark
 	p.facing = facing
 	p.age = 0
