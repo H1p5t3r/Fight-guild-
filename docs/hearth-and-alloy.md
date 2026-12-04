@@ -4,9 +4,12 @@ Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy stays ne
 
 ## Use This!
 
-Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**. She throws a weapon from her back storage toward the opponent’s position at the moment of the call. The weapon’s slot is empty from the throw until Alloy returns it to her pack.
+Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**. She throws a stocked weapon from her back storage. The order of the call determines where she throws it.
 
-Alloy uses a smoke bomb to teleport to the targeted spot. If he is already holding a weapon, he drops it. He catches the incoming weapon and immediately begins its swing. Each weapon has a fixed attack arc and hitbox. An opponent who moves after the throw can leave that arc. A second call targets the opponent’s position again.
+1. **Opener.** Hearth aims at the opponent’s position when she issues the call. Alloy uses a smoke bomb to teleport there and intercept the weapon.
+2. **Follow-up.** If the opener hits or is blocked, Hearth can throw one more stocked weapon to **Alloy’s current position**. He drops the weapon he is carrying, catches the next one there and attacks from that spot.
+
+Alloy starts the weapon’s attack as soon as he catches it. Each weapon follows its own fixed arc and hitbox. An opponent who moves out of that arc can make the swing miss.
 
 The call adds zero recovery frames to Hearth. Alloy runs through his own startup, active frames and recovery while Hearth can act. Alloy has a hurtbox only during those three phases of a **Use This!** attack.
 
@@ -18,8 +21,19 @@ The call adds zero recovery frames to Hearth. Alloy runs through his own startup
 
 Two calls are the limit for one outing. After the second swing, Hearth must wait for Alloy to retreat before starting another sequence, including when the second swing hits or is blocked.
 
+## Starting weapons
+
+| Weapon | Attack and role | On block |
+| --- | --- | --- |
+| Scythe | An upward anti-air sweep to intercept jumps. | Advantage to be tuned. |
+| Hatchet | A strong overhead that threatens a crouching opponent. | Negative. |
+| Broadsword | A slower mid with a wide swing. Hearth’s main frame-trap tool after her plus-on-block options. | Plus. |
+| Daggers | A fast strike. The opener places Alloy behind the target. On the second call he strikes from the side where he catches the daggers, even if he is in front. | Extremely negative for Alloy. |
+
 ## Returning weapons
 
-Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it. Each slot becomes available when its own weapon reaches Hearth’s pack.
+Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That uses both calls for the outing.
 
-For example, **Use This! (Hatchet)** swings overhead. If the opponent blocks it, Hearth can call **Use This! (Broadsword)** at their current position. Alloy drops the hatchet, catches the broadsword and makes a wide swing that gives Hearth frame advantage on block. If the broadsword hits, **Back to the Shadows** brings the broadsword home quickly. The hatchet stays on the ground until Alloy goes back for it and delivers it on the second trip.
+Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it. How many Daggers uses one delivery restores is still open.
+
+For example, if the opponent blocks **Use This! (Hatchet)**, Hearth can throw the broadsword to Alloy. Its wide arc has to reach the opponent from where he caught it. If it hits, **Back to the Shadows** brings the broadsword home quickly. The hatchet stays on the ground until Alloy retrieves it on his second trip.
