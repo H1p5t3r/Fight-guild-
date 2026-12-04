@@ -4,6 +4,40 @@
 
 Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on a ledge in the far background and watches the pitch between calls. Hearth is weak up close. Her polearm gives Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
 
+For the entrance, loss and both victory takes, see the [round acting study](hearth-and-alloy-round-acting.md).
+
+## Hearth’s standing polearm normals
+
+First design pass for **standing far Slash (f.S)** and **standing Heavy Slash (5Hs)**. Both are grounded mids. Use f.S as the quicker spacing check and the first candidate for the Daggers → Broadsword pickup. Use 5Hs as the slower, longer-reaching commitment off a confirmed f.S or a deeper sendback. Both leave a close opponent inside the blade. The close-Slash slot is outside this pass.
+
+Use the [forge-orange design sheet](../art/characters/hearth-and-alloy/design-reference.png) and selected [Stacked Hands registration](../art/characters/hearth-and-alloy/poses.json). Start and settle in the stacked grip. Keep Hearth’s head and hair, shoulder plates, loaded-rack silhouette, pole length and hand order consistent across all keys. Paint the torn apron and sleeves with the sheet’s orange ramp. Register the rear boot to the idle pivot, let the lead heel turn in place, and carry the hips between the boots. Keep the rack attached to the torso and expose only the weapons in stock.
+
+### Provisional exposure and collision
+
+Count action ticks from one, with startup naming the first active tick. These are paper timings for the first match prototype. Both attacks start with zero authored root travel. Read the actual attack age for presentation, including when it freezes on hit or block. Damage, stun, hitstop and pushback remain open for the first playable pass.
+
+| Move | Loaded hold | First active and smear | Clean contact and follow-through | Locked recovery |
+| --- | --- | --- | --- | --- |
+| **f.S** | **1–9.** Lift the butt from the floor and tuck it along the rear hip. Draw the blade back above the leading hand. Load the rear heel, with the lead knee bent and the grip compact. | **10.** Drive from rear hip to lead knee and open the shoulders into a short, shallow cut at waist height. Keep both hands on the shaft. The tip covers its largest distance on tick 10. | **11–12.** Hold the same body and blade endpoint clean. Keep the active blade box fixed across 10–12. | **13–30.** Let the lead knee catch the weight while the blade dips past contact. Draw back to the stacked grip and replant the butt before the lock ends. |
+| **5Hs** | **1–15.** Raise the blade above the rear shoulder. Keep the elbows bent and twist the hips over the rear boot. The lead heel is ready to pivot under the rack’s weight. | **16.** Turn hard through the hips and open the arms into a broad downward diagonal. The blade meets the opponent at chest height and makes its largest movement on tick 16. | **17–18.** Hold the endpoint clean. **19–20.** Let the blade finish lower and forward on its authored arc, with the lead leg braced. Move the active box down with the visible blade on 19. | **21–46.** Hold the weighted finish before lifting the blade back over the lead hand, returning the hips to center and replanting the butt. |
+
+For each first-active smear, trace from the loaded drawing’s forearm and grip along the exposed shaft to the steel head. Use sleeve orange, leather grip, wood shaft, brass fittings and steel as separate sampled bands. Narrow the bands near the hands, keep the leading fingers readable and bring the trail in front where the shaft crosses the apron. Use the solid contact drawing under the trail. On the next exposure remove only the trail, with grip, tip, body, pivot and facing held. The final two active ticks of 5Hs use a smaller solid change in blade angle. Keep this slower than the first-active snap.
+
+Author reach from the right-facing clean blade in world space, with zero at Hearth’s registered root. Put the inner edge at the nearest damaging steel and the outer edge at the tip. Fit the rectangle to the blade silhouette without extending it along the bare shaft, butt or smear. Give 5Hs a farther outer edge and at least as much inner clearance as f.S, including on its lower active key. Verify those edges against a defender’s actual hurtboxes at legal pushbox spacing. Use legs, torso and arms, and head for Hearth’s hurtboxes, with an optional fourth box only if needed for an extended limb. The rack and polearm add no projecting hurtbox. Mirror the art and both box sets around the same root. Keep the stable standing pushbox.
+
+Support f.S → 5Hs and allow either move to cancel into a stocked **Use This!** on hit or block. A whiff still spends the normal’s recovery. Use the contact tick, cancel input tick and first actionable Hearth tick to check that Drive adds zero recovery. Alloy’s departure, catch and swing run on his own clock. A Slash or Heavy Slash never spends rack stock by itself.
+
+[Animation standard](attack-animation-standard.md) · [Fillet sweep exposure example](../art/characters/fillet-v1/production/sweep-timing/README.md) · [Smear checklist](attack-smear-requirements.md) · [Combat rules](combat-rules.md#frame-notation-and-editor) · [Collision rules](collision-rules.md) · [Timed hitbox editing](move-workshop.md#change-hitboxes-during-active-frames)
+
+### First match review
+
+- At midscreen in both facings, check point-blank whiff, inner edge, tip contact and just beyond the tip. Hold the opponent in legal spacing and step across each active key. On 5Hs, check the lower box where it replaces the first box. Compare hit and block at the inner edge and tip, and confirm a crouching defender can block each mid.
+- Run hit, block and whiff at 1× and 60 Hz before stepping the replay. Check the solid silhouettes with effects hidden. At fixed root, compare ticks 10/11 and 16/17 for identical grip, tip and boot placement. Check hitstop on contact, legal Drive cancels on hit and block, whiff recovery, and mirrored strike and body geometry. Repeat after editing startup or active duration to check that the presentation follows the resulting phase boundaries.
+- Record **f.S → Daggers → Broadsword → f.S** with Hearth on each side. Have the defender guard as soon as possible after the starter. Both of Alloy’s swings must keep the combo continuous, and Broadsword must place a body hurtbox inside f.S’s active blade but outside the shaft gap. Log action ticks, defender stun expiry and defender position relative to Hearth at each contact. Try 5Hs as a pickup once the f.S route holds in both facings.
+- Tune the combo in the live match using Daggers hitstun for the second throw and catch, then Broadsword sendback and hitstun for the pickup. Preserve the blade gap when changing that spacing. The prototype’s smoke/catch exposures and lockout duration are provisional alongside the new normal timings.
+
+This pass records choreography and candidate timing for the first two normals. Registered drawings, playable move data and match results are pending.
+
 ## Use This!
 
 Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**. She throws a stocked weapon from her back storage. The order of the call determines where she throws it.

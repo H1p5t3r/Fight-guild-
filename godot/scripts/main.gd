@@ -651,6 +651,7 @@ func menu_action(action: String) -> void:
 	match action:
 		"matches": show_screen("matches")
 		"combo_trials": open_combo_trials()
+		"hearth_bout": open_hearth_bout()
 		"local", "online", "training", "development": choose_activity(action)
 		"confirm_fighters": confirm_selection()
 		"confirm_sides": confirm_sides()
@@ -682,6 +683,30 @@ func menu_action(action: String) -> void:
 		"return_lobby":
 			cancel_connection()
 			show_screen("online")
+
+func open_hearth_bout() -> void:
+	if has_open_dialog() or connection.active: return
+	var window := Window.new()
+	window.hide()
+	window.title = "Project G · Hearth & Alloy"
+	window.borderless = true
+	window.transient = true
+	window.exclusive = true
+	window.content_scale_size = Vector2i(1280, 720)
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	add_child(window)
+	var bout := preload("res://scripts/hearth_bout.gd").new()
+	bout.effects_gain = combat_audio.volume if combat_audio.enabled else 0.0
+	window.add_child(bout)
+	bout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var leave := func():
+		window.hide()
+		window.queue_free()
+		menus.versus_poster.choices[2].grab_focus()
+	bout.finished.connect(leave)
+	window.close_requested.connect(leave)
+	window.focus_exited.connect(func(): bout.guard = false)
+	window.popup(Rect2i(Vector2i.ZERO, Vector2i(get_viewport().get_visible_rect().size)))
 
 func open_combo_trials() -> void:
 	if connection.active or has_open_dialog(): return

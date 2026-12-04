@@ -1,5 +1,5 @@
 extends Control
-## Second page of the fight programme. Both choices are normal, focusable game buttons.
+## Second page of the fight programme. The choices are normal, focusable game buttons.
 
 signal action_chosen(id: String)
 signal choice_focused
@@ -9,6 +9,7 @@ const Command = preload("res://scripts/home_command.gd")
 var motion := MenuMotion.new()
 var character := 5
 var online := false
+var selected_choice := 0
 var sheet := Control.new()
 var art := TextureRect.new()
 var ink := Node2D.new()
@@ -33,21 +34,21 @@ func _ready() -> void:
 	art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	sheet.add_child(ink)
 	ink.draw.connect(draw_page)
-	for i in 2:
+	for i in 3:
 		var button := Command.new()
 		button.motion = motion
-		button.text = "LOCAL VERSUS" if i == 0 else "ONLINE VERSUS"
-		button.description = "Two players on this device" if i == 0 else "Host a match or join a friend"
+		button.text = ["LOCAL VERSUS", "ONLINE VERSUS", "HEARTH & ALLOY"][i]
+		button.description = ["Two players on this device", "Host a match or join a friend", "Play the DLC bout against Anvil"][i]
 		button.accessibility_name = button.text
 		button.accessibility_description = button.description
 		button.position = Vector2(59,262+i*83)
 		button.size = Vector2(370,76)
 		sheet.add_child(button)
 		choices.append(button)
-		button.focus_entered.connect(set_online.bind(i == 1))
+		button.focus_entered.connect(focus_choice.bind(i))
 		button.mouse_entered.connect(func():
 			if button.is_visible_in_tree(): button.grab_focus())
-		button.pressed.connect(func(): action_chosen.emit("local" if i == 0 else "online"))
+		button.pressed.connect(func(): action_chosen.emit(["local", "online", "hearth_bout"][i]))
 	back.text = "‹   Back"
 	back.accessibility_name = "Back to main menu"
 	back.flat = true
@@ -75,8 +76,10 @@ func _ready() -> void:
 	choices[0].focus_neighbor_bottom = choices[0].get_path_to(choices[1])
 	choices[0].focus_neighbor_top = choices[0].get_path_to(back)
 	choices[1].focus_neighbor_top = choices[1].get_path_to(choices[0])
-	choices[1].focus_neighbor_bottom = choices[1].get_path_to(back)
-	back.focus_neighbor_top = back.get_path_to(choices[1])
+	choices[1].focus_neighbor_bottom = choices[1].get_path_to(choices[2])
+	choices[2].focus_neighbor_top = choices[2].get_path_to(choices[1])
+	choices[2].focus_neighbor_bottom = choices[2].get_path_to(back)
+	back.focus_neighbor_top = back.get_path_to(choices[2])
 	back.focus_neighbor_bottom = back.get_path_to(choices[0])
 	resized.connect(layout)
 	present(character)
@@ -88,10 +91,13 @@ func present(index: int) -> void:
 	art.texture = Print.POSTERS[Print.CARD_FOR[index]]
 
 func set_online(value: bool) -> void:
-	if online != value: choice_focused.emit()
-	online = value
-	choices[0].select(not value)
-	choices[1].select(value)
+	focus_choice(1 if value else 0)
+
+func focus_choice(index: int) -> void:
+	if selected_choice != index: choice_focused.emit()
+	selected_choice = index
+	online = index == 1
+	for i in choices.size(): choices[i].select(i == index)
 	ink.queue_redraw()
 
 func layout() -> void:
@@ -107,4 +113,5 @@ func draw_page() -> void:
 	ink.draw_rect(Rect2(0,630,1280,90),Color("0c1323"))
 	ink.draw_line(Vector2(58,630),Vector2(1222,630),Color("596276"),1.25,true)
 	var note := "Both players need the same build and move data." if online else "Share a keyboard or connect two controllers."
+	if selected_choice == 2: note = "Tideforge Quay  ·  First to two scrums"
 	ink.draw_string(Print.BODY,Vector2(468,678),note,HORIZONTAL_ALIGNMENT_RIGHT,751,22,Print.MUTED)

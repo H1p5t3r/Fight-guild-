@@ -1,6 +1,10 @@
 # Hearth & Alloy handoff
 
-Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. The live Godot prototype covers four weapon calls, retrieval and punish windows. Versus has six selectable fighters. Hearth’s normals, final frame data and roster integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The first [standing polearm normal designs](hearth-and-alloy.md#hearths-standing-polearm-normals) cover far Slash and standing Heavy Slash. Their art, playable implementation, match tuning and roster integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+
+## Current animation pass
+
+[Entrance and round-end acting](hearth-and-alloy-round-acting.md) covers the supported arrival, protective loss and two health-based victories. [Watch the in-game capture](../exports/Project-G-Hearth-Alloy-Round-Acting.mp4).
 
 ## What to carry into the next drawing
 

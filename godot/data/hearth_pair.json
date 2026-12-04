@@ -1,0 +1,1212 @@
+{
+  "guard": {
+    "file": "stacked-hands.webp",
+    "region": [
+      0,
+      0,
+      1016,
+      1454
+    ],
+    "pivot": [
+      554,
+      1435
+    ],
+    "pixels_per_world_unit": 8.855
+  },
+  "idle": {
+    "slots": {
+      "scythe": {
+        "file": "rack-slots.webp",
+        "region": [
+          0,
+          0,
+          258,
+          204
+        ],
+        "pivot": [
+          406,
+          1190
+        ],
+        "pixels_per_world_unit": 8.855
+      },
+      "broadsword": {
+        "file": "rack-slots.webp",
+        "region": [
+          320,
+          0,
+          147,
+          241
+        ],
+        "pivot": [
+          205,
+          1215
+        ],
+        "pixels_per_world_unit": 8.855
+      },
+      "hatchet": {
+        "file": "rack-slots.webp",
+        "region": [
+          0,
+          256,
+          173,
+          155
+        ],
+        "pivot": [
+          439,
+          967
+        ],
+        "pixels_per_world_unit": 8.855
+      },
+      "dagger_a": {
+        "file": "rack-slots.webp",
+        "region": [
+          320,
+          256,
+          85,
+          227
+        ],
+        "pivot": [
+          416,
+          787
+        ],
+        "pixels_per_world_unit": 8.855
+      },
+      "dagger_b": {
+        "file": "rack-slots.webp",
+        "region": [
+          0,
+          512,
+          98,
+          208
+        ],
+        "pivot": [
+          374,
+          763
+        ],
+        "pixels_per_world_unit": 8.855
+      }
+    },
+    "empty": {
+      "file": "stacked-empty.webp",
+      "region": [
+        0,
+        0,
+        1016,
+        1454
+      ],
+      "pivot": [
+        554,
+        1435
+      ],
+      "pixels_per_world_unit": 8.855
+    },
+    "release": {
+      "file": "stacked-call.webp",
+      "region": [
+        0,
+        0,
+        1340,
+        1454
+      ],
+      "pivot": [
+        554,
+        1435
+      ],
+      "pixels_per_world_unit": 8.855
+    }
+  },
+  "standby": {
+    "layer": 1,
+    "ink": "#bac6d0",
+    "units_per_plate_pixel": 0.9,
+    "perches": {
+      "tideforge": [
+        852,
+        515,
+        -1
+      ],
+      "keystone": [
+        846,
+        527,
+        -1
+      ],
+      "coppermarket": [
+        937,
+        641,
+        -1
+      ],
+      "alchemist": [
+        840,
+        672,
+        -1
+      ],
+      "brewer": [
+        844,
+        647,
+        -1
+      ],
+      "butcher": [
+        778,
+        613,
+        -1
+      ],
+      "fisher": [
+        864,
+        593,
+        -1
+      ],
+      "smith": [
+        940,
+        581,
+        -1
+      ],
+      "mason": [
+        922,
+        640,
+        -1
+      ]
+    }
+  },
+  "motion": {
+    "facing": "right",
+    "clock": "60 Hz art preview. Exposure lengths and vertical offsets are presentation only.",
+    "frame_order": [
+      "catch",
+      "carry",
+      "takeoff",
+      "turn",
+      "contact",
+      "follow",
+      "land",
+      "discard"
+    ],
+    "actions": {
+      "daggers": {
+        "motion": "One-hand cartwheel",
+        "role": "Fast far-side opener",
+        "keys": [
+          {
+            "file": "daggers.webp",
+            "region": [
+              47,
+              174,
+              542,
+              399
+            ],
+            "pivot": [
+              268,
+              389
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 1
+          },
+          {
+            "file": "carry-catch.webp",
+            "region": [
+              48,
+              117,
+              551,
+              424
+            ],
+            "pivot": [
+              263,
+              403
+            ],
+            "pixels_per_world_unit": 4.55,
+            "preview_ticks": 2,
+            "travel_up": 0
+          },
+          {
+            "file": "daggers-broadsword-passing.webp",
+            "region": [
+              70,
+              106,
+              494,
+              459
+            ],
+            "pivot": [
+              440,
+              447
+            ],
+            "pixels_per_world_unit": 4.0,
+            "preview_ticks": 2
+          },
+          {
+            "file": "daggers.webp",
+            "region": [
+              656,
+              26,
+              612,
+              557
+            ],
+            "pivot": [
+              271,
+              547
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 3
+          },
+          {
+            "file": "daggers.webp",
+            "region": [
+              6,
+              683,
+              670,
+              450
+            ],
+            "pivot": [
+              344,
+              439
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 3
+          },
+          {
+            "file": "daggers-broadsword-passing.webp",
+            "region": [
+              668,
+              112,
+              571,
+              452
+            ],
+            "pivot": [
+              270,
+              442
+            ],
+            "pixels_per_world_unit": 4.0,
+            "preview_ticks": 3
+          },
+          {
+            "file": "daggers.webp",
+            "region": [
+              682,
+              729,
+              614,
+              415
+            ],
+            "pivot": [
+              324,
+              404
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 2
+          },
+          {
+            "file": "release.webp",
+            "region": [
+              24,
+              32,
+              647,
+              474
+            ],
+            "pivot": [
+              353,
+              463
+            ],
+            "pixels_per_world_unit": 4.6,
+            "preview_ticks": 16
+          }
+        ]
+      },
+      "scythe": {
+        "motion": "Rising corkscrew",
+        "role": "Rising anti-air",
+        "keys": [
+          {
+            "file": "scythe.webp",
+            "region": [
+              68,
+              228,
+              526,
+              356
+            ],
+            "pivot": [
+              225,
+              344
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 1
+          },
+          {
+            "file": "carry-catch.webp",
+            "region": [
+              649,
+              52,
+              579,
+              528
+            ],
+            "pivot": [
+              276,
+              514
+            ],
+            "pixels_per_world_unit": 4.54,
+            "preview_ticks": 3,
+            "travel_up": 4
+          },
+          {
+            "file": "scythe-hatchet-passing.webp",
+            "region": [
+              84,
+              67,
+              535,
+              536
+            ],
+            "pivot": [
+              245,
+              555
+            ],
+            "pixels_per_world_unit": 4.45,
+            "preview_ticks": 4,
+            "travel_up": 8
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              706,
+              58,
+              451,
+              458
+            ],
+            "pivot": [
+              196,
+              632
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 5,
+            "travel_up": 10
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              44,
+              606,
+              558,
+              626
+            ],
+            "pivot": [
+              236,
+              754
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 4,
+            "travel_up": 2
+          },
+          {
+            "file": "scythe-hatchet-passing.webp",
+            "region": [
+              693,
+              32,
+              594,
+              590
+            ],
+            "pivot": [
+              255,
+              673
+            ],
+            "pixels_per_world_unit": 4.45,
+            "preview_ticks": 5,
+            "travel_up": -12
+          },
+          {
+            "file": "scythe.webp",
+            "region": [
+              594,
+              740,
+              645,
+              493
+            ],
+            "pivot": [
+              206,
+              482
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 2
+          },
+          {
+            "file": "release.webp",
+            "region": [
+              723,
+              8,
+              499,
+              530
+            ],
+            "pivot": [
+              247,
+              517
+            ],
+            "pixels_per_world_unit": 4.53,
+            "preview_ticks": 6
+          }
+        ]
+      },
+      "hatchet": {
+        "motion": "Forward somersault",
+        "role": "Descending overhead",
+        "keys": [
+          {
+            "file": "hatchet.webp",
+            "region": [
+              95,
+              93,
+              497,
+              474
+            ],
+            "pivot": [
+              211,
+              463
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 1
+          },
+          {
+            "file": "carry-catch.webp",
+            "region": [
+              44,
+              650,
+              557,
+              547
+            ],
+            "pivot": [
+              250,
+              529
+            ],
+            "pixels_per_world_unit": 4.85,
+            "preview_ticks": 5,
+            "travel_up": 8
+          },
+          {
+            "file": "scythe-hatchet-passing.webp",
+            "region": [
+              48,
+              703,
+              587,
+              300
+            ],
+            "pivot": [
+              261,
+              377
+            ],
+            "pixels_per_world_unit": 4.45,
+            "preview_ticks": 5,
+            "travel_up": 14
+          },
+          {
+            "file": "hatchet.webp",
+            "region": [
+              761,
+              54,
+              388,
+              454
+            ],
+            "pivot": [
+              184,
+              701
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 7,
+            "travel_up": 6
+          },
+          {
+            "file": "hatchet.webp",
+            "region": [
+              37,
+              637,
+              577,
+              491
+            ],
+            "pivot": [
+              268,
+              765
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 4,
+            "travel_up": -8
+          },
+          {
+            "file": "scythe-hatchet-passing.webp",
+            "region": [
+              714,
+              705,
+              553,
+              412
+            ],
+            "pivot": [
+              250,
+              468
+            ],
+            "pixels_per_world_unit": 4.45,
+            "preview_ticks": 5,
+            "travel_up": -12
+          },
+          {
+            "file": "hatchet.webp",
+            "region": [
+              723,
+              790,
+              530,
+              335
+            ],
+            "pivot": [
+              270,
+              324
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 2
+          },
+          {
+            "file": "release.webp",
+            "region": [
+              23,
+              617,
+              667,
+              439
+            ],
+            "pivot": [
+              341,
+              418
+            ],
+            "pixels_per_world_unit": 5.08,
+            "preview_ticks": 14
+          }
+        ]
+      },
+      "broadsword": {
+        "motion": "Butterfly turn",
+        "role": "Wide, slower mid",
+        "keys": [
+          {
+            "file": "broadsword.webp",
+            "region": [
+              64,
+              123,
+              508,
+              445
+            ],
+            "pivot": [
+              259,
+              421
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 1
+          },
+          {
+            "file": "carry-catch.webp",
+            "region": [
+              650,
+              667,
+              607,
+              518
+            ],
+            "pivot": [
+              373,
+              497
+            ],
+            "pixels_per_world_unit": 4.63,
+            "preview_ticks": 5,
+            "travel_up": 3
+          },
+          {
+            "file": "daggers-broadsword-passing.webp",
+            "region": [
+              62,
+              691,
+              493,
+              425
+            ],
+            "pivot": [
+              247,
+              413
+            ],
+            "pixels_per_world_unit": 4.0,
+            "preview_ticks": 7,
+            "travel_up": 1
+          },
+          {
+            "file": "broadsword.webp",
+            "region": [
+              665,
+              153,
+              568,
+              346
+            ],
+            "pivot": [
+              302,
+              415
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 9,
+            "travel_up": 2
+          },
+          {
+            "file": "broadsword.webp",
+            "region": [
+              37,
+              692,
+              619,
+              432
+            ],
+            "pivot": [
+              267,
+              422
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 4
+          },
+          {
+            "file": "daggers-broadsword-passing.webp",
+            "region": [
+              644,
+              671,
+              642,
+              445
+            ],
+            "pivot": [
+              244,
+              434
+            ],
+            "pixels_per_world_unit": 4.0,
+            "preview_ticks": 4
+          },
+          {
+            "file": "broadsword.webp",
+            "region": [
+              656,
+              728,
+              631,
+              397
+            ],
+            "pivot": [
+              294,
+              386
+            ],
+            "pixels_per_world_unit": 4.1,
+            "preview_ticks": 2
+          },
+          {
+            "file": "release.webp",
+            "region": [
+              713,
+              618,
+              593,
+              431
+            ],
+            "pivot": [
+              285,
+              417
+            ],
+            "pixels_per_world_unit": 4.34,
+            "preview_ticks": 4
+          }
+        ]
+      }
+    },
+    "weapons": {
+      "daggers": {
+        "file": "implements.webp",
+        "region": [
+          254,
+          136,
+          122,
+          379
+        ],
+        "grip": [
+          61,
+          94
+        ],
+        "tip": [
+          61,
+          367
+        ],
+        "pixels_per_world_unit": 11.5,
+        "release_hand": [
+          60,
+          -24
+        ],
+        "release_angle": -0.85,
+        "plant_angle": -0.24,
+        "plant_forward": 60,
+        "embed_depth": 3,
+        "fall_ticks": 6,
+        "catch_grip": [
+          284,
+          274
+        ],
+        "catch_tip": [
+          393,
+          324
+        ],
+        "contact_grip": [
+          553,
+          193
+        ],
+        "contact_tip": [
+          652,
+          185
+        ]
+      },
+      "scythe": {
+        "file": "implements.webp",
+        "region": [
+          761,
+          8,
+          440,
+          601
+        ],
+        "grip": [
+          254,
+          234
+        ],
+        "tip": [
+          193,
+          572
+        ],
+        "pixels_per_world_unit": 5.9,
+        "release_hand": [
+          48,
+          -55
+        ],
+        "release_angle": -2.25,
+        "plant_angle": 0.26,
+        "plant_forward": 70,
+        "embed_depth": 3,
+        "fall_ticks": 9,
+        "catch_grip": [
+          141,
+          194
+        ],
+        "catch_tip": [
+          443,
+          206
+        ],
+        "contact_grip": [
+          340,
+          141
+        ],
+        "contact_tip": [
+          427,
+          35
+        ]
+      },
+      "hatchet": {
+        "file": "implements.webp",
+        "region": [
+          217,
+          729,
+          246,
+          455
+        ],
+        "grip": [
+          182,
+          78
+        ],
+        "tip": [
+          122,
+          444
+        ],
+        "pixels_per_world_unit": 10.0,
+        "release_hand": [
+          17,
+          -18
+        ],
+        "release_angle": -0.9,
+        "plant_angle": 0.16,
+        "plant_forward": 50,
+        "embed_depth": 3.4,
+        "fall_ticks": 6,
+        "catch_grip": [
+          241,
+          69
+        ],
+        "catch_tip": [
+          322,
+          43
+        ],
+        "contact_grip": [
+          469,
+          262
+        ],
+        "contact_tip": [
+          542,
+          338
+        ]
+      },
+      "broadsword": {
+        "file": "implements.webp",
+        "region": [
+          850,
+          635,
+          191,
+          603
+        ],
+        "grip": [
+          96,
+          84
+        ],
+        "tip": [
+          96,
+          592
+        ],
+        "pixels_per_world_unit": 9.1,
+        "release_hand": [
+          57,
+          -42
+        ],
+        "release_angle": -1.47,
+        "plant_angle": 0.19,
+        "plant_forward": 82,
+        "embed_depth": 5,
+        "fall_ticks": 8,
+        "catch_grip": [
+          195,
+          202
+        ],
+        "catch_tip": [
+          13,
+          59
+        ],
+        "contact_grip": [
+          367,
+          186
+        ],
+        "contact_tip": [
+          614,
+          174
+        ]
+      }
+    },
+    "retrieval": {
+      "reach": {
+        "file": "retrieve.webp",
+        "region": [
+          63,
+          133,
+          533,
+          392
+        ],
+        "pivot": [
+          239,
+          379
+        ],
+        "grip": [
+          487,
+          306
+        ],
+        "pixels_per_world_unit": 4.55
+      },
+      "lift": {
+        "file": "retrieve.webp",
+        "region": [
+          720,
+          18,
+          400,
+          507
+        ],
+        "pivot": [
+          240,
+          495
+        ],
+        "grip": [
+          312,
+          260
+        ],
+        "pixels_per_world_unit": 4.3
+      },
+      "stride": {
+        "file": "retrieve.webp",
+        "region": [
+          64,
+          613,
+          534,
+          566
+        ],
+        "pivot": [
+          57,
+          551
+        ],
+        "grip": [
+          417,
+          243
+        ],
+        "pixels_per_world_unit": 4.28
+      },
+      "rack": {
+        "file": "retrieve.webp",
+        "region": [
+          749,
+          578,
+          467,
+          619
+        ],
+        "pivot": [
+          163,
+          605
+        ],
+        "grip": [
+          430,
+          76
+        ],
+        "pixels_per_world_unit": 4.12
+      },
+      "run_a": {
+        "file": "carry-run.webp",
+        "region": [
+          40,
+          42,
+          583,
+          539
+        ],
+        "pivot": [
+          298,
+          526
+        ],
+        "grip": [
+          448,
+          231
+        ],
+        "pixels_per_world_unit": 4.25
+      },
+      "run_b": {
+        "file": "carry-run.webp",
+        "region": [
+          684,
+          57,
+          498,
+          527
+        ],
+        "pivot": [
+          235,
+          514
+        ],
+        "grip": [
+          406,
+          232
+        ],
+        "pixels_per_world_unit": 4.25
+      },
+      "run_c": {
+        "file": "carry-run.webp",
+        "region": [
+          56,
+          650,
+          563,
+          543
+        ],
+        "pivot": [
+          300,
+          530
+        ],
+        "grip": [
+          452,
+          230
+        ],
+        "pixels_per_world_unit": 4.25
+      },
+      "run_d": {
+        "file": "carry-run.webp",
+        "region": [
+          696,
+          663,
+          475,
+          538
+        ],
+        "pivot": [
+          227,
+          522
+        ],
+        "grip": [
+          407,
+          243
+        ],
+        "pixels_per_world_unit": 4.25
+      }
+    },
+    "perch": {
+      "swing_foot": {
+        "file": "perch-passing.webp",
+        "region": [
+          0,
+          0,
+          543,
+          724
+        ],
+        "pivot": [
+          198,
+          393
+        ],
+        "pixels_per_world_unit": 5.44
+      },
+      "rest": {
+        "file": "perch.webp",
+        "region": [
+          108,
+          3,
+          367,
+          601
+        ],
+        "pivot": [
+          118,
+          348
+        ],
+        "pixels_per_world_unit": 5.05
+      },
+      "glance": {
+        "file": "perch.webp",
+        "region": [
+          737,
+          4,
+          400,
+          575
+        ],
+        "pivot": [
+          115,
+          347
+        ],
+        "pixels_per_world_unit": 5.05
+      },
+      "prime": {
+        "file": "perch.webp",
+        "region": [
+          94,
+          634,
+          381,
+          588
+        ],
+        "pivot": [
+          133,
+          343
+        ],
+        "pixels_per_world_unit": 5.05
+      },
+      "release": {
+        "file": "perch.webp",
+        "region": [
+          640,
+          636,
+          581,
+          615
+        ],
+        "pivot": [
+          231,
+          343
+        ],
+        "pixels_per_world_unit": 5.05
+      }
+    },
+    "smoke": [
+      {
+        "file": "smoke-call.webp",
+        "region": [
+          235,
+          147,
+          333,
+          264
+        ],
+        "pivot": [
+          166,
+          161
+        ],
+        "pixels_per_world_unit": 6.283018867924528
+      },
+      {
+        "file": "smoke-call.webp",
+        "region": [
+          790,
+          14,
+          728,
+          482
+        ],
+        "pivot": [
+          364,
+          294
+        ],
+        "pixels_per_world_unit": 5.967213114754099
+      },
+      {
+        "file": "smoke-call.webp",
+        "region": [
+          9,
+          540,
+          751,
+          458
+        ],
+        "pivot": [
+          375,
+          279
+        ],
+        "pixels_per_world_unit": 5.481751824817518
+      },
+      {
+        "file": "smoke-call.webp",
+        "region": [
+          847,
+          512,
+          674,
+          494
+        ],
+        "pivot": [
+          337,
+          301
+        ],
+        "pixels_per_world_unit": 4.554054054054054
+      }
+    ],
+    "intercept": {
+      "daggers": {
+        "file": "intercept.webp",
+        "region": [
+          9,
+          75,
+          616,
+          455
+        ],
+        "pivot": [
+          313,
+          435
+        ],
+        "pixels_per_world_unit": 4.75
+      },
+      "scythe": {
+        "file": "intercept.webp",
+        "region": [
+          641,
+          76,
+          586,
+          428
+        ],
+        "pivot": [
+          259,
+          412
+        ],
+        "pixels_per_world_unit": 4.68
+      },
+      "hatchet": {
+        "file": "intercept.webp",
+        "region": [
+          12,
+          633,
+          610,
+          553
+        ],
+        "pivot": [
+          279,
+          531
+        ],
+        "pixels_per_world_unit": 4.62
+      },
+      "broadsword": {
+        "file": "intercept.webp",
+        "region": [
+          683,
+          664,
+          553,
+          521
+        ],
+        "pivot": [
+          299,
+          495
+        ],
+        "pixels_per_world_unit": 4.9
+      }
+    }
+  }
+}
