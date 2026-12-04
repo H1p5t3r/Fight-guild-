@@ -14,7 +14,6 @@ const STAGE_SIZE := Vector2i(1280, 460)
 const STAGE_Y := 89
 const LEAD := 18
 const BETWEEN := 10
-const REVIEW_OFFLINE_TICKS := 120
 
 var data: Dictionary
 var pair: Dictionary
@@ -154,7 +153,7 @@ func live_input(event: InputEvent) -> void:
 		if index >= 0 and index < ORDER.size():
 			study.use_this(ORDER[index], study.foe_x, "block" if event.shift_pressed else "hit")
 		elif event.keycode == KEY_P:
-			study.confirm_opponent_hit(REVIEW_OFFLINE_TICKS)
+			study.confirm_opponent_hit(live_sample)
 
 func advance() -> void:
 	tick += 1
@@ -303,5 +302,7 @@ func draw_return(s: Dictionary) -> void:
 		words("HEARTH’S RACK", Vector2(39, 679), 22, RUST, true)
 		words("Daggers   %d / 2" % s.daggers, Vector2(222, 680), 31, INK, true)
 		words("Broadsword   %d / 1" % s.broadsword, Vector2(467, 680), 31, INK, true)
-	words("Alloy can be hit" if s.vulnerable else "Alloy is safe", Vector2(922, 708 if live else 680), 25,
+	var status := "Alloy can be hit" if s.vulnerable else "Alloy is safe"
+	if s.down_age >= 0: status = "Alloy down"
+	words(status, Vector2(922, 708 if live else 680), 25,
 		RUST if s.vulnerable else ASH, s.vulnerable, 320, HORIZONTAL_ALIGNMENT_RIGHT)

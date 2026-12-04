@@ -8,7 +8,7 @@ const WEAPONS := ["daggers", "scythe", "hatchet", "broadsword"]
 const DAMAGE := [16, 21, 24, 27]
 const MAX_HP := 100
 const AREA := Study.AREA
-const CELS := "res://assets/fighters/hearth/"
+const ANVIL_REACH := 110.0
 const STRIDE := [0, 7, 14, 22, 29, 36]
 const HANDOFF := [44, 51, 58, 68, 78, 180]
 const LOSS := [0, 10, 19, 31, 41, 50, 74, 92]
@@ -29,8 +29,6 @@ var foley := AudioStreamPlayer.new()
 var guard := false
 var attack_age := -1
 var score := MatchScore.new()
-var sheets := {}
-var frames: Dictionary
 var caption := Label.new()
 var hint := Label.new()
 var bars: Array[ProgressBar] = []
@@ -40,9 +38,6 @@ func _ready() -> void:
 	add_child(foley)
 	art.canvas = self
 	art.load_match_art()
-	frames = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
-	for clip: String in frames:
-		sheets[clip] = load(CELS + clip + ".webp")
 	add_child(anvil)
 	anvil.hide() # Draw the current rival cel between the gameplay layers.
 	for side in 2:
@@ -62,7 +57,7 @@ func _ready() -> void:
 		add_child(nameplate)
 		nameplate.position = Vector2(bar.position.x, 15)
 		nameplate.add_theme_constant_override("outline_size", 4)
-		nameplate.text = "Hearth & Alloy" if side == 0 else "Anvil"
+		nameplate.text = "Hearth" if side == 0 else "Anvil"
 		nameplate.add_theme_font_override("font", GuildTheme.SEMIBOLD)
 		nameplate.add_theme_font_size_override("font_size", 26)
 	caption.add_theme_constant_override("outline_size", 5)
@@ -164,7 +159,12 @@ func fight_tick() -> void:
 			end_round(true)
 			return
 	if attack_age == 32:
-		hp = maxi(0, hp - (2 if guard else 10))
+		# One swing hits the first exposed body in front of Anvil.
+		var reach := calls.foe_x - float(sample.x)
+		if sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and sample.x >= Study.HEARTH_X:
+			calls.confirm_opponent_hit(sample)
+		elif calls.foe_x - Study.HEARTH_X <= ANVIL_REACH:
+			hp = maxi(0, hp - (2 if guard else 10))
 		if hp == 0:
 			end_round(false)
 			return
@@ -186,6 +186,9 @@ func update_hud() -> void:
 		hint.text = "Enter / A   Skip entrance"
 	elif phase == "fight":
 		caption.text = "Scrum %d" % score.next_number() if age < 50 else ""
+		if sample.down_age >= 0:
+			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
+			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
 		hint.text = "1–4 / X, Y, LB, RB   Call weapon     ↓   Guard     Esc   Leave"
 		for i in WEAPONS.size(): hint.text += "     %s ×%d" % [WEAPONS[i].capitalize(), sample.stock[WEAPONS[i]]]
 	else:
@@ -195,12 +198,6 @@ func update_hud() -> void:
 
 func key(starts: Array, t: int) -> int:
 	return maxi(0, starts.bsearch(t, false) - 1)
-
-func cel(clip: String, index: int, foot: Vector2, units: float) -> void:
-	var frame: Array = frames[clip][index]
-	var region := Rect2(frame[0], frame[1], frame[2], frame[3])
-	var scale_factor := units / float(frame[6])
-	draw_texture_rect_region(sheets[clip], Rect2(foot - Vector2(frame[4],frame[5])*scale_factor, region.size*scale_factor), region)
 
 func _draw() -> void:
 	if sample.is_empty(): return
@@ -234,21 +231,21 @@ func _draw() -> void:
 			"arrival":
 				if age < HANDOFF[0]:
 					var walk_x := lerpf(-100, 0, float(age) / HANDOFF[0])
-					cel("stride", key(STRIDE, age), hearth + Vector2.RIGHT * walk_x*units, units)
+					art.acting_cel("stride", key(STRIDE, age), hearth + Vector2.RIGHT * walk_x*units, units)
 				elif age < 190:
-					cel("handoff", key(HANDOFF, age), hearth, units)
+					art.acting_cel("handoff", key(HANDOFF, age), hearth, units)
 				else:
 					art.actor(art.pair.guard.hearth, hearth, units)
 					if age < 206:
 						art.smoke_cel({"age":age-190, "x":Study.HEARTH_X-55, "kind":"out", "direction":1, "plane":"pitch"}, seat, zero, units)
 					if age >= 202: art.show_perch(sample, seat)
-			"loss": cel(phase, key(LOSS, age), hearth, units)
-			"catch": cel(phase, key(CATCH, age), hearth, units)
+			"loss": art.acting_cel(phase, key(LOSS, age), hearth, units)
+			"catch": art.acting_cel(phase, key(CATCH, age), hearth, units)
 			"turn":
-				cel(phase, key(TURN, age), hearth, units)
+				art.acting_cel(phase, key(TURN, age), hearth, units)
 				if age >= CHECK[0]:
 					var check_key := 6 if age >= 112 else 4 + key(CHECK, age)
-					cel(phase, check_key, rival-Vector2.RIGHT*132*units, units)
+					art.acting_cel(phase, check_key, rival-Vector2.RIGHT*132*units, units)
 
 func draw_rival(at: Vector2, units: float) -> void:
 	if phase in ["turn","catch"]:

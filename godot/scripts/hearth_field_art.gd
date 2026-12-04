@@ -9,6 +9,24 @@ var standby: Dictionary
 var pair: Dictionary
 var data: Dictionary
 var atlases := {}
+var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
+var acting_sheets := {}
+
+func acting_cel(clip: String, index: int, at: Vector2, units: float, face := 1, tint := Color.WHITE) -> void:
+	if not acting_sheets.has(clip):
+		acting_sheets[clip] = load(DIRECTORY + clip + ".webp")
+	var key: Array = acting[clip][index]
+	var region := Rect2(key[0], key[1], key[2], key[3])
+	canvas.draw_set_transform(at, 0, Vector2(face, 1) * units / float(key[6]))
+	canvas.draw_texture_rect_region(acting_sheets[clip], Rect2(-Vector2(key[4], key[5]), region.size), region, tint)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+func down_cel(s: Dictionary, at: Vector2, units: float, tint := Color.WHITE) -> void:
+	var key := 0
+	if s.down_age >= Study.KNOCKDOWN_TICKS - 10: key = 3
+	elif s.down_age >= Study.KNOCKDOWN_TICKS - 24: key = 2
+	elif s.down_age >= 6: key = 1
+	acting_cel("alloy-down", key, at, units, s.face, tint)
 
 func load_match_art() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_pair.json"))
@@ -133,7 +151,9 @@ func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.plane != "pitch":
 		return
 	at += Vector2(s.art_offset)*units
-	if s.intercept != "":
+	if s.down_age >= 0:
+		down_cel(s, at, units)
+	elif s.intercept != "":
 		actor(data.intercept[s.intercept], at, units, s.face)
 	elif s.attack != "":
 		actor(data.actions[s.attack].keys[s.frame.index], at, units, s.face, s.frame.phase)
@@ -148,6 +168,9 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 	var scale: float = view.units
 	var tint := Color.WHITE.lerp(Color(standby.ink), s.depth)
 	shadow(view.at, scale)
+	if s.down_age >= 0:
+		down_cel(s, view.at, scale, tint)
+		return
 	for i in s.held_items.size():
 		var id: String = s.held_items[i]
 		var angle: float = s.carry_angle + i * 0.24

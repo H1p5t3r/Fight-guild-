@@ -207,7 +207,7 @@ func return_windows(data: Dictionary, id: String, result: String, side: int) -> 
 			returning = returning or inbound
 			check(s.vulnerable == (inbound and result != "hit"), "Return window for %s on %s during %s" % [id,result,demo.phase])
 			if not s.vulnerable:
-				check(not demo.confirm_opponent_hit(4), "Protected contact has no effect")
+				check(not demo.confirm_opponent_hit(s), "Protected contact has no effect")
 		if demo.phase == "perch":
 			break
 	check(pickup_seen and returning and offer_seen and demo.phase == "perch", "Complete the round trip for " + id)
@@ -226,13 +226,13 @@ func interrupted_return(data: Dictionary, at: String, pair_daggers: bool) -> voi
 			chained = demo.use_this(id, 610, "block")
 		if s.carried == "daggers" and demo.phase in ["choose", "approach", "pickup"] and demo.rack.next_pickup() != null:
 			bundled = true
-			check(not demo.confirm_opponent_hit(3), "Fetching the second dagger stays safe with the first in hand")
+			check(not demo.confirm_opponent_hit(s), "Fetching the second dagger stays safe with the first in hand")
 		if demo.phase == at and s.vulnerable:
 			var view := Study.return_projection(s, Vector2.ZERO, 1.0, Vector2(-32, Study.REAR_Y))
 			var grip: Vector2 = view.at + demo.hand(s.pose, s.face)*float(view.units)
 			for i in s.held_items.size():
 				tips.append(grip + demo.grip_to_tip(s.held_items[i], s.carry_angle+i*0.24, s.face)*float(view.units))
-			hit = demo.confirm_opponent_hit(3)
+			hit = demo.confirm_opponent_hit(s)
 			break
 	check(hit and (bundled or not pair_daggers), "Contact interrupts the exposed " + at)
 	if not hit:
@@ -243,14 +243,32 @@ func interrupted_return(data: Dictionary, at: String, pair_daggers: bool) -> voi
 	for i in mini(tips.size(), props.size()):
 		var point: Vector2 = props[i].point + Vector2(-32*float(props[i].rear_parallax), 0)
 		check(point.is_equal_approx(tips[i]) and is_equal_approx(props[i].size, Study.REAR_SCALE), "Interrupted weapon leaves the displayed hand at its existing size")
-	for t in 3:
+	for t in range(1, 240):
 		var s := demo.next_frame()
-		check(s.plane == "hidden" and not demo.confirm_opponent_hit(120) and not demo.use_this("hatchet",610), "Offline cannot be hit again or issue another weapon")
+		check(s.down_age == t and s.plane == "rear", "Knockdown stays visible on the return lane")
+		check(not demo.confirm_opponent_hit(s) and not demo.use_this("hatchet",610), "No rehit or call during knockdown")
+		check(demo.rack.stock(id) == 0 and s.held_items.is_empty(), "No collection or refill during knockdown")
+	var awake := demo.next_frame()
+	check(awake.down_age == -1 and demo.phase == "approach", "Resume collection exactly four seconds after impact")
 	for t in 750:
 		demo.next_frame()
 		if demo.phase == "perch":
 			break
 	check(demo.phase == "perch" and demo.rack.stock(id) == (2 if pair_daggers else 1), "Resume retrieval after an interruption")
+
+func repeated_knockdown(data: Dictionary) -> void:
+	var demo := Study.new(data)
+	for id in ["scythe", "hatchet"]:
+		check(demo.use_this(id, 610), "A stocked call is available on each wake-up")
+		var s := demo.next_frame()
+		for t in Study.FLIGHT: s = demo.next_frame()
+		check(s.attack == id and demo.confirm_opponent_hit(s), "An attack can be interrupted after the catch")
+		check(s.down_age == 0 and demo.rack.stock(id) == 0, "Each confirmed hit starts a fresh knockdown")
+		for t in range(1, 240):
+			s = demo.next_frame()
+			check(s.down_age == t, "Each knockdown lasts the full four seconds")
+		s = demo.next_frame()
+		check(s.down_age == -1, "Wake up on the same tick after every hit")
 
 func scene_registration() -> void:
 	var dir := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy").simplify_path()
@@ -291,6 +309,7 @@ func _initialize() -> void:
 			call_timing(data, id, face)
 			for result in ["block", "hit", "whiff"]:
 				return_windows(data, id, result, face)
+	repeated_knockdown(data)
 	interrupted_return(data, "return", true)
 	interrupted_return(data, "offer", false)
 	for opening: String in data.actions:

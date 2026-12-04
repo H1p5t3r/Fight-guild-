@@ -14,6 +14,8 @@ OUTPUT = ROOT / "godot/assets/fighters/hearth"
 # in world units. Stacked Hands places the front boot at +38 and pommel at +18.
 # Calibrate by the boot and face at guard scale, holding units across each sheet.
 CLIPS = {
+    # Track Alloy’s pelvis as his back hits the floor and he rises over the knee.
+    "alloy-down": (2, 175, 3.22, [(x, 0) for x in (184, 276, 202, 182)]),
     # Hearth's weight-bearing boot moves through the stride.
     "stride": (3, 185, 3.38, [(185, 12), (153, 4), (177, 4), (231, 18), (158, 4), (170, 5)]),
     # Support, then the lead boot as Alloy passes behind Hearth.

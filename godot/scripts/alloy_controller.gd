@@ -96,6 +96,7 @@ func world_grip(p: Rack.Piece) -> Vector2:
 # The caller samples both the opponent and Alloy at input time. All ensuing
 # events use that snapshot, including after a side switch or camera movement.
 const FLIGHT := 14
+const KNOCKDOWN_TICKS := 240
 const REVEAL := 3
 const DEPART := 3
 const WITHDRAW_TICKS := 10
@@ -136,7 +137,10 @@ var carry_angle := 0.0
 var deliveries := 0
 var caption := ""
 var vulnerable := false
-var offline_until := 0
+var down_plane := "pitch"
+var down_contact := {}
+var wake_tick := -KNOCKDOWN_TICKS
+var recovered_empty_handed := false
 
 func perch_caption() -> String:
 	return "Alloy watches from the forge ledge" if field_id == AREA else "Alloy watches from his perch"
@@ -158,7 +162,8 @@ func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 	if not data.actions.has(id) or not pending.is_empty():
 		return false
 	var chain := phase == "action" and calls == 1 and confirmed
-	if phase != "perch" and not chain:
+	var field_call := recovered_empty_handed and phase in ["choose", "approach", "pickup"]
+	if phase != "perch" and not chain and not field_call:
 		return false
 	var piece := rack.issue(id)
 	if piece == null:
@@ -168,8 +173,12 @@ func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 	var aim := ax if chain else clampf(opponent_x + side * TARGET_GAP, 17, 983)
 	var direction := face if chain else -side
 	pending = {"piece":piece, "age_zero":clock, "x":aim, "face":direction,
-		"chain":chain, "result":result, "throw_face":towards}
-	smoke("pitch" if chain else "seat", ax, "out", face)
+		"chain":chain, "field_call":field_call, "result":result, "throw_face":towards}
+	var departure := "rear" if field_call else ("pitch" if chain else "seat")
+	smoke(departure, ax, "out", face)
+	recovered_empty_handed = false
+	pick = null
+	vulnerable = false
 	calls += 1
 	last_throw = clock
 	confirmed = false
@@ -177,13 +186,14 @@ func use_this(id: String, opponent_x: float, result := "hit") -> bool:
 	caption = "Hearth chains %s at Alloy’s position" % id.capitalize() if chain else "Hearth calls %s" % id.capitalize()
 	return true
 
-# The caller supplies a confirmed opponent contact and the configured lockout.
-# A rejected hit cannot interrupt a pickup, extend a timer or refill a slot.
-func confirm_opponent_hit(offline_frames: int) -> bool:
-	if not vulnerable or offline_frames <= 0:
+# Contact resolves against the frame just presented. Replace it on impact so
+# weapons, the knockdown and the four-second clock all change on the same tick.
+func confirm_opponent_hit(sample: Dictionary) -> bool:
+	if not vulnerable or not sample.vulnerable:
 		return false
 	vulnerable = false
-	smoke("pitch" if phase == "action" else "rear", ax, "out", face)
+	down_plane = sample.plane
+	down_contact = sample.contact
 	if not pending.is_empty():
 		var flying := airborne_throw(pending, clampi(clock-1-int(pending.age_zero), 0, FLIGHT))
 		plant(rack, pending.piece, flying.grip.x, flying.point, flying.facing, flying.angle, true)
@@ -192,7 +202,7 @@ func confirm_opponent_hit(offline_frames: int) -> bool:
 		if p.state == Rack.State.HELD:
 			drop(rack, p, Vector2(ax, 0), face)
 		elif p.state == Rack.State.CARRIED:
-			var contact := return_contact(clock-1)
+			var contact := down_contact
 			var view := return_projection({"x":ax, "depth":1.0, "contact":contact},
 				Vector2.ZERO, 1.0, Vector2(0, REAR_Y))
 			var grip: Vector2 = view.at + hand(pose, face)*float(view.units)
@@ -207,9 +217,14 @@ func confirm_opponent_hit(offline_frames: int) -> bool:
 	pick = null
 	confirmed = false
 	outcome = "punished"
-	offline_until = clock + offline_frames
-	caption = "Alloy is offline"
-	set_phase("offline")
+	calls = 0
+	deliveries = 0
+	caption = "Alloy is knocked down"
+	set_phase("knockdown")
+	phase_start = clock - 1
+	sample.merge({"down_age":0, "vulnerable":false, "attack":"", "intercept":"",
+		"art_offset":Vector2.ZERO, "throw":{}, "held_items":[], "carried":"",
+		"lifting":-1, "props":loose(rack), "caption":caption}, true)
 	return true
 
 # Measure the orientation of the photographed implement from its grip to its
@@ -296,6 +311,7 @@ func retrieve() -> void:
 				var wrist := Vector2(ax, 0) + hand(pose, face)
 				var anchor := Vector2(pick.anchor.x+wrist.x-world_grip(pick).x, pick.anchor.y)
 				if rack.collect(pick, field_id, anchor):
+					recovered_empty_handed = false
 					carry_angle = data.weapons[pick.kind].plant_angle
 					set_phase("pull")
 		"pull":
@@ -377,7 +393,10 @@ func next_frame() -> Dictionary:
 				pending = {}
 			else:
 				throw_prop = airborne_throw(pending, age)
-				if age < DEPART and not pending.chain:
+				if age < DEPART and pending.field_call:
+					plane = "rear"
+					pose = "lift"
+				elif age < DEPART and not pending.chain:
 					plane = "seat"
 					pose = "prime" if age == 0 else "release"
 				elif age >= DEPART and age < FLIGHT-REVEAL:
@@ -421,14 +440,14 @@ func next_frame() -> Dictionary:
 		if plane == "pitch" and phase == "action":
 			vulnerable = not entry.is_empty() or (active != null and
 				(outcome != "hit" or clock-strike_start < beat(active.kind, "contact")))
-	elif phase == "offline":
-		plane = "hidden"
-		if clock >= offline_until:
+	elif phase == "knockdown":
+		plane = down_plane
+		if clock-phase_start >= KNOCKDOWN_TICKS:
 			plane = "rear"
 			pose = "run_a"
-			smoke("rear", ax, "in", face)
-			caption = "Alloy resumes collection"
-			set_phase("choose")
+			recovered_empty_handed = true
+			wake_tick = clock
+			start_pickup()
 	else:
 		retrieve()
 		plane = "rear"
@@ -467,9 +486,16 @@ func next_frame() -> Dictionary:
 	for id: String in data.weapons:
 		stock[id] = rack.stock(id)
 	var depth := smoothstep(0, WITHDRAW_TICKS, clock-phase_start) if phase == "withdraw" else 1.0
+	var contact := return_contact(clock) if plane == "rear" else {}
+	if phase == "knockdown":
+		contact = down_contact.duplicate()
+		if not contact.is_empty():
+			contact.weight *= 1.0 - smoothstep(0, 6, clock-phase_start)
+	elif down_plane == "pitch" and plane == "rear":
+		depth *= smoothstep(0, WITHDRAW_TICKS, clock-wake_tick)
 	var s := {"x":ax, "face":face, "pose":pose, "plane":plane, "attack":attack, "frame":frame,
-		"vulnerable":vulnerable,
-		"depth":depth if plane == "rear" else 0.0, "contact":return_contact(clock) if plane == "rear" else {},
+		"vulnerable":vulnerable, "down_age":clock-phase_start if phase == "knockdown" else -1,
+		"depth":depth if plane == "rear" else 0.0, "contact":contact,
 		"intercept":entry, "art_offset":art_offset, "props":loose(rack), "held_items":carried,
 		"carried":carried.front() if not carried.is_empty() else "", "carry_angle":carry_angle, "throw":throw_prop,
 		"lifting":lifting, "plant_face":pick.facing if lifting >= 0 else face,

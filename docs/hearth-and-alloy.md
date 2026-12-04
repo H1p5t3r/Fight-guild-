@@ -34,7 +34,7 @@ Support f.S → 5Hs and allow either move to cancel into a stocked **Use This!**
 - At midscreen in both facings, check point-blank whiff, inner edge, tip contact and just beyond the tip. Hold the opponent in legal spacing and step across each active key. On 5Hs, check the lower box where it replaces the first box. Compare hit and block at the inner edge and tip, and confirm a crouching defender can block each mid.
 - Run hit, block and whiff at 1× and 60 Hz before stepping the replay. Check the solid silhouettes with effects hidden. At fixed root, compare ticks 10/11 and 16/17 for identical grip, tip and boot placement. Check hitstop on contact, legal Drive cancels on hit and block, whiff recovery, and mirrored strike and body geometry. Repeat after editing startup or active duration to check that the presentation follows the resulting phase boundaries.
 - Record **f.S → Daggers → Broadsword → f.S** with Hearth on each side. Have the defender guard as soon as possible after the starter. Both of Alloy’s swings must keep the combo continuous, and Broadsword must place a body hurtbox inside f.S’s active blade but outside the shaft gap. Log action ticks, defender stun expiry and defender position relative to Hearth at each contact. Try 5Hs as a pickup once the f.S route holds in both facings.
-- Tune the combo in the live match using Daggers hitstun for the second throw and catch, then Broadsword sendback and hitstun for the pickup. Preserve the blade gap when changing that spacing. The prototype’s smoke/catch exposures and lockout duration are provisional alongside the new normal timings.
+- Tune the combo in the live match using Daggers hitstun for the second throw and catch, then Broadsword sendback and hitstun for the pickup. Preserve the blade gap when changing that spacing. The prototype’s smoke/catch exposures are provisional alongside the new normal timings.
 
 This pass records choreography and candidate timing for the first two normals. Registered drawings, playable move data and match results are pending.
 
@@ -52,7 +52,7 @@ The call adds zero recovery frames to Hearth. Alloy runs through his own startup
 | First swing | Follow-up | If Hearth lets the swing finish |
 | --- | --- | --- |
 | Hit | Hearth may call one more stocked weapon. | **Back to the Shadows** makes Alloy unhittable. He collects his weapon and uses the faster smoke retreat to deliver it to Hearth. |
-| Block | Hearth may call one more stocked weapon. | Alloy is vulnerable during his recovery. An opponent who punishes him takes **Use This!** offline for a duration to be tuned. |
+| Block | Hearth may call one more stocked weapon. | Alloy is vulnerable during his recovery. An opponent who punishes him knocks him down for four seconds. |
 | Whiff | The chain ends. | Alloy completes his vulnerable recovery and returns normally. |
 
 Two calls are the limit for one outing. After the second swing, Hearth must wait for Alloy to retreat before starting another sequence, including when the second swing hits or is blocked.
@@ -80,13 +80,13 @@ Playtest from normal polearm spacing at midscreen with Hearth on each side. A de
 
 Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That spends both calls for the outing and leaves two distinct daggers on the pitch.
 
-After **every swing**, Alloy lets go. The dagger and broadsword bury point-first, the hatchet catches on its bit, and the scythe lodges on its crescent. The weapon stays at its landing spot on hit, block, whiff or interruption. It also stays there when Hearth chains another call or Alloy disappears into smoke. A planted weapon causes no hit and stays on the pitch while Alloy is offline.
+After **every swing**, Alloy lets go. The dagger and broadsword bury point-first, the hatchet catches on its bit, and the scythe lodges on its crescent. The weapon stays at its landing spot on hit, block, whiff or interruption. It also stays there when Hearth chains another call or Alloy disappears into smoke. A planted weapon causes no hit and stays on the pitch while Alloy is down.
 
 Left to himself, Alloy goes to the weapon, pulls it free, carries it back and puts it into Hearth’s rack. The rack slot becomes usable at that handoff. For two different weapons he collects and returns the **most recent weapon first**, then goes back for the earlier one. On a Daggers → Daggers string he collects both physical daggers and delivers them together. If Hearth spent only one, the other remains available throughout.
 
 After attack recovery, Alloy moves to the far edge of the pitch. He travels behind both fighters for the whole retrieval. The run out, the pickup and the pull from the ground are safe, including the trip between two dropped daggers. On a normal delivery, his vulnerable window opens when he turns home with the weapon and closes on the frame it enters the rack. Back to the Shadows protects the fast delivery following a clean hit. A later, separate delivery follows the normal rule.
 
-A confirmed hit during an exposed return takes Alloy offline and drops what he is carrying at that spot. Hearth’s slot stays empty. When the lockout expires, Alloy resumes collection.
+Only Hearth has a health bar for the pair. Every confirmed hit on Alloy ends his outing in a hard knockdown. He drops any weapon in flight or in hand and stays down where he was hit. For four seconds (240 gameplay ticks at 60 Hz) he cannot collect or deliver weapons or answer **Use This!**. Further swings cannot restart the timer. On the first recovered tick he resumes collection. Until he picks a weapon up, Hearth can redirect him with a fresh call from the stocked slots. Each dropped weapon still needs a physical handoff to refill its slot.
 
 For example, a blocked Hatchet followed by a clean Broadsword leaves both planted. Alloy can take the quick **Back to the Shadows** trip with the broadsword once he picks it up. The hatchet stays where it landed through that entire delivery.
 
@@ -133,6 +133,6 @@ The flips happen at Alloy’s catch location. Daggers can appear behind the targ
 
 The motion study plays each swing and discard at full and half speed, then follows the Daggers → Broadsword string on Tideforge Quay. Watch the dagger during the broadsword delivery. It stays in the same plank until Alloy comes back. The counts beside Hearth’s rack update at each handoff. The exposure lengths are for art review.
 
-Run `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live` to try a call on the pitch. Press **1** for Daggers, **2** for Scythe, **3** for Hatchet or **4** for Broadsword. Hold **Shift** with the number to have the opponent block. Press **P** to test opponent contact on that frame. The review uses a two-second lockout so the next collection is easy to see. Match lockout duration is still open for tuning.
+Run `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live` to try a call on the pitch. Press **1** for Daggers, **2** for Scythe, **3** for Hatchet or **4** for Broadsword. Hold **Shift** with the number to have the opponent block. Press **P** to test opponent contact on that frame. The review and the playable bout use the same four-second hard knockdown.
 
 A second call after contact chains from Alloy’s current position. The viewer also accepts `--area 0` through `--area 8`. Use `--returns-only` for the recorded two-weapon outing or omit the options for the full study. [Tideforge smoke call at 60 fps](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4) · [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)

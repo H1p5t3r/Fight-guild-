@@ -45,5 +45,14 @@
       "../round-studies.png"
     ],
     "origin": "Original round-ending generation used in 55a3123, recovered from the workspace."
+  },
+  "alloy-down": {
+    "file": "alloy-down.png",
+    "sha256": "e6f06191fbdf6605c82f4e7374b4386f3a1a30fa79ccf5ce40abc6891fedcb26",
+    "references": [
+      "../../design-reference.png",
+      "../../acrobatics/retrieve.png"
+    ],
+    "direction": "Four empty-handed Alloy cels in a 2 × 2 transparent sheet. Recoil facing right, land on his back, brace seated, then rise onto one knee. Preserve the hood, raised collar, forge-orange split tabard and scale of the retrieval sprites."
   }
 }
