@@ -30,6 +30,16 @@ Two calls are the limit for one outing. After the second swing, Hearth must wait
 | Broadsword | A slower mid with a wide swing. Hearth’s main frame-trap tool after her plus-on-block options. | Plus. |
 | Daggers | A fast strike. The opener places Alloy behind the target. On the second call he strikes from the side where he catches the daggers, even if he is in front. | Extremely negative for Alloy. |
 
+## Daggers into Broadsword
+
+**Hearth normal (hit confirm) → Use This! (Daggers) → Use This! (Broadsword) → Hearth normal**
+
+Hearth confirms her normal into Daggers, putting Alloy behind the opponent. When Daggers hits, she throws him the Broadsword at that same spot. He swings toward Hearth and knocks the opponent back into her reach. The hit sends them left when Hearth is on the left and right when she is on the right. Both calls are spent. Hearth lands the follow-up herself while Alloy retreats.
+
+Tune Daggers’ hitstun to cover the second throw, catch and slower Broadsword startup. Broadsword’s knockback and hitstun should give Hearth time to connect a normal at its actual striking range. For a Slash or Heavy Slash pickup, that puts the opponent beyond the polearm’s inner dead zone.
+
+Playtest from normal polearm spacing at midscreen with Hearth on each side. A defender guarding at the first possible frame after the opening hit must stay in one uninterrupted combo through Hearth’s follow-up normal.
+
 ## Returning weapons
 
 Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That uses both calls for the outing. A single Daggers delivery refills the pair to two uses, even when both were spent.
