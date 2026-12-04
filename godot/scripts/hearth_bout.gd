@@ -9,8 +9,8 @@ const DAMAGE := [16, 21, 24, 27]
 const MAX_HP := 100
 const AREA := Study.AREA
 const CELS := "res://assets/fighters/hearth/"
-const ARRIVAL := [0, 8, 16, 24, 32, 40, 48, 58, 74, 180, 190, 202]
-const WALK := [1, 2, 0, 1, 2, 1, 3, 4, 5, 6, 7]
+const STRIDE := [0, 7, 14, 22, 29, 36]
+const HANDOFF := [44, 51, 58, 68, 78, 180]
 const LOSS := [0, 10, 19, 31, 41, 50, 74, 92]
 const CATCH := [0, 14, 23, 32, 41, 56, 72, 90]
 const TURN := [0, 14, 26, 44]
@@ -181,7 +181,7 @@ func update_hud() -> void:
 	bars[1].value = rival_hp
 	if phase == "arrival":
 		caption.text = ""
-		if age >= 74 and age < 123: caption.text = "Hearth: Give me my pole, lad."
+		if age >= HANDOFF[4] and age < 123: caption.text = "Hearth: Give me my pole, lad."
 		if age >= 123 and age < 180: caption.text = "Anvil: Take your time, Hearth."
 		hint.text = "Enter / A   Skip entrance"
 	elif phase == "fight":
@@ -232,12 +232,16 @@ func _draw() -> void:
 				art.smoke_cel({"age":age-departure, "x":sample.x, "kind":"out", "direction":sample.face, "plane":sample.plane}, seat, zero, units, lane)
 		match phase:
 			"arrival":
-				if age < ARRIVAL[-1]:
-					var walk_x := lerpf(-170, 0, smoothstep(0, 48, age))
-					cel(phase, WALK[key(ARRIVAL, age)], hearth + Vector2.RIGHT * walk_x*units, units)
+				if age < HANDOFF[0]:
+					var walk_x := lerpf(-100, 0, float(age) / HANDOFF[0])
+					cel("stride", key(STRIDE, age), hearth + Vector2.RIGHT * walk_x*units, units)
+				elif age < 190:
+					cel("handoff", key(HANDOFF, age), hearth, units)
 				else:
 					art.actor(art.pair.guard.hearth, hearth, units)
-					art.show_perch(sample, seat)
+					if age < 206:
+						art.smoke_cel({"age":age-190, "x":Study.HEARTH_X-55, "kind":"out", "direction":1, "plane":"pitch"}, seat, zero, units)
+					if age >= 202: art.show_perch(sample, seat)
 			"loss": cel(phase, key(LOSS, age), hearth, units)
 			"catch": cel(phase, key(CATCH, age), hearth, units)
 			"turn":

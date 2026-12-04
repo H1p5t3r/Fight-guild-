@@ -25,6 +25,18 @@ Use when Hearth wins with **more than 50% HP**. She brings the pole upright and 
 
 [Round keys, with loss, supported win and composed win in rows two through four](../art/characters/hearth-and-alloy/cinematics/round-studies.png)
 
+## Sprite production review
+
+Hammer’s entrance separates the drag, stride, lift and planted holds into short drawing sets. His walk uses contact and passing drawings with a measured boot peg. Tapper’s spinning staff separates from the body, and his planted dialogue uses local mouth replacements. Shark’s victory scale is checked against the playable guard using the face, gauntlet and front sole. The six fighters’ victory tracks use a scale for each performance and carry the foot pivot with each frame. [Hammer stride source](../art/character-intros/entrance-sheets/hammer-drag-board.webp) · [Entrance registration](../scripts/guild_captain_entrances.py) · [Victory scale review](recovery-art.md#round-victories) · [Sprite production](sprite-production.md)
+
+Hearth’s first pass used one eight-cell sheet for her entire arrival. The first walk drawing separated her from Alloy, pale matte survived around some outlines, and the horizontal pivots came from fractions of the cell width. The JSON and shipped atlases alone could not reproduce the cleanup.
+
+The supported walk now has six drawings. A second six-drawing sheet follows the stop, unclip, shared grip, speech and pommel lift. At the knock, the presenter switches to the registered Stacked Hands sprite and plays Alloy’s smoke on its own clock. Loss, catch and turn retain their original acting drawings. All five sheets use the existing roster gutter detection and matte cleanup. The bake sets one anatomical scale per sheet, registers each cropped drawing to its supporting boot, knee, hand or pommel, and writes lossless pages. During the catch the planted pommel stays at the same world offset as Hearth’s guard.
+
+[Compare the live drawings at a common scale](../art/characters/hearth-and-alloy/cinematics/acting-scale.webp) · [Generated masters, references and checksums](../art/characters/hearth-and-alloy/cinematics/masters/generation.json) · [Rebuild the runtime pages](../scripts/bake-hearth-round-acting.py)
+
+Two differences are still visible. Hearth holds one speaking face throughout her line. The shared-grip pose also paints the pole into the pair, so grip placement and pole length depend on the drawing through the transfer. The roster’s registered mouth cels and separately keyed props provide references for those beats.
+
 ## Playback and production notes
 
 Select the win take from Hearth’s health at the settled round result, before the next Scrum resets it. Compare twice her remaining HP to her maximum HP directly so display rounding cannot choose the take. The local bout ends on knockout.

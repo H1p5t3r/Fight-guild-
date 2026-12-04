@@ -1,0 +1,49 @@
+{
+  "catch": {
+    "file": "catch.png",
+    "sha256": "0934141050fd258e3e2e1630112852e2a916c36ec9c065716a57aad74c911fa4",
+    "references": [
+      "../../design-reference.png",
+      "../round-studies.png"
+    ],
+    "origin": "Original round-ending generation used in 55a3123, recovered from the workspace."
+  },
+  "handoff": {
+    "file": "handoff.png",
+    "sha256": "1a434f9828c74ec97d70647b501da929dcdf5072ccef48c0dd8df5266900ab74",
+    "prompt": "Animation production key and passing cels for the STOP AND HANDOFF immediately after the attached supported stride sheet. Draw 6 successive side-on action sprites, 3 columns x 2 rows, facing right. Exactly the same two people, head shape, rack, clothing, anatomy, colors, black ink contours, flat cel shadows and cel size as the references. Use the attached forge orange design sheet and stacked-hands idle for equipment identity and the final pose. Transparent background, no border, no labels, no pedestal or cast shadows. Register both characters' boots to a common groundline. First three top row: (1) pair stop with Hearth's arm still draped over Alloy's shoulders on her right. (2) Hearth plants both feet, lifts her supporting arm, Alloy ducks behind her rack stepping towards screen-left. (3) standing immediately at her back on the left, he draws the ONE polearm free from HER rack, visibly lifting it above her shoulder while she reaches for it. Bottom row: (4) both grip the same polearm in front of Hearth, the pommel meets the floor, her fingers taking her weight; (5) her near hand stays on the planted pole, free hand extends to right and she speaks to unseen opponent. Alloy immediately BEHIND her to LEFT in spotter stance. (6) after the reply, both of Hearth's hands close on the upright shaft and she lifts its butt a short distance off floor; Alloy crouches to her left readying his smoke bomb. No smoke painted in this sheet. Distinct acting but keep faces, scale and floor baseline consistent through every drawing. Alloy's hood contains only his two amber eyes.",
+    "references": [
+      "stride.png",
+      "../../design-reference.png",
+      "../../idle/stacked-hands.png"
+    ]
+  },
+  "loss": {
+    "file": "loss.png",
+    "sha256": "404b7ebcbe9b7199612d8936f4505382241ecb2d964850d42ad1b583dceb8e19",
+    "references": [
+      "../../design-reference.png",
+      "../round-studies.png"
+    ],
+    "origin": "Original round-ending generation used in 55a3123, recovered from the workspace."
+  },
+  "stride": {
+    "file": "stride.png",
+    "sha256": "6c06c0f8513c01ec0d69167c91905cc73d09ffe373636f62227477f535c866b3",
+    "prompt": "Create a production sprite master, six successive FULL BODY cels of ONE supported WALK CYCLE in a 3-column 2-row sheet of clear isolated sprites. Read left to right. Consistent screen-right 3/4 fighting-game view. Match the rigid anatomy and graphic ink of the attached Project G models (first two references); third reference is Hammer's finished walk and illustrates the sprite rendering and spacing only. Draw ONLY the duo Hearth and Alloy in every cel. Canonical elder with white locks, lined long face, orange sleeves and torn forge apron, leather weapon rack riveted brass, steel shoulder plates. Polearm clipped to her back throughout; both hands empty. Lean black hooded apprentice in V steel collar, amber eyes, split ivory anvil tabard. CRUCIAL physical contact every drawing: Alloy just behind and to her left ducks his shoulder under her left armpit, her left forearm drapes across his shoulders and hangs down across his chest, his inside hand around her far waist. Visibly overlapping silhouettes shoulder to armpit, their bodies in contact. She bears down on him while walking. Three pairs of steps: right foot contacts, bent down passing pose, right foot loaded and left heel lifts, opposite boot contacts ahead, other passing pose, settles into next contact. Compact gait, aging woman heavy on apprentice. Exact same hand, skull, boot, rack and costume dimensions, flat ground line. Black contour, clean planes and one firm cel shadow per material, strong forms at match scale. All six cels need clear gutters and complete weapons and boots. No numbered labels, borders, floor shadows, glow or background. Transparent outside the ink.",
+    "references": [
+      "../../design-reference.png",
+      "../../guard.png",
+      "../../../../character-intros/entrance-sheets/hammer-drag-board.webp"
+    ]
+  },
+  "turn": {
+    "file": "turn.png",
+    "sha256": "b07a3034658444caedaee7c02be6c8dcc748db0cd2a75a2d9a4c031bb4e165db",
+    "references": [
+      "../../design-reference.png",
+      "../round-studies.png"
+    ],
+    "origin": "Original round-ending generation used in 55a3123, recovered from the workspace."
+  }
+}

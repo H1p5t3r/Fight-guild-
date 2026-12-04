@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgq8jwo3qh0ho"
-path="res://.godot/imported/arrival.webp-e37c5fab27b722995341165f5544ece4.ctex"
+uid="uid://bx3s5jicxswt"
+path="res://.godot/imported/handoff.webp-f60e82f8a0d1d7c698afef870db3c1bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighters/hearth/arrival.webp"
-dest_files=["res://.godot/imported/arrival.webp-e37c5fab27b722995341165f5544ece4.ctex"]
+source_file="res://assets/fighters/hearth/handoff.webp"
+dest_files=["res://.godot/imported/handoff.webp-f60e82f8a0d1d7c698afef870db3c1bb.ctex"]
 
 [params]
 
