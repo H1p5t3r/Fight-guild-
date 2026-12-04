@@ -873,8 +873,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/tideforge.webp",
-      "bytes": 519238,
-      "sha256": "c13e30604cd833606042875ea2ef5092580a88c82a0431a5c38f87d074355bd8",
+      "bytes": 519770,
+      "sha256": "227f088d7891506b19acb4aeb424b771c5400a8f5758e9272457237489d0fe1a",
       "dimensions": [
         1600,
         1190
@@ -935,9 +935,45 @@
       ]
     },
     {
+      "path": "art/characters/hearth-and-alloy/acrobatics/carry-run.png",
+      "bytes": 1313275,
+      "sha256": "6e7370d484ea5899df8853b83a1f993920fa913db069e954bd35d223eef38d32",
+      "dimensions": [
+        1281,
+        1228
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/implements.png",
+      "bytes": 398579,
+      "sha256": "bba2e031674a3f182c1306a6e1ea4780fa4353bff7c6d270ca83133fadfceccb",
+      "dimensions": [
+        1261,
+        1247
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/release.png",
+      "bytes": 2060616,
+      "sha256": "f5d0ff1642c3c5d58d41d24815d2deac736eab6b4b9ba14273ad8c0bf9a49750",
+      "dimensions": [
+        1424,
+        1104
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/retrieve.png",
+      "bytes": 1285037,
+      "sha256": "54836e80e3827fe7a21a7769e24507965a0b23b9b8c1b944e7d99b45bc42a9ed",
+      "dimensions": [
+        1281,
+        1228
+      ]
+    },
+    {
       "path": "art/characters/hearth-and-alloy/acrobatics/studies.webp",
-      "bytes": 166606,
-      "sha256": "db9556428d50fe9749ed964f378d807e26411e8b01b8b2923cdcef2db3783497",
+      "bytes": 189036,
+      "sha256": "926ce9652ee79188879dfe36991f34128c80e0ec293d339103bc602c3675424b",
       "dimensions": [
         1736,
         1164
@@ -945,8 +981,8 @@
     },
     {
       "path": "exports/Project-G-Alloy-Acrobatics.mp4",
-      "bytes": 963183,
-      "sha256": "f51c6fb448f25fd6bb0ff336b06140fb3796c303e8e9f3fcd97c1f527b019bfb"
+      "bytes": 3100249,
+      "sha256": "6593dfce9793981bb88dfeb2ebbbd61a7ae5cb541d03a91e9189ff68749789f5"
     }
   ]
 }

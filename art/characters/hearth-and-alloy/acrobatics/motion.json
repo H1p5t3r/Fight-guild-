@@ -7,7 +7,8 @@
     "turn",
     "contact",
     "follow",
-    "land"
+    "land",
+    "discard"
   ],
   "actions": {
     "daggers": {
@@ -54,7 +55,14 @@
           "region": [682, 729, 614, 415],
           "pivot": [324, 404],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 18
+          "preview_ticks": 2
+        },
+        {
+          "file": "release.png",
+          "region": [24, 32, 647, 474],
+          "pivot": [353, 463],
+          "pixels_per_world_unit": 4.6,
+          "preview_ticks": 16
         }
       ]
     },
@@ -106,7 +114,14 @@
           "region": [594, 740, 645, 493],
           "pivot": [206, 482],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 8
+          "preview_ticks": 2
+        },
+        {
+          "file": "release.png",
+          "region": [723, 8, 499, 530],
+          "pivot": [247, 517],
+          "pixels_per_world_unit": 4.53,
+          "preview_ticks": 6
         }
       ]
     },
@@ -158,7 +173,14 @@
           "region": [723, 790, 530, 335],
           "pivot": [270, 324],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 16
+          "preview_ticks": 2
+        },
+        {
+          "file": "release.png",
+          "region": [23, 617, 667, 439],
+          "pivot": [341, 418],
+          "pixels_per_world_unit": 5.08,
+          "preview_ticks": 14
         }
       ]
     },
@@ -208,9 +230,128 @@
           "region": [656, 728, 631, 397],
           "pivot": [294, 386],
           "pixels_per_world_unit": 4.1,
-          "preview_ticks": 6
+          "preview_ticks": 2
+        },
+        {
+          "file": "release.png",
+          "region": [713, 618, 593, 431],
+          "pivot": [285, 417],
+          "pixels_per_world_unit": 4.34,
+          "preview_ticks": 4
         }
       ]
+    }
+  },
+  "weapons": {
+    "daggers": {
+      "file": "implements.png",
+      "region": [254, 136, 122, 379],
+      "grip": [61, 94],
+      "tip": [61, 367],
+      "pixels_per_world_unit": 11.5,
+      "release_hand": [60, -24],
+      "release_angle": -0.85,
+      "plant_angle": -0.24,
+      "plant_forward": 60,
+      "embed_depth": 3,
+      "fall_ticks": 6
+    },
+    "scythe": {
+      "file": "implements.png",
+      "region": [761, 8, 440, 601],
+      "grip": [254, 234],
+      "tip": [193, 572],
+      "pixels_per_world_unit": 5.9,
+      "release_hand": [48, -55],
+      "release_angle": -2.25,
+      "plant_angle": 0.26,
+      "plant_forward": 70,
+      "embed_depth": 3,
+      "fall_ticks": 9
+    },
+    "hatchet": {
+      "file": "implements.png",
+      "region": [217, 729, 246, 455],
+      "grip": [182, 78],
+      "tip": [122, 444],
+      "pixels_per_world_unit": 10.0,
+      "release_hand": [17, -18],
+      "release_angle": -0.9,
+      "plant_angle": 0.16,
+      "plant_forward": 50,
+      "embed_depth": 3.4,
+      "fall_ticks": 6
+    },
+    "broadsword": {
+      "file": "implements.png",
+      "region": [850, 635, 191, 603],
+      "grip": [96, 84],
+      "tip": [96, 592],
+      "pixels_per_world_unit": 9.1,
+      "release_hand": [57, -42],
+      "release_angle": -1.47,
+      "plant_angle": 0.19,
+      "plant_forward": 82,
+      "embed_depth": 5,
+      "fall_ticks": 8
+    }
+  },
+  "retrieval": {
+    "reach": {
+      "file": "retrieve.png",
+      "region": [63, 133, 533, 392],
+      "pivot": [239, 379],
+      "grip": [487, 306],
+      "pixels_per_world_unit": 4.55
+    },
+    "lift": {
+      "file": "retrieve.png",
+      "region": [720, 18, 400, 507],
+      "pivot": [240, 495],
+      "grip": [312, 260],
+      "pixels_per_world_unit": 4.3
+    },
+    "stride": {
+      "file": "retrieve.png",
+      "region": [64, 613, 534, 566],
+      "pivot": [57, 551],
+      "grip": [417, 243],
+      "pixels_per_world_unit": 4.28
+    },
+    "rack": {
+      "file": "retrieve.png",
+      "region": [749, 578, 467, 619],
+      "pivot": [163, 605],
+      "grip": [430, 76],
+      "pixels_per_world_unit": 4.12
+    },
+    "run_a": {
+      "file": "carry-run.png",
+      "region": [40, 42, 583, 539],
+      "pivot": [298, 526],
+      "grip": [448, 231],
+      "pixels_per_world_unit": 4.25
+    },
+    "run_b": {
+      "file": "carry-run.png",
+      "region": [684, 57, 498, 527],
+      "pivot": [235, 514],
+      "grip": [406, 232],
+      "pixels_per_world_unit": 4.25
+    },
+    "run_c": {
+      "file": "carry-run.png",
+      "region": [56, 650, 563, 543],
+      "pivot": [300, 530],
+      "grip": [452, 230],
+      "pixels_per_world_unit": 4.25
+    },
+    "run_d": {
+      "file": "carry-run.png",
+      "region": [696, 663, 475, 538],
+      "pivot": [227, 522],
+      "grip": [407, 243],
+      "pixels_per_world_unit": 4.25
     }
   }
 }

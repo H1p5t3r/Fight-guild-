@@ -7,7 +7,7 @@ Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy stays ne
 Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**. She throws a stocked weapon from her back storage. The order of the call determines where she throws it.
 
 1. **Opener.** Hearth aims at the opponent’s position when she issues the call. Alloy uses a smoke bomb to teleport there and intercept the weapon.
-2. **Follow-up.** If the opener hits or is blocked, Hearth can throw one more stocked weapon to **Alloy’s current position**. He drops the weapon he is carrying, catches the next one there and attacks from that spot.
+2. **Follow-up.** If the opener hits or is blocked, Hearth can throw one more stocked weapon to **Alloy’s current position**. Alloy releases the first weapon after its swing. He catches the next weapon there and strikes from that spot, even while the first weapon is falling.
 
 Alloy starts the weapon’s attack as soon as he catches it. Each weapon follows its own fixed arc and hitbox. An opponent who moves out of that arc can make the swing miss.
 
@@ -15,7 +15,7 @@ The call adds zero recovery frames to Hearth. Alloy runs through his own startup
 
 | First swing | Follow-up | If Hearth lets the swing finish |
 | --- | --- | --- |
-| Hit | Hearth may call one more stocked weapon. | **Back to the Shadows** makes Alloy unhittable and teleports him back faster with the weapon he is carrying. |
+| Hit | Hearth may call one more stocked weapon. | **Back to the Shadows** makes Alloy unhittable. He collects his weapon and uses the faster smoke retreat to deliver it to Hearth. |
 | Block | Hearth may call one more stocked weapon. | Alloy is vulnerable during his recovery. An opponent who punishes him takes **Use This!** offline for a duration to be tuned. |
 | Whiff | The chain ends. | Alloy completes his vulnerable recovery and returns normally. |
 
@@ -42,11 +42,13 @@ Playtest from normal polearm spacing at midscreen with Hearth on each side. A de
 
 ## Returning weapons
 
-Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That uses both calls for the outing. A single Daggers delivery refills the pair to two uses, even when both were spent.
+Scythe, Hatchet and Broadsword each have one use before retrieval. Throwing one empties its slot until Alloy returns it to Hearth’s pack. **Daggers has two uses before retrieval**, and each call spends one. Hearth can spend both in a single Daggers → Daggers string if the opener hits or is blocked. That spends both calls for the outing and leaves two distinct daggers on the pitch.
 
-Alloy returns weapons automatically when Hearth leaves him to do so. He delivers the weapon in his hands first. If he dropped another weapon during the chain, he makes a separate trip to retrieve it.
+After **every swing**, Alloy lets go. The dagger and broadsword bury point-first, the hatchet catches on its bit, and the scythe lodges on its crescent. The weapon stays at its landing spot on hit, block, whiff or interruption. It also stays there when Hearth chains another call or Alloy disappears into smoke. A planted weapon causes no hit and stays on the pitch while Alloy is offline.
 
-For example, if the opponent blocks **Use This! (Hatchet)**, Hearth can throw the broadsword to Alloy. Its wide arc has to reach the opponent from where he caught it. If it hits, **Back to the Shadows** brings the broadsword home quickly. The hatchet stays on the ground until Alloy retrieves it on his second trip.
+Left to himself, Alloy goes to the weapon, pulls it free, carries it back and puts it into Hearth’s rack. The rack slot becomes usable at that handoff. For two different weapons he collects and returns the **most recent weapon first**, then goes back for the earlier one. On a Daggers → Daggers string he collects both physical daggers and delivers them together. If Hearth spent only one, the other remains available throughout.
+
+For example, a blocked Hatchet followed by a clean Broadsword leaves both planted. Alloy can take the quick **Back to the Shadows** trip with the broadsword once he picks it up. The hatchet stays where it landed through that entire delivery.
 
 ## Visual design
 
@@ -54,7 +56,7 @@ The first color keys place Hearth and Alloy beside the six current standing guar
 
 ![Hearth and Alloy in neutral and at a common scale with all six existing fighters](../art/characters/hearth-and-alloy/roster-scale.webp)
 
-On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. After Daggers, one dagger remains in the rack. He takes the Broadsword on the same side and turns its weight back toward Hearth. She keeps her polearm throughout.
+On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. After Daggers, one dagger remains in the rack. His first dagger is planted when he takes the Broadsword on the same side and turns its weight back toward Hearth. She keeps her polearm throughout.
 
 ![Three Tideforge Quay studies showing standby, the far-side Daggers hit and Broadsword sending Anvil toward Hearth](../art/characters/hearth-and-alloy/tideforge.webp)
 
@@ -73,6 +75,8 @@ Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. He eme
 
 The flips happen at Alloy’s catch location. Daggers can appear behind the target on the opener. A second call rotates on the side where he already stands, including the Daggers → Broadsword sendback. Each weapon keeps one fixed strike arc. Alloy remains vulnerable during the windup and active frames of the flip. A clean opening hit can branch into the second call. Finishing on a clean hit triggers **Back to the Shadows**, while a blocked attack exposes his recovery.
 
-![Six registered drawings for each weapon, aligned on the same floor line from catch to landing](../art/characters/hearth-and-alloy/acrobatics/studies.webp)
+![Seven registered drawings for each weapon, aligned on the same floor line from catch through discard](../art/characters/hearth-and-alloy/acrobatics/studies.webp)
 
-The motion study plays each phrase at full and half speed. Its exposure lengths are for art review. The native viewer reads the same pivots and exposure ticks as the exported study. Run it from the repository root with `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd`. [60 fps motion study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
+The motion study plays each swing and discard at full and half speed, then follows the Daggers → Broadsword string on Tideforge Quay. Watch the dagger during the broadsword delivery. It stays in the same plank until Alloy comes back. The counts beside Hearth’s rack update at each handoff. The exposure lengths are for art review.
+
+Run the native prototype from the repository root with `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd`. Append `-- --returns-only` to start at the two-weapon sequence. [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
