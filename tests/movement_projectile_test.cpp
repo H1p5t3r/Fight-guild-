@@ -108,7 +108,62 @@ static void shark_movement_art(){
   f.dash_kind=Teleport;CHECK(sim.pose(f).phase!=15);
  }
 }
+static void air_normal_cancel_limits() {
+    auto prepare=[](int character,int slot,bool contact) {
+        sim.defaults();
+        sim.reset(character,1,0,0);
+        sim.preview_place(0,30000,22000,0);
+        sim.preview_place(1,85000,0,0);
+        sim.preview_begin(0,slot);
+        auto& f=sim.world.players[0];
+        f.age=sim.moves[character][slot].v[Startup];
+        f.contact=contact;
+        f.event=contact?Blocked:NoContact;
+    };
+    auto& f=sim.world.players[0];
+    prepare(1,20,false);
+    sim.step(Dash,0);
+    CHECK(f.move==20&&!f.dash&&!f.air_dash_used);
+
+    prepare(1,20,true);
+    f.air_dash_used=sim.mobility[1].v[AirDashUses];
+    CHECK(!(sim.get(0,53)&16));
+    sim.step(Left|Dash,0);
+    CHECK(f.move==20&&!f.dash&&f.air_dash_used==1);
+
+    prepare(1,20,true);
+    sim.mobility[1].v[AirBackdashEnabled]=0;
+    sim.step(Left|Dash,0);
+    CHECK(f.move==20&&!f.dash&&!f.air_dash_used);
+
+    // Workshop command normals use the same rule, including odd or zero startup.
+    for(int pause:{0,1,5,9}) {
+        prepare(1,20,true);
+        sim.moves[1][20].v[Category]=Command;
+        sim.moves[1][20].v[JumpCancel]=0;
+        sim.mobility[1].v[AirBackdashPauseFrames]=pause;
+        int origin=f.x;
+        sim.step(Left|Dash,0);
+        CHECK(f.move<0&&f.air_dash_used==1&&f.dash_backwards);
+        int held=(pause+1)/2;
+        CHECK(f.dash_pause==(held>0?held-1:0));
+        for(int t=1;t<held;++t) { CHECK(f.x==origin); sim.step(0,0); }
+        if(held) { CHECK(f.x==origin); sim.step(0,0); }
+        CHECK(f.x==origin-sim.mobility[1].v[AirBackdashSpeed]);
+    }
+
+    // Tapper's connected dive keeps its authored cancel at ordinary dash startup.
+    prepare(3,21,true);
+    sim.step(Dash,0);
+    CHECK(f.dash>0&&f.air_dash_used==1&&f.dash_pause==sim.mobility[3].v[AirDashPauseFrames]-1);
+    // An air special without that route keeps its recovery.
+    prepare(4,HOOK_AIR,true);
+    sim.step(Dash,0);
+    CHECK(f.move==HOOK_AIR&&!f.dash&&!f.air_dash_used);
+}
+
 int main(){
+ air_normal_cancel_limits();
  shark_movement_art();
  air_dash_pause();
  for(int style=0;style<4;++style){

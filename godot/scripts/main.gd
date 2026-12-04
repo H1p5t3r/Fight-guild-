@@ -9,6 +9,8 @@ var application_focused := true
 var model := CombatModel.new()
 var connection := NativePeer.new()
 var characters := [5, 4]
+var selected_colors := [0, 0]
+var selected_pitch := 0
 var held := {}
 var paused := false
 var show_boxes := true
@@ -45,10 +47,12 @@ var port: SpinBox
 var leave_button: Button
 var menus: GameMenus
 var match_entry: MatchEntry
+var round_fade: RoundFade
 var pause_tableau: PauseTableau
 var round_number := 1
 var match_score := MatchScore.new()
 var round_resolved := false
+var result_accept_latched := false
 var entry_accept_released := false
 var screen := "home"
 var activity := "development"
@@ -79,6 +83,8 @@ var combo_trials: ComboTrialsWindow
 var timeline: FrameTimeline
 var lab_status: Label
 var combat_audio := CombatAudio.new()
+var shutting_down := false
+var menu_voice := AudioStreamPlayer.new()
 var fighter_music := FighterMusic.new()
 var super_freeze: SuperFreeze
 var super_preview_player := -1
@@ -87,8 +93,13 @@ var super_preview_duration := SuperFreeze.DEFAULT_TICKS
 var super_preview_background: Texture2D
 
 func _ready() -> void:
-	name = "FightGuild"
+	name = "FightGuild" # Stable peer RPC path for existing builds.
+	if not OS.get_cmdline_user_args().has("--test"):
+		ProjectBrand.migrate_user_files()
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(quit_game)
 	add_child(combat_audio)
+	add_child(menu_voice)
 	add_child(fighter_music)
 	motion.load_preferences()
 	build_theme()
@@ -103,6 +114,7 @@ func _ready() -> void:
 	connection.match_preparing.connect(on_network_preparing)
 	connection.countdown_started.connect(func(): match_entry.begin_opening())
 	connection.match_started.connect(on_network_started)
+	connection.rematch_changed.connect(update_rematch_offer)
 	connection.match_ended.connect(on_network_ended)
 	if not OS.get_cmdline_user_args().has("--test"):
 		load_workshop_draft()
@@ -111,6 +123,8 @@ func _ready() -> void:
 		editor_status.text = "Loaded your saved move set." if error.is_empty() else error
 	populate_editor()
 	show_screen("home")
+	if not motion.reduced and not motion.instant:
+		menus.home_poster.open_title()
 	if OS.get_cmdline_user_args().has("--verify-build"):
 		call_deferred("verify_build")
 
@@ -191,8 +205,7 @@ func build_interface() -> void:
 	margins.add_child(root)
 	var header := row(root)
 	play_header = header
-	var brand := label(header, "FG   FIGHT GUILD", 23, ACCENT)
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ProjectBrand.add_header(header, 34)
 	activity_badge = label(header, "DEVELOPMENT", 11, MUTED)
 	fighter_button = button(header, "Fighter select", func(): choose_activity(activity), true)
 	sprite_button = button(header, "Sprite review", show_sprite_review)
@@ -236,6 +249,7 @@ func build_interface() -> void:
 	left.add_child(arena)
 	super_freeze = SuperFreeze.new()
 	arena.add_child(super_freeze)
+	arena.move_child(arena.burst_scoreboard, -1)
 	arena.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed: release_focus_from_ui())
 	inputs = row(left)
@@ -503,26 +517,33 @@ func build_interface() -> void:
 	menus = GameMenus.new()
 	menus.motion = motion
 	add_child(menus)
+	menus.selection.bind_services(fighter_inputs, fighter_music)
 	menus.action_requested.connect(menu_action)
+	menus.home_sound.connect(play_home_sound)
+	menus.home_poster.opening_started.connect(func(): menus.home_poster.set_sound(combat_audio.enabled, combat_audio.volume))
 	address = menus.address
 	port = menus.port
 	net_status = menus.status
 	leave_button = menus.buttons.cancel_connection
 	lock_online(false)
 	match_entry = MatchEntry.new()
+	match_entry.entrance.audio_settings = combat_audio
 	match_entry.motion = motion
 	add_child(match_entry)
+	match_entry.music_cued.connect(func():
+		fighter_music.cue_match_theme(match_entry.characters,application_focused and get_window().has_focus()))
 	match_entry.intros_finished.connect(func():
 		if connection.active: connection.finish_intros()
 		else: match_entry.begin_opening())
 	match_entry.opening_finished.connect(func():
 		if connection.active: connection.finish_countdown()
 		else: release_match())
-	match_entry.intermission_finished.connect(func():
-		if connection.active: connection.finish_intermission()
-		else: next_scrum())
+	match_entry.intermission_finished.connect(func(): round_fade.close(motion.instant))
 	match_entry.canceled.connect(cancel_match_entry)
 	match_entry.failed.connect(entry_failed)
+	round_fade = RoundFade.new()
+	add_child(round_fade)
+	round_fade.covered.connect(on_round_covered)
 
 func add_field(parent: Node, spec: Array) -> void:
 	var column := VBoxContainer.new()
@@ -595,13 +616,36 @@ func replay_exchange(dummy_only: bool) -> void:
 func build_dialogs() -> void:
 	file_dialog = FileDialog.new()
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	file_dialog.filters = PackedStringArray(["*.json ; Fight Guild move data"])
+	file_dialog.filters = PackedStringArray(["*.json ; Project G move data"])
 	file_dialog.size = Vector2i(800, 560)
 	add_child(file_dialog)
 	file_dialog.file_selected.connect(func(path: String):
 		var error := model.load_file(path) if importing else model.save_file(path)
 		editor_status.text = error if not error.is_empty() else "Move set imported." if importing else "Move set exported."
 		if importing and error.is_empty(): populate_editor(); reset_round())
+
+func quit_game(status: int = 0) -> void:
+	if shutting_down: return
+	shutting_down = true
+	set_process(false)
+	set_physics_process(false)
+	match_entry.cancel()
+	fighter_music.stop_playback()
+	combat_audio.silence()
+	menus.home_poster.finish_title()
+	menu_voice.stop()
+	menu_voice.stream = null
+	# Stream stops are asynchronous. Allow the device to retire its decoders
+	# before the scene tree and the audio driver are torn down.
+	var drain_until := Time.get_ticks_msec() + maxi(100, ceili(AudioServer.get_output_latency() * 2000.0))
+	while Time.get_ticks_msec() < drain_until: await get_tree().process_frame
+	get_tree().quit(status)
+
+func play_home_sound(cue: String) -> void:
+	if shutting_down or not combat_audio.enabled or combat_audio.volume <= 0: return
+	menu_voice.stream = load("res://assets/ui/main-event/%s.wav" % cue)
+	menu_voice.volume_db = linear_to_db(combat_audio.volume) - 3.0
+	menu_voice.play()
 
 func menu_action(action: String) -> void:
 	match action:
@@ -617,14 +661,19 @@ func menu_action(action: String) -> void:
 			motion.toggle_reduced()
 			menus.update_motion_label()
 			finish_menu_motion()
-		"quit": get_tree().quit()
+		"quit": quit_game()
 		"resume": show_screen("play")
-		"restart", "rematch":
-			if action == "rematch":
-				match_score.reset()
-				round_number = 1
+		"restart":
 			reset_round()
 			begin_match_entry(true)
+		"rematch":
+			if screen != "results": return
+			if activity == "online":
+				connection.request_rematch()
+			elif activity == "local" and match_score.finished():
+				match_score.reset_match()
+				reset_round()
+				start_live_rematch()
 		"change_fighters", "results_fighters": choose_activity(activity)
 		"pause_home", "results_home": go_home()
 		"host": start_network(true)
@@ -649,7 +698,7 @@ func open_combo_trials() -> void:
 		if screen == "home": menus.buttons.combo_trials.grab_focus())
 	combo_trials.open()
 
-func show_screen(next: String) -> void:
+func show_screen(next: String, immediate := false) -> void:
 	if next != "play": cancel_super_freeze_preview()
 	var previous := screen
 	screen = next
@@ -657,7 +706,7 @@ func show_screen(next: String) -> void:
 	release_focus_from_ui()
 	var playing := next in ["play", "entry"]
 	menus.set_active(not playing)
-	if not playing: menus.show_page(next, previous == "play")
+	if not playing: menus.show_page(next, previous == "play" or next == "results")
 	elif next == "play": input_release_required = has_gameplay_input_held()
 	if playing and previous == "pause": menus.pause_commands.depart()
 	var target := "play" if playing else "menus"
@@ -668,7 +717,7 @@ func show_screen(next: String) -> void:
 	layer_target = target
 	if layer_tween: layer_tween.kill()
 	MenuMotion.interactive(play_root, false)
-	if motion.instant:
+	if motion.instant or immediate:
 		settle_layers()
 		return
 	play_root.visible = true
@@ -681,8 +730,9 @@ func show_screen(next: String) -> void:
 		play_root.visible = false
 		pause_tableau.visible = true
 		layer_tween.tween_property(pause_tableau, "amount", 0.0 if playing else 1.0, motion.duration(0.28))
-	layer_tween.tween_property(play_root, "modulate:a", 1.0 if playing else 0.0, motion.duration(0.28))
-	layer_tween.tween_property(menus, "modulate:a", 0.0 if playing else 1.0, motion.duration(0.28))
+	var fade := minf(0.22, motion.duration(0.28)) if next == "results" else motion.duration(0.28)
+	layer_tween.tween_property(play_root, "modulate:a", 1.0 if playing else 0.0, fade)
+	layer_tween.tween_property(menus, "modulate:a", 0.0 if playing else 1.0, fade)
 	layer_tween.chain().tween_callback(settle_layers)
 
 func changing_layers() -> bool:
@@ -716,39 +766,71 @@ func wait_for_match_entry() -> void:
 	await wait_for_menu_motion()
 
 func begin_match_entry(repeated: bool = false) -> void:
+	arena.entrance_steels.clear()
 	round_resolved = false
 	entry_accept_released = not Input.is_action_pressed("ui_accept")
 	show_screen("entry")
 	var state := model.state()
 	var chosen := [state.players[0].character, state.players[1].character]
-	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated)
+	match_entry.entrance.set_field(state)
+	if not repeated and activity not in ["training","development"]: fighter_music.silence_for_entrances()
+	match_entry.begin(chosen, round_number, activity in ["training", "development"], connection.active, repeated, arena.colors)
+	if repeated: round_fade.reveal(motion.instant)
 
 func next_scrum() -> void:
 	round_number = match_score.next_number()
-	reset_round()
+	reset_round(true)
 	begin_match_entry(true)
 
 func finish_scrum(state: Dictionary) -> void:
-	if round_resolved: return
+	if round_resolved or not state.resultReady: return
 	if connection.active:
 		if not connection.confirm_result(): return
 	elif not match_score.record(int(state.winner)): return
 	round_resolved = true
+	show_screen("entry", true)
+	match_entry.begin_intermission(match_score.last_winner, match_score.wins, [state.players[0].character, state.players[1].character])
+
+func on_round_covered() -> void:
 	if match_score.finished():
 		match_entry.cancel()
-		menus.configure_results(state, connection.active, MatchCeremony.round_call(round_number), match_score.wins)
-		show_screen("results")
+		var players: Array = model.state().players
+		var fighters := [players[0].character, players[1].character]
+		menus.configure_results(match_score.winner(), fighters, activity == "online", match_score.wins, match_score.match_wins, arena.colors)
+		result_accept_latched = Input.is_action_pressed("ui_accept")
+		show_screen("results", true)
+		if activity == "online": update_rematch_offer()
+		round_fade.reveal(motion.instant)
+	elif connection.active:
+		connection.finish_intermission()
 	else:
-		show_screen("entry")
-		match_entry.begin_intermission(int(state.winner), match_score.wins, MatchCeremony.round_call(match_score.next_number()))
+		next_scrum()
+
+func start_live_rematch() -> void:
+	round_fade.clear()
+	match_entry.cancel()
+	arena.entrance_steels.clear()
+	round_resolved = false
+	round_number = 1
+	history.clear()
+	last_raw = 0
+	paused = false
+	show_screen("play", true)
 
 func release_match() -> void:
+	arena.entrance_steels.clear()
+	var shot := match_entry.entrance
+	if shot.visible:
+		for side in 2:
+			if shot.embedded[side]:
+				arena.entrance_steels.append(Vector2(shot.steel_floor_world(side),1.0 if side == 0 else -1.0))
 	match_entry.release()
 	held.clear()
 	show_screen("play")
 
 func cancel_match_entry() -> void:
 	if screen != "entry": return
+	round_fade.clear()
 	match_entry.cancel()
 	if connection.active:
 		cancel_connection()
@@ -756,13 +838,13 @@ func cancel_match_entry() -> void:
 	else:
 		selection_return = "sides" if activity == "local" else "home"
 		pending_activity = activity
-		menus.configure_selection(activity, characters)
+		menus.configure_selection(activity, characters, fighter_music.match_source, selected_colors)
 		show_screen("fighters")
 
 func entry_failed(message: String) -> void:
 	cancel_match_entry()
 	if activity == "online": net_status.text = message
-	else: menus.selection.instruction.text = message
+	else: menus.selection.show_entry_error(message)
 
 func choose_activity(which: String) -> void:
 	if connection.active: return
@@ -773,7 +855,8 @@ func choose_activity(which: String) -> void:
 		return
 	pending_activity = which
 	selection_return = screen
-	menus.configure_selection(which, characters)
+	var return_to_set := screen in ["play", "pause", "results"] or (screen == "sides" and sides_return in ["play", "pause", "results"])
+	menus.configure_selection(which, characters, fighter_music.match_source if return_to_set else -1, selected_colors)
 	show_screen("fighters")
 
 func confirm_sides() -> void:
@@ -784,11 +867,15 @@ func confirm_selection() -> void:
 	if connection.active: return
 	for p in 2:
 		characters[p] = menus.selection.chosen[p]
+	selected_colors = menus.selection.colors.duplicate()
+	arena.colors = selected_colors.duplicate()
 	if screen == "fighters":
+		selected_pitch = menus.selection.pitch_choice.selected
+		fighter_music.match_source = menus.selection.music_choice.selected - 1
 		activity = pending_activity
 		configure_activity()
 		if activity == "online":
-			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + "  ·  Motion inputs"
+			menus.online_fighter.text = CombatModel.CHARACTERS[characters[0]] + "  ·  " + FighterColors.label(characters[0], selected_colors[0]) + "  ·  Motion inputs"
 			net_status.text = "Choose Host or Join to begin."
 			show_screen("online")
 			return
@@ -837,20 +924,24 @@ func open_pause() -> void:
 func menu_back() -> void:
 	match screen:
 		"entry": cancel_match_entry()
+		"results": go_home()
 		"matches": show_screen("home")
 		"sides": show_screen(sides_return)
 		"fighters": show_screen(selection_return)
 		"online":
 			cancel_connection()
 			selection_return = "matches"
-			menus.configure_selection("online", characters)
+			menus.configure_selection("online", characters, fighter_music.match_source, selected_colors)
 			pending_activity = "online"
 			show_screen("fighters")
 		"pause": show_screen("play")
 
 func go_home() -> void:
+	round_fade.clear()
 	match_entry.cancel()
 	cancel_connection()
+	match_score.reset()
+	fighter_music.match_source = -1
 	show_screen("home")
 
 func cancel_connection() -> void:
@@ -860,6 +951,7 @@ func cancel_connection() -> void:
 	if screen == "online": menus.focus_page("online")
 
 func on_network_preparing() -> void:
+	arena.colors = connection.match_colors.duplicate()
 	activity = "online"
 	configure_activity()
 	match_score = connection.score
@@ -867,14 +959,25 @@ func on_network_preparing() -> void:
 	last_raw = 0
 	paused = false
 	round_number = match_score.next_number()
+	match_entry.shared_variant = connection.intro_variant
 	begin_match_entry(connection.generation > 1)
 
-func on_network_started() -> void:
-	release_match()
+func on_network_started(instant_rematch: bool) -> void:
+	if instant_rematch: start_live_rematch()
+	else: release_match()
+
+func update_rematch_offer() -> void:
+	if screen == "results":
+		menus.results.set_rematch_state(connection.rematch_requested, not connection.offered_score.is_empty(), connection.active)
 
 func on_network_ended() -> void:
-	match_entry.cancel()
 	lock_online(false)
+	if activity == "online" and (screen == "results" or (screen == "entry" and round_resolved and match_score.finished())):
+		# A peer can leave after the confirmed win, during the name hold or fade.
+		update_rematch_offer()
+		return
+	round_fade.clear()
+	match_entry.cancel()
 	if activity == "online": show_screen("online")
 
 func has_gameplay_input_held() -> bool:
@@ -1110,10 +1213,7 @@ func show_sound_settings() -> void:
 	var theme_picker := OptionButton.new()
 	theme_picker.name = "MusicTheme"
 	theme_picker.accessibility_name = "Match theme"
-	theme_picker.add_item("Theme follows Player 1's fighter")
-	theme_picker.add_item("Theme follows Player 2's fighter")
-	for record in fighter_music.catalog.tracks:
-		theme_picker.add_item("%s · %s" % [record.fighter, record.title])
+	fighter_music.add_source_items(theme_picker)
 	theme_picker.select(fighter_music.source)
 	layout.add_child(theme_picker)
 	var theme_caption := label(layout, "", 17, MUTED)
@@ -1122,7 +1222,7 @@ func show_sound_settings() -> void:
 	theme_caption.custom_minimum_size = Vector2(540, 24)
 	theme_caption.size.x = 540
 	var update_theme := func():
-		var track: Dictionary = fighter_music.track(fighter_music.selected_character())
+		var track: Dictionary = fighter_music.track(fighter_music.selected_character(true))
 		theme_caption.text = "%s — %s" % [track.fighter, track.title]
 	update_theme.call()
 	theme_picker.item_selected.connect(func(index: int):
@@ -1165,16 +1265,28 @@ func show_sound_settings() -> void:
 	var sound_picker := OptionButton.new()
 	sound_picker.accessibility_name = "Effect to preview"
 	sound_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for title in ["Light punch", "Heavy knife", "Block", "Faultless Defense", "Guard break", "Armor", "Counter"]: sound_picker.add_item(title)
+	var samples := [
+		["Light punch",1,3,0,0], ["Heavy knife",1,5,3,3],
+		["Block",2,5,3,2], ["Faultless Defense",6,5,3,2],
+		["Guard break",5,5,3,3], ["Armor",7,0,3,3], ["Counter",3,5,3,3],
+		["Punish",4,5,3,2], ["Shield",1,0,3,3], ["Stone maul",1,1,3,3],
+		["Brewer's staff",1,3,3,3], ["Fishing hook",1,4,7,2],
+		["Vapour",1,2,15,2], ["Wall break",11,0,-1,3],
+		["Burst startup",14,0,-1,0], ["Blue Burst release",13,0,-1,0,{"motion_sound":"burst_blue"}],
+		["Gold Burst release",13,0,-1,0,{"motion_sound":"burst_gold"}], ["Run startup",13,0,-1,0,{"motion_sound":"run_start"}],
+		["Air dash",13,0,-1,0,{"motion_sound":"air_dash"}], ["Tidebreak",1,4,15,2,{"tidebreak":true}]]
+	for sample in samples: sound_picker.add_item(sample[0])
 	sound_picker.selected = 1
 	preview_row.add_child(sound_picker)
 	var preview := Button.new()
 	preview.text = "Preview effect"
 	preview_row.add_child(preview)
 	preview.pressed.connect(func():
-		var option := sound_picker.selected
-		combat_audio.play_cue({"kind": [1, 1, 2, 6, 5, 7, 3][option], "character": 5,
-			"move": 0 if option == 0 else 3, "serial": combat_audio.played + 1, "actor": 0, "strength": 0 if option == 0 else 3}))
+		var sample: Array = samples[sound_picker.selected]
+		var cue := {"kind":sample[1], "character":sample[2], "move":sample[3], "strength":sample[4],
+			"serial":combat_audio.played + 1, "actor":0}
+		if sample.size() > 5: cue.merge(sample[5])
+		combat_audio.play_cue(cue))
 	add_child(dialog)
 	dialog.confirmed.connect(func(): close_dialog(dialog))
 	dialog.canceled.connect(func(): close_dialog(dialog))
@@ -1201,7 +1313,7 @@ func show_file(load_mode: bool) -> void:
 	held.clear()
 	importing = load_mode
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if importing else FileDialog.FILE_MODE_SAVE_FILE
-	file_dialog.current_file = "fight-guild-moves.json"
+	file_dialog.current_file = "project-g-moves.json"
 	file_dialog.popup_centered()
 
 func refresh_startup_limits(_value: float = 0) -> void:
@@ -1347,11 +1459,25 @@ func has_open_dialog() -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if round_fade.visible and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton):
+		if round_fade.phase == "covered" and connection.active and event.is_action_pressed("ui_cancel"):
+			cancel_match_entry()
+		elif screen == "results" and event.is_action("ui_accept"):
+			result_accept_latched = event.is_pressed()
+		get_viewport().set_input_as_handled()
+		return
+	if screen == "results" and result_accept_latched and event.is_action("ui_accept"):
+		if event.is_action_released("ui_accept"): result_accept_latched = false
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F8 or event.physical_keycode == KEY_F8):
 		if preview_super_freeze(1 if event.shift_pressed else 0):
 			get_viewport().set_input_as_handled()
 			return
 	if screen == "sides" and not has_open_dialog() and menus.sides.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if screen == "fighters" and not has_open_dialog() and menus.selection.handle_roster_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if screen == "entry":
@@ -1408,7 +1534,7 @@ func preview_super_freeze(player: int, ticks: int = SuperFreeze.DEFAULT_TICKS) -
 		if image != null and not image.is_empty(): super_preview_background = ImageTexture.create_from_image(image)
 	super_freeze.reduced_motion = motion.reduced
 	var fighter: Dictionary = state.players[player]
-	super_freeze.present(int(fighter.character), int(fighter.facing), 0, super_preview_duration)
+	super_freeze.present(int(fighter.character), int(fighter.facing), 0, super_preview_duration, "", arena.colors[player])
 	return true
 
 func cancel_super_freeze_preview() -> void:
@@ -1428,15 +1554,16 @@ func tick_super_freeze_preview() -> void:
 		cancel_super_freeze_preview()
 		return
 	var fighter: Dictionary = model.state().players[super_preview_player]
-	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration)
+	super_freeze.present(int(fighter.character), int(fighter.facing), super_preview_tick, super_preview_duration, "", arena.colors[super_preview_player])
 
-func reset_round() -> void:
+func reset_round(carry_burst: bool = false) -> void:
+	arena.entrance_steels.clear()
 	cancel_super_freeze_preview()
 	lab.stop()
 	lab.clear_trace()
 	if connection.active: return
 	round_resolved = false
-	model.reset(characters)
+	model.reset(characters, [false, false], carry_burst, selected_pitch)
 	if mode.selected == 0:
 		for p in 2: model.core.set_training_momentum(p, [0, 5000, 10000][training_momentum.selected])
 	held.clear()
@@ -1525,11 +1652,11 @@ func _process(_delta: float) -> void:
 		pause_tableau.visible = menus.pause_mix > 0.001 and pause_tableau.captured_frame >= 0
 	var state := model.state()
 	var confirmed := model.frame() - 1
-	var music_active := screen in ["entry", "play", "pause", "results"] or (screen == "fighters" and selection_return == "pause")
+	var music_active := (screen == "entry" and match_entry.music_allowed) or screen in ["play", "pause", "results"] or (screen == "fighters" and selection_return == "pause")
 	var in_trials := is_instance_valid(combo_trials) and combo_trials.visible and not combo_trials.session.trial.is_empty()
 	var music_characters: Array = combo_trials.session.trial.initial.characters if in_trials else [state.players[0].character, state.players[1].character]
 	fighter_music.update_context(music_active or in_trials, music_characters,
-		true if in_trials else screen == "pause" or paused or has_open_dialog(),
+		true if in_trials else screen == "pause" or paused or has_open_dialog() or match_entry.phase in ["opening","ready"],
 		application_focused and (combo_trials.focused if in_trials else get_window().has_focus()))
 	if connection.active and connection.session != null:
 		confirmed = mini(confirmed, mini(connection.session.confirmed[0], connection.session.confirmed[1]))
@@ -1538,7 +1665,6 @@ func _process(_delta: float) -> void:
 	combat_audio.consume(model, confirmed, sound_active and not paused and not has_open_dialog() and get_window().has_focus())
 	arena.round_label = MatchCeremony.round_call(round_number)
 	arena.score = match_score.wins
-	arena.presentation_active = screen in ["entry", "results"]
 	arena.diagnostics = activity in ["training", "development"]
 	arena.endless_training = endless_training()
 	arena.feedback.reduced_motion = motion.reduced
@@ -1547,7 +1673,7 @@ func _process(_delta: float) -> void:
 		if screen == "play" and int(state.superFreezeTime) > 0:
 			var actor: Dictionary = state.players[int(state.superFreezeActor)]
 			super_freeze.reduced_motion = motion.reduced
-			super_freeze.present(int(actor.character), int(actor.facing), int(state.superFreezeDuration) - int(state.superFreezeTime), int(state.superFreezeDuration), CombatSupers.title(int(actor.character), int(actor.lastMove)))
+			super_freeze.present(int(actor.character), int(actor.facing), int(state.superFreezeDuration) - int(state.superFreezeTime), int(state.superFreezeDuration), CombatSupers.title(int(actor.character), int(actor.lastMove)), arena.colors[int(state.superFreezeActor)])
 		else: super_freeze.clear()
 	if screen in ["play", "pause"] and activity in ["local", "online"] and state.winner >= 0:
 		finish_scrum(state)
@@ -1571,7 +1697,7 @@ func start_network(host: bool) -> void:
 		return
 	# SpinBox updates its text on a later frame; only commit text the user is editing.
 	if port.get_line_edit().has_focus(): port.apply()
-	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0])
+	var result := connection.begin(model, host, address.text.strip_edges(), int(port.value), characters[0], false, selected_pitch, selected_colors[0])
 	if result != OK: net_status.text = "Could not open connection: " + error_string(result); return
 	lock_online(true)
 	paused = false

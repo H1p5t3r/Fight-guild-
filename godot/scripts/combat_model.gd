@@ -31,6 +31,10 @@ const HIT_OVERRIDES := ["damage", "hitstun", "blockstun", "hitstop"]
 const HURT_PHASES := ["windup", "active", "recovery"]
 const HURT_REGIONS := ["legs", "torsoArms", "head", "extension"]
 const HURT_FIELDS := 17
+const BURST_MAX := 3600
+const BURST_STARTUP := 8
+const BURST_DURATION := BURST_STARTUP + 22
+const BURST_AIR_LANDING := 30
 const MOMENTUM_MAX := 10000
 const INPUT_MASK := 4095
 const BUTTONS := ["P", "K", "S", "Hs", "D"]
@@ -45,27 +49,45 @@ const TUNING_RULES := ["fdAirDrain", "fdLevelCost", "cornerPushTransfer", "wallM
 const COMBO_RULES := ["comboPhysics", "decayPushStep", "decayPushCap", "decayLaunchStep", "decayLaunchFloor", "groundHitDrag", "crouchHitDrag", "airHitDrag", "launchCarry", "decayGravityAfter", "decayGravityStep"]
 const JUMP_RULES := ["prejumpFrames", "emptyLandingFrames"]
 const RULE_COUNT := 49 # Input, Momentum, recovery/walls, tuning, jump, then combo rules.
-const STATE_FIELDS := ["x", "y", "facing", "health", "move", "age", "stun", "guarding", "contact", "combo", "event", "lastMove", "raw", "character", "simple", "momentum", "faultless", "blockReaction", "blockAge", "blockAdvantage", "guardBreak", "throwInvulnerable", "comboDisplay", "comboTime", "comboAge", "hitNotice", "hitNoticeTime", "reversalTime", "reversalInputAge", "posePhase", "poseIndex", "reaction", "knockdown", "recoveryTime", "comboReceived", "gravityPercent", "wallDamage", "wallSplatTime", "positiveTime", "vx", "running", "dashTicks", "pullTime", "pullOwner", "weaponBackX", "weaponBackY", "weaponTipX", "weaponTipY", "weaponVisible", "carryVx", "carryTime", "landingTime", "throwGrace", "cancelMask", "inputAge", "lastDamage", "damageScale", "starterProration", "comboScale", "counterTier", "repeatGravity", "lastBaseDamage", "prejumpTime", "counterSlowTime", "counterSlowHeld", "knockbackLeft", "hitGroups", "vy", "dashKind", "dashAge", "airDashUsed", "airJumpUsed", "teleported", "contactCount","variant","tetherSource","tetherUsed","bleedSource","bleedTime","bleedClock","greyLife","stance","guardButton","armorLeft","groundBounce","wallBounce","crumpleTime","grabTime","grabOwner","idleTime","dashPause","attackSerial","pairRecovery","captureFailed","contactTicks","coastPending","coastMode","dashSpeed","displayMove","displayAge","tetherTime","tetherChase","linePullTime","linePullHeld", "comboDecay", "pushPercent", "launchPercent", "hitCrouching","driveUsed","driveNeutral","driveBonus","driveDistance","driveSpeed","driveAutoDistance","carriedArmor","armorAvailable","dashDirection"]
+const STATE_FIELDS := ["x", "y", "facing", "health", "move", "age", "stun", "guarding", "contact", "combo", "event", "lastMove", "raw", "character", "simple", "momentum", "faultless", "blockReaction", "blockAge", "blockAdvantage", "guardBreak", "throwInvulnerable", "comboDisplay", "comboTime", "comboAge", "hitNotice", "hitNoticeTime", "reversalTime", "reversalInputAge", "posePhase", "poseIndex", "reaction", "knockdown", "recoveryTime", "comboReceived", "gravityPercent", "wallDamage", "wallSplatTime", "positiveTime", "vx", "running", "dashTicks", "pullTime", "pullOwner", "weaponBackX", "weaponBackY", "weaponTipX", "weaponTipY", "weaponVisible", "carryVx", "carryTime", "landingTime", "throwGrace", "cancelMask", "inputAge", "lastDamage", "damageScale", "starterProration", "comboScale", "counterTier", "repeatGravity", "lastBaseDamage", "prejumpTime", "counterSlowTime", "counterSlowHeld", "knockbackLeft", "hitGroups", "vy", "dashKind", "dashAge", "airDashUsed", "airJumpUsed", "teleported", "contactCount","variant","tetherSource","tetherUsed","bleedSource","bleedTime","bleedClock","greyLife","stance","guardButton","armorLeft","groundBounce","wallBounce","crumpleTime","grabTime","grabOwner","idleTime","dashPause","attackSerial","pairRecovery","captureFailed","contactTicks","coastPending","coastMode","dashSpeed","displayMove","displayAge","tetherTime","tetherChase","linePullTime","linePullHeld", "comboDecay", "pushPercent", "launchPercent", "hitCrouching","driveUsed","driveNeutral","driveBonus","driveDistance","driveSpeed","driveAutoDistance","carriedArmor","armorAvailable","dashDirection", "burstCharge", "burstKind", "burstTime", "burstAirBlocked", "dashBackwards"]
 var extension_art: Array = ExtensionData.default_art.duplicate(true)
+const AREAS_PER_PITCH := 3
+
 var core := FightCore.new()
 var cues := CombatCues.new()
 var locomotion := CombatLocomotion.new()
 var config: PackedInt32Array = core.configuration()
 
-func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false]) -> void:
-	core.reset(characters[0], characters[1], false, false)
+func reset(characters: Array = [5, 4], _retired_simple: Array = [false, false], carry_burst: bool = false, pitch: int = -1) -> void:
+	if pitch < 0: pitch = core.read_value(-1, 7) / AREAS_PER_PITCH
+	core.reset(characters[0], characters[1], false, false, carry_burst, pitch)
 	cues.reset()
 	locomotion.reset()
 
 func step(a: int, b: int, training: bool = false) -> void:
 	var before := frame()
-	var frozen := core.read_value(-1, 2) > 0 or core.read_value(-1, 28) > 0
+	var frozen := core.read_value(-1, 2) > 0 or core.read_value(-1, 28) > 0 or core.read_value(-1, 38) != 0
 	var movement_frozen := frozen or core.read_value(-1, 4) > 0
 	var previous_x := [core.read_value(0, 0), core.read_value(1, 0)]
 	var previous_pair := [core.read_value(-1,22),core.read_value(-1,23)]
-	var previous_projectiles:=[]
-	for i in 16:previous_projectiles.append(core.read_value(-2-i,0))
+	var previous_projectiles := []
+	var tidebreak_ends := []
+	for i in 16:
+		var slot := -2 - i
+		var life := core.read_value(slot, 0)
+		previous_projectiles.append(life)
+		if life != 1 or movement_frozen or core.read_value(slot, 8) != 15: continue
+		if core.read_value(core.read_value(slot, 1), 13) == 4 and action_type(4, 15) == 17:
+			# Only a wave that lived through its last active tick leaves a pool.
+			tidebreak_ends.append({"slot": slot, "x": core.read_value(slot, 2), "y": core.read_value(slot, 3),
+				"width": core.read_value(slot, 4), "height": core.read_value(slot, 5),
+				"facing": core.read_value(slot, 7), "vx": core.read_value(slot, 9), "shot_age": core.read_value(slot, 11), "age": 0})
+	var prior_motion := []
+	for player in 2:
+		prior_motion.append(Vector3i(core.read_value(player, 5), core.read_value(player, 40), core.read_value(player, 70)))
 	core.step(a, b, training)
+	for i in range(tidebreak_ends.size() - 1, -1, -1):
+		if core.read_value(tidebreak_ends[i].slot, 0) > 0: tidebreak_ends.remove_at(i)
 	locomotion.capture(before, movement_frozen, core, previous_x, [movement(core.read_value(0, 13)), movement(core.read_value(1, 13))])
 	if core.has_method("feedback_events"):
 		var held := []
@@ -73,9 +95,18 @@ func step(a: int, b: int, training: bool = false) -> void:
 		for p in 2:
 			held.append(core.read_value(p, 64) != 0) # counterSlowHeld, on the resolved tick
 			receiving.append(CombatReactions.receiving({"stun": core.read_value(p, 6), "guarding": core.read_value(p, 7), "reaction": core.read_value(p, 31), "pairRecovery": core.read_value(p, 92)}))
-		var super_audio:=SuperAnimation.audio_events(core,previous_pair[0],previous_pair[1])
-		super_audio.append_array(SuperAnimation.cast_audio(core,previous_projectiles))
-		cues.capture(before, frozen, core.call("feedback_events"), held, receiving, super_audio)
+		var prop_cue := RoundVictory.foley(core)
+		var audio_events := SuperAnimation.audio_events(core,previous_pair[0],previous_pair[1])
+		if not prop_cue.is_empty(): audio_events.append(prop_cue)
+		audio_events.append_array(SuperAnimation.cast_audio(core,previous_projectiles))
+		for player in 2:
+			var sound := CombatCues.motion_sound(core, player, prior_motion[player])
+			if not sound.is_empty():
+				audio_events.append({"kind":13, "actor":player, "character":core.read_value(player, 13),
+					"move":-1, "serial":before, "strength":0, "motion_sound":sound})
+		var events: PackedInt32Array = core.call("feedback_events")
+		var wave_enabled := not events.is_empty() and action_type(4, 15) == 17
+		cues.capture(before, frozen, events, held, receiving, audio_events, tidebreak_ends, wave_enabled)
 
 func frame() -> int:
 	return core.read_value(-1, 0)
@@ -84,12 +115,21 @@ func state_hash() -> int:
 	return core.checksum()
 
 func state() -> Dictionary:
-	var result := {"frame": frame(), "remaining": core.read_value(-1, 1), "hitstop": core.read_value(-1, 2), "winner": core.read_value(-1, 3), "wallBreakTime": core.read_value(-1, 4), "wallBreakActor": core.read_value(-1, 5), "wallBreakSide": core.read_value(-1, 6), "stage": core.read_value(-1, 7), "wallBreakDuration": core.read_value(-1, 8), "impactTime": core.read_value(-1, 9), "impactDuration": core.read_value(-1, 10), "impactActor": core.read_value(-1, 11), "impactTier": core.read_value(-1, 12), "impactX": core.read_value(-1, 13), "impactY": core.read_value(-1, 14), "wallBreakX": [core.read_value(-1, 15), core.read_value(-1, 16)], "wallBreakY": [core.read_value(-1, 17), core.read_value(-1, 18)], "wallHealth": [core.read_value(-1, 19), core.read_value(-1, 20)], "foregroundPlayer": core.read_value(-1, 21), "pairKind": core.read_value(-1,22), "pairClock": core.read_value(-1,23), "pairOwner": core.read_value(-1,24), "pairMove": core.read_value(-1,25), "players": []}
+	var result := {"frame": frame(), "remaining": core.read_value(-1, 1), "hitstop": core.read_value(-1, 2), "winner": core.read_value(-1, 3), "wallBreakTime": core.read_value(-1, 4), "wallBreakActor": core.read_value(-1, 5), "wallBreakSide": core.read_value(-1, 6), "stage": core.read_value(-1, 7), "wallBreakSource": core.read_value(-1, 32), "wallBreakTarget": core.read_value(-1, 33), "wallBreakDuration": core.read_value(-1, 8), "impactTime": core.read_value(-1, 9), "impactDuration": core.read_value(-1, 10), "impactActor": core.read_value(-1, 11), "impactTier": core.read_value(-1, 12), "impactX": core.read_value(-1, 13), "impactY": core.read_value(-1, 14), "wallBreakX": [core.read_value(-1, 15), core.read_value(-1, 16)], "wallBreakY": [core.read_value(-1, 17), core.read_value(-1, 18)], "wallHealth": [core.read_value(-1, 19), core.read_value(-1, 20)], "foregroundPlayer": core.read_value(-1, 21), "pairKind": core.read_value(-1,22), "pairClock": core.read_value(-1,23), "pairOwner": core.read_value(-1,24), "pairMove": core.read_value(-1,25), "players": []}
+	result.knockoutTime = core.read_value(-1, 37)
+	result.victoryPhase = core.read_value(-1, 39)
+	result.victoryTick = core.read_value(-1, 40)
+	result.resultReady = bool(core.read_value(-1, 41))
+	result.victoryTake = core.read_value(-1, 42)
 	result.pairTicks = core.read_value(-1, 26)
 	result.pairFacing = core.read_value(-1, 27)
 	result.superFreezeTime = core.read_value(-1, 28)
 	result.superFreezeDuration = core.read_value(-1, 29)
 	result.superFreezeActor = core.read_value(-1, 30)
+	result.burstLocked = bool(core.read_value(-1, 31))
+	if result.wallBreakTime > 0:
+		result.wallBreakContactX = core.read_value(-1, 36)
+		result.wallBreakLandingX = [core.read_value(-1, 34), core.read_value(-1, 35)]
 	for p in 2:
 		var fighter := {}
 		for i in STATE_FIELDS.size():
@@ -104,9 +144,22 @@ func state() -> Dictionary:
 		result.projectiles.append(projectile)
 	return result
 
+func action_type(character: int, slot: int) -> int:
+	return config[(character * MOVE_IDS.size() + slot) * FIELDS.size() + FIELDS.find("actionType")]
+
 func move_name(character: int, slot: int) -> String:
 	var base := (character * MOVE_IDS.size() + slot) * FIELDS.size()
 	var motion_id: int = config[base + FIELDS.find("motion")]
+	if character == 4 and slot == 15 and action_type(character, slot) == 17:
+		return "236P / Tidebreak"
+	if character == 5 and action_type(character, 28) == 16:
+		if slot == 28: return "214S / Carving Arc"
+		if config[base + FIELDS.find("followFrom")] == 28:
+			match slot:
+				29: return "Arc > wait / Ankle Slice"
+				30: return "Arc > 2K / Crown Split"
+				35: return "Arc > P / Empty Landing"
+				36: return "Arc > K / Diving Cut"
 	if config[base + FIELDS.find("actionType")] in [8, 13, 14, 15]:
 		var super_info := CombatSupers.info(character, slot)
 		if not super_info.is_empty(): return str(super_info.input) + " / " + str(super_info.name)

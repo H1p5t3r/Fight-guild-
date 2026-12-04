@@ -51,6 +51,17 @@ func run() -> void:
 	game.motion.instant = true
 	game.finish_menu_motion()
 	var config: PackedInt32Array = game.model.config.duplicate()
+	prepare([0, 2])
+	game.model.core.preview_place(0, 45000, 0, CombatModel.MOMENTUM_MAX)
+	check(game.model.core.preview_begin(0, 16), "Could not start Anvil's actual super")
+	for tick in 18: game.model.step(0, 0)
+	game._process(0)
+	check(game.super_freeze.visible and game.arena.burst_scoreboard.locked, "A live super cut-in must show the red X")
+	check(game.arena.burst_scoreboard.get_index() > game.super_freeze.get_index(), "Super artwork covers the Burst lockout")
+	var review := OS.get_cmdline_user_args()
+	if review.has("--burst-capture"):
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(review[review.find("--burst-capture") + 1])
 	for character in 6:
 		prepare([character, (character + 1) % 6])
 		verify_freeze(0, "P1 " + str(character))

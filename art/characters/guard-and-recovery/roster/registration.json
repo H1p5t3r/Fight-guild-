@@ -1,0 +1,329 @@
+{
+  "0": [
+    {
+      "file": "anvil-01.png",
+      "sha256": "560a174c341333cce71ac0279a34d72d2f1b620ed2ab996c206f3f1c85b735c4",
+      "drawings": [
+        {"region": [55, 7, 427, 470], "seed": [189, 160], "size": [470, 518], "pivot": [152, 505], "beat": "coil", "windows": [[11, 20, 23]], "direction": "Load the overhead shield against the left shoulder; sternum starts to turn, rim still above the ear.", "previous": ["attack_animation", 61, -1, -1], "following": ["attack_animation", 62, -1, -1]},
+        {"region": [517, 171, 495, 300], "seed": [235, 90], "size": [700, 424], "pivot": [225, 413], "beat": "catch", "windows": [[11, 35, 39]], "direction": "Outstretched low shield draws inward as the near knee takes weight; rim starts rising.", "previous": ["attack_animation", 63, -1, -1], "following": ["attack_animation", 64, -1, -1]},
+        {"region": [1037, 108, 454, 364], "seed": [174, 104], "size": [543, 435], "pivot": [188, 428], "beat": "catch", "windows": [[11, 48, 52]], "direction": "Hips rise out of the lunge, shield comes back up, free hand still low.", "previous": ["attack_animation", 64, -1, -1], "following": ["attack_animation", 64, 2, -1]},
+        {"region": [27, 583, 425, 418], "seed": [219, 177], "size": [444, 437], "pivot": [190, 430], "beat": "catch", "windows": [[14, 33, 37], [23, 18, 21], [24, 18, 21]], "direction": "Close the reaching fingers and bring the empty palm halfway toward beard; shoulder takes weight.", "previous": ["attack_animation", 118, -1, -1], "following": ["attack_animation", 118, 2, -1]},
+        {"region": [551, 549, 413, 386], "seed": [224, 177], "size": [484, 452], "pivot": [182, 427], "beat": "catch", "windows": [[17, 20, 22], [41, 19, 23], [42, 19, 23]], "direction": "In flight, draw the free elbow and knees in separately, shield upright.", "previous": ["attack_animation", 82, -1, -1], "following": ["attack_animation", 83, -1, -1]},
+        {"region": [1059, 541, 399, 406], "seed": [211, 184], "size": [424, 432], "pivot": [153, 422], "beat": "coil", "windows": [[19, 10, 12]], "direction": "Airborne shield jab precoil. Pull shield close to ribs, chest just begins to rotate.", "previous": ["attack_animation", 91, -1, -1], "following": ["attack_animation", 92, -1, -1]}
+      ]
+    },
+    {
+      "file": "anvil-02.png",
+      "sha256": "9c6325927e4f8e242737bbe6a5fccdccfacee47ddf5a4cc5a3418e8d85acbb85",
+      "drawings": [
+        {"region": [74, 104, 428, 327], "seed": [184, 99], "size": [575, 439], "pivot": [212, 432], "beat": "catch", "windows": [[19, 22, 24]], "direction": "Withdraw the airborne fully extended shield partway across chest; knees trail.", "previous": ["attack_animation", 93, -1, -1], "following": ["attack_animation", 94, -1, -1]},
+        {"region": [528, 77, 450, 371], "seed": [235, 142], "size": [557, 460], "pivot": [229, 455], "beat": "coil", "windows": [[2, 13, 15]], "direction": "Push through the back foot to preload the horizontal shield thrust; keep arm bent and compact.", "previous": ["attack_animation", 31, -1, -1], "following": ["attack_animation", 32, -1, -1]},
+        {"region": [1041, 94, 422, 355], "seed": [196, 107], "size": [563, 474], "pivot": [253, 460], "beat": "catch", "windows": [[2, 25, 28]], "direction": "Shield at chest height retracts on its original horizontal line; front knee begins to straighten.", "previous": ["attack_animation", 33, -1, -1], "following": ["attack_animation", 34, -1, -1]},
+        {"region": [72, 576, 416, 406], "seed": [200, 104], "size": [502, 490], "pivot": [269, 473], "beat": "catch", "windows": [[2, 34, 37]], "direction": "Pass upward from stretched split step into the narrower open guard.", "previous": ["attack_animation", 34, -1, -1], "following": ["attack_animation", 34, 2, -1]},
+        {"region": [559, 510, 394, 441], "seed": [182, 164], "size": [446, 499], "pivot": [183, 468], "beat": "coil", "windows": [[20, 13, 15]], "direction": "Air overhead load with shield tipped above back shoulder, hips turn under it.", "previous": ["attack_animation", 97, -1, -1], "following": ["attack_animation", 98, -1, -1]},
+        {"region": [1033, 594, 492, 336], "seed": [227, 99], "size": [643, 439], "pivot": [243, 432], "beat": "catch", "windows": [[20, 26, 29]], "direction": "Arrest the downward airborne swing; shield near the knee, both soles airborne.", "previous": ["attack_animation", 99, -1, -1], "following": ["attack_animation", 100, -1, -1]}
+      ]
+    },
+    {
+      "file": "anvil-03.png",
+      "sha256": "ec86abe3bf032aa52a13e428e9f6469734b63843386f8d8d717b8104358d0329",
+      "drawings": [
+        {"region": [86, 69, 404, 382], "seed": [155, 103], "size": [500, 472], "pivot": [194, 439], "beat": "catch", "windows": [[20, 32, 33]], "direction": "Recover the flying shield arm as thighs gather.", "previous": ["attack_animation", 100, -1, -1], "following": ["attack_animation", 101, -1, -1]},
+        {"region": [1059, 115, 414, 349], "seed": [219, 138], "size": [521, 440], "pivot": [234, 432], "beat": "coil", "windows": [[28, 19, 22]], "direction": "Coil behind upright shield with weight over rear leg, keep the shield close.", "previous": ["attack_animation", 67, -1, -1], "following": ["attack_animation", 68, -1, -1]},
+        {"region": [33, 658, 480, 291], "seed": [250, 83], "size": [735, 446], "pivot": [232, 436], "beat": "catch", "windows": [[28, 52, 55]], "direction": "Retreat from low shield charge with rim still far out in front, forearm slightly folded.", "previous": ["attack_animation", 69, -1, -1], "following": ["attack_animation", 70, -1, -1]},
+        {"region": [558, 586, 424, 366], "seed": [227, 166], "size": [503, 434], "pivot": [225, 431], "beat": "catch", "windows": [[28, 62, 65]], "direction": "After the shield charge draw rim toward the ribs midway to high guard.", "previous": ["attack_animation", 70, -1, -1], "following": ["attack_animation", 70, 2, -1]},
+        {"region": [1050, 590, 452, 372], "seed": [251, 111], "size": [604, 497], "pivot": [221, 485], "beat": "coil", "windows": [[3, 16, 18]], "direction": "Drive the hips from deep rear-twisted backhand load; shield still behind the body, free hand out.", "previous": ["attack_animation", 37, -1, -1], "following": ["attack_animation", 38, -1, -1]}
+      ]
+    },
+    {
+      "file": "anvil-04.png",
+      "sha256": "71ddfaf72056a57e1fa9b7c8b105c6dba7ffcde4f3191dad072908db812db525",
+      "drawings": [
+        {"region": [141, 42, 456, 345], "seed": [235, 127], "size": [576, 436], "pivot": [113, 425], "beat": "catch", "windows": [[3, 30, 33]], "direction": "Draw the horizontal shield back about half the throw, grip just below chest.", "previous": ["attack_animation", 39, -1, -1], "following": ["attack_animation", 40, -1, -1]},
+        {"region": [764, 14, 474, 373], "seed": [201, 101], "size": [558, 439], "pivot": [196, 429], "beat": "catch", "windows": [[3, 40, 44]], "direction": "Chest rises, shield rolls from broadside back into a raised guard.", "previous": ["attack_animation", 40, -1, -1], "following": ["attack_animation", 40, 12, -1]},
+        {"region": [1405, 31, 414, 356], "seed": [173, 111], "size": [477, 410], "pivot": [173, 396], "beat": "catch", "windows": [[32, 18, 20]], "direction": "Lower the bent shield arm after the close upper strike; weight begins to shift back.", "previous": ["attack_animation", 27, -1, -1], "following": ["attack_animation", 28, -1, -1]},
+        {"region": [119, 472, 398, 304], "seed": [201, 136], "size": [522, 399], "pivot": [198, 382], "beat": "coil", "windows": [[6, 10, 12]], "direction": "Coil even lower for the skimming shield sweep; leading elbow still bent.", "previous": ["attack_animation", 43, -1, -1], "following": ["attack_animation", 44, -1, -1]},
+        {"region": [729, 504, 550, 270], "seed": [205, 115], "size": [785, 386], "pivot": [227, 372], "beat": "catch", "windows": [[6, 22, 25]], "direction": "Drag the low rim just above ground past the front ankle, shield no longer fully extended.", "previous": ["attack_animation", 45, -1, -1], "following": ["attack_animation", 46, -1, -1]},
+        {"region": [1412, 436, 450, 338], "seed": [185, 119], "size": [569, 427], "pivot": [201, 414], "beat": "catch", "windows": [[6, 32, 36]], "direction": "Keep the knees bent and close the free elbow while recovering waist-high shield.", "previous": ["attack_animation", 46, -1, -1], "following": ["attack_animation", 46, 7, -1]}
+      ]
+    },
+    {
+      "file": "anvil-05.png",
+      "sha256": "ec4817dc92b7b33011c128a3cbea352f2a2f25eec34181f579888957ce2ce229",
+      "drawings": [
+        {"region": [37, 122, 425, 342], "seed": [214, 132], "size": [504, 405], "pivot": [198, 389], "beat": "coil", "windows": [[7, 13, 15]], "direction": "Wind the low shield back, wrist below knee as the hips begin to rise.", "previous": ["attack_animation", 49, -1, -1], "following": ["attack_animation", 50, -1, -1]},
+        {"region": [530, 38, 465, 425], "seed": [204, 170], "size": [567, 519], "pivot": [203, 508], "beat": "catch", "windows": [[7, 27, 30]], "direction": "Step out of tall upward shield extension, elbow starting to bend above shoulder height.", "previous": ["attack_animation", 51, -1, -1], "following": ["attack_animation", 52, -1, -1]},
+        {"region": [1051, 109, 452, 354], "seed": [190, 99], "size": [535, 419], "pivot": [185, 410], "beat": "catch", "windows": [[7, 37, 41]], "direction": "Return shield from upper arc toward mid-guard, knees flex again.", "previous": ["attack_animation", 52, -1, -1], "following": ["attack_animation", 52, 7, -1]},
+        {"region": [35, 585, 407, 377], "seed": [210, 149], "size": [455, 421], "pivot": [237, 410], "beat": "coil", "windows": [[8, 9, 11]], "direction": "Load the free palm while hiding behind the shield; keep palm beside cheek.", "previous": ["attack_animation", 55, -1, -1], "following": ["attack_animation", 56, -1, -1]},
+        {"region": [523, 609, 461, 351], "seed": [154, 148], "size": [541, 412], "pivot": [207, 404], "beat": "catch", "windows": [[8, 30, 33]], "direction": "Open forward palm folds across sternum; rear shield returns from behind the ribs.", "previous": ["attack_animation", 58, -1, -1], "following": ["attack_animation", 58, 2, -1]}
+      ]
+    },
+    {
+      "file": "anvil-dive-landing.png",
+      "sha256": "481a7f2cb6558ae079c73a956dcf0011752b49f1b555f57d429bff164daa38da",
+      "drawings": [
+        {"region": [149, 112, 1119, 934], "seed": [341, 369], "size": [467, 390], "pivot": [222, 385], "beat": "catch", "windows": [[21, 112, 115]], "direction": "Lift the shield off the pitch and rise halfway out of the low landing with both boots bearing weight.", "previous": ["attack_animation", 112, -1, -1], "following": ["attack_animation", 113, -1, -1], "landed": true}
+      ]
+    }
+  ],
+  "1": [
+    {
+      "file": "hammer-01.png",
+      "sha256": "f0c099a603b64c6082cc56e1a416b6de1323c7e7729612eec9791141c522caf7",
+      "drawings": [
+        {"region": [97, 11, 368, 458], "seed": [213, 180], "size": [415, 517], "pivot": [202, 510], "beat": "coil", "windows": [[11, 18, 21]], "direction": "Lift through back heel, heavy hammer head poised behind the crown, long handle stays in both hands.", "previous": ["attack_animation", 61, -1, -1], "following": ["attack_animation", 62, -1, -1]},
+        {"region": [563, 105, 434, 370], "seed": [213, 168], "size": [483, 412], "pivot": [152, 406], "beat": "catch", "windows": [[11, 42, 46]], "direction": "After descending blow raise hammer head in a low arc toward knees, straighten hips slightly.", "previous": ["attack_animation", 64, -1, -1], "following": ["attack_animation", 64, 2, -1]},
+        {"region": [1089, 95, 397, 379], "seed": [192, 138], "size": [444, 424], "pivot": [178, 420], "beat": "coil", "windows": [[14, 13, 15]], "direction": "Rear-heavy load for short hammer thrust; both fists closed, no early extension.", "previous": ["attack_animation", 73, -1, -1], "following": ["attack_animation", 74, -1, -1]},
+        {"region": [40, 597, 468, 392], "seed": [196, 113], "size": [497, 416], "pivot": [172, 413], "beat": "catch", "windows": [[14, 24, 27]], "direction": "Forward hammer recoils at belt height, hands draw apart on shaft where appropriate.", "previous": ["attack_animation", 75, -1, -1], "following": ["attack_animation", 76, -1, -1]},
+        {"region": [555, 584, 428, 405], "seed": [171, 111], "size": [432, 409], "pivot": [162, 404], "beat": "catch", "windows": [[14, 33, 36]], "direction": "Back foot takes the weight, swing hammer head across one thigh into low guard.", "previous": ["attack_animation", 76, -1, -1], "following": ["attack_animation", 76, 2, -1]},
+        {"region": [1099, 516, 354, 480], "seed": [216, 172], "size": [403, 547], "pivot": [204, 539], "beat": "coil", "windows": [[15, 22, 25]], "direction": "Brace the overhead hammer a little later in the step, retain the overhead silhouette.", "previous": ["attack_animation", 67, -1, -1], "following": ["attack_animation", 68, -1, -1]}
+      ]
+    },
+    {
+      "file": "hammer-02.png",
+      "sha256": "5386fe1cc64030d9a51e89fe95234512c1ab2470395e1d788a9e354c3a478767",
+      "drawings": [
+        {"region": [66, 139, 414, 332], "seed": [184, 142], "size": [557, 447], "pivot": [168, 438], "beat": "catch", "windows": [[15, 36, 39]], "direction": "Arrest the follow-through near the front shin and roll the shaft upward to belt height.", "previous": ["attack_animation", 69, -1, -1], "following": ["attack_animation", 70, -1, -1]},
+        {"region": [562, 77, 415, 396], "seed": [207, 137], "size": [432, 412], "pivot": [169, 406], "beat": "catch", "windows": [[15, 46, 50]], "direction": "Turn the hips back; let the heavy head lag slightly to the front.", "previous": ["attack_animation", 70, -1, -1], "following": ["attack_animation", 70, 2, -1]},
+        {"region": [1068, 125, 395, 349], "seed": [221, 159], "size": [404, 357], "pivot": [176, 350], "beat": "coil", "windows": [[16, 10, 12]], "direction": "Preload uppercut, shoulder leading just slightly while hammer head remains low and rearward.", "previous": ["attack_animation", 79, -1, -1], "following": ["attack_animation", 80, -1, -1]},
+        {"region": [41, 521, 436, 454], "seed": [221, 268], "size": [489, 509], "pivot": [198, 501], "beat": "catch", "windows": [[16, 24, 27]], "direction": "Decelerate the raised uppercut by bending elbows and leaning back under the hammer.", "previous": ["attack_animation", 81, -1, -1], "following": ["attack_animation", 82, -1, -1]},
+        {"region": [525, 606, 401, 373], "seed": [218, 153], "size": [397, 369], "pivot": [182, 366], "beat": "coil", "windows": [[2, 9, 11]], "direction": "Push from the back boot, twist ribs; shaft still chambered at hip for horizontal reach.", "previous": ["attack_animation", 31, -1, -1], "following": ["attack_animation", 32, -1, -1]},
+        {"region": [1012, 666, 502, 310], "seed": [176, 157], "size": [595, 367], "pivot": [193, 360], "beat": "catch", "windows": [[2, 20, 22]], "direction": "Catch forward-reaching shaft with a bent knee, head stays in front and dips.", "previous": ["attack_animation", 33, -1, -1], "following": ["attack_animation", 34, -1, -1]}
+      ]
+    },
+    {
+      "file": "hammer-03.png",
+      "sha256": "b508cb3935fa1c8bbcfc03319cb19982c73a56635aa45a49ea433a0d849b1cd8",
+      "drawings": [
+        {"region": [55, 114, 430, 369], "seed": [229, 181], "size": [457, 392], "pivot": [192, 390], "beat": "catch", "windows": [[2, 27, 30]], "direction": "Rock back and withdraw both hands toward front thigh, then chest follows.", "previous": ["attack_animation", 34, -1, -1], "following": ["attack_animation", 34, 2, -1]},
+        {"region": [541, 28, 404, 429], "seed": [253, 171], "size": [383, 407], "pivot": [210, 446], "beat": "coil", "windows": [[20, 10, 12]], "direction": "Airborne knees tuck as hammer is chambered behind crown; no premature downswing.", "previous": ["attack_animation", 103, -1, -1], "following": ["attack_animation", 104, -1, -1]},
+        {"region": [1054, 78, 411, 403], "seed": [225, 151], "size": [399, 392], "pivot": [225, 383], "beat": "catch", "windows": [[20, 30, 33]], "direction": "In flight lift the head back from low/front, back knee travels toward the body.", "previous": ["attack_animation", 106, -1, -1], "following": ["attack_animation", 107, -1, -1]},
+        {"region": [48, 575, 444, 399], "seed": [185, 187], "size": [498, 448], "pivot": [197, 441], "beat": "catch", "windows": [[23, 9, 12], [24, 9, 12]], "direction": "Gather the extended free hand with the loaded hammer lowered to side; legs stable.", "previous": ["attack_animation", 110, -1, -1], "following": ["attack_animation", 111, -1, -1]},
+        {"region": [520, 554, 435, 426], "seed": [246, 200], "size": [473, 463], "pivot": [239, 456], "beat": "coil", "windows": [[3, 12, 14]], "direction": "Cock the standing heavy, one heel releasing and both hands still back at hip.", "previous": ["attack_animation", 37, -1, -1], "following": ["attack_animation", 38, -1, -1]},
+        {"region": [1031, 576, 485, 398], "seed": [215, 94], "size": [589, 483], "pivot": [194, 474], "beat": "catch", "windows": [[3, 24, 27]], "direction": "Pull loaded hammer back along the waist-level swing arc, shoulder turning with it.", "previous": ["attack_animation", 39, -1, -1], "following": ["attack_animation", 40, -1, -1]}
+      ]
+    },
+    {
+      "file": "hammer-04.png",
+      "sha256": "5dbbeac9d519c8393aa1d9aac640af850ebbd253eb85f765cbfc1c9be2ffbbad",
+      "drawings": [
+        {"region": [179, 35, 367, 345], "seed": [176, 165], "size": [478, 450], "pivot": [170, 442], "beat": "catch", "windows": [[3, 32, 35]], "direction": "From low extended stance rise halfway into normal weight-bearing guard.", "previous": ["attack_animation", 40, -1, -1], "following": ["attack_animation", 40, 12, -1]},
+        {"region": [754, 10, 383, 334], "seed": [229, 87], "size": [473, 412], "pivot": [305, 433], "beat": "catch", "windows": [[41, 9, 11], [42, 9, 11]], "direction": "Airborne missed reach: draw free hand inward, raise lead knee, carry hammer in the other hand.", "previous": ["attack_animation", 124, -1, -1], "following": ["attack_animation", 125, -1, -1]},
+        {"region": [1412, 110, 441, 270], "seed": [185, 137], "size": [567, 347], "pivot": [188, 338], "beat": "catch", "windows": [[6, 18, 21]], "direction": "From ground-scraping sweep, raise leading hammer head past shin; hips still very low.", "previous": ["attack_animation", 45, -1, -1], "following": ["attack_animation", 46, -1, -1]},
+        {"region": [145, 451, 376, 320], "seed": [205, 158], "size": [393, 334], "pivot": [208, 329], "beat": "catch", "windows": [[6, 27, 30]], "direction": "Pull shaft back on low diagonal and narrow stance, keep body crouched.", "previous": ["attack_animation", 46, -1, -1], "following": ["attack_animation", 46, 7, -1]},
+        {"region": [755, 431, 450, 340], "seed": [239, 169], "size": [549, 415], "pivot": [251, 410], "beat": "coil", "windows": [[7, 11, 13]], "direction": "Grounded coil for upward launcher, whole hammer kept behind the back knee.", "previous": ["attack_animation", 49, -1, -1], "following": ["attack_animation", 50, -1, -1]},
+        {"region": [1438, 408, 383, 368], "seed": [178, 109], "size": [469, 451], "pivot": [193, 445], "beat": "catch", "windows": [[7, 24, 27]], "direction": "Fold elbows under raised hammer as its head returns from high/front.", "previous": ["attack_animation", 51, -1, -1], "following": ["attack_animation", 52, -1, -1]}
+      ]
+    },
+    {
+      "file": "hammer-05.png",
+      "sha256": "1c03c57d9a93f9f6f77c3616099ab3655aba3b2131e506b09dbef362f349be1d",
+      "drawings": [
+        {"region": [305, 85, 997, 847], "seed": [456, 232], "size": [463, 393], "pivot": [162, 390], "beat": "catch", "windows": [[7, 33, 36]], "direction": "Settle the hammer through the middle height, knees retain low load.", "previous": ["attack_animation", 52, -1, -1], "following": ["attack_animation", 52, 7, -1]}
+      ]
+    }
+  ],
+  "2": [
+    {
+      "file": "smoke-01.png",
+      "sha256": "33698f34ced6f343005b6cc4c56a488679ec14bdbfc52478f288f30bee41c336",
+      "drawings": [
+        {"region": [30, 30, 431, 450], "seed": [219, 268], "size": [427, 446], "pivot": [222, 441], "beat": "coil", "windows": [[16, 25, 28]], "direction": "Draw casting elbow tighter to ribs and turn front hip a little; palm still by shoulder.", "previous": ["attack_animation", 62, -1, -1], "following": ["attack_animation", 63, -1, -1]},
+        {"region": [529, 52, 447, 427], "seed": [224, 238], "size": [468, 447], "pivot": [272, 442], "beat": "catch", "windows": [[16, 40, 43]], "direction": "Pull arm back partway from the forward cast, forearm still lifted. Hair and coat trail.", "previous": ["attack_animation", 65, -1, -1], "following": ["attack_animation", 66, -1, -1]},
+        {"region": [1070, 15, 332, 469], "seed": [176, 287], "size": [325, 459], "pivot": [211, 447], "beat": "catch", "windows": [[16, 51, 55]], "direction": "Float out of extended front stride, elbow halfway down, heel light.", "previous": ["attack_animation", 66, -1, -1], "following": ["attack_animation", 67, -1, -1]},
+        {"region": [83, 522, 334, 480], "seed": [192, 248], "size": [275, 395], "pivot": [151, 392], "beat": "coil", "windows": [[25, 22, 24]], "direction": "Compact palm preparation at chest, a small lean against the upcoming cast.", "previous": ["attack_animation", 43, -1, -1], "following": ["attack_animation", 44, -1, -1]},
+        {"region": [530, 518, 405, 485], "seed": [185, 288], "size": [392, 470], "pivot": [217, 459], "beat": "coil", "windows": [[43, 33, 35]], "direction": "Both palms gathered above hood. Shift torso forward a little, hold arms high.", "previous": ["signature_windup", 12, -1, -1], "following": ["signature_active", 12, -1, -1]},
+        {"region": [1022, 544, 447, 455], "seed": [228, 161], "size": [406, 414], "pivot": [241, 410], "beat": "coil", "windows": [[44, 25, 27]], "direction": "Coil for rising cast, rear hand loaded above shoulder, front knee still flexed.", "previous": ["signature_windup", 14, -1, -1], "following": ["signature_active", 14, -1, -1]}
+      ]
+    },
+    {
+      "file": "smoke-02.png",
+      "sha256": "910a2f971574eedd3181ef3733c7a99faabe3ceeec4d4cc1715c2cd5130c63d2",
+      "drawings": [
+        {"region": [37, 103, 447, 350], "seed": [217, 245], "size": [419, 328], "pivot": [261, 325], "beat": "catch", "windows": [[7, 39, 42]], "direction": "Unwind deep crouch into low guard. Keep knee on same side and palm folded halfway in.", "previous": ["attack_animation", 6, -1, -1], "following": ["attack_animation", 6, 7, -1]},
+        {"region": [620, 23, 284, 465], "seed": [154, 257], "size": [250, 409], "pivot": [137, 400], "beat": "release", "windows": [[0, 9, 11], [23, 6, 10], [24, 6, 10]], "direction": "Fold extended palm in toward face, elbow still outside ribs, rear hand relaxed.", "previous": ["signature_active", 0, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [1097, 15, 302, 473], "seed": [192, 182], "size": [271, 425], "pivot": [142, 419], "beat": "release", "windows": [[1, 11, 13]], "direction": "Retract the extended kick by bending the knee first, weight stays on other leg.", "previous": ["signature_active", 1, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [71, 542, 364, 467], "seed": [184, 241], "size": [326, 419], "pivot": [214, 399], "beat": "release", "windows": [[11, 27, 31]], "direction": "Rebound from the two-handed low cast: palms lift off the front thigh, torso halfway upright.", "previous": ["signature_active", 11, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [588, 522, 354, 490], "seed": [195, 251], "size": [309, 428], "pivot": [165, 411], "beat": "release", "windows": [[13, 23, 27]], "direction": "Recover high throwing wrist across the forehead, shoulders relax.", "previous": ["signature_active", 13, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [1063, 538, 367, 398], "seed": [278, 254], "size": [365, 396], "pivot": [270, 442], "beat": "release", "windows": [[17, 10, 12]], "direction": "Hovering jab: withdraw hand halfway with elbow out, knees tucked.", "previous": ["signature_active", 15, -1, -1], "following": ["active", 8, -1, -1]}
+      ]
+    },
+    {
+      "file": "smoke-03.png",
+      "sha256": "c049ca8648228366254d9499fe110196f5ac7931412ba33800f019e68073edc5",
+      "drawings": [
+        {"region": [63, 31, 343, 436], "seed": [190, 130], "size": [303, 386], "pivot": [216, 414], "beat": "release", "windows": [[18, 11, 13]], "direction": "Hovering kick: fold the extended leg about halfway with toe down, keep other knee tucked.", "previous": ["signature_active", 16, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [543, 51, 430, 404], "seed": [180, 216], "size": [417, 392], "pivot": [240, 413], "beat": "release", "windows": [[19, 17, 21]], "direction": "Follow through a long airborne cast, palm tilts down as elbow bends, coat and hair follow.", "previous": ["signature_active", 17, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1055, 62, 429, 435], "seed": [181, 230], "size": [372, 377], "pivot": [221, 370], "beat": "release", "windows": [[2, 22, 26]], "direction": "Reabsorb the long standing palm cast by bending elbow; weight remains forward.", "previous": ["signature_active", 3, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [58, 581, 424, 349], "seed": [185, 123], "size": [501, 412], "pivot": [231, 421], "beat": "release", "windows": [[20, 16, 20]], "direction": "Recover airborne sweeping cast with forearm low and knees drawn in; steady face.", "previous": ["signature_active", 18, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [544, 559, 379, 386], "seed": [206, 118], "size": [369, 376], "pivot": [231, 398], "beat": "release", "windows": [[21, 20, 24]], "direction": "Recollect the overhead airborne reach by folding the wrist and elbow; hips tucked.", "previous": ["signature_active", 19, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1034, 611, 456, 328], "seed": [207, 216], "size": [382, 275], "pivot": [233, 266], "beat": "release", "windows": [[22, 18, 22]], "direction": "Crouching sweep: bring the outside hand back past shin, still over the low knee.", "previous": ["signature_active", 9, -1, -1], "following": ["crouch_idle", 0, -1, -1]}
+      ]
+    },
+    {
+      "file": "smoke-04.png",
+      "sha256": "6ea8d6251e034a185b3fa36f4fd8a43f6b0a0832d0c0e687e986814d3f68cd5d",
+      "drawings": [
+        {"region": [120, 28, 330, 457], "seed": [163, 247], "size": [288, 398], "pivot": [138, 389], "beat": "release", "windows": [[3, 30, 34]], "direction": "Horizontal fire cast just spent: pull palm halfway across chest and bring hips back on the rear foot.", "previous": ["signature_active", 4, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [600, 25, 336, 460], "seed": [161, 264], "size": [279, 383], "pivot": [177, 375], "beat": "release", "windows": [[32, 14, 16]], "direction": "Bring raised near forearm toward ribs after close arc, wrist still slightly above elbow.", "previous": ["signature_active", 2, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [1081, 142, 388, 337], "seed": [174, 228], "size": [350, 304], "pivot": [198, 296], "beat": "release", "windows": [[4, 8, 10]], "direction": "In deep crouch, retract jab with one elbow bent, the other palm on guard.", "previous": ["signature_active", 5, -1, -1], "following": ["crouch_idle", 0, -1, -1]},
+        {"region": [115, 524, 337, 478], "seed": [176, 263], "size": [316, 448], "pivot": [53, 440], "beat": "release", "windows": [[43, 44, 48]], "direction": "Spent charged cast: roll wrists up from ground and raise the head slightly.", "previous": ["signature_active", 12, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [550, 636, 403, 356], "seed": [208, 195], "size": [416, 368], "pivot": [244, 357], "beat": "release", "windows": [[44, 31, 35]], "direction": "Descending backhand: carry forearm halfway down on the near side, body still wound forward.", "previous": ["signature_active", 14, -1, -1], "following": ["idle", 0, -1, -1]},
+        {"region": [1056, 666, 400, 315], "seed": [144, 212], "size": [381, 300], "pivot": [225, 288], "beat": "release", "windows": [[5, 10, 12]], "direction": "Low kick: re-fold shin while hips stay below opponent waist height.", "previous": ["signature_active", 6, -1, -1], "following": ["crouch_idle", 0, -1, -1]}
+      ]
+    },
+    {
+      "file": "smoke-05.png",
+      "sha256": "82578538ba6fea9ecea1f66bb6d2398c7790e9094fc43c728cff47dc63ad056b",
+      "drawings": [
+        {"region": [180, 95, 805, 560], "seed": [425, 196], "size": [471, 328], "pivot": [275, 323], "beat": "release", "windows": [[6, 16, 20]], "direction": "Low smoke ribbon: recoil wrist past the forward knee, shoulders unwind.", "previous": ["signature_active", 7, -1, -1], "following": ["crouch_idle", 0, -1, -1]},
+        {"region": [1226, 39, 681, 637], "seed": [304, 367], "size": [386, 361], "pivot": [191, 355], "beat": "release", "windows": [[8, 18, 22]], "direction": "Recover from upward cast by keeping palm above shoulder and letting weight come back.", "previous": ["signature_active", 10, -1, -1], "following": ["idle", 0, -1, -1]}
+      ]
+    }
+  ],
+  "3": [
+    {
+      "file": "tapper-01.png",
+      "sha256": "f5b7bcf8ee0a3ba6b5d2b782f55e027b27aeefae5080f6749e555a006dbf7670",
+      "drawings": [
+        {"region": [99, 5, 376, 488], "seed": [204, 166], "size": [366, 475], "pivot": [180, 470], "beat": "coil", "windows": [[11, 24, 27]], "direction": "With staff overhead and behind, wind ribs over back heel; double hooked shaft stays back.", "previous": ["signature_windup", 12, -1, -1], "following": ["signature_active", 12, -1, -1]},
+        {"region": [570, 29, 376, 457], "seed": [163, 222], "size": [378, 460], "pivot": [196, 446], "beat": "coil", "windows": [[13, 14, 17]], "direction": "Reach preparation: draw free elbow into chest, staff hand behind the hip, knees loaded.", "previous": ["signature_windup", 21, -1, -1], "following": ["signature_active", 21, -1, -1]},
+        {"region": [1094, 11, 321, 462], "seed": [174, 132], "size": [284, 409], "pivot": [179, 459], "beat": "coil", "windows": [[18, 7, 9]], "direction": "Aerial kick preparation: hold shin folded, knee points forward; weapon still vertical.", "previous": ["signature_windup", 14, -1, -1], "following": ["signature_active", 14, -1, -1]},
+        {"region": [68, 540, 375, 456], "seed": [184, 192], "size": [378, 460], "pivot": [200, 452], "beat": "coil", "windows": [[2, 9, 11]], "direction": "Wind staff at rear hip while forward boot takes weight; shoulders start to turn.", "previous": ["approved_attack_art", 12, -1, -1], "following": ["approved_attack_art", 13, -1, -1]},
+        {"region": [528, 591, 428, 403], "seed": [200, 218], "size": [427, 402], "pivot": [228, 397], "beat": "catch", "windows": [[2, 24, 27]], "direction": "Retract the full body thrust along shaft line, pulling forward hook toward the lead shoulder.", "previous": ["approved_attack_art", 14, -1, -1], "following": ["approved_attack_art", 15, -1, -1]},
+        {"region": [1106, 514, 331, 463], "seed": [184, 144], "size": [308, 430], "pivot": [157, 455], "beat": "coil", "windows": [[20, 8, 10]], "direction": "Aerial chop: staff remains cocked behind crown as hips start to come around.", "previous": ["signature_windup", 17, -1, -1], "following": ["signature_active", 17, -1, -1]}
+      ]
+    },
+    {
+      "file": "tapper-02.png",
+      "sha256": "945173256a86d5b4b6e252d9f7ff865f9b158afcf2d63a0884a60c38e29bbafb",
+      "drawings": [
+        {"region": [86, 7, 317, 421], "seed": [172, 219], "size": [271, 359], "pivot": [156, 442], "beat": "coil", "windows": [[21, 18, 21]], "direction": "Air dive load: tuck knees tighter and hold staff diagonal against shoulder before kicking.", "previous": ["signature_windup", 18, -1, -1], "following": ["signature_active", 18, -1, -1]},
+        {"region": [538, 50, 448, 443], "seed": [158, 175], "size": [368, 364], "pivot": [164, 381], "beat": "coil", "windows": [[22, 9, 11]], "direction": "Low sweep preparation: hips slide sideways and staff stays held close.", "previous": ["signature_windup", 9, -1, -1], "following": ["signature_active", 9, -1, -1]},
+        {"region": [1020, 76, 481, 418], "seed": [229, 120], "size": [472, 410], "pivot": [212, 407], "beat": "catch", "windows": [[3, 26, 29]], "direction": "Follow heavy staff out of low finish; let front leg brake and lead hook climb past knee.", "previous": ["approved_attack_art", 18, -1, -1], "following": ["approved_attack_art", 19, -1, -1]},
+        {"region": [48, 521, 444, 485], "seed": [180, 171], "size": [378, 413], "pivot": [177, 407], "beat": "catch", "windows": [[3, 34, 37]], "direction": "Release the weight from the front leg, bring staff back across the belt, shoulders upright.", "previous": ["approved_attack_art", 19, -1, -1], "following": ["approved_attack_art", 19, 20, -1]},
+        {"region": [545, 526, 395, 481], "seed": [164, 225], "size": [329, 401], "pivot": [184, 397], "beat": "coil", "windows": [[40, 14, 17]], "direction": "Low Dempsey tackle coil with free fist forward and staff stowed. Ribs twist into load.", "previous": ["signature_windup", 29, -1, -1], "following": ["signature_active", 29, -1, -1]},
+        {"region": [1016, 598, 472, 406], "seed": [255, 115], "size": [357, 307], "pivot": [176, 307], "beat": "catch", "windows": [[6, 19, 23]], "direction": "Pull low sweep from ground past shin halfway into diagonal guard; crouch stays low.", "previous": ["approved_attack_art", 30, -1, -1], "following": ["approved_attack_art", 31, -1, -1]}
+      ]
+    },
+    {
+      "file": "tapper-03.png",
+      "sha256": "3b6edd6b967ccdf6c966f23bc0e4735e8d91c1ef76a3b65e54a304ac6b46f274",
+      "drawings": [
+        {"region": [51, 100, 414, 381], "seed": [218, 188], "size": [392, 361], "pivot": [214, 355], "beat": "coil", "windows": [[7, 9, 11]], "direction": "A low chamber, staff across knees and both feet on ground, drive from rear boot.", "previous": ["approved_attack_art", 32, -1, -1], "following": ["approved_attack_art", 33, -1, -1]},
+        {"region": [580, 75, 376, 406], "seed": [153, 215], "size": [358, 386], "pivot": [190, 383], "beat": "catch", "windows": [[7, 41, 45]], "direction": "Fold elbows and lower the shaft through shoulder height after the launcher, returning low.", "previous": ["approved_attack_art", 35, -1, -1], "following": ["approved_attack_art", 35, 7, -1]},
+        {"region": [1085, 17, 379, 462], "seed": [198, 183], "size": [378, 461], "pivot": [209, 452], "beat": "catch", "windows": [[8, 29, 32]], "direction": "From vertical/stowed staff guard begin setting second hand back onto shaft at chest.", "previous": ["approved_attack_art", 39, -1, -1], "following": ["approved_attack_art", 39, 2, -1]},
+        {"region": [75, 524, 355, 474], "seed": [213, 200], "size": [350, 467], "pivot": [188, 470], "beat": "coil", "windows": [[9, 11, 13]], "direction": "Standing kick preparation: knee raised but heel still folded back, foot beneath knee.", "previous": ["signature_windup", 11, -1, -1], "following": ["signature_active", 11, -1, -1]},
+        {"region": [561, 546, 410, 450], "seed": [170, 114], "size": [388, 426], "pivot": [160, 417], "beat": "release", "windows": [[11, 32, 36]], "direction": "After forward overhead chop, brake the staff across the ribs then angle it back toward collar.", "previous": ["signature_active", 12, -1, -1], "following": ["ready", 0, -1, -1]},
+        {"region": [1078, 556, 382, 441], "seed": [161, 140], "size": [386, 445], "pivot": [212, 435], "beat": "release", "windows": [[13, 21, 25], [23, 5, 9], [24, 5, 9]], "direction": "Draw the free hand back from missed collar reach, front shoulder unwinds. Other hand holds staff.", "previous": ["signature_active", 21, -1, -1], "following": ["ready", 0, -1, -1]}
+      ]
+    },
+    {
+      "file": "tapper-04.png",
+      "sha256": "b8975b26af84cef9fcbe2ee6815160dde4bb0ac02742ebb54e96600e5bd7681e",
+      "drawings": [
+        {"region": [75, 24, 409, 464], "seed": [183, 141], "size": [328, 372], "pivot": [158, 462], "beat": "release", "windows": [[17, 8, 10]], "direction": "Flying short jab retracts partway with fist still ahead and both feet up.", "previous": ["signature_active", 13, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [578, 18, 340, 465], "seed": [168, 145], "size": [296, 405], "pivot": [179, 460], "beat": "release", "windows": [[18, 17, 21]], "direction": "Flying kick recoil, fold the extended knee before drawing foot to the body, keep staff near side.", "previous": ["signature_active", 14, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1058, 5, 369, 496], "seed": [170, 221], "size": [309, 416], "pivot": [169, 470], "beat": "release", "windows": [[19, 16, 20]], "direction": "Aerial diagonal strike recoils; staff halfway between across the chest and vertical, forearms bent.", "previous": ["signature_active", 16, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [50, 548, 417, 428], "seed": [177, 126], "size": [388, 398], "pivot": [200, 451], "beat": "release", "windows": [[20, 14, 18]], "direction": "In-air horizontal staff strike: lead hook comes back toward ribs as shoulders unwind.", "previous": ["signature_active", 17, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1058, 580, 439, 413], "seed": [190, 115], "size": [344, 324], "pivot": [161, 356], "beat": "release", "windows": [[22, 18, 22]], "direction": "Catch the weight after low sweep with front knee folded, hips low and staff still horizontal.", "previous": ["signature_active", 9, -1, -1], "following": ["active", 11, -1, -1]}
+      ]
+    },
+    {
+      "file": "tapper-05.png",
+      "sha256": "20d28b45dd1e874f9d31fade1bd73fe5cf5e7b35d53fb9a1c08a9ff8fd218a90",
+      "drawings": [
+        {"region": [88, 35, 545, 650], "seed": [312, 226], "size": [342, 408], "pivot": [196, 400], "beat": "release", "windows": [[40, 32, 36]], "direction": "After missed Dempsey tackle, elbows bend and head comes back over hips before stance.", "previous": ["signature_active", 29, -1, -1], "following": ["stance", 0, -1, -1]},
+        {"region": [836, 16, 445, 597], "seed": [220, 194], "size": [311, 417], "pivot": [170, 487], "beat": "release", "windows": [[41, 5, 9], [42, 5, 9]], "direction": "In-air collar miss, carry the reaching hands back to chest and fold one knee, staff remains secure.", "previous": ["signature_active", 23, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1522, 28, 525, 665], "seed": [191, 267], "size": [369, 468], "pivot": [162, 464], "beat": "release", "windows": [[9, 17, 21]], "direction": "Catch the returning foot under the knee, one foot planted, upper body starts coming forward.", "previous": ["signature_active", 11, -1, -1], "following": ["ready", 0, -1, -1]}
+      ]
+    },
+    {
+      "file": "tapper-dive-landing.png",
+      "sha256": "9f24447ffa844fc3656d6551a8e0f1712f36fd71c33b17011357b1540fc6cc71",
+      "drawings": [
+        {"region": [391, 103, 834, 830], "seed": [307, 322], "size": [433, 431], "pivot": [154, 418], "beat": "release", "windows": [[21, 26, 30]], "direction": "Absorb the double-kick landing on staggered boots, then recover the staff from behind the shoulder to the front diagonal.", "previous": ["signature_active", 18, -1, -1], "following": ["ready", 0, -1, -1], "landed": true}
+      ]
+    }
+  ],
+  "4": [
+    {
+      "file": "shark-01.png",
+      "sha256": "8bc79e4429de81b89d2c777478f2c3082ca6fea1eb746798faa8528c58076d77",
+      "drawings": [
+        {"region": [52, 55, 443, 426], "seed": [231, 110], "size": [454, 436], "pivot": [202, 419], "beat": "catch", "windows": [[10, 28, 32]], "direction": "Turn torso from low forward hook toward raised shoulder guard; shaft passes diagonally by ribs.", "previous": ["full_body_attacks", 75, -1, -1], "following": ["full_body_attacks", 75, 2, -1]},
+        {"region": [565, 59, 381, 422], "seed": [183, 107], "size": [428, 474], "pivot": [168, 468], "beat": "catch", "windows": [[11, 36, 40]], "direction": "Recover hooked pole from extended low/front to mid chest, knees absorb the stop.", "previous": ["full_body_attacks", 79, -1, -1], "following": ["full_body_attacks", 79, 12, -1]},
+        {"region": [1099, 44, 368, 437], "seed": [160, 104], "size": [371, 441], "pivot": [145, 437], "beat": "catch", "windows": [[13, 36, 40]], "direction": "Set palm and hook back onto shoulder after low ring thrust. Free short dagger remains down.", "previous": ["full_body_attacks", 119, -1, -1], "following": ["full_body_attacks", 119, 2, -1]},
+        {"region": [121, 556, 345, 408], "seed": [144, 83], "size": [329, 389], "pivot": [171, 432], "beat": "catch", "windows": [[17, 14, 16]], "direction": "Fold the trailing elbow as airborne hook drops near hip; jawbone pad stays on dagger arm.", "previous": ["full_body_attacks", 83, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [557, 550, 453, 414], "seed": [171, 96], "size": [415, 379], "pivot": [189, 462], "beat": "catch", "windows": [[18, 18, 21]], "direction": "Aerial kick recoil: leading knee partially folded, hook held at shoulder, dagger forward.", "previous": ["full_body_attacks", 87, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1109, 554, 350, 353], "seed": [139, 92], "size": [390, 394], "pivot": [198, 486], "beat": "catch", "windows": [[19, 25, 29]], "direction": "Tuck knees and lower staff tip halfway from horizontal to low airborne guard.", "previous": ["full_body_attacks", 91, -1, -1], "following": ["active", 8, -1, -1]}
+      ]
+    },
+    {
+      "file": "shark-02.png",
+      "sha256": "e80b5495fa712cd9c5901cbd6e495247524b6676e06127de811fa723082a004a",
+      "drawings": [
+        {"region": [200, 7, 349, 377], "seed": [163, 92], "size": [383, 414], "pivot": [175, 408], "beat": "catch", "windows": [[2, 24, 28]], "direction": "Draw the horizontal waist-height hook back toward shoulder along a visible diagonal.", "previous": ["full_body_attacks", 25, -1, -1], "following": ["full_body_attacks", 26, -1, -1]},
+        {"region": [831, 9, 319, 374], "seed": [129, 83], "size": [385, 452], "pivot": [202, 470], "beat": "catch", "windows": [[20, 29, 33]], "direction": "Airborne heavy recoil: catch bent shoulder, hook angled down, forward knee tucked.", "previous": ["full_body_attacks", 95, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [1429, 59, 396, 280], "seed": [154, 97], "size": [543, 384], "pivot": [316, 447], "beat": "coil", "windows": [[21, 14, 16]], "direction": "Pre-dive with rotating hips, knees flexed and body tilting, before full extension.", "previous": ["full_body_attacks", 97, -1, -1], "following": ["full_body_attacks", 98, -1, -1]},
+        {"region": [176, 411, 333, 357], "seed": [164, 78], "size": [386, 413], "pivot": [203, 436], "beat": "catch", "windows": [[21, 30, 33]], "direction": "Recover from compressed dive, knees begin untucking with hook hanging beneath.", "previous": ["full_body_attacks", 99, -1, -1], "following": ["active", 8, -1, -1]},
+        {"region": [788, 464, 386, 302], "seed": [211, 135], "size": [438, 342], "pivot": [300, 331], "beat": "catch", "windows": [[22, 25, 29]], "direction": "Crouch after sweep: lower hips halfway and swing hook down from shoulder toward near knee.", "previous": ["full_body_attacks", 123, -1, -1], "following": ["full_body_attacks", 123, 7, -1]},
+        {"region": [1469, 400, 343, 380], "seed": [170, 90], "size": [397, 440], "pivot": [152, 431], "beat": "catch", "windows": [[23, 26, 30]], "direction": "Missed back throw: free hand comes back to ribs while hook stays at the shoulder.", "previous": ["full_body_attacks", 127, -1, -1], "following": ["full_body_attacks", 127, 2, -1]}
+      ]
+    },
+    {
+      "file": "shark-03.png",
+      "sha256": "e8e5f6c5bb677fb1353e9c2b4a9d98fd2bf02cf84a760db493400c19498a60ef",
+      "drawings": [
+        {"region": [92, 18, 360, 462], "seed": [167, 125], "size": [353, 454], "pivot": [152, 447], "beat": "catch", "windows": [[24, 26, 30]], "direction": "Missed front throw: retract the free hand across the waist, hook shouldered.", "previous": ["full_body_attacks", 131, -1, -1], "following": ["full_body_attacks", 131, 2, -1]},
+        {"region": [526, 49, 476, 431], "seed": [220, 103], "size": [488, 442], "pivot": [125, 438], "beat": "coil", "windows": [[28, 17, 19]], "direction": "Wind cable cast: arm with hook still cocked and loaded, front hand guards with dagger.", "previous": ["full_body_attacks", 101, -1, -1], "following": ["full_body_attacks", 102, -1, -1]},
+        {"region": [1038, 77, 453, 405], "seed": [248, 101], "size": [463, 414], "pivot": [173, 409], "beat": "catch", "windows": [[28, 46, 50]], "direction": "As tether retracts, catch weight on the front knee and return the empty throwing elbow; do not draw a second launched weapon.", "previous": ["full_body_attacks", 103, -1, -1], "following": ["full_body_attacks", 103, 2, -1]},
+        {"region": [55, 565, 365, 395], "seed": [194, 187], "size": [411, 444], "pivot": [269, 391], "beat": "coil", "windows": [[29, 17, 19]], "direction": "Airborne cable cast preload: stay curled with hook at the throwing hand, elbow still back.", "previous": ["full_body_attacks", 105, -1, -1], "following": ["full_body_attacks", 106, -1, -1]},
+        {"region": [1065, 563, 443, 397], "seed": [128, 91], "size": [441, 395], "pivot": [251, 451], "beat": "catch", "windows": [[31, 27, 31]], "direction": "Airborne pull follow-through: folded hips drift back while the free elbow draws inward.", "previous": ["full_body_attacks", 115, -1, -1], "following": ["active", 8, -1, -1]}
+      ]
+    },
+    {
+      "file": "shark-04.png",
+      "sha256": "51b12f886bec6d0821484aaf96ea701b93ac26e4778a613857c946a7258c80c6",
+      "drawings": [
+        {"region": [57, 13, 398, 490], "seed": [175, 179], "size": [429, 529], "pivot": [142, 521], "beat": "catch", "windows": [[7, 20, 22]], "direction": "Brake the raising hook: shaft at a high oblique angle, top elbow begins bending, chest rotated.", "previous": ["full_body_attacks", 70, -1, -1], "following": ["full_body_attacks", 71, -1, -1]},
+        {"region": [567, 114, 397, 388], "seed": [205, 97], "size": [373, 365], "pivot": [152, 355], "beat": "catch", "windows": [[7, 36, 40]], "direction": "Sink halfway down to low guard with hook descending from shoulder to forward thigh, dagger stays with far arm.", "previous": ["full_body_attacks", 71, -1, -1], "following": ["full_body_attacks", 71, 7, -1]},
+        {"region": [1081, 87, 380, 416], "seed": [199, 97], "size": [379, 415], "pivot": [188, 398], "beat": "catch", "windows": [[8, 28, 32]], "direction": "Ease out of defensive rising reach; shoulder hook passes by collar and empty elbow closes.", "previous": ["full_body_attacks", 63, -1, -1], "following": ["full_body_attacks", 63, 2, -1]},
+        {"region": [53, 524, 382, 487], "seed": [193, 102], "size": [382, 487], "pivot": [144, 477], "beat": "coil", "windows": [[9, 22, 24]], "direction": "With one knee raised, wind chest slightly behind the forward short blade; keep the blade hand compact.", "previous": ["full_body_attacks", 65, -1, -1], "following": ["full_body_attacks", 66, -1, -1]}
+      ]
+    },
+    {
+      "file": "shark-air-tether.png",
+      "sha256": "2ced5974194f233b2debe6767193d43eb1c7009ed53f2b4f67826f706e4a956a",
+      "drawings": [
+        {"region": [89, 0, 899, 1312], "seed": [461, 215], "size": [308, 449], "pivot": [200, 486], "beat": "catch", "windows": [[29, 30, 33]], "direction": "Retract the empty casting palm as the knees gather. Keep the separate airborne hook on its live tether and the straight dagger in the other hand.", "previous": ["full_body_attacks", 106, -1, -1], "following": ["active", 8, -1, -1], "rope_grip": [57, -317]}
+      ]
+    }
+  ],
+  "5": [
+    {
+      "file": "fillet-01.png",
+      "sha256": "392fde3ed1eb03f088f250dc1cf2ff21858a04822b4b80234ab07ef489fdbaf7",
+      "drawings": [
+        {"region": [179, 4, 348, 347], "seed": [190, 211], "size": [386, 385], "pivot": [245, 381], "beat": "coil", "windows": [[11, 15, 17]], "direction": "Rotate hips and bare right shoulder while long knife stays low and back; armored short knife still by cheek.", "previous": ["attack_animation", 79, -1, -1], "following": ["attack_animation", 80, -1, -1]},
+        {"region": [924, 63, 278, 285], "seed": [108, 164], "size": [301, 308], "pivot": [100, 305], "beat": "coil", "windows": [[13, 20, 23]], "direction": "Coil deeper over the near knee with both knives tucked, ready for low drag.", "previous": ["attack_animation", 89, -1, -1], "following": ["attack_animation", 90, -1, -1]},
+        {"region": [1636, 44, 284, 303], "seed": [113, 168], "size": [318, 340], "pivot": [162, 334], "beat": "catch", "windows": [[13, 35, 38]], "direction": "Come up partway from crouching drag, long blade still near shin and short blade guarding cheek.", "previous": ["attack_animation", 93, -1, -1], "following": ["attack_animation", 94, 2, -1]},
+        {"region": [210, 368, 345, 345], "seed": [143, 189], "size": [375, 375], "pivot": [213, 368], "beat": "coil", "windows": [[25, 23, 26]], "direction": "Load forward step at hips with rear long knife still by hip, upright shoulders follow later.", "previous": ["attack_animation", 175, -1, -1], "following": ["attack_animation", 176, -1, -1]},
+        {"region": [915, 359, 334, 355], "seed": [130, 193], "size": [351, 373], "pivot": [186, 365], "beat": "coil", "windows": [[26, 17, 20]], "direction": "Long knife loaded ABOVE and behind head, torso starting to drive, no early extension on branching high cut.", "previous": ["attack_animation", 185, -1, -1], "following": ["attack_animation", 186, -1, -1]},
+        {"region": [1636, 411, 297, 300], "seed": [132, 170], "size": [323, 326], "pivot": [179, 322], "beat": "coil", "windows": [[27, 13, 15]], "direction": "Low branch: coil compact over the forward knee, long blade back at waist, short blade close.", "previous": ["attack_animation", 195, -1, -1], "following": ["attack_animation", 196, -1, -1]}
+      ]
+    },
+    {
+      "file": "fillet-02.png",
+      "sha256": "74173210e2e31bbe585dc4b56a10c99d63617722c580c556aaba5c1afe0bbe3b",
+      "drawings": [
+        {"region": [60, 56, 433, 381], "seed": [157, 213], "size": [376, 331], "pivot": [149, 328], "beat": "coil", "windows": [[29, 9, 11]], "direction": "Airborne flip load: rear long blade pulled behind ribs, forward leg folds slightly; honor the depicted direction.", "previous": ["kit_specials", 6, -1, -1], "following": ["kit_specials", 7, -1, -1]},
+        {"region": [556, 110, 381, 343], "seed": [142, 217], "size": [323, 291], "pivot": [152, 287], "beat": "catch", "windows": [[30, 29, 33]], "direction": "After low sliding slash, hips stay low, blades remain on correct sides as feet collect.", "previous": ["kit_specials", 14, -1, -1], "following": ["kit_specials", 19, -1, -1]},
+        {"region": [1080, 61, 395, 392], "seed": [132, 229], "size": [326, 324], "pivot": [146, 320], "beat": "catch", "windows": [[36, 19, 22]], "direction": "Turn inward out of low landing, blade by hip, shoulders lifting slightly toward ready.", "previous": ["kit_specials", 19, -1, -1], "following": ["kit_specials", 20, -1, -1]},
+        {"region": [48, 568, 417, 386], "seed": [194, 226], "size": [391, 362], "pivot": [204, 355], "beat": "coil", "windows": [[45, 19, 21]], "direction": "Compact grab approach with bare right-hand knife low and rearward, front short blade guards face.", "previous": ["attack_animation", 218, -1, -1], "following": ["attack_animation", 219, -1, -1]},
+        {"region": [522, 697, 483, 230], "seed": [244, 160], "size": [411, 196], "pivot": [184, 185], "beat": "coil", "windows": [[46, 19, 21]], "direction": "Rise just a little from the very low belly-down approach, loading arm while shoulder stays well below knee.", "previous": ["attack_animation", 227, -1, -1], "following": ["attack_animation", 228, -1, -1]},
+        {"region": [1082, 547, 408, 403], "seed": [166, 242], "size": [386, 382], "pivot": [209, 377], "beat": "coil", "windows": [[7, 11, 13]], "direction": "Prepare upward heavy while both elbows held in, long knife low by hip and both boots stay grounded.", "previous": ["attack_animation", 62, -1, -1], "following": ["attack_animation", 63, -1, -1]}
+      ]
+    }
+  ]
+}

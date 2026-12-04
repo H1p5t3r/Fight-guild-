@@ -11,9 +11,9 @@ environment = dict(os.environ)
 for key, directory in [('XDG_CACHE_HOME', 'cache'), ('XDG_DATA_HOME', 'data'), ('XDG_CONFIG_HOME', 'config')]:
     environment.setdefault(key, str(tools / directory))
 with tempfile.TemporaryDirectory(prefix='fight-guild-export-') as cwd:
-    with zipfile.ZipFile(root / 'build/FightGuild-Linux.zip') as archive:
+    with zipfile.ZipFile(root / 'build/ProjectG-Linux.zip') as archive:
         archive.extractall(cwd)
-    executable = Path(cwd) / 'FightGuild/FightGuild.x86_64'
+    executable = Path(cwd) / 'ProjectG/ProjectG.x86_64'
     executable.chmod(0o755)
     result = subprocess.run([str(executable), '--headless', '--', '--test', '--verify-build', '--review', '--block-review'], cwd=cwd, env=environment,
                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)

@@ -25,8 +25,9 @@ any fixed fighter theme instead. The default music volume is 55%; settings save
 locally in `user://preferences.cfg`, separately from move data. Each online player
 can choose their own music without changing the match or its synchronization.
 
-Music fades in during match loading and continues through intros, Scrums, training
-resets, hitstop, super cut-ins and results. Pause menus and dialogs soften it to
+Fighter select opens with **Use Sound settings**. Choose a player or a song there to override the saved rule for that set, including instant rematches. Browsing and backing out discard the draft. The next set from Home uses Sound again. Online music choices are local to each player.
+
+In versus, the first countdown call cues the song after the fighter introductions. Playback continues through Scrums, training resets, hitstop, super cut-ins and results. Pause menus and dialogs soften it to
 half its current level. Changing the theme crossfades over 0.65 seconds. Returning
 home or leaving a match fades it out. Previewing a theme also works from Home;
 closing the dialog ends that preview.

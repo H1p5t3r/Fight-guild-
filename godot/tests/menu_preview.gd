@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Native visual review: --fighters / --online / --training / --mirror and --screenshot PATH.
+# Native stills with --screenshot PATH and a roster walkthrough with --select-tour.
 var game: Control
 
 func _initialize() -> void:
@@ -12,6 +12,9 @@ func run() -> void:
 	game.set_physics_process(false)
 	await process_frame
 	var args := OS.get_cmdline_user_args()
+	if args.has("--select-tour"):
+		quit(0 if await select_tour() else 1)
+		return
 	if args.has("--tour"):
 		await tour()
 		quit()
@@ -32,6 +35,64 @@ func run() -> void:
 		root.get_texture().get_image().save_png(args[args.find("--screenshot") + 1])
 	quit()
 
+func select_tour() -> bool:
+	game.motion.instant = true
+	game.finish_menu_motion()
+	game.choose_activity("local")
+	game.confirm_sides()
+	var picker: FighterSelect = game.menus.selection
+	picker.choose_fighter(0, 5)
+	picker.choose_fighter(1, 4)
+	picker.focus_selection()
+	game.finish_menu_motion()
+	game.motion.instant = false
+	await create_timer(1.15).timeout
+	await tap([KEY_A])
+	if picker.chosen != [4, 4]: return false
+	await create_timer(.95).timeout
+	# Both players move on the same tick, then lock independently.
+	for pair in [[KEY_W, KEY_RIGHT], [KEY_W, KEY_UP]]:
+		await tap(pair)
+		await create_timer(.9).timeout
+	await tap([KEY_J])
+	await create_timer(.55).timeout
+	await tap([KEY_UP])
+	await create_timer(.72).timeout
+	await tap([KEY_KP_1])
+	if picker.chosen != [0, 1] or picker.locked != [true, true]: return false
+	await create_timer(.85).timeout
+	for code in [KEY_LEFT, KEY_LEFT, KEY_ENTER]: await tap([code])
+	if not picker.pitch_choice.get_popup().visible: return false
+	await create_timer(.7).timeout
+	await tap([KEY_DOWN])
+	await create_timer(.38).timeout
+	await tap([KEY_ENTER])
+	if picker.pitch_choice.selected != 1 or picker.loaded_pitch != 1: return false
+	await create_timer(.7).timeout
+	for code in [KEY_RIGHT, KEY_ENTER]: await tap([code])
+	if not picker.music_choice.get_popup().visible: return false
+	await create_timer(.95).timeout
+	for i in 5:
+		await tap([KEY_DOWN])
+		await create_timer(.12).timeout
+	await tap([KEY_ENTER])
+	if picker.music_choice.selected != 5: return false
+	await create_timer(.85).timeout
+	await tap([KEY_RIGHT])
+	await create_timer(1.15).timeout
+	return picker.start_button.has_focus()
+
+func tap(keys: Array) -> void:
+	for down in [true, false]:
+		for code in keys:
+			var event := InputEventKey.new()
+			event.keycode = code
+			event.physical_keycode = code
+			event.pressed = down
+			Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await process_frame
+
 func dump(node: Node, level: int) -> void:
 	if node is Control and node.is_visible_in_tree(): print("  ".repeat(level), node.get_class(), " ", node.size, " at=", node.position, " min=", node.get_combined_minimum_size())
 	if level < 10:
@@ -47,14 +108,15 @@ func tour() -> void:
 	game.confirm_sides()
 	await game.wait_for_menu_motion()
 	await create_timer(0.45).timeout
-	game.menus.selection.tiles[2].grab_focus()
+	game.menus.selection.choose_fighter(0, 2)
 	await game.wait_for_menu_motion()
 	await create_timer(0.35).timeout
-	game.menus.selection.tiles[4].grab_focus()
+	game.menus.selection.choose_fighter(0, 4)
 	await game.wait_for_menu_motion()
 	await create_timer(0.35).timeout
-	game.menus.selection.slot_buttons[1].pressed.emit()
-	game.menus.selection.tiles[5].grab_focus()
+	game.menus.selection.choose_fighter(1, 5)
+	game.menus.selection.set_locked(0, true)
+	game.menus.selection.set_locked(1, true)
 	await game.wait_for_menu_motion()
 	await create_timer(0.45).timeout
 	game.confirm_selection()

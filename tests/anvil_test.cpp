@@ -17,7 +17,11 @@ static int direction(int d){
     int f=a().facing>0?Right:Left,r=a().facing>0?Left:Right;
     return d==6?f:d==3?(f|Down):d==2?Down:d==1?(r|Down):d==4?r:0;
 }
-static void hcb(int button,int held=0){for(int d:{6,3,2,1})advance(direction(d)|held);advance(direction(4)|button|held);}
+static void hcb(int button,int held_during_motion=0){
+    for(int d:{6,3,2,1})advance(direction(d)|held_during_motion);
+    // Release Drive on the final input. Drive plus a fresh attack is Burst.
+    advance(direction(4)|button);
+}
 static void stance(){CHECK(s.preview_begin(owner,13));ticks(6,D);CHECK(a().move==13&&a().armor_left==2);}
 static void body_fixture(){
     Box boxes[3]={{-3500,0,3500,6000},{-4000,6000,4000,12500},{-1800,12500,1800,15500}};

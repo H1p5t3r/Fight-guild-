@@ -34,7 +34,15 @@ static func selection(fighter: Dictionary, movement: Dictionary, gait: Dictionar
 			var duration := maxi(2, int(movement.stepFrames if forward else movement.backFrames))
 			var elapsed := maxi(0, int(fighter.dashAge) - 1)
 			if character == 3 and int(fighter.stance) != 0:
-				return {"sheet": "tapper_dash", "key": mini(3, elapsed * 4 / maxi(1, duration - 1)) + (0 if forward else 4), "beat": "stance step dash"}
+				var backward := bool(fighter.get("dashBackwards", not forward))
+				var direction := int(fighter.get("dashDirection", int(fighter.facing) * (-1 if backward else 1)))
+				duration = int(fighter.dashAge) + int(fighter.dashTicks)
+				var key := mini(3, elapsed * 4 / maxi(1, duration - 1)) + 4
+				if not backward:
+					var percent := elapsed * 100 / duration
+					key = 0 if percent < 15 else 1 if percent < 45 else 2 if percent < 75 else 3
+				return {"sheet": "tapper_dash", "key": key,
+					"facing": -direction if backward else direction, "beat": "stance step dash"}
 			if character == 1:
 				return {"sheet": "hammer_walk" if forward else "hammer_back", "key": mini(7, elapsed * 8 / maxi(1, duration - 1)), "beat": "step dash"}
 		var current := CombatLocomotion.mode(fighter)
@@ -59,8 +67,7 @@ static func selection(fighter: Dictionary, movement: Dictionary, gait: Dictionar
 			# velocity burst gets the forward-leaning drawing.
 			var arrested := int(fighter.dashPause) > 0 or int(fighter.vx) == 0
 			key = 5 if not arrested and int(fighter.vx) * int(fighter.facing) > 0 else 2
-			# Fillet's back-airdash is disabled in the current kit. If enabled
-			# in tuning, retain guard rather than leaning into the wrong direction.
+			# Fillet keeps her guard drawing as she retreats.
 			beat = "dash pause" if arrested else "dash burst" if key == 5 else "dash retreat"
 		else:
 			var velocity := int(fighter.vy)
@@ -91,9 +98,13 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 			var frame: Dictionary = FighterArt.sheet(3, str(selected.source_phase)).frames[int(selected.key)]
 			sprite.offset.y = -float(frame.bounds[3])
 		return true
-	var sheet: Dictionary = catalog().sheets[selected.sheet]
-	var frame: Dictionary = sheet.frames[int(selected.key)]
-	var identity := "%s/%d" % [selected.sheet, selected.key]
+	apply_sheet(sprite, str(selected.sheet), int(selected.key), world_scale, int(selected.get("facing", fighter.facing)))
+	return true
+
+static func apply_sheet(sprite: Sprite2D, sheet_name: String, key: int, world_scale: float, facing: int) -> void:
+	var sheet: Dictionary = catalog().sheets[sheet_name]
+	var frame: Dictionary = sheet.frames[key]
+	var identity := "%s/%d" % [sheet_name, key]
 	if not textures.has(identity):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = load(DIRECTORY + str(sheet.file))
@@ -105,5 +116,4 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, movement: Dictionary, w
 	sprite.centered = false
 	sprite.offset = -Vector2(frame.pivot[0], frame.pivot[1])
 	var factor := 150.0 / float(sheet.body_height) * world_scale
-	sprite.scale = Vector2(factor * int(fighter.facing), factor)
-	return true
+	sprite.scale = Vector2(factor * facing, factor)

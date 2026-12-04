@@ -37,8 +37,9 @@ function interval(set,value){
   const max=lo;if(!set(value))throw new Error('Failed to restore a probed default.');return {min,max};
 }
 const limits={moves:[],movement:[],rules:{}};
+const maxMotion=Math.max(...SPECS.motion.options.map(([value])=>value));
 for(let c=0;c<defaults.characters.length;c++){
-  limits.moves.push(Object.fromEntries(FIELDS.map((key,i)=>[key,key==='motion'?{min:0,max:623}:interval(v=>engine.api.fg_move_set(c,0,i,v),defaults.characters[c].moves[0][key])])));
+  limits.moves.push(Object.fromEntries(FIELDS.map((key,i)=>[key,key==='motion'?{min:0,max:maxMotion}:interval(v=>engine.api.fg_move_set(c,0,i,v),defaults.characters[c].moves[0][key])])));
   limits.movement.push(Object.fromEntries(MOVEMENT_FIELDS.map((key,i)=>[key,interval(v=>engine.api.fg_mobility_set(c,i,v),defaults.characters[c].movement[key])])));
 }
 let rule=0;
@@ -49,7 +50,8 @@ for(const [group,values] of Object.entries(defaults).filter(([key])=>key.endsWit
 if(JSON.stringify(defaults)!==JSON.stringify(engine.data()))throw new Error('Limit probing changed defaults.');
 const manifest=JSON.parse(await readFile(path('godot/assets/fighters/manifest.json'),'utf8'));
 const collisions=JSON.parse(await readFile(path('godot/data/fighter_collision.json'),'utf8'));
-const phases=['active','windup','block','signature_active','signature_windup','ready','walk','run','stance','knockdown','knockdown_back','idle','crouch_idle','back_walk','attack_animation','backdash','idle_smoke','movement_smoke','backdraft_fx','sword_fx','sweep_fx','knife_fx','line_fx','hammer_fx'];
+const effectSheets=new Set(manifest.fighters.flatMap(f=>Object.keys(f).filter(key=>key.endsWith('_fx'))));
+const phases=['active','windup','block','signature_active','signature_windup','ready','walk','run','stance','knockdown','knockdown_back','idle','crouch_idle','back_walk','attack_animation','backdash','idle_smoke','movement_smoke',...effectSheets];
 const art=manifest.fighters.map(f=>Object.fromEntries(['name','hook_weapon','projectile','projectile_variants','attack_animations','attack_connected','paired_animations',...phases].filter(p=>f[p]).map(p=>[p,f[p]])));
 const files=[...new Set(art.flatMap(f=>phases.filter(p=>f[p]).flatMap(p=>[f[p].file,...f[p].frames.flatMap(frame=>frame.file?[frame.file]:[])])))];
 for(const f of manifest.fighters)if(f.hook_weapon&&!files.includes(f.hook_weapon.file))files.push(f.hook_weapon.file);
@@ -111,10 +113,11 @@ for(const [tag,file] of [['BARLOW_REGULAR','BarlowCondensed.woff2'],['BARLOW_SEM
 }
 const template=await readFile(path('web/workbench/index.html'),'utf8');
 const license=await readFile(path('godot/Content/Fonts/Barlow-LICENSE.txt'),'utf8');
+const audioCredits=await readFile(path('licenses/Audio-Foley.txt'),'utf8');
 const script='globalThis.FIGHT_WORKSHOP_DATA='+JSON.stringify(pack)+';'+bundle.outputFiles[0].text;
 const html=template.replace('<!--WORKSHOP_STYLES-->',()=>'<style>'+css+'</style>')
   .replace('<!--WORKSHOP_SCRIPT-->',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>')
-  .replace('<!--FONT_LICENSE-->',()=>`<!-- Bundled Barlow font license:\n${license.replace(/--/g,'—')}\n-->`);
+  .replace('<!--FONT_LICENSE-->',()=>`<!-- Bundled Barlow font license:\n${license.replace(/--/g,'—')}\n\n${audioCredits.replace(/--/g,'—')}\n-->`);
 await writeFile(path('build/FightGuild-Move-Workshop.html'),html);
 await writeFile(path('build/workbench-pack.json'),JSON.stringify({...pack,images:{}}));
 console.log(`Built standalone Move Workshop: ${(Buffer.byteLength(html)/1024/1024).toFixed(1)} MiB, ${files.length} embedded sprite sheets, plain-JS combat preview, no runtime requests or WebAssembly.`);
@@ -124,6 +127,7 @@ console.log(`Built standalone Move Workshop: ${(Buffer.byteLength(html)/1024/102
 // Classic scripts (not modules or fetch) also work when opening index.html locally.
 await rm(path('build/move-workshop'),{recursive:true,force:true});
 await mkdir(path('build/move-workshop/assets'),{recursive:true});
+await writeFile(path('build/move-workshop/Audio-Foley.txt'),audioCredits);
 async function asset(content,extension){
   const name=createHash('sha256').update(content).digest('hex')+'.'+extension;
   await writeFile(path('build/move-workshop/assets/'+name),content);return 'assets/'+name;
@@ -139,7 +143,7 @@ for(const {tag,bytes} of fonts)linkedCss=linkedCss.replace(tag,(await asset(byte
 const stylesheet=await asset(linkedCss,'css');
 const linkedHtml=template.replace('<!--WORKSHOP_REVIEWS-->', '<p>Animation reviews: <a href="hammer-motion-review.html">Hammer · Break Step &amp; full kit</a> · <a href="smoke-motion-review.html">Smoke · specials &amp; attack audit</a> · <a href="shark-motion-review.html">Shark · full kit &amp; Drive</a> · <a href="fillet-motion-review.html">Fillet · animation audit</a></p><p><a href="FightGuild-moves.json" download>Download the shipped move data</a>. Export your current draft before importing this file.</p>').replace('<!--WORKSHOP_STYLES-->',()=>`<link rel="stylesheet" href="${stylesheet}">`)
   .replace('<!--WORKSHOP_SCRIPT-->',()=>`<script defer src="${dataScript}"></script><script defer src="${appScript}"></script>`)
-  .replace('<!--FONT_LICENSE-->',()=>`<!-- Bundled Barlow font license:\n${license.replace(/--/g,'—')}\n-->`)
+  .replace('<!--FONT_LICENSE-->',()=>`<!-- Bundled Barlow font license:\n${license.replace(/--/g,'—')}\n\n${audioCredits.replace(/--/g,'—')}\n-->`)
   .replace('The page works offline without installing anything. It makes no network requests.',
     'The website loads the editor and artwork from this site. Your edits and pose photos stay in this browser; they are not uploaded. The extracted ZIP also works offline without installing anything.');
 await writeFile(path('build/move-workshop/index.html'),linkedHtml);

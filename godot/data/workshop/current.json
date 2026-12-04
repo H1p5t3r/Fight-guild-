@@ -1,7 +1,7 @@
 {
-  "label": "Run starts and air dashes / full roster",
-  "file": "2026-11-29-movement/FightGuild-Movement.json",
-  "sha256": "ce7debf2f2c99203de559c8894c5c45992cd39739bf9f7924d0092f3f7a3b30f",
-  "sourceFile": "2026-11-25-supers/FightGuild-Supers.json",
-  "sourceSha256": "4ade747e027fed52c1fa7f254e95a0b477743b5314563a4ece7790b1f2a0f331"
+  "label": "Scrum damage tuning",
+  "file": "2026-12-03-scrum-pace/ProjectG-Scrum-Pace.json",
+  "sha256": "22bb0ce02c2de1cd933f680597a4d3ce03fed73723bba05b5daa3a14e1a4cd0f",
+  "sourceFile": "2026-12-02-dempsey/ProjectG-Dempsey-Step.json",
+  "sourceSha256": "69ff402f494d203a12ef7488739300b1f4c62e98d8bdd3c2eb12cdbf94b10b41"
 }

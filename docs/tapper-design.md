@@ -10,10 +10,10 @@ Implemented 18 November 2026 in combat schema **18**. The current kit has **31 e
 - Rolling stance has **no block or Faultless Defense**. **P** is a short check, **K** a low punch, **S** a fast mid hook, **Hs** an overhead. They cross-cancel on hit/block; S also cancels into itself. Other stance normals do not self-cancel by default.
 - **2D in stance** exits immediately into an 11-frame exit action. It has no attack box and can cancel from a stance normal on contact. Outside stance, 2D remains the hard-knockdown sweep.
 - **236D in stance** is the user-confirmed running command throw: run → tackle capture → one strong punch → rolling stance. P+K does not substitute for it. Jumping, blockstun and normal post-stun throw immunity defeat its grab attempt; entering the run does not guarantee a throw. Guard break keeps its existing throw-vulnerability exception.
-- Grounded forward **66 / dash macro** uses a finite step dash: 16f at 9 px/f. Backstep is 14f at 8 px/f. Walk is 3 px/f forward and 2.5 backward. Air dash/backdash are provisionally enabled. Momentum carries into attacks.
+- In **Dempsey Roll**, grounded forward **66** or the **dash button** steps 108 px in 20 frames. Tapper travels 77 px in the first ten frames, brakes to his endpoint on frame 18 and plants for frames 19–20. His peak speed is 8 px per frame. At close range he slips through the opponent and finishes facing them, within reach of his low punch. A buffered second forward dash starts on frame 21 and can take him back across. At longer range he approaches on the same side. His hurtboxes stay active throughout the step.
+- After a successful Collar Break, two immediate forward steps leave Tapper **+4 on wake-up**. Either ordinary ground throw gives **+36** after two steps. The stance running tackle gives **+30**. These values count from the first frame Tapper can act after the second step to the first frame the opponent can act.
+- Outside stance the forward step travels 144 px in 16 frames. Backstep travels 112 px in 14 frames. Walk is 3 px/f forward and 2.5 backward. Momentum carries into attacks. Tapper can air dash in both directions, including after either hit of jumping Slash. [Air-dash timings](air-dash-pause.md)
 - Getting hit or jumping exits rolling stance. The bobbing idle does not itself give armor or invulnerability. Captured pairs are protected from new strike/projectile contacts during the short grab sequence; the running approach remains vulnerable.
-
-The stance name is not locked. “Last Orders” remains an earlier unconfirmed suggestion.
 
 ## Frame data
 
@@ -53,7 +53,7 @@ Frames run at 60 Hz. Startup includes the first active frame; ordinary total is 
 | j.4P+K | Air back throw | 5 | 3 | 38 | 160 | — |
 | j.6P+K | Air throw | 5 | 3 | 38 | 160 | — |
 
-The two hits of j.S each have base damage 48 before combo scaling. Ground throws capture for 20f, Drive for 20f, and 236D for 24f. The headbutt/punch is the single damaging finish; capture does not add a second damage event. Ground throws use 80f down + 8f wakeup; tackle uses 64f + 8f, and Drive uses soft knockdown with 32f down + 8f wakeup. These durations, launch, block/air/ground push, throw range, gravity scaling and cancellation windows are editable.
+The two hits of j.S each have base damage 48 before combo scaling. Collar Break captures for 40 frames, the ground throws for 34, and the running tackle for 52. The headbutt or punch deals damage once, at the finish. On hit, Collar Break gives 56 grounded frames of soft knockdown. The ordinary ground throws give 104 grounded frames of hard knockdown and the running tackle gives 88. An eight-frame wake-up follows each knockdown. Both durations are editable in Move Workshop.
 
 ## Leo source and deliberate adaptations
 

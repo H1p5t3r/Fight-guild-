@@ -17,7 +17,13 @@ static void setup(int c,int second=0,int p=0,int facing=1){
 static int dir(int d){int f=a().facing==1?Right:Left,r=a().facing==1?Left:Right;return d==6?f:d==3?(Down|f):d==2?Down:d==1?(Down|r):d==4?r:d==8?Up:0;}
 static void input(int c,int second){
  if(c==0){for(int d:{6,3,2,1})advance(dir(d));advance(dir(4)|(second?S:Hs));}
- else {for(int d:second?std::initializer_list<int>{2,1,4,2,1}:std::initializer_list<int>{2,3,6,2,3})advance(dir(d));advance(dir(second?4:6)|(second?Hs:S));}
+ else {
+  constexpr int forward_motion[] = {2,3,6,2,3};
+  constexpr int reverse_motion[] = {2,1,4,2,1};
+  const auto& motion = second ? reverse_motion : forward_motion;
+  for(int direction : motion) advance(dir(direction));
+  advance(dir(second?4:6)|(second?Hs:S));
+ }
 }
 static void until_pair(){int limit=100;while(!s.world.pair.kind&&limit-->0)advance();CHECK(s.world.pair.kind);}
 static void finish(){int limit=400;while(s.world.pair.kind&&limit-->0)advance();CHECK(limit>0);}

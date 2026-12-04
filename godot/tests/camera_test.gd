@@ -51,6 +51,15 @@ func run() -> void:
 					check(actual.distance_to(expected) < 0.02, "Floor landmark slides or scales independently of combat space")
 				var middle := ArenaStage.layer_rect(area, Vector2(1536, 1024), 0.54, camera.center, camera.zoom, camera.lift)
 				check(absf(middle.position.y + middle.size.y * 735.0 / 1024.0 - floor_rect.position.y - floor_rect.size.y * 735.0 / 1024.0) < 0.02, "Architecture detached from the floor")
+	# A camera pan must keep the chalk under planted boots, while rear turf tracks
+	# the actual clamped stands and the near apron moves faster than the lane.
+	var home := ArenaStage.floor_rows(bounds, 0.5, close.zoom)
+	for center in [0.30, 0.43, 0.57, 0.70]:
+		var pan := ArenaStage.floor_rows(bounds, center, close.zoom) - home
+		var stands := ArenaStage.layer_rect(bounds, ArenaStage.PLATE_SIZE, ArenaStage.DEPTHS[1], center, close.zoom)
+		check(is_equal_approx(pan.x, stands.get_center().x-bounds.x*0.5), "Rear turf slipped along the stands")
+		check(is_equal_approx(pan.y, (0.5-center)*bounds.x*float(close.zoom)), "Paint slipped under a planted fighter")
+		check(absf(pan.x)<absf(pan.y) and absf(pan.y)<absf(pan.z), "All floor depths pan like a flat card")
 	var model := CombatModel.new()
 	model.reset([5, 4])
 	for _tick in 22: model.step(8, 0)

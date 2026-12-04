@@ -2,6 +2,8 @@ class_name CombatAudio
 extends Node
 
 const DIRECTORY := "res://assets/audio/combat-v2/"
+const SURFACES := {"fist":"body", "boot":"body", "head":"body", "knife":"cut", "short_blade":"cut", "hook":"spear",
+	"shield":"shield", "hammer":"hammer", "staff":"staff"}
 static var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/combat_audio_v2.json"))
 var volume := 0.65
 var enabled := true
@@ -40,6 +42,9 @@ func _ready() -> void:
 	var bank: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "manifest.json"))
 	for sample in bank.sounds:
 		streams[str(sample.file)] = load(DIRECTORY + str(sample.file))
+	for prop in RoundVictory.PROP_SOUNDS:
+		var file := "../victories/" + str(prop) + ".wav"
+		streams[file] = load(DIRECTORY + file)
 	for name in ["clamp","lift","fall","slam"]:
 		var file: String = "../supers-v2/sky_foundry_"+str(name)+".wav"
 		streams[file] = load(DIRECTORY+file)
@@ -79,17 +84,35 @@ func consume(model: CombatModel, through: int, audible: bool) -> void:
 
 static func sound_for(cue: Dictionary) -> String:
 	var kind := int(cue.kind)
+	if kind == 1 and int(cue.move) == -1: return "hit_body" # Universal Burst pulse.
 	var fixed: Dictionary = manifest.kinds
 	if fixed.has(str(kind)): return str(fixed[str(kind)])
+	if cue.get("tidebreak", false): return "swing_water" if kind == 8 else "hit_water"
 	var character: Dictionary = manifest.characters[int(cue.character)]
 	var family: String = character.moves.get(str(cue.move), character.family)
+	if int(cue.character) != 2 and family != "stone" and (int(cue.get("flags", 0)) & 1) == 0:
+		var surface := AttackMotion.striking_surface(int(cue.character), int(cue.move))
+		family = SURFACES.get(surface, family)
 	return "swing_" + family if kind == 8 else "hit_" + family
 
 static func layers(cue: Dictionary) -> Array:
+	if cue.has("victory_sound"):
+		return [{"key":"victory_prop", "file":str(cue.victory_sound), "gain":cue.gain, "pitch":cue.pitch, "priority":2}]
+	if int(cue.kind) == 14:
+		return [{"key":"burst_intake", "file":"burst_intake.wav", "gain":-8.0, "pitch":1.0, "priority":4}]
+	if cue.has("motion_sound"):
+		var key := str(cue.motion_sound)
+		var burst := key.begins_with("burst_")
+		var alternate := not burst and (int(cue.serial) + int(cue.actor)) % 2 == 1
+		return [{"key":key, "file":key + ("_2.wav" if alternate else ".wav"),
+			"gain":-4.5 if burst else -13.5, "pitch":1.0, "priority":4 if burst else 1}]
+	if int(cue.kind) == 1 and int(cue.move) == -1:
+		# The pressure ring owns the bass. Leave one close contact under it.
+		return [{"key":"hit_body", "file":"hit_body.wav", "gain":-10.0, "pitch":0.92, "priority":3}]
 	if cue.has("sound"):
-		return [{"key":"super_motion","file":str(cue.sound),"gain":-9.0,"pitch":1.0,"priority":3}]
+		return [{"key":"super_motion","file":str(cue.sound),"gain":-6.5,"pitch":1.0,"priority":3}]
 	if SuperAnimation.enabled and int(cue.character)==0 and int(cue.move)==16 and int(cue.kind) in [1,3,4]:
-		return [{"key":"super_slam","file":"../supers-v2/sky_foundry_slam.wav","gain":-7.0,"pitch":1.0,"priority":4}]
+		return [{"key":"super_slam","file":"../supers-v2/sky_foundry_slam.wav","gain":-4.5,"pitch":1.0,"priority":4}]
 	var spec:=SuperAnimation.profile(int(cue.character),int(cue.move))
 	if spec.get("mode","")=="cast" and int(cue.kind)==8 and spec.get("sounds",{}).has("cast"):
 		return [{"key":"super_cast","file":"../supers-v2/"+str(spec.sounds.cast)+".wav","gain":-10.0,"pitch":1.0,"priority":3}]
@@ -98,25 +121,30 @@ static func layers(cue: Dictionary) -> Array:
 	var key := sound_for(cue)
 	var kind := int(cue.kind)
 	var strength := clampi(int(cue.strength), 0, 4)
-	# Unlike serial * 7 modulo 7, this actually varies consecutive attacks.
-	var identity := absi(int(cue.get("serial", 0)) * 13 + int(cue.actor) * 5 + int(cue.move) * 3)
+	# Separate strikes in a multihit share a serial but have distinct contact frames.
+	var identity := absi(int(cue.get("serial", 0)) * 13 + int(cue.actor) * 5 + int(cue.move) * 3 + int(cue.get("frame", 0)) * 2)
 	var pitch := 0.97 + float(identity % 7) * 0.01
 	var priority := 1 if kind in [8, 9] else 4 if kind in [3, 5, 11] else 3
-	var gain := -11.5 + strength * 1.1
-	if kind in [1, 3, 4]: gain += 2.5
+	var gain := -10.0 + strength * 1.25
+	if kind in [1, 3, 4]: gain += 1.8
 	if kind == 11: gain += 2.0
-	if kind == 8: gain = -18.0 + strength * 0.65
-	if kind == 9: gain = -19.0 + strength
+	if kind == 8: gain = -14.5 + strength * 0.65
+	if kind == 9: gain = -14.5 + strength
 	var result := [{"key": key, "gain": gain, "pitch": pitch, "priority": priority}]
 	if kind == 3:
 		var hit := cue.duplicate(); hit.kind = 1
-		result.append({"key": sound_for(hit), "gain": -9.0 + strength * 0.7, "pitch": pitch, "priority": 4})
+		result.append({"key": sound_for(hit), "gain": -7.5 + strength * 0.65, "pitch": pitch, "priority": 4})
 	elif (kind in [1, 4] and strength >= 3) or kind == 5:
-		result.append({"key": "heavy", "gain": -12.5 + strength * 0.5, "pitch": 0.94, "priority": priority})
+		result.append({"key": "heavy", "gain": -10.5 + strength * 0.55, "pitch": 0.94, "priority": priority})
+	if kind == 4:
+		result.append({"key":"punish", "gain":-11.0, "pitch":pitch, "priority":3})
 	for layer in result:
 		var count := 3 if str(layer.key).begins_with("hit_") else 2
 		var variant := identity % count
 		layer.file = str(layer.key) + ("_%d" % (variant + 1) if variant else "") + ".wav"
+	if cue.get("tidebreak", false) and kind in [2, 5, 6, 7]:
+		# Keep the guard transient clear above the short splash.
+		result.append({"key":"backwash", "file":"hit_water.wav", "gain":-17.0, "pitch":.92, "priority":2})
 	if spec.get("mode","")=="cast" and spec.get("sounds",{}).has("pulse") and (int(cue.get("flags",0))&1)!=0 and kind in [1,2,3,4,6]:
 		var pulse:="../supers-v2/"+str(spec.sounds.pulse)+".wav"
 		if kind in [1,4]:result[0].file=pulse

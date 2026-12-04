@@ -40,7 +40,10 @@ blockable projectile contacts, and the caster can move or attack after recoverin
 from the cast. Their purpose requires follow-ups. Neither cast can be canceled.
 All other supers also have no outgoing cancels, including on block or whiff.
 
-Ordinary eligible attacks can cancel into a super on contact. Invulnerability and
+A clean special hit opens a super cancel through that special’s remaining animation. This includes aerial specials and a projectile from the current cast. A blocked, armored or missed special does not open the cancel. The full super motion takes priority over a single-button follow-up, including when buffered during hitstop. Grounded supers can start in the air through this route. Meter and stance requirements still apply. Eligible normals and command normals keep their authored contact windows.
+
+Cinematic supers and special command grabs break either wall if the defender finishes within 80 pitch pixels of their wall-clamped position, even at full wall health. The check follows the final receiver position after a side switch. Grand Design checks its wave impact. The Air Is Mine checks its final pulse, or natural expiration if its last contact was a hit. An interrupted or clashed field has no finish. Ordinary throws and Tapper’s blockable collar headbutt keep their own wall behavior.
+Invulnerability and
 armor apply only where explicitly authored; spending meter does not make every
 super invulnerable. Two simultaneous cinematic strikes clash symmetrically. An
 unblocked cinematic strike wins over a simultaneous ordinary strike before capture.

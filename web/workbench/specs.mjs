@@ -28,7 +28,7 @@ const directions = Array.from({length:9},(_,i)=>[i+1,`${i+1} · ${['down-back','
 const buttons = ['P','K','S','Hs','D'].map((s,i)=>[i,s]);
 const options = {
   button:buttons, simpleButton:buttons, category:[[0,'Normal'],[1,'Command normal'],[2,'Special'],[3,'Drive'],[4,'Throw']],
-  direction:directions, simpleDirection:[[0,'No simple mapping'],...directions], motion:[[0,'None'],[236,'236'],[214,'214'],[623,'623']],
+  direction:directions, simpleDirection:[[0,'No simple mapping'],...directions], motion:[[0,'None'],[236,'236'],[214,'214'],[623,'623'],[46,'[4]6'],[63214,'63214'],[236236,'236236'],[214214,'214214']],
   hitLevel:[[0,'Mid'],[1,'Low'],[2,'Overhead']], knockdown:[[0,'None'],[1,'Soft · on back'],[2,'Hard · face down']],
   hitAngle:[[-1,'Downward 45° hook'],[0,'Straight strike'],[1,'Upward 45° hook']],
   counterTier:[[-1,'Use attack level'],[0,'Smallest'],[1,'Small'],[2,'Medium'],[3,'Large']],

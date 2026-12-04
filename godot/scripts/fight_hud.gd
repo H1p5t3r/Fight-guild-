@@ -113,7 +113,15 @@ static func fighter_name(canvas: CanvasItem, value: String, point: Vector2, righ
 	canvas.draw_string_outline(font, point + Vector2(1, 1), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 3, INK)
 	canvas.draw_string(font, point, value, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, IVORY)
 
-static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: String, diagnostics: bool, status_cues: Array = [], endless: bool = false) -> void:
+static func draw_portrait(canvas: CanvasItem, character: int, right: bool, width: float) -> void:
+	var origin := Vector2(width - 126 if right else 4.0, 3)
+	var bust := portrait(character)
+	var image_size := bust.get_size() * minf(121.0 / bust.get_width(), 119.0 / bust.get_height())
+	var image_rect := Rect2(origin + Vector2(61, 60) - image_size * 0.5, image_size)
+	if right: image_rect.size.x = -image_rect.size.x
+	canvas.draw_texture_rect(bust, image_rect, false)
+
+static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: String, diagnostics: bool, status_cues: Array = [], endless: bool = false, include_portraits := true) -> void:
 	var scale_factor := minf(canvas.size.x / 1280.0, 1.0)
 	var area := canvas.size / scale_factor
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * scale_factor)
@@ -138,11 +146,7 @@ static func draw(canvas: Control, state: Dictionary, wins: Array, round_call: St
 			origin + Vector2(118, 83), origin + Vector2(68, 119), origin + Vector2(8, 103)])
 		canvas.draw_colored_polygon(crest, Color(INK, 0.78))
 		canvas.draw_polyline(PackedVector2Array([origin + Vector2(9, 105), origin + Vector2(68, 121), origin + Vector2(116, 86)]), guild, 2.0, true)
-		var bust := portrait(int(fighter.character))
-		var image_size := bust.get_size() * minf(121.0 / bust.get_width(), 119.0 / bust.get_height())
-		var image_rect := Rect2(origin + Vector2(61, 60) - image_size * 0.5, image_size)
-		if right: image_rect.size.x = -image_rect.size.x
-		canvas.draw_texture_rect(bust, image_rect, false)
+		if include_portraits: draw_portrait(canvas, int(fighter.character), right, area.x)
 		var detail := "P%d" % (p + 1)
 		if diagnostics: detail += " / %d HP" % fighter.health
 		text(canvas, "POSITIVE BONUS" if fighter.positiveTime > 0 else detail,

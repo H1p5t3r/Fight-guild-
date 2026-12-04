@@ -1,15 +1,18 @@
 extends Control
 
+const TidebreakEffect := preload("res://scripts/tidebreak_effect.gd")
+
 var model: CombatModel
 var view := {}
 var show_boxes := true
 var paused := false
 var round_label := ""
 var score := [0, 0]
-var presentation_active := false
 var diagnostics := true
 var endless_training := false
 var sprites: Array[Sprite2D] = []
+var colors := [0, 0]
+var hud_faces: Array[Node2D] = []
 var weapons: Array[HookWeapon] = []
 var collision_layer: Control
 var impact_layer: Control
@@ -18,7 +21,11 @@ var release_cues: Array = []
 var status_cues: Array = []
 var overhead_cues: Array = []
 var hud_layer: Control
+var burst_scoreboard: BurstScoreboard
+var burst_cues := []
 var feedback := CombatFeedback.new()
+var entrance_steels: Array[Vector2] = []
+var break_shot := {}
 var camera_center := 0.5
 var stage_zoom := 1.0
 var stage_lift := 0.0
@@ -60,11 +67,30 @@ func _ready() -> void:
 	hud_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hud_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(hud_layer)
+	for p in 2:
+		var face := Node2D.new()
+		hud_layer.add_child(face)
+		hud_faces.append(face)
+		face.draw.connect(draw_hud_face.bind(face, p))
 	hud_layer.draw.connect(func():
 		if not view.is_empty():
 			draw_wall_break()
 			ArenaStage.draw_footer(hud_layer, int(view.stage), not diagnostics)
-			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training))
+			FightHud.draw(hud_layer, view, score, round_label, diagnostics, status_cues, endless_training, false)
+			draw_takeout()
+			draw_lab_result())
+	burst_scoreboard = BurstScoreboard.new()
+	burst_scoreboard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	burst_scoreboard.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(burst_scoreboard)
+	burst_scoreboard.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func draw_hud_face(canvas: Node2D, side: int) -> void:
+	if view.is_empty(): return
+	var factor := minf(hud_layer.size.x / 1280.0, 1.0)
+	if factor <= 0.0: return
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * factor)
+	FightHud.draw_portrait(canvas, int(view.players[side].character), side == 1, hud_layer.size.x / factor)
 
 static func foreground_player(state: Dictionary) -> int:
 	var cinematic := SuperAnimation.foreground(state)
@@ -74,6 +100,8 @@ static func foreground_player(state: Dictionary) -> int:
 func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bool) -> void:
 	model = simulation
 	view = state
+	burst_cues.clear()
+	burst_scoreboard.present(view)
 	show_boxes = boxes
 	paused = frozen
 	feedback.refresh(view, size)
@@ -88,6 +116,8 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	var scale_x := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
 	var travel := int(view.wallBreakTime) > 0
+	var victory := int(view.get("victoryPhase", 0))
+	break_shot = StageTravel.compose(view, size, feedback.reduced_motion) if travel else {}
 	var camera := ArenaStage.camera(view, size, feedback.reduced_motion)
 	camera_center = camera.center
 	camera_zoom = camera.zoom
@@ -96,7 +126,7 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	camera_accent = 1.0
 	accent_offset = Vector2.ZERO
 	camera_offset = camera.offset
-	if not travel:
+	if not travel and victory == 0:
 		var accent := feedback.zoom()
 		var focus := screen_point(Vector2(clampf(float(view.get("impactX", 50000)) / 100.0 * scale_x, size.x * 0.2, size.x * 0.8), clampf(floor_y - float(view.get("impactY", 8000)) / 100.0 * scale_x, 180, floor_y)))
 		camera_accent = accent
@@ -110,15 +140,17 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 		var fighter: Dictionary = view.players[p]
 		var sprite := sprites[p]
 		var character := int(fighter.character)
+		CombatBurst.warm(character)
+		var bursting := int(fighter.get("burstTime", 0)) > 0
 		sprite.set_meta("super_role", "")
 		var phase: String = FighterArt.PHASES[int(fighter.posePhase)]
 		var pose := int(fighter.poseIndex)
-		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion) if travel else {}
+		var shot := StageTravel.fighter(view, p, size, feedback.reduced_motion, break_shot) if travel else {}
 		var attack := {}
 		if travel and int(shot.phase) >= 0:
 			phase = FighterArt.PHASES[int(shot.phase)]
 			pose = int(shot.pose)
-		if not travel:
+		if not travel or (p == int(break_shot.actor) and break_shot.progress < 0.25):
 			attack = FighterArt.attack_pose(model, fighter)
 			var presentation := attack
 			if presentation.is_empty() and phase == "stance" and int(fighter.move) < 0:
@@ -126,7 +158,12 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 			if not presentation.is_empty():
 				phase = str(presentation.phase)
 				pose = int(presentation.pose)
-		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel else int(fighter.idleTime))
+		FighterArt.apply(sprite, character, phase, pose, scale_x * (float(shot.scale) if travel else camera_zoom), fighter.facing, -1 if travel or bursting else int(fighter.idleTime))
+		if travel and int(shot.reel_key) >= 0:
+			FighterArt.apply(sprite, character, "wall_reel", shot.reel_key, scale_x * shot.scale, -int(break_shot.side))
+		elif travel and int(shot.run_key) >= 0:
+			if character == 1: CombatMovement.apply_sheet(sprite, "hammer_run", shot.run_key, scale_x * shot.scale, int(break_shot.side))
+			else: sprite.scale.x = absf(sprite.scale.x) * int(break_shot.side)
 		if not travel:
 			var movement_move := model.move(character, fighter.move) if attack.is_empty() and character == 3 and int(fighter.move) in [35, 36, 37, 38] else {}
 			CombatMovement.apply(sprite, fighter, model.movement(character), scale_x * camera_zoom, model.locomotion.at(int(view.frame), p), movement_move)
@@ -152,9 +189,53 @@ func refresh(simulation: CombatModel, state: Dictionary, boxes: bool, frozen: bo
 	if not travel: SuperAnimation.present(sprites, model, view, scale_x * camera_zoom)
 	for p in 2:
 		var world_scale := scale_x * camera_zoom
-		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel,model.locomotion.at(int(view.frame),p))
-		AttackMotion.update(sprites[p], model, view, p, world_scale, travel)
+		var bursting := not travel and int(view.players[p].get("burstTime", 0)) > 0
+		var fighter: Dictionary = view.players[p]
+		if victory >= RoundVictory.FALL and (p != int(view.winner) or victory >= RoundVictory.PERFORMING):
+			var sprite := sprites[p]
+			sprite.material = null
+			sprite.modulate = Color.WHITE
+			sprite.set_meta("bridge_cel", -1)
+			sprite.set_meta("burst_cel", -1)
+			for detail in sprite.get_children():
+				if detail is CanvasItem: detail.hide()
+			weapons[p].hide()
+			if p == int(view.winner):
+				RoundVictory.apply(sprite, fighter, int(view.victoryTake), int(view.victoryTick), world_scale)
+			else:
+				RoundVictory.fall(sprite, fighter, int(view.victoryTick), world_scale)
+			continue
+		var splat: bool = (p != int(break_shot.actor) and break_shot.progress < StageTravel.RELEASE) if travel else int(fighter.reaction) == 4
+		if splat:
+			var wall_side := int(break_shot.side) if travel else (-1 if int(fighter.x) < 50000 else 1)
+			FighterArt.apply(sprites[p], int(fighter.character), "wall_splat", 0, scale_x * float(break_shot.zoom) if travel else world_scale, -wall_side)
+			weapons[p].visible = false
+		var baked: bool = splat or str(sprites[p].get_meta("phase", "")) == "kit_specials"
+		PoseTransitions.prepare(sprites[p],model,view.players[p],world_scale,travel or bursting or splat,model.locomotion.at(int(view.frame),p))
+		AttackMotion.update(sprites[p], model, view, p, world_scale, travel or bursting or baked)
 		PoseTransitions.finish(sprites[p],int(view.players[p].character),world_scale)
+		if weapons[p].visible and int(sprites[p].get_meta("bridge_cel", -1)) >= 0:
+			var grips: Dictionary = PoseTransitions.catalog(4).get("rope_grips", {})
+			var grip: Array = grips.get(str(sprites[p].get_meta("bridge_cel")), [])
+			if not grip.is_empty():
+				var facing := int(view.players[p].facing)
+				weapons[p].hand = sprites[p].position + Vector2(grip[0] * facing, grip[1]) * world_scale / PoseTransitions.catalog(4).scale
+		if bursting:
+			burst_cues.append(CombatBurst.present(sprites[p], view.players[p], world_scale))
+		else:
+			sprites[p].set_meta("burst_cel", -1)
+	for p in 2:
+		var fighter := int(view.players[p].character)
+		var sprite := sprites[p]
+		var coat := FighterColors.material_for(fighter, colors[p])
+		if sprite.material is ShaderMaterial and sprite.material.shader == AttackMotion.WEIGHT:
+			FighterColors.bind(sprite.material, fighter, colors[p])
+		else:
+			sprite.material = coat
+		var trail := sprite.get_node_or_null("SwingInk") as AttackMotion
+		if trail: trail.material = FighterColors.material_for(fighter, colors[p], FighterColors.Surface.SWING)
+		hud_faces[p].material = coat
+		hud_faces[p].queue_redraw()
 	status_cues = CombatStatusEffects.place(CombatStatusEffects.describe(view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom, screen_point(Vector2(0, floor_y)).y)
 	overhead_cues = CombatOverhead.place(CombatOverhead.describe(model, view, feedback.reduced_motion), model, view, sprites, scale_x * camera_zoom)
 	queue_redraw()
@@ -168,17 +249,44 @@ func draw_impacts() -> void:
 	var project := func(point: Vector2) -> Vector2:
 		return screen_point(Vector2(point.x / 100.0 * sx, ArenaStage.floor_line(size) - point.y / 100.0 * sx))
 	var ordinary := impact_cues.filter(func(cue: Dictionary) -> bool: return not SuperAnimation.replaces_impact(cue,sprites))
+	CombatBurst.draw_rings(impact_layer, burst_cues, sx * camera_zoom, true, feedback.reduced_motion)
 	CombatStatusEffects.draw_front(impact_layer, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_front(impact_layer, overhead_cues, sx * camera_zoom)
+	for cue in impact_cues:
+		if int(cue.character) != 4 or int(cue.move) != 15 or (int(cue.flags) & 1) == 0: continue
+		if model.action_type(4, 15) != 17 or int(cue.kind) not in [1, 2, 3, 4, 5, 6, 7, 12]: continue
+		var move := model.move(4, 15)
+		var base_y := float(move.projectileOffsetY) - float(move.projectileHeight) * 0.5
+		var dimensions := Vector2(move.projectileWidth, move.projectileHeight) * 0.01
+		TidebreakEffect.draw_contact(impact_layer, pitch_point(cue.x, base_y), sx * camera_zoom, cue, dimensions, (float(cue.y) - base_y) * 0.01)
 	SuperAnimation.draw_projectile_contacts(impact_layer,impact_cues,project,sx*camera_zoom)
 	CombatImpacts.draw(impact_layer, ordinary, project, sx * camera_zoom)
 	SuperAnimation.draw_front(impact_layer, sprites, view, sx * camera_zoom)
+
+func pitch_point(x: float, y: float) -> Vector2:
+	var sx := size.x / 1000.0
+	return screen_point(Vector2(x * 0.01 * sx, ArenaStage.floor_line(size) - y * 0.01 * sx))
 
 func draw_projectiles() -> void:
 	if view.is_empty() or int(view.wallBreakTime) > 0: return
 	var sx := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
+	var unit := sx * camera_zoom
+	for pool in model.cues.tidebreak_wash_at(int(view.frame)):
+		TidebreakEffect.draw_runout(self, pitch_point(pool.x, pool.y - pool.height * 0.5), unit, pool)
+	for fighter in view.players:
+		if int(fighter.character) != 4 or int(fighter.move) != 15 or model.action_type(4, 15) != 17: continue
+		var move := model.move(4, 15)
+		var remaining := int(move.startup) - int(fighter.age)
+		if remaining < 1 or remaining > 4 or int(fighter.age) < int(move.projectileSpawnFrame): continue
+		var x := float(fighter.x) + int(fighter.facing) * float(move.projectileOffsetX)
+		var y := float(fighter.y) + float(move.projectileOffsetY) - float(move.projectileHeight) * 0.5
+		TidebreakEffect.draw_scoop(self, pitch_point(x, y), fighter.facing, unit, remaining, Vector2(move.projectileWidth, move.projectileHeight) * 0.01)
 	for q in view.get("projectiles", []):
+		var character := int(view.players[int(q.owner)].character)
+		if character == 4 and int(q.move) == 15 and model.action_type(character, 15) == 17:
+			TidebreakEffect.draw_wave(self, pitch_point(q.x, q.y - q.height * 0.5), unit, q)
+			continue
 		var from := screen_point(Vector2((q.x - q.width * 0.5) / 100.0 * sx, floor_y - (q.y + q.height * 0.5) / 100.0 * sx))
 		var extent := Vector2(q.width, q.height) / 100.0 * sx * camera_zoom
 		# Flip around the collision rectangle's center. A negative draw-rect width
@@ -187,7 +295,7 @@ func draw_projectiles() -> void:
 		var target := Rect2(-extent*0.5,extent)
 		var source := Rect2(797, 350, 708, 390) if int(q.kind) == 2 else Rect2(28, 326, 695, 432)
 		var art: Texture2D = PROJECTILE_ART
-		var custom: Dictionary = FighterArt.projectile_art(int(view.players[int(q.owner)].character), int(q.move), int(q.life), int(q.age))
+		var custom := FighterArt.projectile_art(character, int(q.move), int(q.life), int(q.age))
 		if not custom.is_empty():
 			var path: String = FighterArt.DIRECTORY + custom.file
 			if not FighterArt.textures.has(custom.file): FighterArt.textures[custom.file] = load(path)
@@ -206,11 +314,19 @@ func label(value: String, point: Vector2, font_size: int = 14, color: Color = TE
 
 func _draw() -> void:
 	if int(view.get("wallBreakTime", 0)) > 0:
-		StageTravel.draw_background(self, view, feedback.reduced_motion)
+		StageTravel.draw_background(self, view, break_shot, feedback.reduced_motion)
 		return
 	draw_set_transform(accent_offset, 0.0, Vector2.ONE * camera_accent)
 	ArenaStage.draw(self, show_boxes, int(view.get("stage", 0)), camera_center, stage_zoom, stage_lift)
 	draw_set_transform(Vector2.ZERO)
+	# Carry the floor prop across the cut at its pitch coordinate as live play begins.
+	var age := int(view.get("frame",0))
+	if age < 42:
+		var unit := size.x/1000.0*camera_zoom/2.0
+		for steel: Vector2 in entrance_steels:
+			var tip := screen_point(Vector2(steel.x/100000.0*size.x,ArenaStage.floor_line(size)))
+			var home := Transform2D(0,Vector2(steel.y*unit,unit),0,tip)
+			EntranceHoningSteel.draw_rod(self,home*EntranceHoningSteel.planted_grip(Vector2.ZERO),false,1.0-smoothstep(15,42,age))
 	ArenaStage.draw_boundaries(self, int(view.get("stage", 0)), camera_zoom, camera_offset)
 	var sx := size.x / 1000.0
 	var floor_y := ArenaStage.floor_line(size)
@@ -218,6 +334,7 @@ func _draw() -> void:
 		return
 	draw_ground_shadows()
 	draw_projectiles()
+	CombatBurst.draw_rings(self, burst_cues, sx * camera_zoom, false, feedback.reduced_motion)
 	SuperAnimation.draw_behind(self, sprites, view, sx * camera_zoom)
 	var project := func(point: Vector2) -> Vector2:
 		return screen_point(Vector2(point.x / 100.0 * sx, floor_y - point.y / 100.0 * sx))
@@ -227,7 +344,8 @@ func _draw() -> void:
 	CombatStatusEffects.draw_behind(self, status_cues, sx * camera_zoom)
 	CombatOverhead.draw_behind(self, overhead_cues, sx * camera_zoom)
 	# Draw in the stage background before the HUD and before child fighter sprites.
-	feedback.draw(self)
+	if int(view.knockoutTime) == 0 and int(view.winner) < 0:
+		feedback.draw(self)
 	draw_walls()
 	for p in 2:
 		var fighter: Dictionary = view.players[p]
@@ -238,7 +356,12 @@ func _draw() -> void:
 			if diagnostics: label("%s · %df" % [model.move_name(fighter.character, fighter.move), fighter.age], Vector2(px + 28, py - 10), 12)
 		elif diagnostics:
 			var status := "HITSTUN" if fighter.stun else "READY"
-			if fighter.guarding:
+			if fighter.burstTime:
+				status = "BURST · %s" % TrainingLab.phase(model, fighter)
+				if fighter.burstAirBlocked and fighter.y == 0: status += " · %df" % fighter.burstTime
+			elif fighter.guarding and view.players[1-p].burstAirBlocked:
+				status = "AIR BURST · %df after landing" % CombatModel.BURST_AIR_LANDING
+			elif fighter.guarding:
 				status = "GUARD BREAK" if fighter.guardBreak else "BLOCK · attacker %+df" % fighter.blockAdvantage
 			elif fighter.faultless: status = "FAULTLESS"
 			elif fighter.reaction == 1: status = "AIR REEL · %d%% gravity" % fighter.gravityPercent
@@ -265,10 +388,23 @@ func _draw() -> void:
 		FightHud.centered(self, "PAUSED", Vector2(size.x * 0.5, 151), 17, GuildTheme.BRASS)
 	if diagnostics:
 		FightHud.centered(self, "%05d · %s" % [view.frame, "STOP" if view.hitstop else "60HZ"], Vector2(size.x * 0.5, size.y - 9), 12, MUTED)
-	if view.winner >= 0 and not presentation_active:
-		var title: String = "DRAW" if view.winner == 2 else CombatModel.CHARACTERS[view.players[view.winner].character].to_upper() + " TAKES " + str(MatchCeremony.script().roundName).to_upper()
-		FightHud.stamp(self, title, Vector2(size.x * 0.5, size.y * 0.42), 32, GuildTheme.BRASS)
-		FightHud.centered(self, "Reset to run it back.", Vector2(size.x * 0.5, size.y * 0.42 + 63), 18, MUTED)
+
+func draw_lab_result() -> void:
+	if not diagnostics or endless_training or not view.get("resultReady", false): return
+	var call := MatchCeremony.winner_call(int(view.winner), [view.players[0].character, view.players[1].character])
+	FightHud.stamp(hud_layer, call, Vector2(size.x * 0.5, size.y * 0.30), 36, GuildTheme.BRASS)
+	FightHud.centered(hud_layer, "Reset to run it back.", Vector2(size.x * 0.5, size.y * 0.30 + 63), 18, MUTED)
+
+func draw_takeout() -> void:
+	var ticks := int(view.get("knockoutTime", 0))
+	if ticks <= 0: return
+	var scale_factor := minf(size.x / 1280.0, size.y / 720.0)
+	var snap := 0.0 if feedback.reduced_motion else clampf((ticks - 42) / 6.0, 0.0, 1.0)
+	var alpha := smoothstep(0.0, 9.0, ticks)
+	var center := Vector2(size.x * 0.5, size.y * 0.31)
+	var pixels := roundi((84.0 + 10.0 * snap) * scale_factor)
+	CombatTypography.rule(hud_layer, center + Vector2(0, 54 * scale_factor), 300 * scale_factor, CombatTypography.COUNTER, alpha)
+	CombatTypography.word(hud_layer, "Takeout!", center, pixels, size.x * 0.78, CombatTypography.PAPER, alpha, -0.055, 5 * scale_factor)
 
 # Presentation reads fixed-tick state, so prediction corrections cannot leave stale effects.
 func draw_walls() -> void:
@@ -280,8 +416,8 @@ func draw_walls() -> void:
 
 func draw_wall_break() -> void:
 	if view.wallBreakTime <= 0: return
-	StageTravel.draw_front(hud_layer, view, feedback.reduced_motion)
-	var progress: float = StageTravel.describe(view).progress
+	StageTravel.draw_front(hud_layer, view, break_shot, feedback.reduced_motion)
+	var progress: float = break_shot.progress
 	var arrival := smoothstep(0.72, 0.85, progress) * (1.0 - smoothstep(0.96, 1.0, progress))
 	var grants_bonus: bool = model.config[model.config.size() - CombatModel.RULE_COUNT + 23] > 0
 	FightHud.centered(hud_layer, "POSITIVE BONUS" if grants_bonus else "NEUTRAL RESET", size * Vector2(0.5, 0.27) + Vector2(0, 60), 18, Color("a8e9b1", arrival), 2)

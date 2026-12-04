@@ -1,16 +1,23 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-grand-design-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
       "file": "grand_design_plant.wav",
-      "seconds": 0.42,
-      "sha256": "d147b570f25ccaa54ccbd8399a039137d3583a84f4a0bfeebfd2045c2cfb55b3"
+      "seconds": 0.43,
+      "peakDb": -3.4,
+      "rmsDb": -21.13,
+      "sha256": "1e5aeaf941f163f6cc527b84c40900e3219664ffe3bd8974dab63b1e0fac541d"
     },
     {
       "file": "grand_design_wave.wav",
-      "seconds": 0.9,
-      "sha256": "086159ae4a61ad563ad5f369b7ddfe13a4d46aa349305ac3524fa2f8782bb01c"
+      "seconds": 0.67,
+      "peakDb": -3.4,
+      "rmsDb": -21.69,
+      "sha256": "c95fb38ebaf8662793b704493e9240595df97d4899df858bb678cb409bd3fa88"
     }
   ]
 }

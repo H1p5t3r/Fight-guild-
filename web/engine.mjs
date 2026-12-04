@@ -44,7 +44,12 @@ export class Engine {
   step(a,b) { this.api.fg_step(a,b); }
   feedbackEvents() {
     const keys=['frame','kind','actor','character','move','serial','x','y','facing','strength','flags','variant'];
-    return Array.from({length:this.api.fg_cue_count?.()??0},(_,i)=>Object.fromEntries(keys.map((key,f)=>[key,this.api.fg_cue_get(i,f)])));
+    return Array.from({length:this.api.fg_cue_count?.()??0},(_,i)=>{
+      const cue=Object.fromEntries(keys.map((key,f)=>[key,this.api.fg_cue_get(i,f)]));
+      if(cue.character===4 && cue.move===15 && (cue.kind===8 || (cue.flags & 1)) &&
+         this.api.fg_move_get(4,15,FIELDS.indexOf('actionType'))===17) cue.tidebreak=true;
+      return cue;
+    });
   }
   get frame() { return this.api.fg_get(-1,0); }
   get hash() { return this.api.fg_checksum() >>> 0; }
@@ -59,7 +64,7 @@ export class Engine {
   state() {
     const keys=['x','y','facing','health','move','age','stun','guarding','contact','combo','event','lastMove','raw','character','simple','momentum','faultless','blockReaction','blockAge','blockAdvantage','guardBreak','throwInvulnerable','comboDisplay','comboTime','comboAge','hitNotice','hitNoticeTime','reversalTime','reversalInputAge','posePhase','poseIndex','reaction','knockdown','recoveryTime','comboReceived','gravityPercent','wallDamage','wallSplatTime','positiveTime','vx','running','dashTicks','pullTime','pullOwner','weaponBackX','weaponBackY','weaponTipX','weaponTipY','weaponVisible','carryVx','carryTime',"landingTime","throwGrace","cancelMask","inputAge","lastDamage","damageScale","starterProration","comboScale","counterTier","repeatGravity","lastBaseDamage","prejumpTime","counterSlowTime","counterSlowHeld","knockbackLeft","hitGroups","vy","dashKind","dashAge","airDashUsed","airJumpUsed","teleported","contactCount","variant","tetherSource","tetherUsed","bleedSource","bleedTime","bleedClock","greyLife","stance","guardButton","armorLeft","groundBounce","wallBounce","crumpleTime","grabTime","grabOwner","idleTime","dashPause","attackSerial","pairRecovery","captureFailed","contactTicks","coastPending","coastMode","dashSpeed","displayMove","displayAge","tetherTime","tetherChase","linePullTime","linePullHeld","comboDecay","pushPercent","launchPercent","hitCrouching","driveUsed","driveNeutral","driveBonus","driveDistance","driveSpeed","driveAutoDistance"];
     return {
-      frame:this.frame, pairKind:this.api.fg_get(-1,22),pairClock:this.api.fg_get(-1,23),pairOwner:this.api.fg_get(-1,24),pairMove:this.api.fg_get(-1,25),remaining:this.api.fg_get(-1,1), hitstop:this.api.fg_get(-1,2),winner:this.api.fg_get(-1,3),foregroundPlayer:this.api.fg_get(-1,21),
+      frame:this.frame, pairKind:this.api.fg_get(-1,22),pairClock:this.api.fg_get(-1,23),pairOwner:this.api.fg_get(-1,24),pairMove:this.api.fg_get(-1,25),remaining:this.api.fg_get(-1,1), hitstop:this.api.fg_get(-1,2),winner:this.api.fg_get(-1,3),knockoutTime:this.api.fg_get(-1,37),victoryPhase:this.api.fg_get(-1,39),victoryTick:this.api.fg_get(-1,40),resultReady:!!this.api.fg_get(-1,41),victoryTake:this.api.fg_get(-1,42),foregroundPlayer:this.api.fg_get(-1,21),
       wallBreakTime:this.api.fg_get(-1,4),wallBreakActor:this.api.fg_get(-1,5),wallBreakSide:this.api.fg_get(-1,6),stage:this.api.fg_get(-1,7),wallBreakDuration:this.api.fg_get(-1,8),wallBreakX:[this.api.fg_get(-1,15),this.api.fg_get(-1,16)],wallBreakY:[this.api.fg_get(-1,17),this.api.fg_get(-1,18)],wallHealth:[this.api.fg_get(-1,19),this.api.fg_get(-1,20)],
       impactTime:this.api.fg_get(-1,9),impactDuration:this.api.fg_get(-1,10),impactActor:this.api.fg_get(-1,11),impactTier:this.api.fg_get(-1,12),impactX:this.api.fg_get(-1,13),impactY:this.api.fg_get(-1,14),
       projectiles:Array.from({length:16},(_,i)=>Object.fromEntries(['life','owner','x','y','width','height','kind','facing','move','vx','vy','age'].map((k,f)=>[k,this.api.fg_get(-2-i,f)]))).filter(q=>q.life>0),

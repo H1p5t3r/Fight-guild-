@@ -36,6 +36,8 @@ the selected stance from earlier explorations.
 | Fillet | Compact angular gestures; short swept brown hair; crimson **left** shoulder armor; ivory blouse; crimson corset; split ivory apron; charcoal trousers; wrapped forearms; three-buckle boots. | Crimson `#A63242`, ivory `#DDD0B1`, charcoal `#393039`; muted brown leather/hair and silver steel. |
 | Shark | Broad swimmer shoulders and lean waist; long, lower-volume white hair close to the skull/nape and trailing down the back; blue sports glasses and teal scale vest; bone jaw on **left** shoulder; rope belt and hip net; split teal sash; gray trousers; wrapped boots. | Teal `#258A99`, slate `#34454D`, bone `#D9D4BD`; muted brown rope/leather and silver steel. |
 
+Use Shark’s current match guard to check hair length. The longest silver strands end at the lower back, beside the top of his rope belt. In the Burst curl, the same locks follow his rounded back and end behind his rear elbow. Check the crown, nape, and tips together at a fixed camera scale when the hair swings or passes behind his arm. [Shark’s guard and all seven Burst drawings](../exports/Project-G-Shark-Burst-Frames.jpg)
+
 These hex values are authoring targets. Generated shaded pixels and the printed
 swatches have not been quantized to exact material ramps.
 

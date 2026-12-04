@@ -1,14 +1,16 @@
 # Native guild-ink menus
 
-Fight Guild's native front end uses the requested Persona 5-inspired print language: black silhouettes, paper-white type, angled selections and a continuous ink-painted menu space. The dominant color comes from the game's existing guild palette. Character select lets both guilds occupy and tear across the entire screen.
+This page records the earlier guild-ink treatment and its review captures. The current character selector uses the match programme, with the original fighter portraits over the selected pitch. [Current menu design](menu-style.md)
 
 ## Visible behavior
 
+The final whistle pairs a painted victory portrait for each of the six fighters with a guild-colored scorecard. It shows both the Scrum score and match wins by player. [Victory screens and rematch preview](../exports/Project-G-Win-Screens.mp4)
+
 - Home features an approved combat stance as a three-tone cutout and an oversized silhouette. The six fighter buttons change the featured guild, illustration and dominant color. This is a menu preference for the current session; it does not change the match selection.
-- Versus, local sides, online connection, pause, results, Controls and Sound share the ink treatment. The native Combat Lab retains its functional editing layout.
+- Versus, local sides, online connection, pause, Controls and Sound share the ink treatment. The native Combat Lab retains its functional editing layout.
 - Side-select colors follow the current matchup. Character select retains P1/P2 ownership, mirror picks and independent simplified-input toggles.
 - Character select has no portrait panels. Crimson, teal and the other guild colors cross an irregular central tear. Switching the active player shifts the boundary toward the opponent; choosing a fighter sends a short color surge into the other field. The roster stays above the artwork and the controls stay still. A mirror match uses a darker shade of the same guild for P2.
-- Pause freezes the actual displayed fight: both fighters keep their attack/reaction/grab textures, camera positions, facing, scale and foreground order. Bodies fill with their own guild color, weapons turn white, and black outlines plus an offset ink shadow separate them from the dimmed arena. Angled command strips radiate around the combined visible bounds of both fighters, with guild-colored ink rays. The group focus ignores nearly transparent atlas padding. Results feature the winner and their guild. Canceling character selection restores the frozen matchup.
+- Pause freezes the actual displayed fight: both fighters keep their attack/reaction/grab textures, camera positions, facing, scale and foreground order. Bodies fill with their own guild color, weapons turn white, and black outlines plus an offset ink shadow separate them from the dimmed arena. Angled command strips radiate around the combined visible bounds of both fighters, with guild-colored ink rays. The group focus ignores nearly transparent atlas padding. Canceling character selection restores the frozen matchup.
 - Front-end posters use the existing registered combat artwork. Fillet uses her ready stance; Shark, Smoke and Hammer use their idle loops; Tapper uses his ready pose; Anvil falls back to his available windup pose. No fighter textures, attack animations, hitboxes or simulation data are modified.
 
 | Guild | Dominant color |

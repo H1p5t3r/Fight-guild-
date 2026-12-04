@@ -1,6 +1,7 @@
 #include "legacy_fillet_data.h"
 #include "../core/fight.h"
 #include <cstdio>
+#include <initializer_list>
 using namespace fight;
 static int checks=0,failures=0;
 #define CHECK(x) do {++checks;if(!(x)){std::fprintf(stderr,"Tapper FAIL %d: %s\n",__LINE__,#x);++failures;}} while(0)
@@ -72,4 +73,118 @@ static void multi_dive_and_snapshots(){
  s.reset(3,4,0,0);CHECK(!a.stance&&!a.grab_time&&a.grab_owner==-1);
  for(int c=0;c<CHARACTER_COUNT;++c)for(int m=0;m<MOVE_COUNT;++m)CHECK(s.moves[c][m].v[Startup]>=startup_minimum(s.moves[c][m]));
 }
-int main(){inputs_and_stance();captures();guard_and_reactions();multi_dive_and_snapshots();std::printf("Tapper kit: %d checks, %d failures\n",checks,failures);return failures?1:0;}
+static void dempsey_steps() {
+    Simulation s;
+    s.defaults();
+    constexpr int step_frames=20;
+    constexpr int pair_frames=2*step_frames;
+    for(int player:{0,1}) for(int side:{-1,1}) {
+        auto& tapper=s.world.players[player];
+        auto& opponent=s.world.players[1-player];
+        const int back=side>0?Left:Right;
+        auto place=[&](int gap,bool stance=true) {
+            s.reset(player?4:3,player?3:4,0,0);
+            s.preview_place(player,50000-side*gap/2,0,0);
+            s.preview_place(1-player,50000+side*gap/2,0,0);
+            tapper.stance=stance;
+        };
+        auto step=[&](int press,int response=0) {
+            if(player) s.step(response,press); else s.step(press,response);
+        };
+
+        // The free step covers the same exact distance on either side of the stage.
+        place(40000);
+        int origin=tapper.x;
+        int travel[step_frames+1]{};
+        for(int t=1;t<=step_frames;++t) {
+            step(t==1?Dash:0);
+            travel[t]=(tapper.x-origin)*side;
+            const int speed=travel[t]-travel[t-1];
+            CHECK(tapper.dash==step_frames-t && speed>=0 && speed<=800);
+            if(t>10) CHECK(speed<=travel[t-1]-travel[t-2]);
+        }
+        CHECK(travel[1]>0 && travel[10]==7700 && travel[17]<10800);
+        CHECK(travel[18]==10800 && travel[19]==10800 && travel[20]==10800);
+        step(0); CHECK(tapper.x==origin+side*10800 && !tapper.dash);
+
+        // Buffer the next absolute-direction double tap while facing is changing.
+        // Replaying an overlapping snapshot must reproduce positions, input consumption and facing.
+        place(9500); origin=tapper.x;
+        auto advance_pair=[&](int t) { step(t==0?Dash:(t==14||t==18?back:0)); };
+        for(int t=0;t<15;++t) advance_pair(t);
+        auto saved=s.world;
+        for(int t=15;t<pair_frames;++t) {
+            advance_pair(t);
+            const bool first=t<step_frames;
+            const int displacement=first?travel[t+1]:10800-travel[t+1-step_frames];
+            CHECK(tapper.x==origin+side*displacement);
+            if(t==step_frames-1||t==pair_frames-1) {
+                CHECK(tapper.dash==0 && tapper.facing==(first?-side:side));
+                CHECK((tapper.x-opponent.x)*side*(first?1:-1)>0);
+                Box a=s.box(player,PushBox),b=s.box(1-player,PushBox);
+                CHECK(a.right<=b.left||b.right<=a.left);
+            }
+        }
+        auto expected=s.checksum();
+        s.world=saved;
+        for(int t=15;t<pair_frames;++t) advance_pair(t);
+        CHECK(s.checksum()==expected);
+        step(Hs); CHECK(tapper.move==STANCE_HS && tapper.facing==side);
+
+        // A low can reach from the far side, including when pressed before the step finishes.
+        for(int dash_ticks:{14,18,step_frames}) for(int correct=0;correct<=1;++correct) {
+            place(9500);
+            for(int t=0;t<dash_ticks;++t) step(t==0?Dash:0);
+            CHECK(tapper.facing==-side);
+            const int wrong_guard=side>0?Right:Left;
+            for(int t=0;t<16;++t) step(t==0?K:0,Down|(correct?back:wrong_guard));
+            CHECK(correct ? (opponent.guarding && opponent.health==1000) : opponent.health<1000);
+        }
+
+        // Short approaches, the ordinary forward step, and stance backsteps do not cross.
+        place(13000);
+        for(int t=0;t<step_frames;++t) step(t==0?Dash:0);
+        CHECK((opponent.x-tapper.x)*side>0 && !tapper.dash);
+        place(40000,false); origin=tapper.x;
+        for(int t=0;t<16;++t) step(t==0?Dash:0);
+        CHECK(tapper.x==origin+side*14400 && !tapper.dash);
+        place(7500,false);
+        for(int t=0;t<16;++t) step(t==0?Dash:0);
+        CHECK((opponent.x-tapper.x)*side>0);
+        place(9500); origin=tapper.x;
+        for(int t=0;t<14;++t) step(t==0?(back|Dash):0);
+        CHECK(tapper.x==origin-side*11200 && !tapper.dash);
+
+        // Keep a cornered opponent's occupied side when there is no room behind them.
+        place(9500);
+        s.preview_place(1-player,side>0?100000:0,0,0);
+        s.preview_place(player,opponent.x-side*8000,0,0);
+        for(int t=0;t<step_frames;++t) step(t==0?Dash:0);
+        CHECK(tapper.x>=0 && tapper.x<=100000 && opponent.x>=0 && opponent.x<=100000);
+        CHECK((opponent.x-tapper.x)*side>0 && tapper.facing==side);
+        Box a=s.box(player,PushBox),b=s.box(1-player,PushBox);
+        CHECK(a.right<=b.left||b.right<=a.left);
+
+        // Body passage does not protect against an opponent's live throw.
+        place(8500);
+        step(Dash,back|P|K); step(0);
+        CHECK((s.world.pair.kind!=0 && s.world.pair.owner==1-player) || tapper.reaction==Captured);
+    }
+    // Simultaneous steps have no player priority.
+    s.reset(3,3,0,0);
+    s.preview_place(0,45000,0,0); s.preview_place(1,55000,0,0);
+    s.world.players[0].stance=s.world.players[1].stance=1;
+    for(int i=0;i<step_frames;++i) s.step(i?0:Dash,i?0:Dash);
+    CHECK(s.world.players[0].x==55800 && s.world.players[1].x==44200);
+    CHECK(s.world.players[0].facing==-1 && s.world.players[1].facing==1);
+
+    // Odd Workshop lengths keep the three-quarter distance at centipixel precision.
+    s.reset(3,4,0,0); auto& tapper=s.world.players[0]; tapper.stance=1;
+    s.preview_place(0,20000,0,0);s.preview_place(1,80000,0,0);
+    s.mobility[3].v[StepFrames]=15; s.mobility[3].v[StepSpeed]=901;
+    for(int i=0;i<18;++i) s.step(i?0:Dash,0); // 15 regular ticks scale to a 19-tick stance step.
+    CHECK(tapper.dash==1);
+    s.step(0,0);
+    CHECK(!tapper.dash && tapper.x==20000+(15*901*3+2)/4);
+}
+int main(){dempsey_steps();inputs_and_stance();captures();guard_and_reactions();multi_dive_and_snapshots();std::printf("Tapper kit: %d checks, %d failures\n",checks,failures);return failures?1:0;}

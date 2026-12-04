@@ -38,3 +38,7 @@ reaction at the same zoom. [View the comparison](../exports/screenshots/combat/F
 or regenerate it with `python scripts/capture-fillet-scale.py`. The
 [gameplay impact review](../exports/FightGuild-Impact-Review.mp4) also uses the
 corrected reaction. The move-editor website remains paused.
+
+## Round victories
+
+Compare each victory with frame zero of the same fighter’s gameplay guard at a common magnification. Use the face, gauntlets and planted boot to judge scale. The bend in a knee, the height of a staff and Smoke’s hover each change the silhouette. Each performance has one source-pixels-per-world-unit value in `godot/data/round_victories.json` and a foot pivot for each drawing. On Shark’s two takes, the projected front sole now measures about 30–32 world units against 31 in guard. [View all six fighters at playing scale](../exports/screenshots/combat/Project-G-Victory-Scale.jpg).

@@ -13,10 +13,15 @@
 
 | Topic | Watch | Supporting material |
 | --- | --- | --- |
+| Sound mix | [Native menu and fourteen match situations](Project-G-Sound-Mix.mp4) | [Sound design and recording credits](../docs/project-g-sound.md) |
+| Pre-fight intro options | [Eighteen timed foley sketches](Project-G-Intro-Sound-Sketches.mp4) | [Six-fighter illustrated selection book](Project-G-Character-Intro-Options.pdf) |
+| Burst | [All six startups, releases and block punishes](Project-G-Burst-Showcase.mp4) | [Frame data](../docs/momentum-defense.md#burst) · [Shark’s guard and Burst drawings](Project-G-Shark-Burst-Frames.jpg) |
 | Supers | [All twelve supers, revision 03](FightGuild-All-Supers-Animated-V3-2026-11-26.mp4) | [Individual reviews, timing and source art](../docs/super-animation-v3.md) |
 | Combos | [November 25 showcase](FightGuild-Combo-Showcase-2026-11-25.mp4) | [Routes, inputs and individual fighter videos](../docs/combo-showcase-2026-11-25.md) |
 | Combat effects | [Hit and block effects](FightGuild-Combat-Effects-2026-11-25.mp4) | [Combat and character screenshots](screenshots/combat/) |
 | Super freeze | [Presentation review](FightGuild-Super-Freeze-Review.mp4) | [Frame captures](screenshots/super-freeze/) |
+| Main menu and opening | [Coin toss and menu navigation, 13 seconds](ProjectG-Main-Event.mp4) | [Menu screenshot](screenshots/menus/ProjectG-Main-Event.jpg) · [Before-and-after anatomy crops](screenshots/menus/ProjectG-Anatomy-Review.jpg) |
+| Win screens | [Instant rematch and a split set](Project-G-Win-Screens.mp4) | [All six native victory screens](screenshots/menus/Project-G-Win-Screens.jpg) |
 | Menus and controls | [Menu tour](FightGuild-Ink-Menu-Tour.mp4) | [Screenshots](screenshots/menus/) |
 
 The [Windows editor repair ZIP](FightGuild-Windows-Core.zip) is for the matching Godot source checkout. The [native play guide](../docs/play-native.md) explains how to run a packaged game.

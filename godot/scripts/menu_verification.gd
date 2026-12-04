@@ -63,7 +63,7 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	check(game.model.state_hash() == before, "Offline pause advanced the round")
 	press("change_fighters")
 	game.menus.selection.choose_fighter(0, 4)
-	press("back")
+	game.menus.selection.back.pressed.emit()
 	check(game.screen == "pause" and game.characters[0] == 2 and game.model.state_hash() == before, "Cancel selection changed the fight or lost its return path")
 	press("resume")
 	check(game.screen == "play" and game.model.state_hash() == before, "Resume reset the fight")
@@ -98,14 +98,28 @@ func run(runtime: SceneTree, subject: Control) -> int:
 	key(KEY_J, true)
 	for _tick in 5: game._physics_process(1.0 / 60.0)
 	key(KEY_J, false)
+	for _tick in 400:
+		if game.model.core.read_value(-1, 41): break
+		game._physics_process(1.0 / 60.0)
 	game._process(0.0)
 	check(game.screen == "play" and game.match_score.wins == [1, 0] and game.round_number == 2, "First Scrum win did not advance the match")
 	key(KEY_J, true)
 	for _tick in 5: game._physics_process(1.0 / 60.0)
 	key(KEY_J, false)
+	for _tick in 400:
+		if game.model.core.read_value(-1, 41): break
+		game._physics_process(1.0 / 60.0)
+	key(KEY_ENTER, true)
 	game._process(0.0)
-	check(game.screen == "results" and game.menus.result_title.text == "Anvil wins." and game.match_score.wins == [2, 0], "Two wins did not finish the match")
-	press("rematch")
+	check(game.screen == "results" and game.menus.results.winner_name.text == "ANVIL" and game.menus.results.winner_side.text == "P1 WINS" and game.match_score.wins == [2, 0], "Two wins did not finish the match")
+	await tree.process_frame
+	key(KEY_ENTER, false)
+	check(game.screen == "results" and game.menus.buttons.rematch.has_focus(), "Held KO confirm selected a rematch")
+	key(KEY_J, true)
+	joy(JOY_BUTTON_A, true)
+	joy(JOY_BUTTON_A, false)
+	check(game.input_release_required and game.read_input(0) == 0, "Held attack leaked across the instant rematch")
+	key(KEY_J, false)
 	check(game.screen == "play" and game.model.state().winner == -1 and game.model.frame() == 0, "Rematch did not reset the round")
 	check(game.round_number == 1 and game.match_score.wins == [0, 0], "Rematch did not begin a new first-to-two match")
 	game.model.load_data(original)
@@ -138,6 +152,11 @@ func verify_roster() -> void:
 	var selection: FighterSelect = game.menus.selection
 	await tree.process_frame
 	check(game.get_viewport_rect().encloses(selection.start_button.get_global_rect()), "Character select action is outside the viewport")
+	for tile in selection.tiles:
+		var art := FighterSelectPortrait.artwork(tile.character)
+		var crop := FighterSelectPortrait.thumbnail_region(tile.character, 1.8)
+		check(tile.painting == art and Rect2(Vector2.ZERO, art.get_size()).encloses(crop), "Roster crop must come from the full fighter-select portrait")
+		check(crop.has_point(art.get_size() * FighterSelectPortrait.EYES[tile.character]), "Roster crop lost the fighter's face")
 	for step in [[KEY_RIGHT, 1], [KEY_DOWN, 3], [KEY_LEFT, 2], [KEY_DOWN, 4], [KEY_RIGHT, 5]]:
 		var index: int = step[1]
 		key(step[0], true)
@@ -213,7 +232,9 @@ func verify_controller() -> void:
 func verify_online() -> void:
 	press("matches")
 	press("online")
-	check(not game.menus.selection.hero_panels[1].visible, "Online asks local user to select the remote fighter")
+	var selection: FighterSelect = game.menus.selection
+	check(not selection.portraits[1].visible and not selection.slot_buttons[1].visible, "Online asks local user to select the remote fighter")
+	check(selection.venue_name.is_visible_in_tree() and selection.venue_name.text == selection.pitch_choice.text.to_upper(), "Online host venue does not match the pitch picker")
 	game.menus.selection.choose_fighter(0, 4)
 	press("confirm_fighters")
 	game.address.text = " "

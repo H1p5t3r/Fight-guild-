@@ -18,8 +18,11 @@ func run() -> void:
 	var batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/workshop/current.json"))
 	check(model.load_file("res://data/workshop/" + str(batch.file)).is_empty(), "Current combat data did not load")
 	var atlas: Texture2D = load(CombatOverhead.DIRECTORY + str(CombatOverhead.catalog.file))
-	for name in CombatOverhead.catalog.frames:
-		check(Rect2(Vector2.ZERO,atlas.get_size()).encloses(CombatOverhead.texture(name).region), "Overhead art leaves its atlas: " + str(name))
+	for name in ["gather", "flare", "dissipate", "glint", "spark", "sparks"]:
+		check(CombatOverhead.catalog.frames.has(name), "Missing overhead drawing: " + name)
+		if not CombatOverhead.catalog.frames.has(name): continue
+		var art := CombatOverhead.texture(name)
+		check(art.atlas == atlas and Rect2(Vector2.ZERO,atlas.get_size()).encloses(art.region), "Overhead drawing outside its original atlas: " + name)
 	check(cues(model).is_empty(), "Neutral shows a warning")
 	# Every authored high attack: ground starts warn; all jump-ins stay unmarked.
 	var total := 0
@@ -33,7 +36,7 @@ func run() -> void:
 			check(cues(model).is_empty() if move.air != 0 else not cues(model).is_empty(), "Ground-start warning classification failed: %s/%s" % [CombatModel.CHARACTERS[c],CombatModel.MOVE_IDS[m]])
 			if move.air != 0: airborne += 1
 			else: total += 1
-	check(total == 5 and airborne == 27, "Grounded/airborne high-attack coverage changed")
+	check(total == 6 and airborne == 27, "Grounded/airborne high-attack coverage changed")
 	# A ground-start overhead may leave the floor without losing its cue.
 	begin(model,1,15)
 	var lifted := model.state(); lifted.players[0].y = 4000
@@ -69,9 +72,50 @@ func run() -> void:
 	check(model.core.restore(snapshot), "Overhead snapshot restore failed")
 	for tick in 9: model.step(0,0)
 	check(cues(model) == expected, "Rollback/replay changed warning timing")
-	var quiet := CombatOverhead.describe(model,model.state(),true)
-	check(quiet.size() == 1 and quiet[0].flash == 0 and quiet[0].reduced and quiet[0].key == 1, "Reduced motion hides the tell or retains a bright flash")
-	for tick in 22: model.step(0,0)
+	var state := model.state()
+	var startup := int(model.move(1,15).startup)
+	for age in [0, 3, 4, 7, 8, startup - 1, startup, startup + 1]:
+		state.players[0].age = age
+		var release: bool = age >= startup
+		var mark: Dictionary = CombatOverhead.describe(model,state)[0]
+		var drawing := 2 if release else (0 if age < 4 else 1)
+		var flash := 0.0 if release else maxf(0.0, 1.0 - age / 8.0)
+		check(mark.key == drawing and mark.release == release and is_equal_approx(mark.flash,flash),
+				"Gather, flare, glint or whiff tail changed at age %d" % age)
+		var quiet: Dictionary = CombatOverhead.describe(model,state,true)[0]
+		check(quiet.key == (2 if release else 1) and quiet.flash == 0.0 and quiet.reduced,
+				"Reduced motion lost the static body flare at age %d" % age)
+	state.players[0].age = startup + 2
+	check(CombatOverhead.describe(model,state).is_empty(), "Whiff retained the warning past its two-tick tail")
+	state.players[0].age = 1
+	state.players[0].contact = 1
+	check(CombatOverhead.describe(model,state).is_empty(), "Contact retained the overhead mark")
+	# A flare tracks its fighter through corners and hops, even when both players start one.
+	for viewport in [Vector2(720,430), Vector2(1280,720)]:
+		arena.size = viewport
+		for side in [-1,1]:
+			var edge := 8000 if side == 1 else 92000
+			for height in [0,16000]:
+				model.reset([1,1])
+				model.core.preview_place(0,edge,height,10000)
+				model.core.preview_place(1,edge + side * 4800,0,10000)
+				model.step(0,0)
+				model.core.preview_begin(0,15)
+				model.core.preview_begin(1,15)
+				state = model.state()
+				arena.refresh(model,state,false,false)
+				var unit: float = viewport.x * arena.camera_zoom / 1000.0
+				var pair: Array = arena.overhead_cues
+				check(pair.size() == 2, "Each fighter must have their own body flare")
+				for mark in pair:
+					var player := int(mark.player)
+					var sprite: Sprite2D = arena.sprites[player]
+					var torso := CombatStatusEffects.body_anchor(model,state.players[player],sprite,unit)
+					check(mark.root.is_equal_approx(sprite.position + Vector2(0,-20) * unit)
+							and mark.chest.is_equal_approx(torso) and mark.facing == state.players[player].facing,
+							"Flare or glint detached from fighter %d" % player)
+	begin(model,1,15)
+	for tick in 32: model.step(0,0)
 	check(cues(model).is_empty(), "Recovery retained a warning")
 	begin(model,2,13)
 	for tick in 22: model.step(256,0)
@@ -85,7 +129,7 @@ func run() -> void:
 	begin(model,5,26)
 	model.core.preview_begin(0,0)
 	check(cues(model).is_empty(), "Replacing an overhead with a mid leaves a stale cue")
-	var state := model.state(); state.wallBreakTime = 10
+	state = model.state(); state.wallBreakTime = 10
 	check(CombatOverhead.describe(model,state).is_empty(), "Wall travel shows a warning")
 	model.reset()
 	check(cues(model).is_empty(), "Round reset left a warning")

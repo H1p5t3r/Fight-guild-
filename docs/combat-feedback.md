@@ -89,12 +89,7 @@ source changes have not been deployed. That control starts off, unlocks
 only on a user click, loads the sound bank on demand, and plays only while the recorded exchange advances. Scrubbing
 is silent; half-speed playback spaces the cues without pitching the samples down.
 
-The 23 short WAVs are original synthesized placeholders, generated reproducibly by
-`scripts/generate-combat-audio.py` with no external recordings. Cuts, spear strikes,
-blunt body hits, hammer, gas, fire and stone have separate contact/release families;
-counter bass layers under the weapon impact. Defense and wall sounds are separate.
-Both frontends limit simultaneous voices and the output mix. These are an initial
-sound-design pass; they can be replaced without changing combat logic.
+The browser Workshop uses 23 material, defense and wall effects. The native game has its own larger bank. Both use the Project G foley mix. [Sound design and recording credits](project-g-sound.md).
 
 ## Native Ink Snap impacts
 
@@ -159,20 +154,9 @@ speed accent behind the fighter for up to five action ticks; an actual impact
 immediately removes the matching release. Character sprites, weapon reach,
 animation timing, hitboxes and combat state are unchanged.
 
-The native audio bank contains **60 original synthesized WAVs**: three hit
-variations and two release variations per material, plus paired defense, heavy,
-landing and wall samples. Anvil's shield has a metal family; Smoke's Flashpoint
-uses fire. Tapper's hand strikes use body impacts. A sharp transient, material
-body and short tail replace the old uniform noise swell. Heavy hits add a low
-accent; counters retain the weapon layer beneath their bass accent. Serial-based
-variation now actually changes across attacks (the former serial multiplier
-was divisible by the variation modulus).
+The Project G mix includes 74 native combat WAVs, with three contacts and two swings for each of nine striking materials. Heavy hits add a low accent. Counter and punish preserve the sound of the weapon. Tapper’s brass-tipped wooden staff, Anvil’s shield and Hammer’s maul have separate families. [Native sound reel and mix](project-g-sound.md).
 
-Audio still waits for confirmed online inputs. A contact stops its own swing
-tail, and quiet swings cannot steal counter/impact voices from the bounded
-16-voice pool. A limiter reserves output headroom. **Sound → Preview effect**
-offers light/heavy hits, block, FD, guard break, armor and counter. The old audio
-bank and manifest are retained for the frozen browser editor.
+Audio waits for confirmed online inputs. A contact cuts its own swing tail, and a quiet swing cannot steal a counter or impact voice from the sixteen-voice pool. A limiter reserves headroom. Open **Sound → Preview effect** to audition combat, movement, defense and Burst.
 
 Reproduction:
 

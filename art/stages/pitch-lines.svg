@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <!-- All three surfaces share this projected pitch. The halfway spot sits at the fighters' ground plane. -->
+  <defs>
+    <g id="chalk" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M207 747 L1329 747 1511 964 25 964 Z M768 747 V964"/>
+      <ellipse cx="768" cy="810" rx="145" ry="33"/>
+      <path d="M171 790 C267 790 282 819 231 840 C206 849 173 853 119 854 M1365 790 C1269 790 1254 819 1305 840 C1330 849 1363 853 1417 854"/>
+      <path d="M196 759 Q224 759 236 747 M1340 759 Q1312 759 1300 747"/>
+    </g>
+  </defs>
+  <use href="#chalk" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#chalk" stroke="#decfaa" stroke-width="4" opacity=".39"/>
+  <use href="#chalk" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#chalk" stroke="#fff5d8" stroke-width="2.3" stroke-dasharray="38 1.8 17 1 52 2.5 11 1" opacity=".72"/>
+  <ellipse cx="768" cy="810" rx="6.8" ry="2.8" fill="#fff3d3" opacity=".9"/>
+</svg>

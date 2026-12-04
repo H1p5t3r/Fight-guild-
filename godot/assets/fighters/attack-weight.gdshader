@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://assets/fighters/costumes/colors.gdshaderinc"
 uniform vec4 atlas_bounds;
 uniform float units;
 uniform vec3 body_shift;
@@ -44,8 +45,8 @@ void fragment(){
 		vec2 texel=.5/vec2(textureSize(bridge_art,0));
 		vec2 art_uv=clamp(mix(bridge_uv.xy,bridge_uv.zw,paper_point),bridge_uv.xy+texel,bridge_uv.zw-texel);
 		float covered=float(all(greaterThanEqual(paper_point,vec2(0.0))) && all(lessThan(paper_point,vec2(1.0))));
-		COLOR=texture(bridge_art,art_uv)*tint*covered;
+		COLOR=costume_color(texture(bridge_art,art_uv))*tint*covered;
 	} else {
-		COLOR = texture(TEXTURE, safe_uv) * tint * inside;
+		COLOR = costume_color(texture(TEXTURE, safe_uv)) * tint * inside;
 	}
 }

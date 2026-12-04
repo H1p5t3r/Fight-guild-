@@ -47,7 +47,7 @@ static void live_wall_bounce() {
         b.vx=outward*200;b.bounce_wall=1200;b.bounce_ground=700;
         s->step(0,0);
         CHECK(b.reaction==AirReel&&b.vx==-outward*1200);
-        CHECK(s->world.wall_health[side]==800&&b.bounce_wall==0&&b.bounce_ground==700);
+        CHECK(s->world.wall_health[side]==s->rules.wall_threshold-200&&b.bounce_wall==0&&b.bounce_ground==700);
     }
 }
 static void break_transition() {
@@ -79,7 +79,7 @@ static void break_transition() {
         CHECK(a.move==-1&&b.move==-1&&a.combo==0&&b.combo_decay==0&&b.repeat_gravity==0);
         CHECK(b.bounce_ground==0&&b.bounce_wall==0&&b.vx==0&&b.vy==0);
         CHECK(s->world.wall_health[0]==s->rules.wall_threshold&&s->world.wall_health[1]==s->rules.wall_threshold);
-        CHECK(a.x==(side?42000:58000)&&b.x==(side?58000:42000));
+        CHECK(a.x==(side?67000:33000)&&b.x==(side?83000:17000));
         const auto checksum=s->checksum();s->world=saved;
         for(int i=0;i<s->rules.wall_break_frames;++i)s->step(P|Dash,K|Dash);
         CHECK(s->checksum()==checksum);

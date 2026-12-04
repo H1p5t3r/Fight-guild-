@@ -12453,6 +12453,160 @@
           }
         ],
         "render_only": true
+      },
+      "wall_reel": {
+        "file": "wall-reel/anvil.webp",
+        "sha256": "5ed8b3fe7e56ae1d474dff3fdb6939d83dcdebacc7615ad29acd1a631566327d",
+        "body_height": 382,
+        "frames": [
+          {
+            "name": "Shield recoils",
+            "region": [
+              5,
+              5,
+              386,
+              424
+            ],
+            "pivot": [
+              187,
+              375
+            ],
+            "body_height": 382,
+            "bounds": [
+              0,
+              0,
+              386,
+              424
+            ]
+          },
+          {
+            "name": "Free hand thrown up",
+            "region": [
+              570,
+              5,
+              438,
+              483
+            ],
+            "pivot": [
+              192,
+              420
+            ],
+            "body_height": 387,
+            "bounds": [
+              0,
+              0,
+              438,
+              483
+            ]
+          },
+          {
+            "name": "Forearm covers brow",
+            "region": [
+              1135,
+              5,
+              393,
+              468
+            ],
+            "pivot": [
+              198,
+              400
+            ],
+            "body_height": 380,
+            "bounds": [
+              0,
+              0,
+              393,
+              468
+            ]
+          },
+          {
+            "name": "Feet turn over",
+            "region": [
+              5,
+              498,
+              467,
+              454
+            ],
+            "pivot": [
+              258,
+              384
+            ],
+            "body_height": 392,
+            "bounds": [
+              0,
+              0,
+              467,
+              454
+            ]
+          },
+          {
+            "name": "Reach for ground",
+            "region": [
+              570,
+              498,
+              532,
+              345
+            ],
+            "pivot": [
+              258,
+              299
+            ],
+            "body_height": 373,
+            "bounds": [
+              0,
+              0,
+              532,
+              345
+            ]
+          },
+          {
+            "name": "Shoulder impact",
+            "region": [
+              1135,
+              498,
+              555,
+              349
+            ],
+            "pivot": [
+              265,
+              348
+            ],
+            "body_height": 368,
+            "bounds": [
+              0,
+              0,
+              555,
+              349
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/anvil.webp",
+        "sha256": "3c784955783ff96c95ab3348f3501f976edecd0651d84dc09f9a3f542a6e79b8",
+        "body_height": 495,
+        "frames": [
+          {
+            "name": "Shield folds in",
+            "region": [
+              4,
+              4,
+              362,
+              570
+            ],
+            "pivot": [
+              102,
+              570
+            ],
+            "body_height": 495,
+            "bounds": [
+              0,
+              0,
+              362,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -21586,6 +21740,160 @@
           }
         ],
         "render_only": true
+      },
+      "wall_reel": {
+        "file": "wall-reel/hammer.webp",
+        "sha256": "17f8cb63c30c1615e8731c4589bbb3244965fc8eed8bb8a1ad23d325e6386255",
+        "body_height": 423,
+        "frames": [
+          {
+            "name": "Shoulders reel",
+            "region": [
+              5,
+              5,
+              459,
+              416
+            ],
+            "pivot": [
+              241,
+              406
+            ],
+            "body_height": 423,
+            "bounds": [
+              0,
+              0,
+              459,
+              416
+            ]
+          },
+          {
+            "name": "Hand opens",
+            "region": [
+              516,
+              5,
+              455,
+              495
+            ],
+            "pivot": [
+              243,
+              453
+            ],
+            "body_height": 428,
+            "bounds": [
+              0,
+              0,
+              455,
+              495
+            ]
+          },
+          {
+            "name": "Sledge swings through",
+            "region": [
+              1027,
+              5,
+              448,
+              428
+            ],
+            "pivot": [
+              225,
+              427
+            ],
+            "body_height": 433,
+            "bounds": [
+              0,
+              0,
+              448,
+              428
+            ]
+          },
+          {
+            "name": "Arms chase the haft",
+            "region": [
+              5,
+              510,
+              452,
+              405
+            ],
+            "pivot": [
+              209,
+              379
+            ],
+            "body_height": 421,
+            "bounds": [
+              0,
+              0,
+              452,
+              405
+            ]
+          },
+          {
+            "name": "Back drops",
+            "region": [
+              516,
+              510,
+              461,
+              316
+            ],
+            "pivot": [
+              232,
+              320
+            ],
+            "body_height": 425,
+            "bounds": [
+              0,
+              0,
+              461,
+              316
+            ]
+          },
+          {
+            "name": "Sledge lands",
+            "region": [
+              1027,
+              510,
+              501,
+              272
+            ],
+            "pivot": [
+              249,
+              271
+            ],
+            "body_height": 441,
+            "bounds": [
+              0,
+              0,
+              501,
+              272
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/hammer.webp",
+        "sha256": "33c8127c87aa37eb6571a64f5c0542b09e8f7c7db9aff7ee044646b5a3c8960c",
+        "body_height": 517,
+        "frames": [
+          {
+            "name": "Sledge drops forward",
+            "region": [
+              4,
+              4,
+              439,
+              570
+            ],
+            "pivot": [
+              121,
+              570
+            ],
+            "body_height": 517,
+            "bounds": [
+              0,
+              0,
+              439,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -30175,6 +30483,160 @@
           }
         ],
         "render_only": true
+      },
+      "wall_reel": {
+        "file": "wall-reel/smoke.webp",
+        "sha256": "21d7bc56dce8261541318b51ecf6f3707f1ac44ced4903ba50d5b24c4e39fc4f",
+        "body_height": 550,
+        "frames": [
+          {
+            "name": "Sleeves lift",
+            "region": [
+              5,
+              5,
+              334,
+              467
+            ],
+            "pivot": [
+              192,
+              472
+            ],
+            "body_height": 544,
+            "bounds": [
+              0,
+              0,
+              334,
+              467
+            ]
+          },
+          {
+            "name": "Arms sweep apart",
+            "region": [
+              545,
+              5,
+              437,
+              484
+            ],
+            "pivot": [
+              210,
+              507
+            ],
+            "body_height": 549,
+            "bounds": [
+              0,
+              0,
+              437,
+              484
+            ]
+          },
+          {
+            "name": "Hood tips back",
+            "region": [
+              1085,
+              5,
+              382,
+              441
+            ],
+            "pivot": [
+              212,
+              464
+            ],
+            "body_height": 550,
+            "bounds": [
+              0,
+              0,
+              382,
+              441
+            ]
+          },
+          {
+            "name": "Boots turn overhead",
+            "region": [
+              5,
+              499,
+              421,
+              443
+            ],
+            "pivot": [
+              208,
+              460
+            ],
+            "body_height": 565,
+            "bounds": [
+              0,
+              0,
+              421,
+              443
+            ]
+          },
+          {
+            "name": "Coat opens",
+            "region": [
+              545,
+              499,
+              520,
+              338
+            ],
+            "pivot": [
+              250,
+              354
+            ],
+            "body_height": 542,
+            "bounds": [
+              0,
+              0,
+              520,
+              338
+            ]
+          },
+          {
+            "name": "Coat hits ground",
+            "region": [
+              1085,
+              499,
+              530,
+              265
+            ],
+            "pivot": [
+              276,
+              264
+            ],
+            "body_height": 506,
+            "bounds": [
+              0,
+              0,
+              530,
+              265
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/smoke.webp",
+        "sha256": "d640b84e4a607259aa90d8e9105ccd4cb65fe97c95b6fe9f70c1fcfeba984192",
+        "body_height": 623,
+        "frames": [
+          {
+            "name": "Palms fan apart",
+            "region": [
+              4,
+              4,
+              399,
+              570
+            ],
+            "pivot": [
+              150,
+              570
+            ],
+            "body_height": 623,
+            "bounds": [
+              0,
+              0,
+              399,
+              570
+            ]
+          }
+        ]
       }
     },
     {
@@ -38168,6 +38630,160 @@
               664
             ],
             "name": "5Hs / staff arc 18"
+          }
+        ]
+      },
+      "wall_reel": {
+        "file": "wall-reel/tapper.webp",
+        "sha256": "2b63203257cdbf06f30d15df934393c166976fdb13319bb04bbf768ab9c9c73d",
+        "body_height": 492,
+        "frames": [
+          {
+            "name": "Staff across body",
+            "region": [
+              5,
+              5,
+              431,
+              403
+            ],
+            "pivot": [
+              203,
+              423
+            ],
+            "body_height": 492,
+            "bounds": [
+              0,
+              0,
+              431,
+              403
+            ]
+          },
+          {
+            "name": "Free arm flies up",
+            "region": [
+              535,
+              5,
+              482,
+              474
+            ],
+            "pivot": [
+              257,
+              484
+            ],
+            "body_height": 500,
+            "bounds": [
+              0,
+              0,
+              482,
+              474
+            ]
+          },
+          {
+            "name": "Staff turns under",
+            "region": [
+              1065,
+              5,
+              437,
+              421
+            ],
+            "pivot": [
+              248,
+              444
+            ],
+            "body_height": 487,
+            "bounds": [
+              0,
+              0,
+              437,
+              421
+            ]
+          },
+          {
+            "name": "Late catch",
+            "region": [
+              5,
+              489,
+              473,
+              408
+            ],
+            "pivot": [
+              226,
+              409
+            ],
+            "body_height": 493,
+            "bounds": [
+              0,
+              0,
+              473,
+              408
+            ]
+          },
+          {
+            "name": "Knees fold",
+            "region": [
+              535,
+              489,
+              520,
+              299
+            ],
+            "pivot": [
+              269,
+              314
+            ],
+            "body_height": 488,
+            "bounds": [
+              0,
+              0,
+              520,
+              299
+            ]
+          },
+          {
+            "name": "Staff checks slide",
+            "region": [
+              1065,
+              489,
+              511,
+              307
+            ],
+            "pivot": [
+              261,
+              306
+            ],
+            "body_height": 474,
+            "bounds": [
+              0,
+              0,
+              511,
+              307
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/tapper.webp",
+        "sha256": "ec100f26d8354c9c527f5545e9918b0f8e2c41d4a2b8b52c730c3fe8fb42b47a",
+        "body_height": 477,
+        "frames": [
+          {
+            "name": "Staff across collarbones",
+            "region": [
+              4,
+              4,
+              570,
+              392
+            ],
+            "pivot": [
+              150,
+              392
+            ],
+            "body_height": 477,
+            "bounds": [
+              0,
+              0,
+              570,
+              392
+            ]
           }
         ]
       }
@@ -57498,6 +58114,51 @@
                 139
               ]
             ]
+          },
+          "15": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 17,
+            "behavior_slot": 15,
+            "timing": [
+              16,
+              30,
+              9
+            ],
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                14,
+                3
+              ],
+              [
+                17,
+                4
+              ],
+              [
+                33,
+                3
+              ],
+              [
+                42,
+                5
+              ],
+              [
+                51,
+                0
+              ]
+            ]
           }
         }
       },
@@ -57511,6 +58172,238 @@
           129,
           130,
           131
+        ]
+      },
+      "kit_specials": {
+        "file": "carving-arc-tidebreak/shark.webp",
+        "body_height": 300,
+        "frames": [
+          {
+            "region": [
+              2,
+              2,
+              217,
+              306
+            ],
+            "pivot": [
+              115,
+              304
+            ]
+          },
+          {
+            "region": [
+              383,
+              2,
+              279,
+              332
+            ],
+            "pivot": [
+              123,
+              330
+            ]
+          },
+          {
+            "region": [
+              764,
+              2,
+              259,
+              250
+            ],
+            "pivot": [
+              114,
+              248
+            ]
+          },
+          {
+            "region": [
+              1145,
+              2,
+              357,
+              218
+            ],
+            "pivot": [
+              168,
+              216
+            ]
+          },
+          {
+            "region": [
+              1526,
+              2,
+              377,
+              220
+            ],
+            "pivot": [
+              158,
+              218
+            ]
+          },
+          {
+            "region": [
+              1907,
+              2,
+              252,
+              293
+            ],
+            "pivot": [
+              108,
+              291
+            ]
+          }
+        ]
+      },
+      "wall_reel": {
+        "file": "wall-reel/shark.webp",
+        "sha256": "ee6aaeb4934a03b625dce79073082e4e7d6e07f73c0505323920939d0ed37be3",
+        "body_height": 447,
+        "frames": [
+          {
+            "name": "Hook recoils",
+            "region": [
+              5,
+              5,
+              400,
+              426
+            ],
+            "pivot": [
+              205,
+              418
+            ],
+            "body_height": 447,
+            "bounds": [
+              0,
+              0,
+              400,
+              426
+            ]
+          },
+          {
+            "name": "Legs scissor",
+            "region": [
+              544,
+              5,
+              454,
+              419
+            ],
+            "pivot": [
+              202,
+              431
+            ],
+            "body_height": 451,
+            "bounds": [
+              0,
+              0,
+              454,
+              419
+            ]
+          },
+          {
+            "name": "Knee swings across",
+            "region": [
+              1083,
+              5,
+              400,
+              421
+            ],
+            "pivot": [
+              216,
+              417
+            ],
+            "body_height": 448,
+            "bounds": [
+              0,
+              0,
+              400,
+              421
+            ]
+          },
+          {
+            "name": "Boot kicks out",
+            "region": [
+              5,
+              470,
+              445,
+              455
+            ],
+            "pivot": [
+              218,
+              406
+            ],
+            "body_height": 452,
+            "bounds": [
+              0,
+              0,
+              445,
+              455
+            ]
+          },
+          {
+            "name": "Rope and hair trail",
+            "region": [
+              544,
+              470,
+              498,
+              348
+            ],
+            "pivot": [
+              193,
+              353
+            ],
+            "body_height": 456,
+            "bounds": [
+              0,
+              0,
+              498,
+              348
+            ]
+          },
+          {
+            "name": "Palm and hip land",
+            "region": [
+              1083,
+              470,
+              529,
+              273
+            ],
+            "pivot": [
+              267,
+              270
+            ],
+            "body_height": 486,
+            "bounds": [
+              0,
+              0,
+              529,
+              273
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/shark.webp",
+        "sha256": "7d8ac9a2a022c95558e910b01b3d039a8a3bb999c755a83cdbffde813e581684",
+        "body_height": 477,
+        "frames": [
+          {
+            "name": "Inverted hook reach",
+            "region": [
+              4,
+              4,
+              449,
+              570
+            ],
+            "pivot": [
+              102,
+              570
+            ],
+            "body_height": 477,
+            "bounds": [
+              0,
+              0,
+              449,
+              570
+            ]
+          }
         ]
       }
     },
@@ -74083,6 +74976,608 @@
           }
         ],
         "render_only": true
+      },
+      "kit_specials": {
+        "file": "carving-arc-tidebreak/fillet.webp",
+        "body_height": 300,
+        "frames": [
+          {
+            "region": [
+              2,
+              2,
+              231,
+              179
+            ],
+            "pivot": [
+              118,
+              177
+            ]
+          },
+          {
+            "region": [
+              318,
+              2,
+              239,
+              248
+            ],
+            "pivot": [
+              112,
+              246
+            ]
+          },
+          {
+            "region": [
+              634,
+              2,
+              240,
+              176
+            ],
+            "pivot": [
+              120,
+              174
+            ]
+          },
+          {
+            "region": [
+              950,
+              2,
+              203,
+              207
+            ],
+            "pivot": [
+              99,
+              205
+            ]
+          },
+          {
+            "region": [
+              1266,
+              2,
+              241,
+              204
+            ],
+            "pivot": [
+              111,
+              202
+            ]
+          },
+          {
+            "region": [
+              1582,
+              2,
+              240,
+              227
+            ],
+            "pivot": [
+              127,
+              225
+            ]
+          },
+          {
+            "region": [
+              2,
+              266,
+              250,
+              216
+            ],
+            "pivot": [
+              105,
+              214
+            ]
+          },
+          {
+            "region": [
+              318,
+              266,
+              312,
+              157
+            ],
+            "pivot": [
+              84,
+              155
+            ]
+          },
+          {
+            "region": [
+              634,
+              266,
+              296,
+              157
+            ],
+            "pivot": [
+              83,
+              155
+            ]
+          },
+          {
+            "region": [
+              950,
+              266,
+              176,
+              163
+            ],
+            "pivot": [
+              88,
+              161
+            ]
+          },
+          {
+            "region": [
+              1266,
+              266,
+              184,
+              260
+            ],
+            "pivot": [
+              101,
+              258
+            ]
+          },
+          {
+            "region": [
+              1582,
+              266,
+              194,
+              256
+            ],
+            "pivot": [
+              101,
+              254
+            ]
+          },
+          {
+            "region": [
+              2,
+              530,
+              256,
+              191
+            ],
+            "pivot": [
+              95,
+              189
+            ]
+          },
+          {
+            "region": [
+              318,
+              530,
+              269,
+              194
+            ],
+            "pivot": [
+              105,
+              192
+            ]
+          },
+          {
+            "region": [
+              634,
+              530,
+              220,
+              187
+            ],
+            "pivot": [
+              95,
+              185
+            ]
+          },
+          {
+            "region": [
+              950,
+              530,
+              201,
+              200
+            ],
+            "pivot": [
+              100,
+              198
+            ]
+          },
+          {
+            "region": [
+              1266,
+              530,
+              282,
+              175
+            ],
+            "pivot": [
+              104,
+              173
+            ]
+          },
+          {
+            "region": [
+              1582,
+              530,
+              273,
+              175
+            ],
+            "pivot": [
+              101,
+              173
+            ]
+          },
+          {
+            "region": [
+              2,
+              794,
+              158,
+              227
+            ],
+            "pivot": [
+              84,
+              225
+            ]
+          },
+          {
+            "region": [
+              318,
+              794,
+              202,
+              196
+            ],
+            "pivot": [
+              95,
+              194
+            ]
+          },
+          {
+            "region": [
+              634,
+              794,
+              232,
+              225
+            ],
+            "pivot": [
+              93,
+              223
+            ]
+          }
+        ]
+      },
+      "attack_presentation": {
+        "phase": "kit_specials",
+        "clips": {
+          "28": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 16,
+            "behavior_slot": 28,
+            "timing": [
+              16,
+              1,
+              1
+            ],
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                8,
+                2
+              ],
+              [
+                10,
+                3
+              ],
+              [
+                13,
+                4
+              ],
+              [
+                16,
+                5
+              ]
+            ]
+          },
+          "29": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 16,
+            "behavior_slot": 28,
+            "timing": [
+              12,
+              3,
+              18
+            ],
+            "keys": [
+              [
+                0,
+                5
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                12,
+                7
+              ],
+              [
+                13,
+                8
+              ],
+              [
+                21,
+                19
+              ],
+              [
+                27,
+                20
+              ]
+            ]
+          },
+          "30": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 16,
+            "behavior_slot": 28,
+            "timing": [
+              16,
+              3,
+              27
+            ],
+            "keys": [
+              [
+                0,
+                5
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                7,
+                10
+              ],
+              [
+                12,
+                11
+              ],
+              [
+                16,
+                12
+              ],
+              [
+                17,
+                13
+              ],
+              [
+                23,
+                14
+              ],
+              [
+                34,
+                19
+              ],
+              [
+                40,
+                20
+              ]
+            ]
+          },
+          "35": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 16,
+            "behavior_slot": 28,
+            "timing": [
+              8,
+              1,
+              8
+            ],
+            "keys": [
+              [
+                0,
+                5
+              ],
+              [
+                3,
+                18
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          },
+          "36": {
+            "phase": "kit_specials",
+            "art_pose": 0,
+            "behavior": 16,
+            "behavior_slot": 28,
+            "timing": [
+              8,
+              3,
+              18
+            ],
+            "keys": [
+              [
+                0,
+                15
+              ],
+              [
+                8,
+                16
+              ],
+              [
+                9,
+                17
+              ],
+              [
+                13,
+                19
+              ],
+              [
+                23,
+                20
+              ]
+            ]
+          }
+        }
+      },
+      "wall_reel": {
+        "file": "wall-reel/fillet.webp",
+        "sha256": "b9fe1e52c58152ff16b7e51a7614e93e1efa1c290d8c3ea3039f24dfd416e55c",
+        "body_height": 521,
+        "frames": [
+          {
+            "name": "Knives split",
+            "region": [
+              5,
+              5,
+              387,
+              405
+            ],
+            "pivot": [
+              226,
+              452
+            ],
+            "body_height": 515,
+            "bounds": [
+              0,
+              0,
+              387,
+              405
+            ]
+          },
+          {
+            "name": "Off-hand arcs away",
+            "region": [
+              581,
+              5,
+              566,
+              498
+            ],
+            "pivot": [
+              267,
+              494
+            ],
+            "body_height": 533,
+            "bounds": [
+              0,
+              0,
+              566,
+              498
+            ]
+          },
+          {
+            "name": "Wrists separate",
+            "region": [
+              1157,
+              5,
+              477,
+              429
+            ],
+            "pivot": [
+              247,
+              471
+            ],
+            "body_height": 521,
+            "bounds": [
+              0,
+              0,
+              477,
+              429
+            ]
+          },
+          {
+            "name": "Leading boot kicks",
+            "region": [
+              5,
+              513,
+              466,
+              432
+            ],
+            "pivot": [
+              215,
+              440
+            ],
+            "body_height": 527,
+            "bounds": [
+              0,
+              0,
+              466,
+              432
+            ]
+          },
+          {
+            "name": "Shoulder opens",
+            "region": [
+              581,
+              513,
+              519,
+              307
+            ],
+            "pivot": [
+              248,
+              323
+            ],
+            "body_height": 508,
+            "bounds": [
+              0,
+              0,
+              519,
+              307
+            ]
+          },
+          {
+            "name": "Back hits ground",
+            "region": [
+              1157,
+              513,
+              485,
+              291
+            ],
+            "pivot": [
+              236,
+              291
+            ],
+            "body_height": 472,
+            "bounds": [
+              0,
+              0,
+              485,
+              291
+            ]
+          }
+        ]
+      },
+      "wall_splat": {
+        "file": "wall-splat/fillet.webp",
+        "sha256": "3fd287781c5ea3a97549847271eb14231638a9157721ac42e55c9b367ea8c743",
+        "body_height": 622,
+        "frames": [
+          {
+            "name": "Knives split from a tuck",
+            "region": [
+              4,
+              4,
+              570,
+              532
+            ],
+            "pivot": [
+              128,
+              532
+            ],
+            "body_height": 622,
+            "bounds": [
+              0,
+              0,
+              570,
+              532
+            ]
+          }
+        ]
       }
     }
   ],

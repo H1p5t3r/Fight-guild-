@@ -1,21 +1,30 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-air-is-mine-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
       "file": "air_is_mine_release.wav",
       "seconds": 0.48,
-      "sha256": "e4464026c52b1527fddd415e775eb83792e2fd861480ef3a1e74d01fc2eb54dc"
+      "peakDb": -3.4,
+      "rmsDb": -19.49,
+      "sha256": "6cd4783bf74b8d5474758c366f6eb5fe6901b4d15387f9f108634261162f0e50"
     },
     {
       "file": "air_is_mine_bloom.wav",
       "seconds": 0.85,
-      "sha256": "ef62d1947f370a3a38bfc4210c67dfce636cfa1a1359100184a2ef9644cfe781"
+      "peakDb": -3.4,
+      "rmsDb": -19.9,
+      "sha256": "2f042a6fc4a08d844484ef3ec5bd445e6c4b01c6800257700885e3124ecae494"
     },
     {
       "file": "air_is_mine_pulse.wav",
-      "seconds": 0.3,
-      "sha256": "2a337aff9409cccd6e4d81783a0e042c43536cd2fde4422897655098d0aa97f3"
+      "seconds": 0.37,
+      "peakDb": -3.4,
+      "rmsDb": -18.31,
+      "sha256": "4ce8c5e02cc5c15084787102300225c64793cb5e2162d3b31859da984f237875"
     }
   ]
 }

@@ -108,7 +108,7 @@ static void capture_boundaries(){
 }
 
 int main(){
-    setup();int enabled=0;for(auto& m:sim.moves[5])enabled+=m.v[Enabled];check(enabled==28,"26 kit actions plus two supers");
+    setup();int enabled=0;for(auto& m:sim.moves[5])enabled+=m.v[Enabled];check(enabled==33,"26 original actions, five Carving Arc states and two supers");
     for(int c=0;c<6;++c){check(sim.extension_set(c,-1,sim.character_extensions[c].v),"character extension validates");for(int m=0;m<MOVE_COUNT;++m)check(sim.extension_set(c,m,sim.extensions[c][m].v),"action extension validates");}
     check(sim.can_cancel(5,CLOSE_SLASH,FAR_SLASH,1)&&sim.can_cancel(5,CLOSE_SLASH,SLASH_SWEEP,1),"named c.S routes");
     check(sim.can_cancel(5,5,6,1)&&!sim.can_cancel(5,6,14,1),"2K has an explicit sweep route; sweep cannot cancel to unrelated specials");
@@ -118,7 +118,11 @@ int main(){
     setup(5,4,25000);begin(25);ticks(20);check(sim.world.players[0].x==55000,"passing cut moves 150px");
     setup(5,4,9000);begin(25);ticks(21);check(sim.world.players[0].x>sim.world.players[1].x&&sim.world.players[0].facing==-1,"passing cut crosses and refaces once");
     setup();sim.step(Left|Faultless|Up,0);check(sim.world.players[0].prejump_time==4&&!sim.world.players[0].faultless,"legal Up beats ground FD");
-    setup(5,4,35000);auto& a=sim.world.players[0];a.y=20000;a.vy=0;sim.step(Dash,0);check(a.dash_pause==3&&a.vx==0,"air dash starts four-tick pause");ticks(3);check(a.dash_pause==0&&a.vx==0,"full pause");ticks(5);check(a.vx==2000&&a.coast_pending,"five burst ticks");ticks(1);check(a.vx==650&&a.coast_mode,"650 coast before inputs");
+    setup(5,4,35000);auto& a=sim.world.players[0];a.y=20000;a.vy=0;
+    sim.step(Dash,0);check(a.dash_pause==7&&a.vx==0,"Fillet starts her eight-frame neutral air-dash pause");
+    ticks(7);check(a.dash_pause==0&&a.vx==0,"full pause");
+    ticks(6);check(a.vx==3200&&a.coast_pending,"six travel frames at 32 px per frame");
+    ticks(1);check(a.vx==650&&a.coast_mode,"650 coast before inputs");
     setup();bleed();ticks(419);check(sim.world.players[1].bleed_time==1&&sim.world.players[1].grey_life==59,"bleed growth through 419");ticks(1);check(!sim.world.players[1].bleed_source,"expiry before tick 420 growth");
     setup();auto& victim=sim.world.players[1];victim.reaction=Downed;victim.knockdown=HardKnockdown;victim.recovery_time=56;victim.wakeup_frames=8;
     begin(13);ticks(24);check(sim.world.pair.kind==WoundCapture&&victim.health==1000,"Wound captures Downed without damage");
@@ -131,7 +135,7 @@ int main(){
     check(sim.world.players[0].pair_recovery==12&&sim.world.players[1].pair_recovery==14,"+2 independent recovery");
     unfreeze();ticks(12);check(!sim.world.players[0].pair_recovery&&sim.world.players[1].pair_recovery==2,"owner unlocks two ticks earlier");
     setup(5,4,24000);bleed(420,59);begin(VAULT_CASHOUT);ticks(22);check(sim.world.pair.kind==CommandCapture&&!sim.world.players[1].bleed_source,"cashout capture consumes snapshotted bleed");
-    unfreeze();ticks(sim.world.pair.ticks);check(sim.world.players[1].health==886&&sim.world.players[1].x-sim.world.players[0].x==17000,"55 + 59 release, 170px reset");
+    unfreeze();ticks(sim.world.pair.ticks);check(sim.world.players[1].health==861&&sim.world.players[1].x-sim.world.players[0].x==17000,"80 + 59 release, 170px reset");
     setup(5,4,24000);bleed();begin(SKIM_CASHOUT);sim.step(0,Up);ticks(60);check(!sim.world.pair.kind&&sim.world.players[1].health==1000&&sim.world.players[0].move==-1,"jump failure latch and finite whiff");
     setup(4,5,7000);begin(FORWARD_THROW);ticks(2);check(sim.world.pair.kind==LegacyCapture,"other fighters get precommit gate");unfreeze();sim.step(0,P|K);check(sim.world.players[1].health==1000&&!sim.world.pair.kind,"legacy throw tech preserves health");
     setup(5,4,7000);begin(FORWARD_THROW);sim.preview_begin(1,FORWARD_THROW);ticks(2);check(!sim.world.pair.kind&&sim.world.players[0].pair_recovery==12,"simultaneous captures tech symmetrically");

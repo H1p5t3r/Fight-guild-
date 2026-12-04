@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://assets/fighters/costumes/colors.gdshaderinc"
 render_mode unshaded;
 
 // BackBufferCopy supplies this frame's arena before the cut-in, never feedback.
@@ -34,7 +35,7 @@ vec3 portrait_at(vec2 point) {
 	vec2 texel = 0.5 / vec2(textureSize(face_atlas, 0));
 	vec2 sample_uv = clamp(face_region.xy + face_uv * face_region.zw,
 		face_region.xy + texel, face_region.xy + face_region.zw - texel);
-	vec4 face = texture(face_atlas, sample_uv);
+	vec4 face = costume_color(texture(face_atlas, sample_uv));
 	float streak = step(0.87, hash(floor((point.y + point.x * 0.12) * 130.0)))
 		* (1.0 - smoothstep(0.02, 0.24, min(point.x, 1.0 - point.x)));
 	vec3 field = mix(guild.rgb, ink.rgb, streak * 0.48);

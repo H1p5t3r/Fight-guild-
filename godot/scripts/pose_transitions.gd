@@ -12,7 +12,12 @@ static func catalog(character: int) -> Dictionary:
 	return catalogs[character]
 
 static func asset_paths(character: int) -> Array[String]:
-	return [DIRECTORY+"%d-0.webp"%character,DIRECTORY+"%d-1.webp"%character,DIRECTORY+"%d-2.webp"%character,DIRECTORY+"%d-3.webp"%character]
+	var paths: Array[String] = []
+	for frame: Array in catalog(character).frames:
+		var path := DIRECTORY + "%d-%d.webp" % [character, int(frame[0])]
+		if path not in paths:
+			paths.append(path)
+	return paths
 
 static func idle_key(loop: Dictionary, ticks: int) -> Array:
 	var t := maxi(0,ticks)%int(loop.period)
@@ -39,6 +44,10 @@ static func drawing(character: int, key: int) -> AtlasTexture:
 		idle_textures[identity] = atlas
 	return idle_textures[identity]
 
+static func hover_lift(loop: Dictionary, ticks: int) -> float:
+	var phase := float(maxi(ticks,0)%int(loop.period))/float(loop.period)
+	return float(loop.hover_height)*(.5-.5*cos(TAU*phase))
+
 static func idle(sprite: Sprite2D, character: int, mode: String, ticks: int, world_scale: float, facing: int, break_tick: int = -1) -> void:
 	if not enabled: return
 	var data := catalog(character)
@@ -52,9 +61,7 @@ static func idle(sprite: Sprite2D, character: int, mode: String, ticks: int, wor
 	if loop.has("hover_height"):
 		# The sole skims the floor at the loop seam. Lift the registered ink
 		# in world units, with the combat root and ground vapor still at floor level.
-		var phase := float(maxi(clock,0)%int(loop.period))/float(loop.period)
-		var lift := 0.5-0.5*cos(TAU*phase)
-		sprite.offset.y -= float(loop.hover_height)*lift*float(data.scale)
+		sprite.offset.y -= hover_lift(loop,clock)*float(data.scale)
 	sprite.scale = Vector2(facing,1)*world_scale/float(data.scale)
 	rescale_layers(sprite,old_scale)
 	sprite.set_meta("idle_cel",key)
@@ -110,21 +117,29 @@ static func prepare(sprite: Sprite2D, model: CombatModel, f: Dictionary, world_s
 	if t<int(clip.timing[0]) and str(clip.default) in ["crouch","roll"]: mode=str(clip.default)
 	if not clip.modes.has(mode):
 		# An aerial action can be interrupted by landing. Let the movement system select the landing.
-		if mode!="air" and str(clip.default)=="air": return
-		mode=str(clip.default)
+		if mode!="air" and str(clip.default)=="air":
+			if not clip.modes.has("landed"): return
+			mode="landed"
+		else:
+			mode=str(clip.default)
 	var track: Dictionary = clip.modes[mode]
 	if str(cue.get("stage",""))=="connected":
 		track=clip.get("connected",{})
 		t=int(cue.tick)
 	var record: Array = track.get(str(t),[])
 	if record.is_empty():
+		if mode=="landed": return
 		var rest := rest_mode(f,phase,pose)
 		if phase=="stance" and character==3 and int(f.stance)!=0: rest="roll"
 		var duration := int(clip.timing[0])+int(clip.timing[1])+int(clip.timing[2])
 		if not rest.is_empty() and phase!="approved_attack_art" and cue.is_empty() and t>=int(clip.timing[0])+int(clip.timing[1])+4:
 			idle(sprite,character,rest,0,world_scale,facing)
 		return
-	if str(record[0])!="%s:%d"%[phase,pose]: return
+	var pose_key := "%s:%d"%[phase,pose]
+	var expected: Variant = record[0]
+	if expected is Array:
+		if pose_key not in expected: return
+	elif expected != pose_key: return
 	if record[2] and gait.get("chained",false): return
 	sprite.set_meta("bridge_cel",int(record[1]))
 

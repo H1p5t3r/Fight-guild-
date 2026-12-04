@@ -16,6 +16,12 @@ func key(code: int, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 func run(tree: SceneTree, game: Control) -> int:
+	# Confirm dismisses a running opening. Only a new press may enter Versus.
+	if game.menus.home_poster.title_card.visible:
+		key(KEY_ENTER, true)
+		key(KEY_ENTER, false)
+		await tree.process_frame
+		check(game.screen == "home" and not game.menus.home_poster.title_card.visible, "Skipping the film also started the selected mode")
 	# Exercise real running tweens, including reversal before the first fade finishes.
 	key(KEY_ENTER, true)
 	key(KEY_ENTER, false)

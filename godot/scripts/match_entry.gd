@@ -2,13 +2,12 @@ class_name MatchEntry
 extends Control
 
 signal intros_finished
+signal music_cued
 signal opening_finished
 signal intermission_finished
 signal canceled
 signal failed(message: String)
 
-const INTRO_POSES := [4, 4, 3, 1, 4, 2]
-const ENTRANCES := [Vector2(0, -24), Vector2(52, 0), Vector2(0, 32), Vector2(-28, 0), Vector2(72, 0), Vector2(-64, 0)]
 var motion := MenuMotion.new()
 var phase := "hidden"
 var elapsed := 0.0
@@ -17,7 +16,11 @@ var round_number := 1
 var practice := false
 var repeat_match := false
 var online := false
-var intro_player := 0
+var music_allowed := false
+var entrance := FighterEntrance.new()
+var past_exchanges := {}
+var shared_variant := 0
+var exchange_variant := 0
 var beat := 0
 var load_progress := 0.0
 var asset_paths: Array[String] = []
@@ -30,7 +33,6 @@ var skip_button: Button
 var waiting_text := ""
 var score_winner := 2
 var score_points := [0, 0]
-var next_call := ""
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -41,6 +43,7 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(sprite)
 		sprites.append(sprite)
+	add_child(entrance)
 	back_button = action("Back", func(): canceled.emit())
 	back_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	back_button.offset_left = 36
@@ -65,15 +68,18 @@ func action(value: String, callback: Callable) -> Button:
 	add_child(button)
 	return button
 
-func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repeated: bool = false) -> void:
+func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repeated: bool = false, colors: Array = [0, 0]) -> void:
 	cancel()
 	characters = chosen.duplicate()
+	entrance.colors = colors.duplicate()
+	for p in 2: sprites[p].material = FighterColors.material_for(characters[p], colors[p])
 	round_number = number
 	practice = is_practice
 	online = is_online
 	repeat_match = repeated
+	music_allowed = practice or repeated
 	visible = true
-	modulate.a = 0.0 if not motion.instant else 1.0
+	modulate.a = 1.0 if motion.instant or repeated else 0.0
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	MenuMotion.interactive(self, true)
 	back_button.visible = true
@@ -84,18 +90,21 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 	loaded_at = -1.0
 	asset_paths.clear()
 	set_phase("loading")
-	if motion.instant:
+	if motion.instant or repeated:
 		finish_intros()
 		return
 	# Prepare selected fighters and every adjoining area before revealing the stage.
-	var paths: Array[String] = ArenaStage.asset_paths()
+	var paths: Array[String] = ArenaStage.asset_paths(ArenaStage.pitch_index(entrance.stage))
+	if not practice and not repeat_match: paths.append_array(FighterEntrance.asset_paths(characters))
 	var super_faces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SuperFreeze.PORTRAITS_PATH)).get("moves",{})
 	for character in characters:
 		paths.append_array(PoseTransitions.asset_paths(character))
+		if not practice: paths.append_array(RoundVictory.asset_paths(character))
 		for record in super_faces.values():
 			if int(record.get("character",-1))==character and record.has("file"):
 				paths.append(("res://assets/ui/super-freeze/"+str(record.file)).simplify_path())
 		var stages := FighterArt.phase_names(character)
+		stages.append_array(["wall_splat", "wall_reel"])
 		var attack: Dictionary = FighterArt.catalog().fighters[character].get("attack_presentation", {})
 		if not attack.is_empty(): stages.append(str(attack.phase))
 		for spec in FighterArt.catalog().fighters[character].get("super_presentations",{}).values():
@@ -124,9 +133,12 @@ func begin(chosen: Array, number: int, is_practice: bool, is_online: bool, repea
 func cache_loaded(path: String) -> void:
 	var resource := ResourceLoader.load_threaded_get(path)
 	if path.begins_with(ArenaStage.DIRECTORY): ArenaStage.remember(path, resource)
+	elif path.begins_with(FighterEntrance.DIRECTORY):
+		if path in asset_paths: entrance.assets[path] = resource
 	else: FighterArt.textures[path.trim_prefix(FighterArt.DIRECTORY)] = resource
 
 func cancel() -> void:
+	entrance.stop()
 	phase = "hidden"
 	visible = false
 	for sprite in sprites: sprite.visible = false
@@ -148,39 +160,72 @@ func _exit_tree() -> void:
 			ResourceLoader.load_threaded_get(path)
 
 func set_phase(next: String) -> void:
+	if next == "intro":
+		var key := FighterEntrance.pair_id(characters)
+		exchange_variant = shared_variant if online else int(past_exchanges.get(key, 0))
+		if not online: past_exchanges[key] = 1 - exchange_variant
+		entrance.start(characters,exchange_variant,motion.reduced)
 	phase = next
 	elapsed = 0.0
 	skip_button.visible = phase == "intro"
+	if repeat_match and phase in ["waiting", "opening", "ready"]:
+		back_button.visible = phase != "opening"
+	for button in [back_button,skip_button]:
+		var is_left: bool = button == back_button
+		var corner := Control.PRESET_TOP_LEFT if is_left else Control.PRESET_TOP_RIGHT
+		if not entrance.visible: corner = Control.PRESET_BOTTOM_LEFT if is_left else Control.PRESET_BOTTOM_RIGHT
+		button.set_anchors_and_offsets_preset(corner)
+		button.offset_left = 36 if is_left else -180
+		button.offset_right = 146 if is_left else -36
+		button.offset_top = 19 if entrance.visible else -64
+		button.offset_bottom = 59 if entrance.visible else -24
 	queue_redraw()
 
 func request_skip() -> void:
 	if phase == "intro": finish_intros()
 
 func finish_intros() -> void:
+	if entrance.visible: entrance.finish()
 	set_phase("waiting")
 	waiting_text = "Waiting for your rival's introduction…" if online else "Taking the field…"
+	entrance.note = waiting_text if online else ""
 	intros_finished.emit()
 
 func begin_opening() -> void:
-	beat = 0
+	entrance.guard_origin = entrance.guard_tick
+	beat = 2 if repeat_match else 0
 	set_phase("opening")
-	if practice or motion.instant: finish_opening()
+	if not music_allowed:
+		music_allowed = true
+		music_cued.emit()
+	if practice or motion.instant:
+		finish_opening()
+	else:
+		call_beat()
+
+func call_beat() -> void:
+	var round_id := "round-%d" % clampi(round_number,1,3)
+	entrance.note = ""
+	entrance.headline = (MatchCeremony.round_call(round_number) if beat == 2 else str(MatchCeremony.script().opening[beat])).to_upper()
+	entrance.notify_call(["stands","guilds",round_id][beat])
+	entrance.queue_redraw()
 
 func finish_opening() -> void:
 	set_phase("ready")
 	waiting_text = "Waiting for both players…" if online else "Ready."
+	entrance.note = waiting_text if online else ""
+	entrance.queue_redraw()
 	opening_finished.emit()
 
-func begin_intermission(winner: int, points: Array, following: String) -> void:
+func begin_intermission(winner: int, points: Array, fighters: Array) -> void:
+	characters = fighters.duplicate()
 	visible = true
 	modulate.a = 1.0
 	MenuMotion.interactive(self, true)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	score_winner = winner
 	score_points = points.duplicate()
-	next_call = following
-	back_button.visible = true
-	back_button.text = "Leave match"
+	back_button.visible = false
 	set_phase("score")
 	if motion.instant: finish_intermission()
 
@@ -193,7 +238,13 @@ func release() -> void:
 	skip_button.visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MenuMotion.interactive(self, false)
+	# Reveal live inputs on the call. The settled body already matches the
+	# two frame-zero gameplay poses, pivots and field projection beneath it.
+	var fixed_shot := entrance.visible
+	entrance.hide()
 	set_phase("release")
+	if not practice and not motion.instant: entrance.notify_call("release")
+	set_meta("fixed_release",fixed_shot)
 	if motion.instant: cancel()
 
 func loading_failed(message: String) -> void:
@@ -203,8 +254,12 @@ func loading_failed(message: String) -> void:
 func loading_end() -> float:
 	return maxf(motion.duration(0.3 if repeat_match else 0.65), loaded_at + motion.duration(0.18))
 
+func beat_seconds() -> float:
+	return float(MatchCeremony.script().repeatRoundSeconds if repeat_match else MatchCeremony.script().beatSeconds[beat])
+
 func release_seconds() -> float:
-	return motion.duration(0.22) if practice else float(MatchCeremony.script().releaseSeconds)
+	if practice: return motion.duration(0.22)
+	return float(MatchCeremony.script().repeatReleaseSeconds if repeat_match else MatchCeremony.script().releaseSeconds)
 
 func poll_loading() -> void:
 	load_frames += 1
@@ -227,7 +282,6 @@ func poll_loading() -> void:
 	if practice or repeat_match:
 		finish_intros()
 	else:
-		intro_player = 0
 		set_phase("intro")
 
 func _process(delta: float) -> void:
@@ -239,16 +293,19 @@ func _process(delta: float) -> void:
 			modulate.a = smoothstep(0.0, motion.duration(0.22), elapsed)
 			poll_loading()
 		"intro":
-			if elapsed >= float(MatchCeremony.script().introSeconds):
-				if intro_player == 0:
-					intro_player = 1
-					set_phase("intro")
-				else: finish_intros()
+			entrance.advance(elapsed)
+			if entrance.tick >= entrance.end_tick: finish_intros()
+		"waiting":
+			if entrance.visible:
+				entrance.guard_tick = floori(elapsed*60.0)
+				entrance.queue_redraw()
 		"opening":
-			if elapsed >= float(MatchCeremony.script().beatSeconds[beat]):
+			if entrance.visible: entrance.countdown_pose(beat,elapsed)
+			if elapsed >= beat_seconds():
 				if beat < 2:
 					beat += 1
 					elapsed = 0.0
+					call_beat()
 				else: finish_opening()
 		"release":
 			if elapsed >= release_seconds(): cancel()
@@ -264,7 +321,7 @@ func centered(value: String, center: Vector2, font_size: int, color: Color = Gui
 
 func _draw() -> void:
 	for sprite in sprites: sprite.visible = false
-	if phase == "hidden": return
+	if phase == "hidden" or entrance.visible: return
 	var w := size.x
 	var h := size.y
 	var scale_factor := minf(w / 1280.0, h / 720.0)
@@ -279,57 +336,38 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("081218"))
 	draw_colored_polygon(PackedVector2Array([Vector2(0, h * 0.15), Vector2(w * 0.67, h * 0.10), Vector2(w * 0.48, h * 0.87), Vector2(0, h * 0.91)]), Color(left, 0.13))
 	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.70, h * 0.10), Vector2(w, h * 0.15), Vector2(w, h * 0.91), Vector2(w * 0.51, h * 0.87)]), Color(right, 0.13))
-	centered("FIGHT GUILD", Vector2(w * 0.5, h * 0.075), int(24 * scale_factor), GuildTheme.BRASS)
-	if phase == "intro":
-		draw_intro(scale_factor)
-	else:
-		var content_alpha := 1.0
-		if phase == "loading" and loaded_at >= 0.0:
-			var end := loading_end()
-			content_alpha = 1.0 - smoothstep(end - motion.duration(0.18), end, elapsed)
-		for p in 2:
-			var character: int = characters[p]
-			var x := w * (0.25 if p == 0 else 0.75)
-			FighterArt.apply(sprites[p], character, "windup", 0, h * 0.41 / 150.0, 1 if p == 0 else -1)
-			sprites[p].position = Vector2(x, h * 0.62)
-			sprites[p].modulate = Color(1, 1, 1, content_alpha)
-			sprites[p].visible = true
-			centered(CombatModel.CHARACTERS[character].to_upper(), Vector2(x, h * 0.72), int(44 * scale_factor), Color(GuildTheme.IVORY, content_alpha))
-			centered(FighterSelectPortrait.GUILDS[character], Vector2(x, h * 0.76), int(18 * scale_factor), Color(FighterSelectPortrait.COLORS[character], content_alpha))
-		centered("VS", Vector2(w * 0.5, h * 0.48), int(80 * scale_factor), Color(GuildTheme.BRASS, content_alpha))
-		if phase == "loading":
-			var caption := "FIGHTERS READY" if load_progress >= 1.0 else "PREPARING THE FIELD"
-			centered(caption, Vector2(w * 0.5, h * 0.84), int(20 * scale_factor), Color(GuildTheme.MUTED, content_alpha))
-			draw_rect(Rect2(w * 0.3, h * 0.87, w * 0.4, 4 * scale_factor), Color(Color("2b3b43"), content_alpha))
-			draw_rect(Rect2(w * 0.3, h * 0.87, w * 0.4 * load_progress, 4 * scale_factor), Color(GuildTheme.BRASS, content_alpha))
-		else: centered(waiting_text, Vector2(w * 0.5, h * 0.85), int(21 * scale_factor), GuildTheme.MUTED)
-
-func draw_intro(scale_factor: float) -> void:
-	var w := size.x
-	var h := size.y
-	var character: int = characters[intro_player]
-	var accent: Color = FighterSelectPortrait.COLORS[character]
-	var duration: float = MatchCeremony.script().introSeconds
-	var reveal := smoothstep(0.0, motion.duration(0.28), elapsed)
-	var fade := 1.0 - smoothstep(duration - motion.duration(0.18), duration, elapsed)
-	var text_alpha := minf(reveal, fade)
-	var offset: Vector2 = ENTRANCES[character] * (1.0 - reveal) * scale_factor
-	if motion.reduced: offset = Vector2.ZERO
-	FighterArt.apply(sprites[intro_player], character, "windup", INTRO_POSES[character], h * 0.67 / 150.0, -1)
-	sprites[intro_player].position = Vector2(w * 0.74, h * 0.84) + offset
-	sprites[intro_player].modulate = Color(1, 1, 1, text_alpha)
-	sprites[intro_player].visible = true
-	var center_x := w * 0.28
-	centered("PLAYER %02d / %s" % [intro_player + 1, FighterSelectPortrait.GUILDS[character]], Vector2(center_x, h * 0.37), int(22 * scale_factor), Color(accent, text_alpha))
-	FightHud.stamp(self, CombatModel.CHARACTERS[character].to_upper(), Vector2(center_x, h * 0.47), int(76 * scale_factor), accent, text_alpha)
-	centered(FighterSelectPortrait.LINES[character], Vector2(center_x, h * 0.59), int(27 * scale_factor), Color(accent, text_alpha))
-	draw_line(Vector2(w * 0.10, h * 0.63), Vector2(w * (0.10 + 0.36 * reveal), h * 0.63), Color(accent, text_alpha), 3 * scale_factor)
-	centered("Enter / A: skip introductions", Vector2(w * 0.5, h * 0.94), int(18 * scale_factor), GuildTheme.MUTED)
+	var logo_size := Vector2(130, 33) * scale_factor
+	draw_texture_rect(ProjectBrand.WORDMARK, Rect2(Vector2(w * 0.5, h * 0.075) - logo_size * 0.5, logo_size), false)
+	var content_alpha := 1.0
+	if phase == "loading" and loaded_at >= 0.0:
+		var end := loading_end()
+		content_alpha = 1.0 - smoothstep(end - motion.duration(0.18), end, elapsed)
+	for p in 2:
+		var character: int = characters[p]
+		var x := w * (0.25 if p == 0 else 0.75)
+		FighterArt.apply(sprites[p], character, "windup", 0, h * 0.41 / 150.0, 1 if p == 0 else -1)
+		sprites[p].position = Vector2(x, h * 0.62)
+		sprites[p].modulate = Color(1, 1, 1, content_alpha)
+		sprites[p].visible = true
+		centered(CombatModel.CHARACTERS[character].to_upper(), Vector2(x, h * 0.72), int(44 * scale_factor), Color(GuildTheme.IVORY, content_alpha))
+		var kit := FighterColors.label(character, entrance.colors[p]).to_upper()
+		centered("%s   /   %s" % [FighterSelectPortrait.GUILDS[character], kit], Vector2(x, h * 0.76), int(18 * scale_factor), Color(FighterSelectPortrait.COLORS[character], content_alpha))
+	centered("VS", Vector2(w * 0.5, h * 0.48), int(80 * scale_factor), Color(GuildTheme.BRASS, content_alpha))
+	if phase == "loading":
+		var caption := "FIGHTERS READY" if load_progress >= 1.0 else "PREPARING THE FIELD"
+		centered(caption, Vector2(w * 0.5, h * 0.84), int(20 * scale_factor), Color(GuildTheme.MUTED, content_alpha))
+		draw_rect(Rect2(w * 0.3, h * 0.87, w * 0.4, 4 * scale_factor), Color(Color("2b3b43"), content_alpha))
+		draw_rect(Rect2(w * 0.3, h * 0.87, w * 0.4 * load_progress, 4 * scale_factor), Color(GuildTheme.BRASS, content_alpha))
+	else: centered(waiting_text, Vector2(w * 0.5, h * 0.85), int(21 * scale_factor), GuildTheme.MUTED)
 
 func draw_opening(scale_factor: float) -> void:
 	var w := size.x
 	var h := size.y
 	if phase == "release":
+		if get_meta("fixed_release",false):
+			var alpha := 1.0-smoothstep(release_seconds()-.28,release_seconds(),elapsed)
+			FightHud.stamp(self,str(MatchCeremony.script().releaseCall).to_upper(),Vector2(w*.5,h*.185),roundi(47*scale_factor),GuildTheme.BRASS,alpha)
+			return
 		var curtain := 1.0 - smoothstep(0.0, motion.duration(0.22), elapsed)
 		if practice:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(Color("081218"), curtain))
@@ -342,7 +380,7 @@ func draw_opening(scale_factor: float) -> void:
 		var expansion := 1.0 if motion.reduced else 1.0 + 0.06 * (1.0 - smoothstep(0.0, motion.duration(0.20), elapsed))
 		FightHud.stamp(self, str(MatchCeremony.script().releaseCall).to_upper(), Vector2(w * 0.5, h * 0.46), int(78 * scale_factor * expansion), GuildTheme.BRASS, opacity, true)
 		return
-	var duration: float = MatchCeremony.script().beatSeconds[beat]
+	var duration := beat_seconds()
 	var reveal := 1.0 if phase == "ready" else smoothstep(0.0, motion.duration(0.20), elapsed)
 	var fade := 1.0 if phase == "ready" or (online and beat == 2) else 1.0 - smoothstep(duration - motion.duration(0.15), duration, elapsed)
 	var opacity := minf(reveal, fade)
@@ -357,14 +395,15 @@ func draw_opening(scale_factor: float) -> void:
 	if phase == "ready":
 		centered(waiting_text, Vector2(w * 0.5, h * 0.64), int(20 * scale_factor), GuildTheme.MUTED)
 
+func win_call() -> String:
+	return MatchCeremony.winner_call(score_winner, characters)
+
 func draw_intermission(scale_factor: float) -> void:
-	var w := size.x
-	var h := size.y
-	var reveal := 1.0 if phase == "round_wait" else smoothstep(0.0, motion.duration(0.22), elapsed)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.045, 0.055, 0.78 * reveal))
-	var title := "EVEN GROUND" if score_winner == 2 else str(CombatModel.CHARACTERS[characters[score_winner]]).to_upper() + " CLAIMS THE SCRUM"
-	FightHud.stamp(self, title, Vector2(w * 0.5, h * 0.32), int(48 * scale_factor), GuildTheme.BRASS if score_winner == 2 else FightHud.PLAYER_COLORS[score_winner], reveal)
-	centered("%d  —  %d" % [score_points[0], score_points[1]], Vector2(w * 0.5, h * 0.52), int(86 * scale_factor), Color(GuildTheme.BRASS, reveal))
-	var note := "DRAW · REPLAY " if score_winner == 2 else "UP NEXT · "
-	centered(note + next_call, Vector2(w * 0.5, h * 0.65), int(26 * scale_factor), Color(GuildTheme.IVORY, reveal))
-	if phase == "round_wait": centered("Waiting for your rival…", Vector2(w * 0.5, h * 0.75), int(20 * scale_factor), GuildTheme.MUTED)
+	var center := Vector2(size.x * 0.5, size.y * 0.285)
+	var accent: Color = GuildTheme.BRASS if score_winner == 2 else FighterSelectPortrait.COLORS[characters[score_winner]]
+	var text := win_call()
+	var pixels := roundi(56 * scale_factor)
+	var width := CombatTypography.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+	CombatTypography.rule(self, center + Vector2(0, 38 * scale_factor), width + 18 * scale_factor, accent, 0.95)
+	CombatTypography.word(self, text, center, pixels, size.x * 0.80, CombatTypography.PAPER, 1.0, -0.025, 3.0 * scale_factor)
+	centered("%d   —   %d" % [score_points[0], score_points[1]], center + Vector2(0, 75 * scale_factor), roundi(22 * scale_factor), GuildTheme.IVORY)

@@ -1,5 +1,12 @@
 extends SceneTree
 
+const BREAKDOWN_HOLDS := {
+	"4/6": [[19,21], [22,24], [28,32]],
+	"5/3": [[10,12], [19,22], [23,26]],
+}
+
+const ROSTER_ATTACKS := [17, 13, 24, 19, 18, 11]
+
 var failures := 0
 func check(condition: bool, detail: String) -> void:
 	if not condition:
@@ -112,8 +119,10 @@ func run() -> void:
 	var idle_count:=0
 	var action_count:=0
 	var passing_ticks:=0
+	var exposure_count:=0
 	for c in CombatModel.CHARACTERS.size():
 		var catalog:=PoseTransitions.catalog(c)
+		var roster_attacks:=0
 		for mode in catalog.idle:
 			model.reset([c,(c+1)%6])
 			if mode=="roll":
@@ -161,6 +170,10 @@ func run() -> void:
 			model.step(0,0)
 			model.core.preview_begin(0,s)
 			var seen:=0
+			var holds: Array = BREAKDOWN_HOLDS.get("%d/%d" % [c,s], [])
+			var planned_exposures: Array = clip.get("breakdowns", [])
+			if not planned_exposures.is_empty(): roster_attacks+=1
+			var displayed := {}
 			for tick in int(move.startup)+int(move.active)+int(move.recovery)+85:
 				var state:=model.state()
 				var actor:Dictionary=state.players[0]
@@ -168,6 +181,8 @@ func run() -> void:
 				arena.refresh(model,state,false,false)
 				var sprite:=arena.sprites[0]
 				var frame:=int(sprite.get_meta("bridge_cel",-1))
+				if not holds.is_empty() or not planned_exposures.is_empty():
+					displayed[int(actor.age)] = frame
 				if actor.age>=move.startup and actor.age<move.startup+move.active:
 					check(frame<0,"Passing drawing on active window %d/%d"%[c,s])
 				if frame>=0:
@@ -177,7 +192,20 @@ func run() -> void:
 					check(snapshot==model.core.snapshot() and int(sprite.get_meta("bridge_cel"))==frame,"Unstable passing drawing")
 				model.step(4 if clip.default=="crouch" else 0,0)
 			check(seen>0,"No playable transition for %d/%d"%[c,s])
+			for span: Array in planned_exposures:
+				for age in range(int(span[0]),int(span[1])+1):
+					check(displayed.get(age) == int(span[2]), "Roster redraw missing %d/%d F%d" % [c,s,age])
+				exposure_count+=1
+			var distinct_breakdowns := {}
+			for span: Array in holds:
+				var id := int(displayed.get(span[0], -1))
+				check(id >= 0 and not distinct_breakdowns.has(id), "Missing distinct passing pose %d/%d F%d" % [c,s,span[0]])
+				distinct_breakdowns[id] = true
+				for age in range(span[0], span[1]+1):
+					check(displayed.get(age) == id, "Passing pose released early %d/%d F%d" % [c,s,age])
 			action_count+=1
 			passing_ticks+=seen
-	print("%d idle cels, %d attacks, %d passing ticks, %d failures"%[idle_count,action_count,passing_ticks,failures])
+		check(roster_attacks == ROSTER_ATTACKS[c], "Incomplete rollout for %s" % CombatModel.CHARACTERS[c])
+	check(exposure_count==152, "Missing roster redraw windows")
+	print("%d idle cels, %d attacks, %d passing ticks, %d roster redraw windows, %d failures"%[idle_count,action_count,passing_ticks,exposure_count,failures])
 	quit(1 if failures else 0)

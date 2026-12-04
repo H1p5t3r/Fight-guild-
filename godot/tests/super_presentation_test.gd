@@ -85,7 +85,7 @@ func run()->void:
 					if not cue.is_empty() and str(cue.stage)=="connected":finished=true
 					if finished:
 						var target:Dictionary=state.players[1-owner]
-						check(int(target.health)==550 and int(target.greyLife)==0 and int(target.bleedTime)==0,"Cash-out damage repeated or bleed survived")
+						check(int(target.health)==1000-int(move.damage)-150 and int(target.greyLife)==0 and int(target.bleedTime)==0,"Cash-out damage repeated or bleed survived")
 					model.step(0,0)
 					for event in model.cues.events_at(model.frame()-1):
 						if event.has("sound"):sounds+=1

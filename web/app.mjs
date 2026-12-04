@@ -124,7 +124,7 @@ function draw() {
   });
   text(String(Math.ceil(state.remaining/60)).padStart(2,'0'),550,70,40,'#eee9dd','center',600);
   if(paused) text('PAUSED',550,125,12,'#f4bf77','center');
-  if(state.winner>=0) {
+  if(state.winner>=0 && !state.knockoutTime) {
     rect(0,175,1100,140,'#10191ee8');
     text(state.winner===2?'DRAW':`${CHARACTERS[state.players[state.winner].character].toUpperCase()} TAKES THE ROUND`,550,232,30,'#f0c385','center',700);
     text(net?'Leave and create a new room to rematch.':'Press Reset to run it back.',550,272,13,'#b7c6ce','center');

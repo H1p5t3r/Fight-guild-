@@ -58,7 +58,7 @@ func run() -> void:
 						game.match_score.wins = [1, 1]
 				if args.has("--release"): game.match_entry._process(float(MatchCeremony.script().beatSeconds[2]) + 0.01)
 			else:
-				if args.has("--second"): game.match_entry._process(float(MatchCeremony.script().introSeconds) + 0.01)
+				if args.has("--second"): game.match_entry._process(game.match_entry.entrance.speech_ticks[1]/60.0)
 			game.match_entry._process(0.4 if args.has("--release") else 1.0)
 		await process_frame
 		await RenderingServer.frame_post_draw

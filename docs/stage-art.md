@@ -1,52 +1,40 @@
-# Generated stages and travel
+# Guild pitches
 
-The Charter Grounds connect west to Foundry Walk and east to the Tide Docks. All three areas are playable after a wall break, including further breaks. The loop is:
+Choose a **Pitch** at fighter select. The fighters meet on the marked center of that venue. Each guild owns one side of the shared ground and the playable district beyond its wall.
 
-| Area | Left break | Right break |
-| --- | --- | --- |
-| Charter Grounds | Foundry Walk | Tide Docks |
-| Tide Docks | Charter Grounds | Foundry Walk |
-| Foundry Walk | Tide Docks | Charter Grounds |
+| Venue | Left wall and destination | Center surface | Right wall and destination |
+| --- | --- | --- | --- |
+| Keystone Common | Masons · Stonecutters’ Yard | Grass | Brewers · Coopers’ Yard |
+| Coppermarket | Butchers · The Cutting Hall | Red clay | Alchemists · The Glasshouse |
+| Tideforge Quay | Fishermen · Netmakers’ Landing | Dock planks | Blacksmiths · The Hammer Forge |
 
-A common painted, ink-outlined guild-sport city ties together slate, red brick, dark iron, burgundy and muted teal. The starting stadium has spectator stands and pennants; the forge uses warm arches and chimneys; the quay uses timber, cranes, ships and fishing banners. These are generated scenic images, not geometry painted by the renderer.
+Stone arches face copper brewing vats at Keystone. Oxblood awnings face a green glass conservatory at Coppermarket. Net lofts and rigging face the lit furnace at Tideforge. The halfway line, center circle and touchlines mark the shared playing surface. The guild districts have their own architecture, wall materials and break fragments.
 
-## Layer contract
+An inward break from either district brings both fighters back to midfield. A further outward break keeps play in that guild’s district. Each new Scrum, instant rematch and Training reset starts in the center of the selected venue. In online matches the host selects the pitch for both players.
 
-Each area uses three **separately generated 1536 × 1024 images**: an opaque distant city/sky, transparent middle architecture, and a transparent playing surface. Three additional opaque generated wall surfaces fill each visible boundary from the contact plane to the screen edge, for the full viewport height. The earlier six-prop atlas is preserved as an art study. Two additional generated cutouts form the forge/harbor passages, and an eight-region fragment atlas supplies broken masonry, iron, timber, fabric and dust.
+## Art and camera
 
-`godot/assets/stages/` contains fifteen runtime images plus the earlier wall-prop study. `art/stages/charter-grounds-reference.png` is the style reference. `art/stages/generation/manifest.json` records original image-generator filenames and SHA-256 hashes. The originals were copied byte-for-byte; cutout corrections were performed through image generation. `cutout-revisions.json` preserves the exact correction prompts; `full-wall-prompts.json` preserves the complete prompts for the solid boundary surfaces. The initial layer briefs below describe the generation requirements; they are a reconstruction, not a verbatim prompt transcript.
+Review the three midfields and six guild districts at full width, or watch both walls break in each venue. [Art overview](../exports/screenshots/stages/Project-G-Guild-Pitches.jpg) · [60 fps gameplay footage](../exports/Project-G-Guild-Pitches.mp4)
 
-- Share the reference's cel-painted materials, perspective and top-left afternoon lighting. No characters, labels, UI or readable text in scenery.
-- Far: distant city, sky and atmospheric depth; no foreground floor or large nearby architecture. Harbor adds ships/water; foundry adds chimneys/industrial roofs.
-- Middle: independently cut-out stands, arches, roof beams and low spectator rail. Harbor adds warehouses/rigging/cranes; foundry adds warm forge bays. Keep the floor below about y=735 and sky openings transparent.
-- Floor: completely clear alpha above about y=730; uninterrupted horizontal fighting surface below. A pale sporting line appears near y=900; the runtime fighting plane now uses y=810, leaving visible paving below the feet. No architecture or props on the fighting plane.
-- Passages: close broken architecture around the outer edges with a large fully transparent central opening. Forge uses brick/iron/burgundy; quay uses timber/iron/rope/teal.
-- Boundary atlas: three columns by two rows, 512-pixel cells; upright isolated props anchored near cell y=480. No background or cross-cell marks.
-- Fragment atlas: four columns by two rows, 384 × 512 cells; individual masonry, metal, wood, cloth and two dust shapes.
+The nine playable views use 16 original scenery images. Each pitch has one distant skyline, one playing surface and three architecture plates for its center and guild ends. A six-guild material atlas supplies one 512 × 512 tile per guild. The large pieces of a broken wall carry the same painted detail as the intact wall. A separate debris atlas supplies the smaller fittings and splinters. Four painted dust drawings share a registered impact point.
 
-Normal play frames Fillet and Shark at about **60% of the full match window's height**, following the user's [Strive screenshot reference](research/strive-camera-framing-2026-11-16.md). Local/online versus fill the viewport; training and development keep their toolbars. Feet sit at **92.5% of arena height**, above floating Momentum meters. The camera tracks the midpoint, opens for separation or a jump above a grounded opponent, and follows shared airborne height when both fighters leave the floor. Collision boxes, characters, weapons and walls keep the same world projection. Counter zoom is composed afterward over both the scene and fighters. Reduced motion keeps essential framing.
+The runtime plates are 1536 × 1024 WebP images in `godot/assets/stages/pitches/`. Their horizon, architecture curb and floor edge share registration. The fighters’ ground plane sits at source y=810. The architecture and sky scroll at 54% and 16% of the fighting line’s travel, with pan bounded at the artwork’s edges. The pitch surface meets the actual camera pan of the stands at the far curb. At the fighting line, a planted boot follows the same ground point. The near apron pans faster. Terrain and chalk share those three anchors through wall breaks as well. The stands sit across the far touchline so their rooflines remain visible at combat zoom. The separate chalk plate follows the floor projection exactly and is visible only on the three center fields. Its editable drawing is [pitch-lines.svg](../art/stages/pitch-lines.svg). The fighter selector thumbnails are composites of the same artwork.
 
-The scenic images span **1,240 world units**, centered on the 1,000-unit fighting space. Every source pixel on the floor has a fixed world size and uses the **same zoom and horizontal camera displacement as the fighters**. The former 92–104% scenery zoom clamp and overscan-based pan are removed: a jump cannot shrink the bodies while leaving the floor almost unchanged. The architecture shares the floor's scale and vertical registration at the authored y=735 join. Its horizontal parallax weight is 0.54; the distant image uses 0.16, and the floor uses 1.0. The opaque sky supplies coverage beyond the finite scenery when the camera follows high launches; exposed upper architecture edges fade into it. Nearby plates retain their world scale rather than being resized to fill gaps.
+The stage and wall art from the earlier Charter Grounds build is archived in the parent asset directory. Its original generation manifests remain in `art/stages/generation/`.
 
-The ground plane is y=810 in the 1024px source image, leaving paving in front of the fighters. Soft dynamic shadows use the lowest body hurtbox, never weapon geometry; they stay on the projected floor, spread/fade with height, and gain contact darkening on the ground. Background color modulation separates the more subdued scenery from the fighters. Boundary textures also have a fixed world scale and ground anchor, with bounded UV tiles through their full-height collision half-spaces and a shaded inner edge. The full-screen border coverage and hidden wall health rules are unchanged.
+## Wall travel and verification
 
-## Travel
+A standard break lasts 96 ticks at 60 Hz. On tick 11 the defender lifts out of the fracture. Each captain has five airborne drawings with individual timing and a sixth drawing for first contact. The defender hits the floor on tick 48, slides on their back for 35 ticks across 30% of the viewport, then gets up. The attacker stays behind in the departure area and starts running in from beyond the edge of the destination view on tick 55. Both regain control together. Tick numbers here count from zero at the break trigger.
 
-New configurations use **96 ticks / 1.6 seconds**. The editor supports 30–300 ticks, and saved configurations retain their chosen duration. A fracture appears at the collision plane. Debris moves into the source arena as the hit fighter travels through the breach. A dust cut reveals the entire destination scene in one shot.
+The core commits the destination at two thirds of the break. The fighters finish 160 world units apart, facing each other. Their midpoint is x=250 after a left break and x=750 after a right break on the 1,000-unit field. Reduced Motion uses a steady cut before touchdown and a 22%-width skid with the same knockdown, run-in and release timing. Workshop break durations scale these beats proportionally. The visible crossing between areas takes its cue from the Strive wall-break sequence. [PlayStation’s illustrated sequence](https://blog.ja.playstation.com/2021/06/11/20210611-ggst/)
 
-The core captures both departure positions in the snapshot. The attacker holds position until the cut. The defender settles into the reset position at the destination. Reduced motion keeps the fracture and cut while omitting flight and moving debris. Both paths reproduce the same landing point and scale after rollback.
+`tests/recovery_test.cpp` exercises all 18 directed breaks at five durations, including replay from both sides of the cut. `godot/tests/stage_test.gd` drives six center-to-district routes with actual inputs and checks parallax, contact boundaries, rollback and landing continuity. The two-process network test gives the host and guest different pitch selections and checks their agreement.
 
-## Review
-
-`tests/stage_test.gd` checks both live-input wall routes, source/target stability through the reset, legacy duration preservation, a steady attacker and exact departure/landing continuity, including reduced motion. `tests/camera_test.gd` checks the standing silhouette ratio, corner and airborne visibility, floor/world landmark projection, architecture/floor registration at five arena sizes, a real jump, shared airborne framing, and restored-snapshot camera consistency. Native recovery tests cover all six directed connections at 30/90/150/151/300 ticks and snapshot replay. The packaged build verification loads every stage image.
-
-To record the visual review with a display available:
+To capture all six breaks with the paired guild captains in the native game, run the following with a display available. The preview lowers the wall pool for a shorter setup.
 
 ```sh
-bash scripts/godot.sh --write-movie /absolute/path/stage-review.avi --fixed-fps 60 \
+bash scripts/godot.sh --resolution 1280x720 --write-movie /absolute/path/pitches.avi --fixed-fps 60 \
   --script tests/stage_preview.gd -- --test --captures /existing/capture/folder
 ```
 
-Add `--reduced` after `--` to review the quieter presentation. This fixture uses real movement, a depleting hitstun collision, a separate splat collision and a follow-up break; it lowers wall health to make both breaks easy to inspect.
-
-`tests/camera_preview.gd -- --test --captures /existing/capture/folder` captures neutral, a one-player jump, a simultaneous jump, full separation, corner, collision overlays and a rekka using live inputs. Add `--editor` for the smaller development arena or `--reduced` for reduced-motion framing. Its silhouette percentages use the logical viewport, so window stretch does not distort the measurement.
+Append `--quick` for selected stills or `--reduced` for the reduced-motion presentation. Use `--quick --verify-visibility --all-routes` to render and check the playing field on every break tick, including inward and outward breaks from the six districts.

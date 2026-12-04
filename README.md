@@ -1,6 +1,12 @@
-# Fight Guild
+# Project G
 
 A native **Godot 4.6.3** fighting-game lab for iterating toward a PC/PS5 game. The PC build includes **Anvil, Hammer, Smoke, Tapper, Shark and Fillet**, generated sprites, all five basic **P / K / S / Hs / D** buttons, unified gatlings, a move editor, Momentum/Faultless Defense, two supers per fighter, counter/punish/reversal feedback and experimental direct rollback multiplayer.
+
+A referee tosses the guild coin onto the featured bout ticket. The camera follows the ticket’s illustration into the live main menu. [Watch the opening and menu](exports/ProjectG-Main-Event.mp4) · [View the fight card](exports/screenshots/menus/ProjectG-Main-Event.jpg).
+
+All six fighters have two round victories. Once the finishing hit slows and the defeated fighter settles on the pitch, the winner performs the take selected by their remaining health. [Watch all twelve round victories](exports/Project-G-Round-Victories.mp4). The finishing hit calls **Takeout!**. After the victory pose, the winner’s name appears before the screen fades into the next Scrum or the match record. [Watch a complete Fillet–Shark match from boot](exports/Project-G-Boot-to-Win.mp4).
+
+Each fighter has a victory portrait. The final scorecard tracks Scrum wins and the running match record, with instant rematches locally or by mutual agreement online. [Watch a split set](exports/Project-G-Win-Screens.mp4) · [View all six win screens](exports/screenshots/menus/Project-G-Win-Screens.jpg).
 
 Watch the [all-six-fighter combo showcase](exports/FightGuild-Combo-Showcase-2026-11-25.mp4): twelve verified routes, full-speed footage, half-speed replays and fighter themes. The [route guide and individual videos](docs/combo-showcase-2026-11-25.md) include inputs, damage, setup conditions and reproduction instructions. Anvil's revised animations use magma-orange shield effects, consistent anatomical scale and front/behind grab choreography.
 
@@ -12,7 +18,9 @@ Fillet has **236K** knife spiral and **236S > 6S > 2S** rekka, with **236S > 2S*
 
 Body-only hurtboxes follow all **1431 current poses**, using **legs, torso-and-arms, head, and at most one optional extension**—four boxes maximum. Per-fighter pushboxes and preliminary stats/hitboxes cover **282 move slots**. **Weapons never extend hurtboxes; startup minimums are 2f for grabs, 3f for P normals, and 5f for other attacks.** Development overlays and Sprite review show the actual collision geometry. See [collision rules](docs/collision-rules.md) and [move stats](docs/move-stats.md).
 
-Menus share the supplied **Guild Ball** visual language: Barlow Condensed, charcoal panels, raised blue controls and brass trim. Character select adds a central angled roster and large guild-colored fighters, following the requested 2XKO-inspired direction. Versus fills the screen with generated Fillet/Shark face portraits, guild-colored health rails with names inside, an open timer dial, diamond Scrum markers and floating three-section Momentum. The stage floor and fighters share one camera projection, with body contact shadows and readable outlined combo numerals. Menus use interruptible eased transitions, with a saved reduced-motion option. Controls uses its separate warm Settings skin. [Menu style and provenance](docs/menu-style.md) records the reusable assets and review workflow.
+Character select follows the match programme’s navy, cream and brass palette. The six original portraits face across the chosen pitch. Local players pick fighters and colors together, then choose the pitch and match music. Each fighter has an Original and an alternate. Mirror matches reserve a different color for each side. [Watch character select](exports/Project-G-Fighter-Select.mp4) · [View the color selector](exports/screenshots/menus/Project-G-Color-Select.jpg) · [Compare all six alternate colors](exports/screenshots/combat/Project-G-Fighter-Colors.jpg)
+
+Menus use Barlow Condensed and the supplied Guild Ball panels and controls. Versus fills the screen with generated Fillet/Shark face portraits, guild-colored health rails with names inside, an open timer dial, diamond Scrum markers and floating three-section Momentum. The stage floor and fighters share one camera projection, with body contact shadows and readable outlined combo numerals. Menus use interruptible eased transitions, with a saved reduced-motion option. Controls uses its separate warm Settings skin. [Menu style and provenance](docs/menu-style.md) records the reusable assets and review workflow.
 
 **Tapper’s new kit is playable:** Leo-derived normals, close/far Slash, held guard, air throws and a no-block rolling stance. **5D / ground throw** enters; stance **S** self-chains, **Hs** is overhead, **2D** exits and **236D** runs into a tackle and single punch. New ready/rolling idles, walk and step-dash sprites accompany 64 attack drawings. [Full kit, frame data and editor instructions](docs/tapper-design.md).
 
@@ -48,7 +56,7 @@ Download the Windows/Linux ZIP from this branch's successful GitHub Actions arti
 - Specials and supers use motion inputs. The simple-input modifier, shortcuts and character-select toggles are removed. Existing move files still import.
 - In **Training**, use **Record**, **Replay** and **Frame lab** to inspect both fighters, cancel windows, input age, spacing and damage scaling. P2-only replay lets you practice against a recorded exchange; [training lab](docs/training-lab.md) explains the controls.
 - **Super cut-in** in Training/Development previews a frozen-match face banner; **F8 / Shift+F8** select P1/P2. The preview spends no meter; real supers trigger the same cut-in and cost two Momentum segments. [Preview and face-art selection](docs/super-freeze-presentation.md).
-- **Fighter themes:** all six supplied songs play in native matches. **Sound** offers independent music/effects volume, P1/P2 or fixed-theme selection, and a song preview. [Assignments and playback](docs/fighter-music.md).
+- **Fighter themes.** All six supplied songs play in native matches. **Sound** sets the saved music rule and offers independent volume and previews. Fighter select can override the rule for a single set. [Assignments and playback](docs/fighter-music.md).
 - In **Development**, edit any fighter, Apply & reset, then Save locally or export JSON. Old schema-1–17 saves preserve edits during migration; Restore default move set loads the new starter tuning.
 - Online: direct ENet/UDP host and join, default port 7000. Both players use Player 1 controls locally. Matching move data is required.
 
@@ -56,11 +64,11 @@ Momentum has **three equal sections**, with continuous gain and separately edita
 
 Combos now appear as large background numerals on the attacker's current side. **Attack loop** and **Guard → reversal** training dummies help test counter hits, recovery punishes and first-frame reversals. Counter freeze, defender-only slowdown, bonuses and reversal eligibility are editable per move. Medium/large counters use oversized italic callouts, and large counters briefly push the camera in. See [combo and timing rules](docs/combat-feedback.md).
 
-Native combat uses **Ink Snap II**: sharp contact flashes, distinct block/FD/shattered-guard/armor effects, subtle attack-release accents and 60 original material-based sound samples. Heavy hits have a low accent; confirmed impacts cut their swing tails. Watch the [gameplay effects review with audio](exports/FightGuild-Combat-Effects-2026-11-25.mp4). Sound settings let you audition hits and defense. The move-editor website remains paused; this pass is for Godot.
+Native combat uses the Ink Snap contact flashes and the Project G foley mix. All six fighters have material-specific strikes. Block, Faultless Defense, Burst, dashes and wall breaks each have their own cues. Open **Sound → Preview effect** to audition them. [Compare the previous and library sound mixes](exports/Project-G-Library-Foley.mp4) · [Mix details and pre-fight intro options](docs/project-g-sound.md).
 
 Persistent [status effects](docs/status-effects.md) make bleed readable with crimson wound marks and droplets, and tethering with a braided line, hook seal and directional pull pulses. HUD tags show stored bleed damage and distinguish attachment from reeling. Watch the [native status review](exports/FightGuild-Bleed-and-Tether-2026-11-26.mp4).
 
-An amber [overhead warning](docs/overhead-warning.md) marks overheads that start on the ground with an open rising flare and sparks during startup. It follows the move's guard level and grounded origin, including held charges; jump attacks stay unmarked. Watch the [native overhead review](exports/FightGuild-Overhead-Warnings-2026-11-26.mp4).
+Grounded overheads kindle a cream glint at the attacker’s chest and raise an amber flare around their body. It follows Fillet through Crown Split and holds through Smoke’s charge. [Overhead warning](docs/overhead-warning.md) · [60 fps gameplay](exports/Project-G-Overhead-Indicator.mp4)
 
 The [combat tuning editor](docs/combat-tuning.md) now supports cancel windows, starter and progressive damage scaling, jump startup, landing recovery, attack/counter presets, block carryover, five-frame post-stun throw protection and grounded wall priming. Guard break retains its throw vulnerability and backdash restriction. Blocking has no Just Guard or Instant Block timing requirement.
 
@@ -162,7 +170,7 @@ Guild Ball characters, names and miniature images belong to their respective rig
 
 Fillet and Shark now have **32 redrawn poses each**, with mature athletic proportions, stronger hands/boots and fitted body-only hurtboxes. The new outlined combat callouts use translucent fills so the fight stays visible. See the [sprite contract](docs/sprite-production.md) for the remaining roster and animation pipeline.
 
-Generated stage presentation: [three layered arenas, directional wall breaks and the image-generation contract](docs/stage-art.md).
+Choose one of three Guild Ball pitches on fighter select. Keystone Common pairs Masons and Brewers on grass, Coppermarket pairs Butchers and Alchemists on red clay, and Tideforge Quay pairs Fishermen and Blacksmiths on dock planks. Each wall leads to the district of the guild on that side. [Stage art and routes](docs/stage-art.md) · [Watch all six wall breaks](exports/Project-G-Guild-Pitches.mp4).
 
 The browser Move Workshop now includes real hit/block playback, approach and
 command movement, active-frame hitbox keys, optional multi-hit groups and a

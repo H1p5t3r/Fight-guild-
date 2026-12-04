@@ -11,3 +11,7 @@ static func script() -> Dictionary:
 
 static func round_call(number: int) -> String:
 	return str(script().roundCalls[clampi(number - 1, 0, 2)])
+
+static func winner_call(side: int, characters: Array) -> String:
+	if side == 2: return "Draw"
+	return "%s wins!" % CombatModel.CHARACTERS[characters[side]]

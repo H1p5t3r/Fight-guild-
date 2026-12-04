@@ -16,6 +16,7 @@ import {validateSequence} from './sequences.mjs';
 export {FIELDS,MOVE_IDS,CHARACTERS};
 export const clone = value => structuredClone(value);
 export const META = '_moveWorkshop';
+const validMotions = new Set(SPECS.motion.options.map(([value])=>value));
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 function integer(value, limit, name) {
   if(!Number.isInteger(value)||value<limit.min||value>limit.max) throw new Error(`${name}: use a whole number from ${limit.min} to ${limit.max}.`);
@@ -43,7 +44,7 @@ export function validate(data, pack) {
       if(!record(move)||move.id!==MOVE_IDS[j]) throw new Error(`Move slot ${MOVE_IDS[j]} is missing or reordered.`);
       FIELDS.forEach(key=>{
         integer(move[key],moveFieldLimit(move,key,pack.limits.moves[i]),`${c.name} ${move.id} / ${SPECS[key].label}`);
-        if(key==='motion'&&![0,214,236,623].includes(move[key])) throw new Error(`${c.name} ${move.id}: motion must be 0, 214, 236 or 623.`);
+        if(key==='motion'&&!validMotions.has(move[key])) throw new Error(`${c.name} ${move.id}: unsupported motion ${move[key]}.`);
       });
       validateHurtboxes(move.hurtboxes);
       validateHitTimeline(move.hitboxTimeline);

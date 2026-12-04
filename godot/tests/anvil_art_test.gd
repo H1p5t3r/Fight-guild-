@@ -7,6 +7,16 @@ func check(ok: bool, message: String) -> void:
 		printerr("Anvil art: " + message)
 func _initialize() -> void: call_deferred("run")
 
+func uses_anvil_drawing(sprite: Sprite2D, model: CombatModel, state: Dictionary) -> bool:
+	var idle := int(sprite.get_meta("idle_cel", -1))
+	if idle >= 0: return sprite.texture == PoseTransitions.drawing(0, idle)
+	var cue := SuperAnimation.selection(model, state, 0)
+	if not cue.is_empty():
+		return sprite.texture == FighterArt.texture(0, str(cue.spec.phase), int(cue.pose))
+	var phase := str(sprite.get_meta("phase"))
+	var pose := int(sprite.get_meta("pose"))
+	return phase in FighterArt.phase_names(0) and sprite.texture == FighterArt.texture(0, phase, pose)
+
 func check_capture_depth(model: CombatModel, arena: Control) -> void:
 	# P2 ownership, mirrored throws and every receiver use the same hand-space
 	# attachment without changing the receiver's anatomical scale.
@@ -90,7 +100,7 @@ func run() -> void:
 				var before: PackedByteArray = model.core.snapshot()
 				arena.refresh(model, state, false, false)
 				check(model.core.snapshot() == before, "Rendering mutated combat")
-				check("anvil-bull-v2/" in arena.sprites[0].texture.atlas.resource_path or "supers-v1/anvil.png" in arena.sprites[0].texture.atlas.resource_path or "supers-v2/sky-foundry/" in arena.sprites[0].texture.atlas.resource_path or "supers-v2/iron-dominion/" in arena.sprites[0].texture.atlas.resource_path, "Legacy sprite appeared")
+				check(uses_anvil_drawing(arena.sprites[0], model, state), "Wrong Anvil drawing appeared")
 				model.step(0, 0)
 			check(active_seen or slot in [13, 21], "Never reached active: " + slot_text)
 		# The stance's held age must still show a walking guard from saved travel.
@@ -140,7 +150,11 @@ func run() -> void:
 				arena.refresh(model, state, false, true)
 				check(arena.sprites[1].position.is_equal_approx(placement), "Pause/repeated render advanced throw alignment")
 				poses[state.players[0].poseIndex] = true
-				check("anvil-bull-v2/" in arena.sprites[0].texture.atlas.resource_path or (slot==16 and "supers-v2/sky-foundry/" in arena.sprites[0].texture.atlas.resource_path), "Generic grab replaced authored choreography")
+				var owner: Sprite2D = arena.sprites[0]
+				if slot == 16:
+					check(uses_anvil_drawing(owner, model, state), "Sky Foundry lost its authored capture")
+				else:
+					check(owner.texture == FighterArt.texture(0, "attack_animation", int(state.players[0].poseIndex)), "Generic grab replaced authored choreography")
 				check(arena.sprites[0].get_meta("grab_role") == "owner", "Capture role lost")
 				check(model.core.snapshot() == before, "Paired presentation changed simulation")
 			check(poses.size() == 3, "Capture did not show catch/lift/slam")

@@ -45,7 +45,10 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, cue: Dictionary, world_
 	var reaction := family(fighter, cue)
 	sprite.set_meta("reaction_family", reaction)
 	if reaction.is_empty(): return false
-	var frame := frame_for(int(fighter.character), reaction, int(cue.age))
+	return apply_frame(sprite, int(fighter.character), reaction, int(cue.age), world_scale, int(fighter.facing))
+
+static func apply_frame(sprite: Sprite2D, character: int, reaction: String, age: int, world_scale: float, facing: int) -> bool:
+	var frame := frame_for(character, reaction, age)
 	# Unapproved/missing art keeps the existing calibrated reaction drawing.
 	if frame.is_empty(): return false
 	var identity := "%s/%s" % [frame.file, str(frame.region)]
@@ -60,5 +63,5 @@ static func apply(sprite: Sprite2D, fighter: Dictionary, cue: Dictionary, world_
 	sprite.centered = false
 	sprite.offset = -Vector2(frame.pivot[0], frame.pivot[1])
 	var factor := 150.0 / float(frame.body_height) * world_scale
-	sprite.scale = Vector2(factor * int(fighter.facing), factor)
+	sprite.scale = Vector2(factor * facing, factor)
 	return true

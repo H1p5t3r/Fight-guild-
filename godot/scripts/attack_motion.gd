@@ -26,6 +26,14 @@ static func recipe_for(character: int, slot: int) -> Dictionary:
 	if profiles.is_empty(): profiles = JSON.parse_string(FileAccess.get_file_as_string("res://assets/fighters/swing-motion.json"))
 	return profiles.get(str(character),{}).get(str(slot),{})
 
+static func striking_surface(character: int, slot: int) -> String:
+	var recipe := recipe_for(character, slot)
+	var part := str(recipe.get("kind", ""))
+	var finishes: Array = recipe.get("grab_surfaces", [])
+	if part == "grip" and not finishes.is_empty():
+		return str(finishes.back().get("kind", part))
+	return part
+
 static func update(sprite: Sprite2D, model: CombatModel, state: Dictionary, player: int, world_scale: float, travel: bool) -> void:
 	var layer := sprite.get_node_or_null("SwingInk") as AttackMotion
 	var f: Dictionary = state.players[player]

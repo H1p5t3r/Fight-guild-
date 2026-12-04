@@ -4,13 +4,18 @@ extends Node
 signal status_changed(message: String)
 signal match_preparing
 signal countdown_started
-signal match_started
+signal match_started(instant_rematch: bool)
+signal rematch_changed
 signal match_ended
 var peer: ENetMultiplayerPeer
 var model: CombatModel
 var session: RollbackSession
 var player := 0
 var local_character := 0
+var local_color := 0
+var remote_character := -1
+var remote_color := 0
+var match_colors := [0, 0]
 var opponent := 0
 var is_host := false
 var active := false
@@ -29,18 +34,27 @@ var phase_elapsed := 0.0
 var local_ready := false
 var remote_ready := false
 var generation := 1
+var intro_variant := 0
 var score := MatchScore.new()
 var match_characters := [5, 4]
+var match_pitch := 0
 var remote_winner := -1
 var result_probe := CombatModel.new()
-const ROUND_MESSAGES := ["intro_ready", "countdown_ready", "countdown", "go", "intermission_ready", "next_round", "input", "hash"]
+var rematch_requested := false
+var offered_score: Array = []
+enum RoundStart { FIRST, NEXT_SCRUM, REMATCH }
+const PROTOCOL := 9
+const ROUND_MESSAGES := ["intro_ready", "countdown_ready", "countdown", "go", "intermission_ready", "next_round", "rematch_offer", "rematch_start", "input", "hash"]
 
-func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false) -> Error:
+func begin(simulation: CombatModel, host: bool, address: String, port: int, character: int, _retired_simple: bool = false, pitch: int = 0, color_choice: int = 0) -> Error:
 	close()
 	model = simulation
 	is_host = host
+	match_pitch = pitch
 	player = 0 if host else 1
 	local_character = character
+	if color_choice not in [0, 1]: return ERR_INVALID_PARAMETER
+	local_color = color_choice
 	peer = ENetMultiplayerPeer.new()
 	var result := peer.create_server(port, 1) if host else peer.create_client(address, port)
 	if result != OK:
@@ -70,12 +84,17 @@ func close() -> void:
 	received_count = 0
 	received_window = 0.0
 	hello_received = false
+	remote_character = -1
+	remote_color = 0
+	match_colors = [0, 0]
 	phase = "idle"
 	phase_elapsed = 0.0
 	local_ready = false
 	remote_ready = false
 	generation = 1
-	score.reset()
+	score = MatchScore.new()
+	rematch_requested = false
+	offered_score = []
 	remote_winner = -1
 
 func fail(message: String) -> void:
@@ -88,7 +107,7 @@ func _connected(id: int) -> void:
 	if opponent != 0:
 		return
 	opponent = id
-	send({"type": "hello", "protocol": 6, "fingerprint": model.fingerprint(), "character": local_character})
+	send({"type": "hello", "protocol": PROTOCOL, "fingerprint": model.fingerprint(), "character": local_character, "color": local_color})
 
 func send(message: Dictionary) -> void:
 	if peer != null and opponent != 0:
@@ -141,25 +160,49 @@ func handle_message(message: Dictionary) -> void:
 			return
 	match message.get("type", ""):
 		"hello":
-			if hello_received or phase != "connecting" or message.get("protocol") != 6 or message.get("fingerprint") != model.fingerprint():
+			if hello_received or phase != "connecting" or message.get("protocol") != PROTOCOL or message.get("fingerprint") != model.fingerprint():
 				fail("Build or move data differs. Import the same move set or restore defaults on both clients.")
 				return
 			if not CombatModel.valid_integer(message.get("character")) or int(message.character) not in range(CombatModel.CHARACTERS.size()):
 				fail("Invalid fighter selection.")
 				return
+			if not valid_color(message.get("color")):
+				fail("Invalid fighter color.")
+				return
+			remote_character = int(message.character)
+			remote_color = int(message.color)
 			hello_received = true
 			if is_host:
-				var characters := [local_character, int(message.character)]
-				send({"type": "start", "characters": characters})
+				var characters := [local_character, remote_character]
+				match_colors = FighterColors.versus(characters, [local_color, remote_color])
+				intro_variant = randi_range(0, 1)
+				send({"type": "start", "characters": characters, "colors": match_colors, "intro_variant": intro_variant, "pitch": match_pitch})
 				prepare_match(characters)
 		"start":
 			if is_host or not hello_received or phase != "connecting" or not message.get("characters") is Array:
 				fail("Unexpected match-start message.")
 				return
 			var characters: Array = message.characters
-			if characters.size() != 2 or not CombatModel.valid_integer(characters[0]) or int(characters[0]) not in range(CombatModel.CHARACTERS.size()) or characters[1] != local_character:
+			if characters.size() != 2 or not CombatModel.valid_integer(characters[0]) or int(characters[0]) != remote_character or not CombatModel.valid_integer(characters[1]) or int(characters[1]) != local_character:
 				fail("Match selection does not match the handshake.")
 				return
+			var colors: Variant = message.get("colors")
+			if not colors is Array or colors.size() != 2 or not valid_color(colors[0]) or not valid_color(colors[1]):
+				fail("Invalid match colors.")
+				return
+			match_colors = FighterColors.versus(characters, [remote_color, local_color])
+			if int(colors[0]) != match_colors[0] or int(colors[1]) != match_colors[1]:
+				fail("Match colors do not match the handshake.")
+				return
+			var take: Variant = message.get("intro_variant", 0)
+			if not CombatModel.valid_integer(take) or int(take) not in [0, 1]:
+				fail("Invalid introduction variant.")
+				return
+			if not CombatModel.valid_integer(message.get("pitch")) or int(message.pitch) not in range(ArenaStage.PITCHES.size()):
+				fail("Invalid match pitch.")
+				return
+			match_pitch = int(message.pitch)
+			intro_variant = int(take)
 			prepare_match(characters)
 		"intro_ready", "countdown_ready":
 			var expected := "intro" if message.type == "intro_ready" else "countdown"
@@ -186,12 +229,26 @@ func handle_message(message: Dictionary) -> void:
 			remote_ready = true
 			advance_preparation()
 		"next_round":
-			var received_score: Variant = message.get("score")
-			var score_matches: bool = received_score is Array and received_score.size() == 2 and CombatModel.valid_integer(received_score[0]) and CombatModel.valid_integer(received_score[1]) and int(received_score[0]) == score.wins[0] and int(received_score[1]) == score.wins[1]
-			if is_host or phase != "intermission" or not local_ready or score.finished() or message.get("winner") != score.last_winner or not score_matches:
+			if is_host or phase != "intermission" or not local_ready or score.finished() or message.get("winner") != score.last_winner or read_score(message) != score.wins:
 				fail("Next Scrum does not match the confirmed result.")
 				return
-			prepare_match(match_characters, false)
+			prepare_match(match_characters, RoundStart.NEXT_SCRUM)
+		"rematch_offer":
+			# The far peer may confirm the final Scrum one packet before our UI does.
+			var offered := read_score(message)
+			var final_score := offered.count(MatchScore.WINS_REQUIRED) == 1
+			var agreed := phase == "live" or (phase == "result" and offered == score.wins)
+			if not final_score or not agreed or not offered_score.is_empty():
+				fail("Rematch offer differs from the match result.")
+				return
+			offered_score = offered
+			rematch_changed.emit()
+			try_rematch()
+		"rematch_start":
+			if is_host or phase != "result" or not rematch_requested or offered_score != score.wins:
+				fail("Rematch requires both players to accept the same result.")
+				return
+			prepare_match(match_characters, RoundStart.REMATCH)
 		"input":
 			if session == null or not CombatModel.valid_integer(message.get("frame")) or not CombatModel.valid_integer(message.get("input")):
 				fail("Invalid input message.")
@@ -211,11 +268,38 @@ func handle_message(message: Dictionary) -> void:
 		_:
 			fail("Unknown peer message.")
 
-func prepare_match(characters: Array, new_match: bool = true) -> void:
-	if new_match:
+static func valid_color(value: Variant) -> bool:
+	return CombatModel.valid_integer(value) and int(value) in [0, 1]
+
+func read_score(message: Dictionary) -> Array:
+	var values: Variant = message.get("score")
+	if not values is Array or values.size() != 2: return []
+	for value in values:
+		if not CombatModel.valid_integer(value) or int(value) not in range(MatchScore.WINS_REQUIRED + 1): return []
+	return [int(values[0]), int(values[1])]
+
+func request_rematch() -> void:
+	if not active or phase != "result" or rematch_requested: return
+	rematch_requested = true
+	send({"type": "rematch_offer", "score": score.wins})
+	rematch_changed.emit()
+	try_rematch()
+
+func try_rematch() -> void:
+	if not is_host or phase != "result" or not rematch_requested or offered_score != score.wins: return
+	# Reliable ordered delivery places this before any inputs for the new generation.
+	send({"type": "rematch_start"})
+	prepare_match(match_characters, RoundStart.REMATCH)
+
+func prepare_match(characters: Array, kind: RoundStart = RoundStart.FIRST) -> void:
+	if kind == RoundStart.FIRST:
 		score.reset()
 		generation = 1
-	else: generation += 1
+	else:
+		generation += 1
+		if kind == RoundStart.REMATCH: score.reset_match()
+	offered_score = []
+	rematch_requested = false
 	match_characters = characters.duplicate()
 	session = null
 	hashes.clear()
@@ -224,7 +308,10 @@ func prepare_match(characters: Array, new_match: bool = true) -> void:
 	waiting_ticks = 0
 	remote_winner = -1
 	result_probe.load_data(model.data())
-	model.reset(characters)
+	model.reset(characters, [false, false], kind == RoundStart.NEXT_SCRUM, match_pitch)
+	if kind == RoundStart.REMATCH:
+		start_match(true)
+		return
 	phase = "intro"
 	phase_elapsed = 0.0
 	local_ready = false
@@ -240,18 +327,20 @@ func finish_countdown() -> void:
 	mark_ready("countdown")
 
 func confirmed_winner() -> int:
-	if session == null or model.state().winner < 0: return -1
+	if session == null or not model.core.read_value(-1, 41): return -1
 	var confirmed := mini(session.confirmed[0], session.confirmed[1])
 	if confirmed >= model.frame() - 1: return int(model.state().winner)
 	if not session.records.has(confirmed + 1): return -1
 	if not result_probe.core.restore(session.records[confirmed + 1].before): return -1
-	return int(result_probe.state().winner)
+	return result_probe.core.read_value(-1, 3) if result_probe.core.read_value(-1, 41) else -1
 
 func confirm_result() -> bool:
 	if phase != "live": return false
 	var winner := confirmed_winner()
 	if winner < 0 or not score.record(winner): return false
-	if remote_ready and (remote_winner != winner or score.finished()):
+	var intermission_differs := remote_ready and (remote_winner != winner or score.finished())
+	var rematch_differs := not offered_score.is_empty() and offered_score != score.wins
+	if intermission_differs or rematch_differs:
 		fail("Peers disagreed on the completed Scrum.")
 		return false
 	phase = "result" if score.finished() else "intermission"
@@ -285,7 +374,7 @@ func advance_preparation() -> void:
 			fail("Peers disagreed on the completed Scrum.")
 			return
 		send({"type": "next_round", "winner": score.last_winner, "score": score.wins})
-		prepare_match(match_characters, false)
+		prepare_match(match_characters, RoundStart.NEXT_SCRUM)
 
 func begin_countdown() -> void:
 	phase = "countdown"
@@ -295,7 +384,7 @@ func begin_countdown() -> void:
 	countdown_started.emit()
 	if not manual_presentation: finish_countdown.call_deferred()
 
-func start_match() -> void:
+func start_match(instant_rematch := false) -> void:
 	local_ready = false
 	remote_ready = false
 	remote_winner = -1
@@ -305,10 +394,10 @@ func start_match() -> void:
 	for frame in 2:
 		for p in 2:
 			session.submit(p, frame, 0)
-	match_started.emit()
+	match_started.emit(instant_rematch)
 
 func tick(input: int) -> bool:
-	if session == null:
+	if phase != "live" or session == null:
 		return false
 	var frame := model.frame() + 2
 	if session.actual.get(frame, [-1, -1])[player] == -1:

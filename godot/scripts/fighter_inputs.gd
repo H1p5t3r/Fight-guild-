@@ -58,6 +58,40 @@ static func pad_binding(event: InputEvent, mapped: bool, threshold: float = 0.65
 static func is_menu_start(event: InputEvent, mapped: bool) -> bool:
 	return mapped and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
 
+# Directions, Punch and Kick for one roster cursor. Axis latches belong to the
+# menu so drawing the picker cannot modify the combat input buffer.
+func roster_action(player: int, event: InputEvent, axis_latches: Dictionary) -> int:
+	var profile: Dictionary = profiles[player]
+	var action := -1
+	if event is InputEventKey:
+		if not profile.keyboard or not event.pressed or event.echo: return -1
+		var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+		action = profile.keys.find(key)
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if assigned[player] < 0 or assigned[player] != event.device: return -1
+		var mapped := is_mapped(event.device)
+		var trigger: bool = event is InputEventJoypadMotion and mapped and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
+		var threshold := float(profile.trigger if trigger else profile.deadzone)
+		if event is InputEventJoypadMotion:
+			var axis_id := Vector2i(event.device, event.axis)
+			var direction := int(signf(event.axis_value))
+			if absf(event.axis_value) < threshold * .8:
+				axis_latches.erase(axis_id)
+			if absf(event.axis_value) < threshold or axis_latches.get(axis_id, 0) == direction: return -1
+			axis_latches[axis_id] = direction
+		var binding := pad_binding(event, mapped, threshold)
+		if binding < 0: return -1
+		action = profile.pad.find(binding)
+		if binding >= RAW_BUTTON and action < 0: action = profile.pad.find(binding - RAW_BUTTON)
+		if action in [0, 1, 2, 3] and profile.stick_mode == 2: action = -1
+		if action < 0 and mapped and event is InputEventJoypadMotion and profile.stick_mode != 1:
+			if event.axis == JOY_AXIS_LEFT_X: action = 0 if event.axis_value < 0 else 1
+			if event.axis == JOY_AXIS_LEFT_Y: action = 3 if event.axis_value < 0 else 2
+		if action not in [0, 1, 2, 3, 4, 5, 6] and mapped and event is InputEventJoypadButton:
+			if event.button_index == JOY_BUTTON_A: action = 4
+			if event.button_index == JOY_BUTTON_B: action = 5
+	return action if action in [0, 1, 2, 3, 4, 5, 6] else -1
+
 func on_connection(_id: int, _connected: bool) -> void:
 	refresh_devices()
 

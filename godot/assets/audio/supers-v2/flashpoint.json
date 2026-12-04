@@ -1,26 +1,37 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-flashpoint-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
-      "file": "flashpoint_backhand.wav",
-      "seconds": 0.38,
-      "sha256": "d0f0a64211ca34dafb1dc6922e67d4695a1ae19e4f7d3ec4beb3118a087c8b5c"
-    },
-    {
-      "file": "flashpoint_lift.wav",
-      "seconds": 0.58,
-      "sha256": "80fb450d8369401f7d5b4f6fb464387c9a84e5f64d53089f05ad61ebd729153e"
-    },
-    {
       "file": "flashpoint_compress.wav",
-      "seconds": 0.36,
-      "sha256": "a78ac7a91d28f6896a2b1eb07a5a26ff5d432272af171c6351fa35817b6782b1"
+      "seconds": 0.34,
+      "peakDb": -3.4,
+      "rmsDb": -17.24,
+      "sha256": "793e6c5deacef08130a71ffdaf74a77062c00d4bc21e1d144f37cf774521c1e7"
     },
     {
       "file": "flashpoint_ignite.wav",
-      "seconds": 0.95,
-      "sha256": "b5941e8e2cf2d863b41f23bcbbf99ac13b3ad2d74add3a7048a8ad9e86d8c706"
+      "seconds": 0.45,
+      "peakDb": -3.4,
+      "rmsDb": -16.83,
+      "sha256": "fd0d943e2273c2a9e48540d4cdec262196aa95f6f7e3fe02c7b61eb6a138097d"
+    },
+    {
+      "file": "flashpoint_lift.wav",
+      "seconds": 0.41,
+      "peakDb": -3.4,
+      "rmsDb": -17.33,
+      "sha256": "c25ff5fb4f00aa4e56157dabeaf72dc1bf3113dcd5d0f04e7f46afc3885c903e"
+    },
+    {
+      "file": "flashpoint_backhand.wav",
+      "seconds": 0.65,
+      "peakDb": -3.4,
+      "rmsDb": -18.01,
+      "sha256": "ce192aedc2a87f57bd8f1e3b6375983628593c451f7f943c462aebf40091071f"
     }
   ]
 }

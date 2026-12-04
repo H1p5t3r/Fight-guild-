@@ -1,26 +1,37 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-freemason-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
       "file": "freemason_ram.wav",
-      "seconds": 0.35,
-      "sha256": "edadba191b1e225add822ceb900d2fea38c71ef54dfae0d77c5e76d018ebc9e3"
+      "seconds": 0.29,
+      "peakDb": -3.4,
+      "rmsDb": -17.27,
+      "sha256": "7ea51c7d8a5d7ee9bc50cc2e2760afbd70062b915726031b2d99213120f56408"
     },
     {
       "file": "freemason_rise.wav",
-      "seconds": 0.38,
-      "sha256": "7fe2cfcf8d00a657652c03ffb76f4561433668cee276af60be113504da779d03"
+      "seconds": 0.37,
+      "peakDb": -3.4,
+      "rmsDb": -18.16,
+      "sha256": "aa1f841ea14126874a86d843615ff578d1491b4f42148d933272bddfc224d956"
     },
     {
       "file": "freemason_crush.wav",
-      "seconds": 0.45,
-      "sha256": "f0102a6ac5ccc84c819ebeb7290cdb138b57b5595cab2435513ea4ab7e2c5163"
+      "seconds": 0.42,
+      "peakDb": -3.4,
+      "rmsDb": -22.38,
+      "sha256": "09206e4b2651dbe07021d256256e37069f0b4e04f2e131d87d1fd4ef507ab404"
     },
     {
       "file": "freemason_finish.wav",
-      "seconds": 0.85,
-      "sha256": "88d1923bc02284905be136a876b71c02d5984dbd9309ccc9d41752b5f8e1ad2a"
+      "seconds": 0.76,
+      "peakDb": -1.9,
+      "rmsDb": -16.47,
+      "sha256": "d81c70c6cfdd8891a6ed87ed22418163b993e1e662fee815d964abe740d41a66"
     }
   ]
 }

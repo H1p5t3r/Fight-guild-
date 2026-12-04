@@ -1,123 +1,184 @@
 {
-  "author": "Fight Guild",
-  "source": "Original procedural synthesis; no external samples",
-  "generator": "scripts/generate-combat-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
   "rate": 48000,
   "sounds": [
     {
       "file": "hit_body.wav",
-      "seconds": 0.17,
-      "sha256": "e4bc00c40ba9683d953ba9961d129813ebb599e46a2e1ba0e0135f91e217a7f3"
-    },
-    {
-      "file": "swing_body.wav",
-      "seconds": 0.19,
-      "sha256": "113b3fce6f1e1ecaf7e54111acf0cde91664501bcbdeb4711dbcb542518c50f4"
+      "seconds": 0.205,
+      "peakDb": -3.5,
+      "rmsDb": -14.42,
+      "sha256": "26bbdd9b42f59a19ef95be636db3a9d70029b352ff2b8a9d4baa3e51d802deb3"
     },
     {
       "file": "hit_cut.wav",
-      "seconds": 0.15,
-      "sha256": "f15bfc41a54b7243f53cd456bc64c60886523ba90b0b3a57cfbe113209819f2e"
-    },
-    {
-      "file": "swing_cut.wav",
-      "seconds": 0.12,
-      "sha256": "219babf4f8a83d11d7e5bd0e6352865a30664851d44b6a89791430688a11bb7d"
+      "seconds": 0.205,
+      "peakDb": -3.5,
+      "rmsDb": -16.01,
+      "sha256": "2f4e500caf50c5f234f470815e1d4b6c85f21e50780a6eda58855e8dba18a17e"
     },
     {
       "file": "hit_spear.wav",
-      "seconds": 0.19,
-      "sha256": "6ce58683b0f00f991caa9f0de61b979d00f39028ab9e5e47e838becb6eb2be79"
-    },
-    {
-      "file": "swing_spear.wav",
-      "seconds": 0.19,
-      "sha256": "4bb2953ed387cfdcdc5438cb12b837d3a989d636a537e58773a899840486092a"
+      "seconds": 0.245,
+      "peakDb": -3.5,
+      "rmsDb": -17.0,
+      "sha256": "92baa9ee22aee0c7cf628cee4bd794946d1ce2e080a8339a37eb88ab6ac659ee"
     },
     {
       "file": "hit_hammer.wav",
-      "seconds": 0.27,
-      "sha256": "4cdb83d9c5a560e839c82ae9f8db2c05a53aecd605642cbbc0289357fa61dd9a"
-    },
-    {
-      "file": "swing_hammer.wav",
-      "seconds": 0.19,
-      "sha256": "b0dd99895457c483e7795fad4c4c277b1615b466b6c6adb28ea285cdec802650"
+      "seconds": 0.395,
+      "peakDb": -3.5,
+      "rmsDb": -18.23,
+      "sha256": "e4ea408557a40cb3e3d719dc5974e9ece5f2f3d847f5d963447c485e5de5643e"
     },
     {
       "file": "hit_gas.wav",
-      "seconds": 0.28,
-      "sha256": "6da86d5d146ede8716605fdb692fe204be49a899a136c5a81f7dfb28a469e46d"
-    },
-    {
-      "file": "swing_gas.wav",
-      "seconds": 0.19,
-      "sha256": "048b46c4f9d48f63e89ac1e1f9fc4bd60105fc3fd6ae19f82f7b2daa03e51578"
+      "seconds": 0.34,
+      "peakDb": -3.5,
+      "rmsDb": -17.2,
+      "sha256": "a4a324081056e99b26b7fa7d706f0c68d45dfcdfdb592ca1f377d30801659616"
     },
     {
       "file": "hit_fire.wav",
-      "seconds": 0.29,
-      "sha256": "5e28c38d2433555b3f9cd5c1b9480dd697349e9064159e601d0c43089210a583"
-    },
-    {
-      "file": "swing_fire.wav",
-      "seconds": 0.19,
-      "sha256": "a697bb3c7b0b6bb1e6e7afc9a272b8b816587f174914d18481183e4744779c82"
+      "seconds": 0.39,
+      "peakDb": -3.5,
+      "rmsDb": -12.94,
+      "sha256": "bb2f7c7a707ff27c436cd9609a5aeb8d5c959b84a5085d965f87e07b929bff57"
     },
     {
       "file": "hit_stone.wav",
-      "seconds": 0.24,
-      "sha256": "6594a3a7c18d74895397c471a9233a338e83310613b43f7579e055e8f7d20957"
+      "seconds": 0.295,
+      "peakDb": -3.5,
+      "rmsDb": -18.3,
+      "sha256": "ba617b6eb9218374bb6ed88f8199d9c1b1949ce13230d93086e2db91e5bd1df7"
+    },
+    {
+      "file": "hit_water.wav",
+      "seconds": 0.39,
+      "peakDb": -3.5,
+      "rmsDb": -15.97,
+      "sha256": "6147463b086f92aaaac0888e6e496573f2ed679f0e725e0adb9fb5747707b239"
+    },
+    {
+      "file": "swing_body.wav",
+      "seconds": 0.15,
+      "peakDb": -5.7,
+      "rmsDb": -25.01,
+      "sha256": "1692eeda0c7d7659f3a1d1f9c24968514bfd2ecc87fbbabb47f814d100460bf2"
+    },
+    {
+      "file": "swing_cut.wav",
+      "seconds": 0.17,
+      "peakDb": -5.7,
+      "rmsDb": -23.33,
+      "sha256": "80da6744b0275011771efde04982ca7ef0e9b3411aad7c78d55a6fd8145bb409"
+    },
+    {
+      "file": "swing_spear.wav",
+      "seconds": 0.215,
+      "peakDb": -5.7,
+      "rmsDb": -25.86,
+      "sha256": "990c44d34e2972093f87a404a3b6fd00d2ed9bc0d18dc219f836fb1f7dad8e8a"
+    },
+    {
+      "file": "swing_hammer.wav",
+      "seconds": 0.275,
+      "peakDb": -5.7,
+      "rmsDb": -21.02,
+      "sha256": "70072a83141147480a498d29a21c2eef2a63854f1274a736394350aae75795e4"
+    },
+    {
+      "file": "swing_gas.wav",
+      "seconds": 0.31,
+      "peakDb": -5.7,
+      "rmsDb": -19.78,
+      "sha256": "6e35b543b28dded2f6bc25ce6771634246d1deb9c73f6a9b8147c6b5340667a7"
+    },
+    {
+      "file": "swing_fire.wav",
+      "seconds": 0.3,
+      "peakDb": -5.7,
+      "rmsDb": -20.1,
+      "sha256": "0cf18f862d0cec4db98aa4733c971f3fa537dd91b637f497151feb2a570c023c"
     },
     {
       "file": "swing_stone.wav",
-      "seconds": 0.19,
-      "sha256": "ea39d4c3b04a132aa96ee5d59ab3c1da549145c70ae449723d06b79628525dd5"
+      "seconds": 0.23,
+      "peakDb": -5.7,
+      "rmsDb": -20.77,
+      "sha256": "4d76c14b280fe3e510fadb027469ace49eec43243b0989fe6da327a49b9b78cd"
+    },
+    {
+      "file": "swing_water.wav",
+      "seconds": 0.275,
+      "peakDb": -5.7,
+      "rmsDb": -20.14,
+      "sha256": "b0c6517b288328fdc6093138cc385856ceb6aff8c24f27e1d0a3a6060021afd3"
     },
     {
       "file": "block.wav",
-      "seconds": 0.19,
-      "sha256": "8706352865ee25f5ac45fd8a046ced64513efa9313f79d7d951b17a5935390d5"
+      "seconds": 0.155,
+      "peakDb": -3.5,
+      "rmsDb": -16.68,
+      "sha256": "27e47490acbc82f67fc3494282149ae59c41727a1a694f971bef4dd3a514ae42"
     },
     {
       "file": "faultless.wav",
-      "seconds": 0.25,
-      "sha256": "f800c355a9d823be3693773758331c1b8d79ab7153af239d7625210fb1cbd873"
+      "seconds": 0.39,
+      "peakDb": -3.5,
+      "rmsDb": -18.5,
+      "sha256": "7460b7e42b5a5d07aee960e7f16ece63e88b8bed9f32f31d468127342ac364fe"
     },
     {
       "file": "guard_break.wav",
-      "seconds": 0.38,
-      "sha256": "f78c4fa7b29830fa977a56a0110b0fcd7e81087e96240a2ac1c22dee84aabdfc"
+      "seconds": 0.48,
+      "peakDb": -3.5,
+      "rmsDb": -19.19,
+      "sha256": "e2d19ea3546b6a9ebd15ec767be0e9aa9e1d54f94a8bd821b9e725f32ddc6bb0"
     },
     {
       "file": "armor.wav",
-      "seconds": 0.22,
-      "sha256": "2d9570ecfbf8be6a7e37bfc0d4aa5b3623f43cf945663e0722db2e885ff242b6"
+      "seconds": 0.295,
+      "peakDb": -3.5,
+      "rmsDb": -26.52,
+      "sha256": "c6ed1837f8a16a6139010db3bd359b2296a8711cf26b41442e1122e5fac177e4"
     },
     {
       "file": "counter.wav",
-      "seconds": 0.32,
-      "sha256": "0d7837badac83729f6545efa2afd88e3e839ed1a1ad1e3938a4670c1fa5fdba6"
+      "seconds": 0.31,
+      "peakDb": -3.5,
+      "rmsDb": -17.65,
+      "sha256": "83c360d2aa4211a17357d4f651060f7e76f6bcfa3d8b6be4c1b15a66aa133708"
     },
     {
       "file": "land.wav",
-      "seconds": 0.17,
-      "sha256": "1fd35303b821787be44d550d54aea23e6daf7d292308c09832dac85fad7b88d0"
+      "seconds": 0.22,
+      "peakDb": -5.7,
+      "rmsDb": -20.75,
+      "sha256": "b24a94ec3f93088e6e821dc86c8574e251c41448c9bc648b9ee05989e0f06b65"
     },
     {
       "file": "wall.wav",
-      "seconds": 0.32,
-      "sha256": "8a9140d4032503047af2235af478f49026044a6994735b67bfcca10a15cf23d2"
+      "seconds": 0.35,
+      "peakDb": -3.5,
+      "rmsDb": -20.78,
+      "sha256": "4df4d37b023cbfc21668729038e0b0af6d93cd17bba30f1fc6a79760652118e4"
     },
     {
       "file": "wall_break.wav",
-      "seconds": 0.52,
-      "sha256": "84a7b97999c99f91729f754aa9a6fd8c9d45e6c1c64ebc4d2c6e24fe8892b8d8"
+      "seconds": 0.84,
+      "peakDb": -2.1,
+      "rmsDb": -15.42,
+      "sha256": "15d68a1e801ad2f1ff066cb4cf5a75d2acac4f9ac60c6cabb4c2b58ba627f5eb"
     },
     {
       "file": "clash.wav",
-      "seconds": 0.23,
-      "sha256": "cd43223a234dafe1036874cadd33a5abe19e73fc8010e1b170a671f3a65da75f"
+      "seconds": 0.3,
+      "peakDb": -3.5,
+      "rmsDb": -21.13,
+      "sha256": "f735546786cf12c664f3556f66ec37ef93133d8410ebdeb45c6c98e73c084a8c"
     }
   ]
 }

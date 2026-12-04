@@ -1,26 +1,37 @@
 {
-  "source": "Original synthesis; no external recordings",
-  "generator": "scripts/generate-last-orders-audio.py",
+  "format": 3,
+  "author": "Project G",
+  "source": "Edited library foley. Credits and licenses in licenses/Audio-Foley.txt.",
+  "generator": "scripts/project_sfx.py",
+  "rate": 48000,
   "sounds": [
     {
-      "file": "last_orders_uppercut.wav",
-      "seconds": 0.36,
-      "sha256": "074f034ff355c8a8d3f5f90297ac13c74c54805b9362adb4f6a45ae8239a23c3"
+      "file": "last_orders_headbutt.wav",
+      "seconds": 0.31,
+      "peakDb": -3.4,
+      "rmsDb": -15.85,
+      "sha256": "f97ac9bbb94808e435efb4695c6953fb9e933192197c4349026a0964f9748117"
     },
     {
       "file": "last_orders_lift.wav",
-      "seconds": 0.48,
-      "sha256": "745f61d8d881b6da7e36a524954059104d730c112f67cb0e335078055995d2ad"
+      "seconds": 0.38,
+      "peakDb": -3.4,
+      "rmsDb": -19.4,
+      "sha256": "8dd2d18fef9c609ab2921c341ba3a6e426ee6aa030a5f5c9cd0a898e32fe1033"
     },
     {
-      "file": "last_orders_headbutt.wav",
-      "seconds": 0.34,
-      "sha256": "ef26dce7c49ae816f871f95209004da7e90ea7e1704d666688b7d25fdd78736c"
+      "file": "last_orders_uppercut.wav",
+      "seconds": 0.36,
+      "peakDb": -3.4,
+      "rmsDb": -18.55,
+      "sha256": "f3621c5da34f4c6293d39b1ccfb1865f6e74887131950ee9536d1f9663b80879"
     },
     {
       "file": "last_orders_finish.wav",
-      "seconds": 0.78,
-      "sha256": "80cc3f2fada488933c4815b446d44fa2ab941e70f6f640d472088cde71e865e1"
+      "seconds": 0.68,
+      "peakDb": -1.9,
+      "rmsDb": -20.13,
+      "sha256": "b65f68ec7a3e8c29050ce5386a606e65b12855d5fa4944374732340901915f09"
     }
   ]
 }

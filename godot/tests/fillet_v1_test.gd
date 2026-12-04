@@ -27,7 +27,7 @@ func _initialize() -> void:
 	var snapshot := model.core.snapshot()
 	for i in 65: model.step(0,0)
 	var checksum := model.state_hash()
-	check(model.state().players[1].health == 886 and model.state().players[1].bleedTime == 0, "55 + 59 paid once")
+	check(model.state().players[1].health == 861 and model.state().players[1].bleedTime == 0, "80 + 59 paid once")
 	check(model.core.restore(snapshot), "Paired snapshot accepted")
 	for i in 65: model.step(0,0)
 	check(model.state_hash() == checksum, "Paired snapshot replay identical")

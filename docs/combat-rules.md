@@ -26,6 +26,12 @@ These are useful prototype defaults, not additional approved design requirements
 - Default motions: 236P, 236S, 623Hs. Default command normals: 6P, 6K, 6S, 6Hs, 6D. There are standing and crouching P/K/S/Hs, a grounded Drive starter, and five provisional air attacks.
 - All six fighters have 25 base slots plus reserved signature slots; Fillet/Shark are the first focused matchup. Anvil is slower and slightly stronger; Hammer advances on specials/Drive. Reach follows each button’s current sprite; Shark/Fillet move faster and their Drive starters advance. Smoke has a stationary Drive attack. See [all preliminary stats](move-stats.md). These are testing values: shield armor, smoke status and bleed remain unimplemented. Fillet’s knife spiral/rekka and Shark’s hook pull/stab have dedicated art and behavior; see [signature moves and movement](signature-moves.md).
 
+## Scrum damage and finishes
+
+The active roster has 1,000 health per fighter. The December 3 workshop batch raises base damage on all 165 damaging moves by 30%, rounded to the nearest point. Positive per-hit damage overrides use the same increase. Combo proration, authored chip damage and the 50-point wall-break award still use their own rules.
+
+A lethal hit holds its impact for up to six ticks, then plays out the actual strike and recoil at one-third speed within a 48-tick finish. A running super or wall break completes before the score appears. A timeout goes straight to the score. Training keeps its regular speed.
+
 ## Momentum and defense
 
 Momentum follows the requested Strive-inspired resource direction with FD and two supers per fighter as its spending options. Supers cost two segments; [inputs and rules](supers.md). Negative Penalty is explicitly deferred. The editor controls chip damage, guard break and provisional meter rates. Block reactions distinguish negative/even and positive attacker advantage; guard break overrides them and removes backward dash buffering and blockstun grab immunity. See [Momentum and defense](momentum-defense.md) for exact implemented behavior and remaining parity work.
