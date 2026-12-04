@@ -22,7 +22,7 @@ The first active drawing carries a material-colored smear. The next tick keeps t
 
 ### Hearth’s personal moves
 
-Hearth can finish a confirmed Far Slash with **Long Measure** or challenge a jump with her first super, **Skyhook Drop**. The names and balance values below are working choices. Frame counts run at 60 Hz. Block advantage is for first-active contact.
+Hearth can finish a confirmed Far Slash with **Long Measure** or challenge a jump with her first super, **Skewered!**. Her second super, **Instruction**, puts Alloy’s four weapon calls under the player’s control. The balance values below are provisional. Frame counts run at 60 Hz. Block advantage is for first-active contact.
 
 | Move | Startup / active / recovery | Damage | On block | Use |
 | --- | --- | --- | --- | --- |
@@ -31,15 +31,28 @@ Hearth can finish a confirmed Far Slash with **Long Measure** or challenge a jum
 | 2S | 19 / 3 / 25 | 9 | −15 | The forward steel sweeps low and gives 52 frames of hard knockdown. The bare shaft has a gap. |
 | 2Hs | 24 / 3 / 32 | 13 | −23 | A rising mid from a crouched load. The steel reaches above her head. A block commits her to recovery. |
 | 236S · Long Measure | 22 / 3 / 35 | 18 | −24 | Hearth advances 74 pitch units into a horizontal mid. A hit gives 66 frames of hard knockdown. |
-| 236236S · Skyhook Drop | 12 / 3 / 44 | 42 total | −33 | Two Momentum segments. The diagonal stab catches a jumping opponent. An air block or grounded opponent leaves a punishable stab. |
+| 236236S · Skewered! | 12 / 3 / 44 | 42 total | −33 | Two Momentum segments. The diagonal stab catches a jumping opponent. An air block or grounded opponent leaves a punishable stab. |
+| 214214Hs · Instruction | 84-frame input freeze / bag release / 0 Hearth recovery | 6–10 per call + 17 on a finishing dive | Depends on the programmed weapon | Two Momentum segments. Alloy runs up to four Use This! strikes while Hearth acts. |
 
 Long Measure keeps its 35 recovery frames on a miss. The latest possible block is −22. A player who confirms Far Slash can enter the quarter-circle during hitstop. A defender who blocks close enough can punish with standing Punch before Hearth can guard or call Alloy. The grounded opponent falls, slides and gets up. An incoming weapon cannot score an extra hit during hard knockdown.
 
-Skyhook Drop can start while Alloy is perched, attacking, carrying a weapon or knocked down. Spending the meter recalls him immediately. Outbound, held and carried weapons drop from their current positions. Pieces already planted remain in the field, and Alloy resumes retrieval after the super. A clean stab holds the target on a fixed point through three attacks. The stab deals 7 damage, the three hits deal 5, 5 and 6, and the spinning drop deals 19. A lethal sequence calls Takeout on the slam. Each player has a separate Momentum meter and weapon inventory in a mirror.
+Skewered! can start while Alloy is perched, attacking, carrying a weapon or knocked down. Spending the meter recalls him immediately. Outbound, held and carried weapons drop from their current positions. Pieces already planted remain in the field, and Alloy resumes retrieval after the super. A clean stab holds the target on a fixed point through three attacks. The stab deals 7 damage, the three hits deal 5, 5 and 6, and the spinning drop deals 19. A lethal sequence calls Takeout on the slam. Each player has a separate Momentum meter and weapon inventory in a mirror.
 
-Use **↑** to jump and **J / K / L / I** for Punch, Kick, Slash and Heavy. Holding down selects the crouching normal. P2 uses **W** to jump, **S** to crouch and **V / F / G / H** for the four attacks. On pad use the D-pad or left stick, **B / A / LT / RT** and **Back** to leave a fight. **236** is down, down-forward, forward, relative to Hearth’s facing. Repeat it twice then press Slash for the super. Momentum starts at zero and builds on contact. The staged review supplies enough meter for each super.
+Use **↑** to jump and **J / K / L / I** for Punch, Kick, Slash and Heavy. Holding down selects the crouching normal. P2 uses **W** to jump, **S** to crouch and **V / F / G / H** for the four attacks. On pad use the D-pad or left stick, **B / A / LT / RT** and **Back** to leave a fight. **236** is down, down-forward, forward, relative to Hearth’s facing. Repeat it twice then press Slash for Skewered!. For Instruction, repeat down, down-back, back twice and press Heavy. Momentum starts at zero and builds on contact. The staged review supplies enough meter for each super.
 
 [Watch the personal kit at match speed](../exports/Project-G-Hearth-Long-Measure-Skyhook.mp4) · [Inputs, frame data and recall regressions](../godot/tests/hearth_personal_test.gd)
+
+### Instruction
+
+Enter up to four **Use This!** button presses during the 84-frame freeze (1.4 seconds). Keys **1 / 2 / 3 / 4** select Daggers / Scythe / Hatchet / Broadsword. Player two uses **R / T / Y / U**. Both controllers use **X / Y / LB / RB**. Release and tap again to repeat a call. Four of one kind is legal, including when its weapon is already on the pitch. Leaving slots empty shortens the program. With zero entries the bag still empties and Alloy begins retrieval.
+
+Hearth releases the bag on the last freeze tick. From that frame she can move, jump, guard or start another eligible attack. The bag sends every stocked piece into the field, including unprogrammed weapons. A carried piece drops where Alloy was recalled. The first catch is on tick 33 after release. Each call takes an actual weapon from the field and uses its normal swing, hitbox and guard height. First-slot Daggers crosses behind the target. Later calls attack from Alloy’s established side. A miss or block advances to the next slot. The defender can still interrupt an exposed Alloy.
+
+Programmed Daggers / Scythe / Hatchet / Broadsword deal **6 / 8 / 9 / 10** damage. A clean hit on the last entered slot confirms **one** Alloy-only vault. He keeps that implement in hand, crosses the opponent and drives it down for **17 damage** and **58 frames of hard knockdown**. A final block or whiff ends the sequence on the weapon’s recovery. The super’s own damage gives Hearth no Momentum.
+
+Instruction is available while Alloy is perched, collecting, carrying or handing steel back. His knockdown, attack (including the initial weapon flight), attack recovery, retreat and an active super lock it out. A rejected attempt preserves the meter. Every physical weapon still needs a delivery. Alloy prioritizes weapon kinds in order of their first programmed occurrence, bundles both daggers into one delivery, then takes the other kinds newest first. Four Broadswords leave one broadsword to retrieve. Skewered! can interrupt Instruction, even after an Alloy punish, and leaves outstanding weapons available for collection.
+
+[Watch both supers in local matches](../exports/Project-G-Hearth-Instruction.mp4) · [Program and inventory regression tests](../godot/tests/hearth_instruction_test.gd)
 
 ### Close Slash into Far Slash
 

@@ -89,8 +89,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	stop_ticks = 0
 	celebration = ""
 	sequence.owner = -1
-	flash_left = 0
-	flash.clear()
+	reset_flash()
 	slam_takeout = false
 	phase = "arrival" if entrance else "fight"
 	age = 0
@@ -98,6 +97,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	redraw_match()
 
 func release_directions() -> void:
+	program_pressed.clear()
 	for p in teams:
 		p.held.clear()
 		p.moves.body.clear_input()
@@ -146,6 +146,10 @@ func _input(e: InputEvent) -> void:
 			teams[owner].held[command] = pressed
 	if owner < 0 or command.is_empty(): return
 	var p := teams[owner]
+	if flash_left > 0 and command in WEAPONS:
+		enter_program(owner,command,pressed,e.is_echo(),e is InputEventJoypadButton)
+		get_viewport().set_input_as_handled()
+		return
 	if command in ["left","right","guard"]:
 		p.held[command] = pressed
 		sample_team(p)
@@ -184,9 +188,6 @@ func advance_body(p: MirrorFighter) -> float:
 	var sim := p.assist
 	if p.stun > 0: p.stun -= 1
 	if p.moves.recovery_complete(): p.moves.interrupt()
-	if not p.buffer.is_empty():
-		issue(p,p.buffer)
-		p.buffer = ""
 	var body := p.moves.body
 	var off_ground := body.air_tick >= 0 or body.down_left > 0
 	var delta := body.advance()
@@ -226,6 +227,12 @@ func fight_tick() -> void:
 	if sequence.owner >= 0:
 		advance_capture()
 		return
+	for p in teams:
+		if not p.buffer.is_empty():
+			var command := p.buffer
+			p.buffer = ""
+			issue(p,command)
+			if flash_left > 0: return
 	var xs: Array[float] = [advance_body(teams[0]),advance_body(teams[1])]
 	separate_positions(xs)
 	for i in 2:
@@ -247,6 +254,7 @@ func fight_tick() -> void:
 		var p := teams[i]
 		var other := teams[1-i]
 		p.view = p.assist.next_frame(boxes_of(other),can_guard(other) and high(other),can_guard(other) and low(other))
+		partner_foley(p.assist,p.view)
 		xs[1-i] = p.assist.foe_x
 	separate_positions(xs)
 	for i in 2:
@@ -271,7 +279,7 @@ func fight_tick() -> void:
 		var data: Dictionary = event.data
 		var block := bool(event.block)
 		if not block:
-			var reserve := 1 if event.get("skewer",false) and not trade else 0
+			var reserve := 1 if ((event.get("skewer",false) and not trade) or event.get("last",false)) and other.health > 0 else 0
 			other.health = maxi(reserve,other.health-int(data.damage))
 		other.stun = maxi(other.stun,int(data.get("guard",data.get("blockstun",7)) if block else data.stun))
 		other.guarded = block
@@ -294,6 +302,7 @@ func fight_tick() -> void:
 func check_mirror_result() -> void:
 	if teams[0].health == 0 or teams[1].health == 0:
 		var winner := 2 if teams[0].health == teams[1].health else int(teams[1].health > teams[0].health)
+		for p in teams: p.assist.instruction.round_ended(p.assist,p.view)
 		score.record(winner)
 		if winner < 2: celebration = "turn" if teams[winner].health*2 > MAX_HP else "catch"
 		phase = "takeout"
@@ -306,9 +315,10 @@ func collect_hits(i: int,hits: Array[Dictionary]) -> void:
 	var other := teams[1-i]
 	var event: Dictionary = p.view.strike
 	if not event.is_empty():
-		var data: Dictionary = Study.STRIKES[event.weapon]
+		var data := Study.Instruction.strike_data(event,Study.STRIKES[event.weapon])
 		hits.append({"owner":i,"block":event.result=="block","point":event.point,"data":data,"surface":data.surface,
-			"arc":{"hatchet":"drop","scythe":"rise"}.get(event.weapon,""),"stop":3 if event.weapon=="daggers" else 5})
+			"super":event.get("instruction",false),"last":event.get("last",false),
+			"arc":"drop" if event.get("finisher",false) else {"hatchet":"drop","scythe":"rise"}.get(event.weapon,""),"stop":3 if event.weapon=="daggers" else 5})
 	if p.moves.strike_number() <= p.moves.last_hit: return
 	var strike := Ground.rect(p.moves.frame().strike,p.assist.hearth_x,p.assist.hearth_face)
 	var super_move := p.moves.move == Ground.SUPER
@@ -417,7 +427,8 @@ func _physics_process(_delta: float) -> void:
 func rack_label(p: MirrorFighter) -> String:
 	var slots := PackedStringArray()
 	for id: String in WEAPONS: slots.append("%s ×%d" % [id.capitalize(),p.view.stock[id]])
-	return "    ".join(slots)
+	var order := p.assist.instruction.status(p.assist.rack)
+	return "    ".join(slots) + ("\n"+order if phase=="fight" and not order.is_empty() else "")
 
 func update_hud() -> void:
 	if bars.is_empty() or teams[0].view.is_empty(): return
@@ -433,7 +444,7 @@ func update_hud() -> void:
 		hint.text = "Enter / A   Start scrum"
 	elif phase == "fight":
 		if age < 50: caption.text = MatchCeremony.round_call(score.next_number())
-		hint.text = "P1  Arrows · J K L I · 1–4      P2  WASD · V F G H · R T Y U      236S Long Measure     236236S Skyhook Drop"
+		hint.text = "P1  Arrows · J K L I · 1–4    P2  WASD · V F G H · R T Y U    236S Long Measure    236236S Skewered!    214214Hs Instruction"
 		if flash_left > 0: caption.text = ""
 	elif phase == "result":
 		hint.text = "Scrums  %d – %d" % [score.wins[0],score.wins[1]]
@@ -496,6 +507,8 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 				art.result_actor("loss",p.moves.body.fall_pose(),home,units,face,s.stock)
 			elif p.stun > 0 and not p.guarded:
 				art.result_actor("loss",0,home,units,face,s.stock)
+			elif s.get("instruction_throw",-1)>=0 and p.moves.move.is_empty() and ((programming and flash_owner==i) or (p.moves.direction==0 and p.moves.body.air_tick<0 and not low(p))):
+				art.instruction_throw(s.instruction_throw,s.stock,home,units,face)
 			elif s.cast and p.moves.move.is_empty() and p.moves.direction==0:
 				art.hearth_actor(s,home,units,face)
 			else: art.ground_actor(p.moves,s.stock,home,units,face)
@@ -510,6 +523,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 				if sequence.owner == i or (show_final_drop() and score.last_winner == i):
 					art.super_partner(sequence,zero,units)
 				CombatOverhead.draw_front(canvas,tell,units)
+				art.instruction_bag(s,zero,units)
 				if not s.throw.is_empty(): art.weapon(s.throw,zero,units)
 	art.canvas = self
 

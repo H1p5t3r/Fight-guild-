@@ -207,8 +207,37 @@ func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face
 	if frame.index == data.frame_order.find("contact") and frame.tick == 0:
 		actor(action.smear, at, units, face, 0, Color.WHITE, ink)
 
+func instruction_throw(index: int, stock: Dictionary, at: Vector2, units: float, face: int) -> void:
+	var sheet: Dictionary = Study.Instruction.art.throw
+	capture_cel(sheet,"instruction-throw",index,at,units,face)
+	var rack_offset := Study.xy(sheet.frames[index].rack)-Vector2(-38,-112)
+	draw_stock(stock,at+Study.signed_vector(rack_offset,face)*units,units,face)
+
+func instruction_bag(s: Dictionary, zero: Vector2, units: float) -> void:
+	var b: Dictionary = s.get("instruction_bag",{})
+	if b.is_empty(): return
+	capture_cel(Study.Instruction.art.bag,"instruction-bag",b.cel,zero+Vector2(b.at)*units,units,b.face,b.angle,Ink.BASE,Color(1,1,1,b.alpha))
+
+func vault_actor(v: Dictionary, zero: Vector2, units: float) -> void:
+	var at := zero+Vector2(v.at)*units
+	var steel: Dictionary = v.steel
+	if v.holding:
+		if v.age == Study.Instruction.DRIVE:
+			var grip := zero+Vector2(v.grip)*units
+			var axis := (Vector2(steel.point)-Vector2(v.grip))*units
+			var hilt := grip-axis*.20
+			var edge := grip+axis
+			var trail := Vector2(v.face*13,-32)*units
+			canvas.draw_colored_polygon(PackedVector2Array([hilt+trail*.58,hilt,edge,edge+trail]),Color("#73513a91"))
+			canvas.draw_colored_polygon(PackedVector2Array([grip+trail*.50,grip,edge,edge+trail*.59]),Color("#e7d6b2a8"))
+		weapon(steel,zero,units,zero.y,Color.WHITE,Ink.INVINCIBLE)
+	capture_cel(Study.Instruction.art.vault,"instruction-vault",v.key,at,units,v.face,0,Ink.INVINCIBLE)
+
 func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.plane != "pitch":
+		return
+	if not s.get("vault",{}).is_empty():
+		vault_actor(s.vault,at-Vector2.RIGHT*float(s.x)*units,units)
 		return
 	at += Vector2(s.art_offset)*units
 	if s.down_age >= 0:
@@ -291,13 +320,13 @@ func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 			previous_b = b
 	canvas.draw_set_transform(Vector2.ZERO)
 
-func capture_cel(sheet: Dictionary, page: String, index: int, at: Vector2, units: float, face: int, rotation := 0.0, ink := Ink.BASE) -> void:
+func capture_cel(sheet: Dictionary, page: String, index: int, at: Vector2, units: float, face: int, rotation := 0.0, ink := Ink.BASE, tint := Color.WHITE) -> void:
 	if not acting_sheets.has(page): acting_sheets[page] = load(DIRECTORY + page + ".webp")
 	var cel: Dictionary = sheet.frames[index]
 	var region := Rect2(Study.xy(cel.region),Vector2(cel.region[2],cel.region[3]))
 	var scale := units/float(sheet.units)
 	canvas.draw_set_transform(at,rotation,Vector2(face,1)*scale)
-	canvas.draw_texture_rect_region(ink_texture(acting_sheets[page],ink),Rect2(-Study.xy(cel.pivot),region.size),region)
+	canvas.draw_texture_rect_region(ink_texture(acting_sheets[page],ink),Rect2(-Study.xy(cel.pivot),region.size),region,tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func super_partner(sequence: Capture, zero: Vector2, units: float) -> void:

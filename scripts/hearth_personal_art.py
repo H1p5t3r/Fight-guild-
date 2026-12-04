@@ -141,10 +141,10 @@ def outline(cel, pivot, pixels_per_unit):
         if extreme not in border: border.append(extreme)
     return border
 
-def bake_portrait(source, output):
-    with Image.open(source/"skyhook.png") as master:
+def bake_portrait(source, output, name="skyhook"):
+    with Image.open(source/(name+".png")) as master:
         art = master.convert("RGB").resize((1536,512),Image.Resampling.LANCZOS)
-    art.save(output/"skyhook.webp",quality=92,method=5)
+    art.save(output/(name+".webp"),quality=92,method=5)
     # Match the playable mirror's forge-cloth pigment mask on the printed art.
     rgb = np.asarray(art,dtype=float)/255
     red,green,blue = rgb.transpose(2,0,1)
@@ -157,4 +157,4 @@ def bake_portrait(source, output):
     mask=smooth(.79,.89,sat)*smooth(.036,.055,hue)*(1-smooth(.089,.115,hue))*smooth(.32,.58,red)
     cool=(np.array([.10,.32,.40])+red[...,None]*[.24,.40,.35])*red[...,None]
     alt=rgb+(cool-rgb)*mask[...,None]
-    Image.fromarray(np.uint8(np.clip(alt*255,0,255))).save(output/"skyhook-alt.webp",quality=92,method=5)
+    Image.fromarray(np.uint8(np.clip(alt*255,0,255))).save(output/(name+"-alt.webp"),quality=92,method=5)

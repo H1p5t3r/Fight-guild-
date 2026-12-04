@@ -57,6 +57,12 @@ var flash := SuperFreeze.new()
 var slam_takeout := false
 var flash_left := 0
 var flash_owner := 0
+var flash_assist: Study
+var flash_view := {}
+var programming := false
+var program_pad := false
+var program_pressed := {}
+var strip := preload("res://scripts/hearth_instruction_strip.gd").new()
 var axis_x := 0
 var axis_down := false
 var momentum := Label.new()
@@ -154,6 +160,7 @@ func _ready() -> void:
 	momentum.add_theme_constant_override("outline_size",4)
 	add_child(momentum)
 	add_child(flash)
+	flash.add_child(strip)
 	add_child(round_fade)
 	round_fade.covered.connect(change_scrum)
 	get_window().focus_exited.connect(release_directions)
@@ -169,6 +176,7 @@ func release_directions() -> void:
 	right = false
 	guard = false
 	triggers.clear()
+	program_pressed.clear()
 	axis_x = 0
 	axis_down = false
 	ground.body.clear_input()
@@ -201,8 +209,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	ground.body.reset()
 	rival_body.reset()
 	sequence.owner = -1
-	flash_left = 0
-	flash.clear()
+	reset_flash()
 	slam_takeout = false
 	attack_age = -1
 	age = 0
@@ -227,6 +234,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		finished.emit()
 		return
+	if phase == "fight" and flash_left > 0 and programming:
+		var button := weapon_button(event)
+		if button >= 0:
+			enter_program(0,WEAPONS[button],event.is_pressed(),event.is_echo(),event is InputEventJoypadButton)
+			get_viewport().set_input_as_handled()
+			return
 	if phase == "fight" and event is InputEventJoypadMotion:
 		if event.axis == JOY_AXIS_LEFT_X: axis_x = int(signf(event.axis_value)) if absf(event.axis_value) > .45 else 0
 		if event.axis == JOY_AXIS_LEFT_Y: axis_down = event.axis_value > .45
@@ -269,18 +282,42 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if phase != "fight" or hearth_stun > 0: return
-	var index := -1
-	if event is InputEventKey:
-		index = event.keycode - KEY_1
-	elif event is InputEventJoypadButton:
-		index = [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER].find(event.button_index)
-	if index >= 0 and index < WEAPONS.size():
+	var index := weapon_button(event)
+	if index >= 0:
 		if ground.can_call():
 			if stop_ticks > 0:
 				buffered = WEAPONS[index]
 			else:
 				call_weapon(WEAPONS[index])
 		get_viewport().set_input_as_handled()
+
+func weapon_button(event: InputEvent) -> int:
+	if event is InputEventKey and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
+		return event.keycode-KEY_1
+	if event is InputEventJoypadButton:
+		return [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER].find(event.button_index)
+	return -1
+
+func reset_flash() -> void:
+	flash_left = 0
+	programming = false
+	flash_assist = null
+	flash_view = {}
+	program_pressed.clear()
+	strip.hide()
+	flash.clear()
+
+func enter_program(owner: int, kind: String, pressed: bool, echo: bool, gamepad: bool) -> void:
+	if not programming or owner != flash_owner or echo: return
+	if not pressed:
+		program_pressed.erase(kind)
+		return
+	if program_pressed.has(kind): return
+	program_pressed[kind] = true
+	program_pad = gamepad
+	if flash_assist.instruction.enter(kind):
+		play_foley(preload("res://assets/audio/victories/tap.wav"),-16)
+		strip.present(flash_assist.instruction.program,owner,program_pad,float(flash_left)/Study.Instruction.FREEZE)
 
 func request_normal(id: String) -> void:
 	if hearth_stun > 0 or sequence.owner >= 0 or flash_left > 0: return
@@ -291,8 +328,20 @@ func request_normal(id: String) -> void:
 		buffered = id
 
 func begin_move(moves: Ground, assist: Study, view: Dictionary, id: String, player: int) -> bool:
+	if flash_left > 0: return false
+	if id == Ground.INSTRUCTION and not assist.instruction.can_start(assist.phase): return false
 	if not moves.start(id): return false
-	if id == Ground.SUPER:
+	if id == Ground.INSTRUCTION:
+		assist.instruction.begin(assist,view)
+		flash_owner = player
+		flash_assist = assist
+		flash_view = view
+		programming = true
+		program_pad = Input.get_connected_joypads().size() > player
+		program_pressed.clear()
+		flash_left = Study.Instruction.FREEZE
+		play_foley(preload("res://assets/audio/combat-v2/armor.wav"),-4)
+	elif id == Ground.SUPER:
 		assist.recall_for_super(view)
 		moves.personal_pose("checks","rise_load")
 		flash_owner = player
@@ -303,10 +352,21 @@ func begin_move(moves: Ground, assist: Study, view: Dictionary, id: String, play
 func advance_flash(direction: int) -> void:
 	var alternate := flash_owner == 1
 	flash.reduced_motion = reduced_motion
-	flash.present_art(preload("res://assets/fighters/hearth/skyhook-alt.webp") if alternate else preload("res://assets/fighters/hearth/skyhook.webp"),
-		Color("408f99") if alternate else Color("dd732e"),direction,SuperFreeze.DEFAULT_TICKS-flash_left,"Skyhook Drop")
+	var total := Study.Instruction.FREEZE if programming else SuperFreeze.DEFAULT_TICKS
+	var portrait: Texture2D
+	if programming:
+		portrait = preload("res://assets/fighters/hearth/instruction-alt.webp") if alternate else preload("res://assets/fighters/hearth/instruction.webp")
+		flash_view.instruction_throw = 0 if total-flash_left < 46 else 1
+		strip.present(flash_assist.instruction.program,flash_owner,program_pad,float(flash_left)/total)
+	else:
+		portrait = preload("res://assets/fighters/hearth/skyhook-alt.webp") if alternate else preload("res://assets/fighters/hearth/skyhook.webp")
+	flash.present_art(portrait,Color("408f99") if alternate else Color("dd732e"),direction,total-flash_left,"Instruction" if programming else "Skewered!",total)
 	flash_left -= 1
-	if flash_left == 0: flash.clear()
+	if flash_left == 0:
+		if programming:
+			flash_assist.instruction.launch(flash_assist,flash_view)
+			play_foley(preload("res://assets/audio/combat-v2/swing_staff.wav"),-7)
+		reset_flash()
 
 func meter_label(points: int) -> String:
 	return "Momentum   %d%%" % roundi(points / 100.0) + ("    •    SUPER READY" if points >= Personal.SUPER_COST else "")
@@ -415,6 +475,15 @@ func play_foley(sound: AudioStream, gain_db := -3.0) -> void:
 	voice.volume_db = linear_to_db(effects_gain) + gain_db
 	voice.play()
 
+func partner_foley(assist: Study, view: Dictionary) -> void:
+	var tick := assist.clock-1
+	if view.attack != "" and tick-assist.strike_start==assist.beat(view.attack,"turn"):
+		play_foley(preload("res://assets/audio/combat-v2/swing_cut_2.wav"),-10)
+	if tick-assist.instruction.launch_clock==Study.Instruction.SPLIT:
+		play_foley(preload("res://assets/audio/combat-v2/armor_2.wav"),-7)
+	if not view.get("vault",{}).is_empty() and view.vault.age==21:
+		play_foley(preload("res://assets/audio/combat-v2/swing_spear.wav"),-5)
+
 func contact_feedback(point: Vector2, surface: String, guarded: bool, face: int, strength: int, arc := "") -> void:
 	impact = {"kind":2 if guarded else 1, "age":0, "screen_age":0, "surface":"blunt" if surface in ["body","shield"] else surface, "arc":arc,
 		"character":-1,"move":0,"actor":0,"strength":strength,"facing":face,"point":point}
@@ -448,7 +517,7 @@ func fight_tick() -> void:
 	if hearth_stun > 0: hearth_stun -= 1
 	if ground.recovery_complete(): ground.interrupt()
 	if not buffered.is_empty():
-		if Ground.MOVES.has(buffered):
+		if Ground.MOVES.has(buffered) or buffered == Ground.INSTRUCTION:
 			begin_move(ground,calls,sample,buffered,0)
 		else:
 			call_weapon(buffered)
@@ -502,13 +571,12 @@ func fight_tick() -> void:
 		boxes = ground.rival_hurtboxes(calls.foe_x,stance[0],stance[1],enemy_face)
 		for i in boxes.size(): boxes[i].position.y += rival_body.y
 	sample = calls.next_frame(boxes, stance[0] == "block", stance[0] == "crouch_idle")
-	if sample.attack != "" and calls.clock - 1 - calls.strike_start == calls.beat(sample.attack,"turn"):
-		play_foley(preload("res://assets/audio/combat-v2/swing_cut_2.wav"), -10)
+	partner_foley(calls,sample)
 	var limit := calls.hearth_x + 80 * side
 	calls.foe_x = clampf(calls.foe_x, limit,975) if side > 0 else clampf(calls.foe_x,25,limit)
 	if not sample.strike.is_empty():
 		var event: Dictionary = sample.strike
-		var move_data: Dictionary = Study.STRIKES[event.weapon]
+		var move_data := Study.Instruction.strike_data(event,Study.STRIKES[event.weapon])
 		blocked = event.result == "block"
 		low_block = blocked and stance[0] == "crouch_idle"
 		normal_stun = int(move_data.guard if blocked else move_data.stun)
@@ -519,9 +587,14 @@ func fight_tick() -> void:
 		attack_age = -1
 		stop_ticks = 3 if event.weapon == "daggers" else 5
 		contact_feedback(event.point, move_data.surface, blocked, sample.face, 1 if event.weapon == "daggers" else 3,
-			{"scythe":"rise","hatchet":"drop"}.get(event.weapon, ""))
-		ground.body.earn(move_data.damage,true,blocked)
-		if not blocked: rival_hp = maxi(0, rival_hp - int(move_data.damage))
+			"drop" if event.get("finisher",false) else {"scythe":"rise","hatchet":"drop"}.get(event.weapon, ""))
+		if not event.get("instruction",false): ground.body.earn(move_data.damage,true,blocked)
+		if not blocked:
+			var reserve := 1 if event.get("last",false) else 0
+			rival_hp = maxi(reserve,rival_hp - int(move_data.damage))
+			if move_data.has("down"):
+				rival_body.knockdown(move_data.down,sample.face)
+				calls.pushed = false
 		if rival_hp == 0:
 			end_round(true)
 			return
@@ -629,6 +702,7 @@ func show_final_drop() -> bool:
 	return slam_takeout and phase == "takeout" and age < 36
 
 func end_round(won: bool) -> void:
+	calls.instruction.round_ended(calls,sample)
 	score.record(0 if won else 1)
 	result_take = ("catch" if hp * 2 <= MAX_HP else "turn") if won else "loss"
 	phase = "takeout"
@@ -647,6 +721,8 @@ func update_hud() -> void:
 	if inventory.visible:
 		inventory.text = "Rack"
 		for id: String in WEAPONS: inventory.text += "    %s ×%d" % [id.capitalize(), sample.stock[id]]
+		var order := calls.instruction.status(calls.rack)
+		if phase=="fight" and not order.is_empty(): inventory.text += "\n"+order
 	if phase == "arrival":
 		caption.text = ""
 		if age >= FIRST_LINE and age < ANVIL_ENTRY: caption.text = "Hearth: Give me my pole, lad."
@@ -658,7 +734,7 @@ func update_hud() -> void:
 		if sample.down_age >= 0:
 			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
 			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
-		hint.text = "↑ Jump    ↓ Crouch    J K L I / B A LT RT    236S  Long Measure    236236S  Skyhook Drop    1–4  Alloy"
+		hint.text = "↑ Jump  ↓ Crouch   J K L I / B A LT RT   1–4 Alloy    236S Long Measure    236236S Skewered!    214214Hs Instruction"
 		if flash_left > 0: caption.text = ""
 	else:
 		caption.text = ""
@@ -857,6 +933,8 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	hearth.y += ground.body.y*units
 	if hearth_stun > 0 and not hearth_guarded:
 		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
+	elif sample.get("instruction_throw",-1) >= 0 and ground.move.is_empty() and (programming or (ground.direction == 0 and ground.body.air_tick < 0 and not crouching())):
+		art.instruction_throw(sample.instruction_throw,sample.stock,hearth,units,calls.hearth_face)
 	elif sample.cast and ground.move.is_empty() and ground.direction == 0 and not guard:
 		art.hearth_actor(sample, hearth, units,calls.hearth_face)
 	else:
@@ -869,6 +947,7 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	if sequence.owner >= 0 or show_final_drop():
 		art.super_partner(sequence,zero,units)
 	CombatOverhead.draw_front(self,tell,units)
+	art.instruction_bag(sample,zero,units)
 	if not sample.throw.is_empty(): art.weapon(sample.throw, zero, units)
 
 func hatchet_tell(s: Dictionary,owner: Study,zero: Vector2,units: float) -> Array:

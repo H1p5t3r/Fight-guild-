@@ -73,8 +73,8 @@ func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS
 	visible = true
 	update_material()
 
-func present_art(image: Texture2D, color: Color, direction: int, tick: int, title: String) -> void:
-	if image == null or tick < 0 or tick >= DEFAULT_TICKS:
+func present_art(image: Texture2D, color: Color, direction: int, tick: int, title: String, total := DEFAULT_TICKS) -> void:
+	if image == null or tick < 0 or tick >= total:
 		clear()
 		return
 	FighterColors.bind(tear_material,0,0)
@@ -84,7 +84,7 @@ func present_art(image: Texture2D, color: Color, direction: int, tick: int, titl
 	active_record = {"width":1.0,"center_y":.5}
 	facing = direction
 	elapsed = tick
-	duration = DEFAULT_TICKS
+	duration = total
 	move_title.text = title.to_upper()
 	move_title.modulate.a = float(composition().alpha)
 	visible = true

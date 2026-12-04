@@ -15,6 +15,7 @@ class Piece:
 	var facing := 1
 	var release := Vector2.ZERO
 	var release_angle := 0.0
+	var turns := 0
 	var release_scale := 1.0
 	var rear_parallax := 0.0
 	var anchor := Vector2.ZERO
@@ -32,6 +33,7 @@ class Piece:
 
 var pieces: Array[Piece] = []
 var sequence := 0
+var delivery_order: Array[String] = []
 
 func _init() -> void:
 	for kind: StringName in LOADOUT:
@@ -58,6 +60,44 @@ func issue(kind: StringName) -> Piece:
 			return p
 	return null
 
+## Instruction empties the rack in one throw. Pieces already on the pitch keep their identity.
+func empty_pack(program: Array[String]) -> Array[Piece]:
+	delivery_order.clear()
+	for kind in program:
+		if not delivery_order.has(kind):
+			delivery_order.append(kind)
+	var launched: Array[Piece] = []
+	for p in pieces:
+		if p.state == State.STOCKED:
+			sequence += 1
+			p.serial = sequence
+			p.state = State.OUTBOUND
+			launched.append(p)
+	return launched
+
+func field_weapon(kind: String) -> Piece:
+	for p in pieces:
+		if p.state == State.HELD:
+			return null
+	var choice: Piece
+	for p in pieces:
+		if p.kind == StringName(kind) and p.state in [State.FALLING, State.PLANTED]:
+			if choice == null or p.serial < choice.serial:
+				choice = p
+	return choice
+
+func take_field_weapon(p: Piece) -> bool:
+	if p == null or p != field_weapon(String(p.kind)):
+		return false
+	p.state = State.HELD
+	sequence += 1
+	p.serial = sequence
+	return true
+
+func pickup_rank(p: Piece) -> int:
+	var i := delivery_order.find(String(p.kind))
+	return delivery_order.size() if i < 0 else i
+
 func catch_weapon(p: Piece) -> bool:
 	if not pieces.has(p) or p.state != State.OUTBOUND:
 		return false
@@ -77,6 +117,7 @@ func discard(p: Piece, area: int, tip: Vector2, floor_mark: Vector2, facing: int
 	p.area = area
 	p.release = tip
 	p.release_angle = angle
+	p.turns = 0
 	p.release_scale = 1.0
 	p.rear_parallax = 0.0
 	p.anchor = floor_mark
@@ -108,7 +149,7 @@ func next_pickup() -> Piece:
 			continue
 		if bundling_daggers and p.kind != &"daggers":
 			continue
-		if newest == null or p.serial > newest.serial:
+		if newest == null or pickup_rank(p) < pickup_rank(newest) or (pickup_rank(p) == pickup_rank(newest) and p.serial > newest.serial):
 			newest = p
 	if newest != null and newest.state == State.PLANTED:
 		return newest
@@ -140,4 +181,6 @@ func deliver(area: int, hand: Vector2, hearth_area: int, rack_position: Vector2)
 		if p.state == State.CARRIED:
 			p.state = State.STOCKED
 			p.area = -1
+	if pieces.all(func(p: Piece) -> bool: return p.state == State.STOCKED):
+		delivery_order.clear()
 	return true

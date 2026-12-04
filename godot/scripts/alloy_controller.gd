@@ -2,6 +2,7 @@ extends RefCounted
 
 # The choreography controls Alloy. Only a registered pickup or handoff can
 # change inventory. A grounded prop is sampled from its own pitch coordinates.
+const Instruction := preload("res://scripts/hearth_instruction.gd")
 const Rack := preload("res://scripts/hearth_weapon_rack.gd")
 const AREA := 6
 const HEARTH_X := 366.0
@@ -121,7 +122,7 @@ func loose(rack: Rack) -> Array[Dictionary]:
 		var point := p.tip_position() + Vector2.DOWN * float(key.embed_depth) * t
 		props.append({"id":p.kind, "point":point, "facing":p.facing,
 			"size":lerpf(p.release_scale, 1.0, t), "rear_parallax":p.rear_parallax*(1.0-t),
-			"angle":lerp_angle(p.release_angle, key.plant_angle, t), "planted":p.state == Rack.State.PLANTED})
+			"angle":lerp_angle(p.release_angle, key.plant_angle, t) + p.turns * TAU * t, "planted":p.state == Rack.State.PLANTED})
 	return props
 
 func attack_samples(id: String) -> Array[Dictionary]:
@@ -172,6 +173,7 @@ const STRIKES := {
 const OPPONENT := 623.0
 const RELEASE_HAND := Vector2(72, -88)
 var rack := Rack.new()
+var instruction := Instruction.new()
 var clock := 0
 var phase := "perch"
 var phase_start := 0
@@ -232,7 +234,7 @@ func pack_position() -> Vector2:
 	return Vector2(hearth_x, 0) + signed_vector(PACK - Vector2(HEARTH_X, 0) + rack_offset, hearth_face)
 
 func use_this(id: String, opponent_x: float, result := "hit") -> bool:
-	if not data.actions.has(id) or not pending.is_empty():
+	if not instruction.state.is_empty() or not data.actions.has(id) or not pending.is_empty():
 		return false
 	var chain := phase == "action" and calls == 1 and confirmed
 	var field_call := recovered_empty_handed and phase in ["choose", "approach", "pickup"]
@@ -279,6 +281,7 @@ func confirm_opponent_hit(sample: Dictionary) -> bool:
 	var space := maxf(0, down_x - 25.0 if face > 0 else 975.0 - down_x)
 	roll_end_x = down_x - face * minf(ROLL_DISTANCE, space)
 	down_contact = sample.contact
+	instruction.cancel(self)
 	release_load(sample)
 	confirmed = false
 	outcome = "punished"
@@ -383,6 +386,10 @@ func drop_on_chain() -> void:
 
 func recall_for_super(sample: Dictionary) -> void:
 	# Even a punished Alloy answers. Unstocked steel keeps its actual location.
+	instruction.cancel(self)
+	sample.instruction_bag = {}
+	sample.vault = {}
+	sample.instruction_throw = -1
 	smoke(sample.get("plane","seat"), ax, "out", face)
 	release_load(sample)
 	vulnerable = false
@@ -399,6 +406,7 @@ func recall_for_super(sample: Dictionary) -> void:
 func finish_super(at: float) -> void:
 	if phase != "super": return
 	ax = clampf(at,25,975)
+	pose = "lift"
 	recovered_empty_handed = true
 	smoke("rear",ax,"trail",face)
 	start_pickup()
@@ -535,6 +543,14 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 	var contact_event := {}
 	var entry := ""
 	var art_offset := Vector2.ZERO
+	var vault := {}
+	if phase == "instruction":
+		var cue := instruction.step(self)
+		plane = cue.plane
+		entry = cue.entry
+		contact_event = cue.event
+		vault = cue.vault
+		vulnerable = not entry.is_empty() and phase == "instruction"
 	if phase == "perch":
 		plane = "seat"
 		var idle_tick := posmod(clock + (53 if bank == 1 else 0), 144)
@@ -602,6 +618,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 					confirmed = outcome in ["hit", "block"]
 					if confirmed:
 						contact_event = {"weapon":id, "result":outcome, "point":overlap.get_center()}
+						if instruction.state == "strike": instruction.mark_event(contact_event)
 					if outcome == "hit":
 						contact_at = clock
 						send_opponent(id)
@@ -614,9 +631,20 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 				resolved = true
 				outcome = "whiff"
 				caption = "%s misses" % id.capitalize()
-			if age == release_tick(id) and active.state == Rack.State.HELD:
-				discard_held(active)
-			if pending.is_empty() and age >= release_tick(id) + int(STRIKES[id].recovery):
+			var release := release_tick(id)
+			var programmed := instruction.state == "strike"
+			var last := programmed and instruction.index == instruction.program.size()-1
+			if age == release and active.state == Rack.State.HELD:
+				if last and outcome == "hit":
+					instruction.start_vault(self)
+					attack = ""
+					vault = instruction.vault_frame(self,0)
+				else:
+					discard_held(active)
+			if programmed and instruction.state == "strike":
+				var end := release + (int(STRIKES[id].recovery) if last else 2)
+				if age >= end: instruction.next_slot(self)
+			elif not programmed and pending.is_empty() and age >= release + int(STRIKES[id].recovery):
 				active = null
 				confirmed = false
 				pose = "lift"
@@ -639,7 +667,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 			recovered_empty_handed = true
 			wake_tick = clock
 			start_pickup()
-	else:
+	elif phase != "instruction":
 		retrieve()
 		plane = "rear"
 		vulnerable = phase in ["return", "offer"] and not shadow_return() and rack.ready_to_deliver()
@@ -694,6 +722,8 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 		"carried":carried.front() if not carried.is_empty() else "", "carry_angle":carry_angle, "throw":throw_prop,
 		"lifting":lifting, "plant_face":pick.facing if lifting >= 0 else face,
 		"stock":stock, "daggers":stock.daggers, "broadsword":stock.broadsword, "cast":clock-last_throw in range(1, 8),
+		"instruction_bag":instruction.bag(clock), "vault":vault,
+		"instruction_throw":2 if clock-instruction.launch_clock in range(0,6) else -1,
 		"strike":contact_event, "caption":caption, "smoke":smoke_now, "foe_x":foe_x, "reaction":clock-contact_at if clock-contact_at < 20 else -1}
 	clock += 1
 	return s

@@ -6,8 +6,8 @@ const Ground := preload("res://scripts/hearth_ground.gd")
 const CHAPTERS := [
 	["Long Measure","Far Slash confirm into hard knockdown",142],
 	["Long Measure","Block and punish",110],
-	["Skyhook Drop","Alloy recalled from knockdown",285],
-	["Skyhook Drop","Player 2 interrupts a weapon call",255],
+	["Skewered!","Alloy recalled from knockdown",285],
+	["Skewered!","Player 2 interrupts a weapon call",255],
 	["Ground normals","Standing and crouching Punch",118],
 	["Ground normals","Low sweep and rising Heavy",145],
 	["Long Measure","Whiff punished by Far Slash",106]]

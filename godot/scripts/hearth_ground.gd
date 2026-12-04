@@ -4,6 +4,7 @@ extends RefCounted
 const Personal := preload("res://scripts/hearth_personal.gd")
 const ENDER := "236S"
 const SUPER := "236236S"
+const INSTRUCTION := "214214Hs"
 const CLOSE_RANGE := 128.0
 # One exposure for the pommel check, then step back and turn over the blade.
 # Retreat begins after the clean pommel endpoint and ends before the steel lands.
@@ -81,7 +82,9 @@ func resolve_button(command: String, low: bool, gap: float) -> String:
 			if low: return "2S"
 			if move == "c.S" and confirmed and not recovery_complete(): return "follow.S"
 			return "c.S" if gap <= CLOSE_RANGE else "f.S"
-		"Heavy": return "2Hs" if low else "5Hs"
+		"Heavy":
+			if body.motion([2,1,4,2,1,4],32): return INSTRUCTION
+			return "2Hs" if low else "5Hs"
 		"kick": return "2K" if low else "5K"
 		"punch": return "2P" if low else "5P"
 	return command
@@ -92,7 +95,7 @@ func surface() -> String:
 
 func can_chain(id: String) -> bool:
 	if not confirmed or move == SUPER or blocked_heavy(): return false
-	if id == SUPER: return not last_hit_blocked or move != ENDER
+	if id in [SUPER,INSTRUCTION]: return not last_hit_blocked or move != ENDER
 	if move == ENDER: return false
 	if id == ENDER: return true
 	if move in ["5K","2K"] and id == "2S": return true
@@ -104,9 +107,15 @@ func start(id: String) -> bool:
 	if id == "follow.S":
 		far_queued = move == "c.S" and confirmed
 		return far_queued
-	if not MOVES.has(id) or (id == SUPER and body.meter < Personal.SUPER_COST): return false
+	if not MOVES.has(id) and id != INSTRUCTION: return false
+	if id in [SUPER,INSTRUCTION] and body.meter < Personal.SUPER_COST: return false
 	if not move.is_empty() and not recovery_complete() and not can_chain(id):
 		return false
+	if id == INSTRUCTION:
+		body.directions.clear()
+		body.meter -= Personal.SUPER_COST
+		interrupt()
+		return true
 	var pole: Array = frame().polearm
 	starting_extended = float(pole[1][0])-float(pole[0][0]) > 130
 	if id in [ENDER,SUPER]: body.directions.clear()
