@@ -1,0 +1,216 @@
+{
+  "facing": "right",
+  "clock": "60 Hz art preview. Exposure lengths and vertical offsets are presentation only.",
+  "frame_order": [
+    "catch",
+    "takeoff",
+    "turn",
+    "contact",
+    "follow",
+    "land"
+  ],
+  "actions": {
+    "daggers": {
+      "motion": "One-hand cartwheel",
+      "role": "Fast far-side opener",
+      "keys": [
+        {
+          "file": "daggers.png",
+          "region": [47, 174, 542, 399],
+          "pivot": [268, 389],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 3
+        },
+        {
+          "file": "daggers-broadsword-passing.png",
+          "region": [70, 106, 494, 459],
+          "pivot": [440, 447],
+          "pixels_per_world_unit": 4.0,
+          "preview_ticks": 2
+        },
+        {
+          "file": "daggers.png",
+          "region": [656, 26, 612, 557],
+          "pivot": [271, 547],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 3
+        },
+        {
+          "file": "daggers.png",
+          "region": [6, 683, 670, 450],
+          "pivot": [344, 439],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 3
+        },
+        {
+          "file": "daggers-broadsword-passing.png",
+          "region": [668, 112, 571, 452],
+          "pivot": [270, 442],
+          "pixels_per_world_unit": 4.0,
+          "preview_ticks": 3
+        },
+        {
+          "file": "daggers.png",
+          "region": [682, 729, 614, 415],
+          "pivot": [324, 404],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 18
+        }
+      ]
+    },
+    "scythe": {
+      "motion": "Rising corkscrew",
+      "role": "Rising anti-air",
+      "keys": [
+        {
+          "file": "scythe.png",
+          "region": [68, 228, 526, 356],
+          "pivot": [225, 344],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 4
+        },
+        {
+          "file": "scythe-hatchet-passing.png",
+          "region": [84, 67, 535, 536],
+          "pivot": [245, 555],
+          "pixels_per_world_unit": 4.45,
+          "preview_ticks": 4,
+          "travel_up": 8
+        },
+        {
+          "file": "scythe.png",
+          "region": [706, 58, 451, 458],
+          "pivot": [196, 632],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 5,
+          "travel_up": 10
+        },
+        {
+          "file": "scythe.png",
+          "region": [44, 606, 558, 626],
+          "pivot": [236, 754],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 4,
+          "travel_up": 2
+        },
+        {
+          "file": "scythe-hatchet-passing.png",
+          "region": [693, 32, 594, 590],
+          "pivot": [255, 673],
+          "pixels_per_world_unit": 4.45,
+          "preview_ticks": 5,
+          "travel_up": -12
+        },
+        {
+          "file": "scythe.png",
+          "region": [594, 740, 645, 493],
+          "pivot": [206, 482],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 8
+        }
+      ]
+    },
+    "hatchet": {
+      "motion": "Forward somersault",
+      "role": "Descending overhead",
+      "keys": [
+        {
+          "file": "hatchet.png",
+          "region": [95, 93, 497, 474],
+          "pivot": [211, 463],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 6
+        },
+        {
+          "file": "scythe-hatchet-passing.png",
+          "region": [48, 703, 587, 300],
+          "pivot": [261, 377],
+          "pixels_per_world_unit": 4.45,
+          "preview_ticks": 5,
+          "travel_up": 14
+        },
+        {
+          "file": "hatchet.png",
+          "region": [761, 54, 388, 454],
+          "pivot": [184, 701],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 7,
+          "travel_up": 6
+        },
+        {
+          "file": "hatchet.png",
+          "region": [37, 637, 577, 491],
+          "pivot": [268, 765],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 4,
+          "travel_up": -8
+        },
+        {
+          "file": "scythe-hatchet-passing.png",
+          "region": [714, 705, 553, 412],
+          "pivot": [250, 468],
+          "pixels_per_world_unit": 4.45,
+          "preview_ticks": 5,
+          "travel_up": -12
+        },
+        {
+          "file": "hatchet.png",
+          "region": [723, 790, 530, 335],
+          "pivot": [270, 324],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 16
+        }
+      ]
+    },
+    "broadsword": {
+      "motion": "Butterfly turn",
+      "role": "Wide, slower mid",
+      "keys": [
+        {
+          "file": "broadsword.png",
+          "region": [64, 123, 508, 445],
+          "pivot": [259, 421],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 9
+        },
+        {
+          "file": "daggers-broadsword-passing.png",
+          "region": [62, 691, 493, 425],
+          "pivot": [247, 413],
+          "pixels_per_world_unit": 4.0,
+          "preview_ticks": 5,
+          "travel_up": 1
+        },
+        {
+          "file": "broadsword.png",
+          "region": [665, 153, 568, 346],
+          "pivot": [302, 415],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 8,
+          "travel_up": 2
+        },
+        {
+          "file": "broadsword.png",
+          "region": [37, 692, 619, 432],
+          "pivot": [267, 422],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 4
+        },
+        {
+          "file": "daggers-broadsword-passing.png",
+          "region": [644, 671, 642, 445],
+          "pivot": [244, 434],
+          "pixels_per_world_unit": 4.0,
+          "preview_ticks": 4
+        },
+        {
+          "file": "broadsword.png",
+          "region": [656, 728, 631, 397],
+          "pivot": [294, 386],
+          "pixels_per_world_unit": 4.1,
+          "preview_ticks": 6
+        }
+      ]
+    }
+  }
+}

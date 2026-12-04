@@ -1,5 +1,5 @@
 {
-  "status": "First visual pass",
+  "status": "Visual development",
   "facing": "right",
   "standby": {
     "lift_world": 15,
@@ -40,9 +40,10 @@
         "pixels_per_world_unit": 4.8
       },
       "alloy": {
-        "region": [1000, 0, 1172, 724],
-        "pivot": [427, 708],
-        "pixels_per_world_unit": 5.05
+        "file": "acrobatics/daggers.png",
+        "region": [6, 683, 670, 450],
+        "pivot": [344, 439],
+        "pixels_per_world_unit": 4.1
       }
     },
     "broadsword": {
@@ -59,10 +60,12 @@
         "pixels_per_world_unit": 4.8
       },
       "alloy": {
-        "region": [1000, 0, 1172, 724],
-        "pivot": [470, 707],
-        "pixels_per_world_unit": 5.05
+        "file": "acrobatics/broadsword.png",
+        "region": [37, 692, 619, 432],
+        "pivot": [267, 422],
+        "pixels_per_world_unit": 4.1
       }
     }
-  }
+  },
+  "alloy_motion": "acrobatics/motion.json"
 }

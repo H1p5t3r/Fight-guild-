@@ -54,8 +54,25 @@ The first color keys place Hearth and Alloy beside the six current standing guar
 
 ![Hearth and Alloy in neutral and at a common scale with all six existing fighters](../art/characters/hearth-and-alloy/roster-scale.webp)
 
-On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. The Daggers drawing shows one dagger left in the rack. In the Broadsword drawing the sword slot is also empty, Alloy holds the sword in both hands, and Hearth still has her polearm. These are staged key poses for visual review.
+On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. After Daggers, one dagger remains in the rack. He takes the Broadsword on the same side and turns its weight back toward Hearth. She keeps her polearm throughout.
 
 ![Three Tideforge Quay studies showing standby, the far-side Daggers hit and Broadsword sending Anvil toward Hearth](../art/characters/hearth-and-alloy/tideforge.webp)
 
-The transparent source sheets face right. Each character has a separate crop, boot pivot and drawing scale. Keep the same anatomical scale when mirroring, changing depth or drawing a lower attack pose. The rack, blade tips and cloth sit outside that measurement. [Neutral keys](../art/characters/hearth-and-alloy/guard.png) · [Daggers keys](../art/characters/hearth-and-alloy/daggers.png) · [Broadsword keys](../art/characters/hearth-and-alloy/broadsword.png) · [Pose registration](../art/characters/hearth-and-alloy/poses.json)
+The transparent source drawings face right. Register grounded poses on the supporting boot or palm and carry the hips through the airborne poses. Keep the same anatomical scale when mirroring or changing depth. The rack, blade tips and cloth sit outside that measurement. [Neutral keys](../art/characters/hearth-and-alloy/guard.png) · [Pair registration](../art/characters/hearth-and-alloy/poses.json)
+
+### Alloy’s acrobatics
+
+Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. He emerges from the smoke already coiled around the catch. The weapon identifies the direction of the hit, and his legs and tabard carry the rotation through it. His supporting hand or boot makes the catch location readable throughout a turn.
+
+| Use This! | Catch through contact | Finish |
+| --- | --- | --- |
+| Daggers | A fast one-handed cartwheel. Alloy plants his empty palm, scissors his legs overhead and cuts out with the dagger in his other hand. | The first boot comes down and his weight settles low. The exposed landing makes the long punish on block visible. |
+| Scythe | He catches low, tucks into a rising corkscrew and opens diagonally. The crescent sweeps upward past his hood into the anti-air space. | The trailing boot touches down as the scythe clears his shoulder. |
+| Hatchet | He springs into a tight forward somersault. The upside-down silhouette gives the defender a cue before the hatchet comes down from above. | His free hand braces the deep landing after a blocked overhead. |
+| Broadsword | He winds up with both hands, rolls his torso sideways through a butterfly turn and opens into one wide swing at waist height. | His lead boot takes the weight as the blade travels past contact. It remains a plus-on-block mid. |
+
+The flips happen at Alloy’s catch location. Daggers can appear behind the target on the opener. A second call rotates on the side where he already stands, including the Daggers → Broadsword sendback. Each weapon keeps one fixed strike arc. Alloy remains vulnerable during the windup and active frames of the flip. A clean opening hit can branch into the second call. Finishing on a clean hit triggers **Back to the Shadows**, while a blocked attack exposes his recovery.
+
+![Six registered drawings for each weapon, aligned on the same floor line from catch to landing](../art/characters/hearth-and-alloy/acrobatics/studies.webp)
+
+The motion study plays each phrase at full and half speed. Its exposure lengths are for art review. The native viewer reads the same pivots and exposure ticks as the exported study. Run it from the repository root with `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd`. [60 fps motion study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)

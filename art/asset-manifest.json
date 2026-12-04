@@ -873,12 +873,80 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/tideforge.webp",
-      "bytes": 523022,
-      "sha256": "a67cc7e9a2b4561ef6502cbbc06042e9609b98655bacde163fa0a69e334ec048",
+      "bytes": 519238,
+      "sha256": "c13e30604cd833606042875ea2ef5092580a88c82a0431a5c38f87d074355bd8",
       "dimensions": [
         1600,
         1190
       ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/broadsword.png",
+      "bytes": 1042282,
+      "sha256": "3aad1b08f47153a4333511da6eb98227fa8f0412b2c590294ec8bd4fef07f9a4",
+      "dimensions": [
+        1312,
+        1199
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/daggers-broadsword-passing.png",
+      "bytes": 1057288,
+      "sha256": "ad73a021f82adb39c78ae6d5c49565d008cd9ca1efc682c754f2f650a39d33a0",
+      "dimensions": [
+        1312,
+        1199
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/daggers.png",
+      "bytes": 1149998,
+      "sha256": "715a012c9efc04c6f23191bb591535d505f32f35996dc631e576ca38ff638929",
+      "dimensions": [
+        1312,
+        1199
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/hatchet.png",
+      "bytes": 1082342,
+      "sha256": "0d8335e9c5f162fcd804f2f2ad59e97623c6886c5eb507779d937eb7da3aa568",
+      "dimensions": [
+        1312,
+        1199
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/scythe-hatchet-passing.png",
+      "bytes": 1229668,
+      "sha256": "90b3c8b996c341b4c5ac3cf050d03839698790817fe2a89bb4eca20844f0efa6",
+      "dimensions": [
+        1312,
+        1199
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/scythe.png",
+      "bytes": 1061703,
+      "sha256": "da614a013c0dadcc20d6f440748da8800fac20e88c2b2385305ea4cc861ecb20",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/studies.webp",
+      "bytes": 166606,
+      "sha256": "db9556428d50fe9749ed964f378d807e26411e8b01b8b2923cdcef2db3783497",
+      "dimensions": [
+        1736,
+        1164
+      ]
+    },
+    {
+      "path": "exports/Project-G-Alloy-Acrobatics.mp4",
+      "bytes": 963183,
+      "sha256": "f51c6fb448f25fd6bb0ff336b06140fb3796c303e8e9f3fcd97c1f527b019bfb"
     }
   ]
 }
