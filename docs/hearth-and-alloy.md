@@ -1,13 +1,13 @@
 # Hearth and Alloy
 
-Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy stays nearby in the background and tries to keep ahead of her. Hearth is weak up close. Her polearm gives Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
+Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on a ledge in the far background and watches the pitch between calls. Hearth is weak up close. Her polearm gives Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
 
 ## Use This!
 
 Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**. She throws a stocked weapon from her back storage. The order of the call determines where she throws it.
 
-1. **Opener.** Hearth aims at the opponent’s position when she issues the call. Alloy uses a smoke bomb to teleport there and intercept the weapon.
-2. **Follow-up.** If the opener hits or is blocked, Hearth can throw one more stocked weapon to **Alloy’s current position**. Alloy releases the first weapon after its swing. He catches the next weapon there and strikes from that spot, even while the first weapon is falling.
+1. **Opener.** Hearth aims at the opponent’s position when she issues the call. Alloy sets off a smoke bomb at his seat on the input frame. He disappears while the weapon travels, then materializes at the locked spot with his receiving hand open.
+2. **Follow-up.** If the opener hits or is blocked, Hearth can throw one more stocked weapon to **Alloy’s current position**. Alloy releases the first weapon after its swing. Another local smoke burst covers his departure from that spot. He reappears on the same side, catches the next weapon and turns with it. The first weapon can still be falling.
 
 Alloy starts the weapon’s attack as soon as he catches it. Each weapon follows its own fixed arc and hitbox. An opponent who moves out of that arc can make the swing miss.
 
@@ -52,27 +52,27 @@ For example, a blocked Hatchet followed by a clean Broadsword leaves both plante
 
 ## Visual design
 
-The first color keys place Hearth and Alloy beside the six current standing guards. Hearth leans into the weight of her rack. Her exposed face, white hair and widely spaced hands keep the long reach of her polearm readable. Alloy has a narrow, upright silhouette, a V-shaped steel collar and two amber eyes inside a black hood. Worn steel, brass fasteners and oxblood cloth tie them to Anvil’s Blacksmiths palette.
+The original scale study places Hearth and Alloy beside the six standing guards. Hearth’s heavy rack and light hair distinguish her upper body. Alloy’s lean frame, V-shaped steel collar and two amber eyes identify him even at background scale. Worn steel, brass fasteners and oxblood cloth tie them to Anvil’s Blacksmiths palette.
 
 ![Hearth and Alloy in neutral and at a common scale with all six existing fighters](../art/characters/hearth-and-alloy/roster-scale.webp)
 
-On Tideforge Quay, Alloy waits ahead of Hearth on a slightly higher floor line with a muted slate tint. He takes his full colors on the fighting line. After Daggers, one dagger remains in the rack. His first dagger is planted when he takes the Broadsword on the same side and turns its weight back toward Hearth. She keeps her polearm throughout.
+On Tideforge Quay, Alloy sits on the masonry sill above the forge. He rests one elbow on his raised knee, lets the other boot swing and turns his hood to watch the pitch. His seat is registered to the painted middle layer, so the stone and his hips move together when the camera pans or zooms. Each of the nine stage areas has its own painted support. He returns to the same perch after the last handoff.
 
-![Three Tideforge Quay studies showing standby, the far-side Daggers hit and Broadsword sending Anvil toward Hearth](../art/characters/hearth-and-alloy/tideforge.webp)
+![Tideforge Quay at match scale, from Hearth and Alloy at rest through the smoke departure, empty-handed reappearance and catch](../art/characters/hearth-and-alloy/tideforge.webp)
 
 The transparent source drawings face right. Register grounded poses on the supporting boot or palm and carry the hips through the airborne poses. Keep the same anatomical scale when mirroring or changing depth. The rack, blade tips and cloth sit outside that measurement. [Neutral keys](../art/characters/hearth-and-alloy/guard.png) · [Pair registration](../art/characters/hearth-and-alloy/poses.json)
 
-### Hearth’s idle stance options
+### Hearth’s standing idle
 
-All three poses plant the blunt end of Hearth’s polearm on the same floor as her boots. In **A · Walking stick** she takes weight through one hand while the other steadies her pack strap. In **B · Stacked hands** she eases her shoulders forward over both grips. In **C · Underarm brace** she settles on one hip with the shaft tucked against her side and her free hand on her thigh.
+**B · Stacked hands** is Hearth’s standing idle. She leans her shoulders over both grips with the pole butt planted between her boots. On a call she takes one hand off the pole to throw and settles it back on the shaft. The boot contacts, scale and pole stay registered through the gesture. Each expended weapon leaves a visible empty slot until its delivery.
 
-The lower row shows all three at match scale on Tideforge Quay. For the idle loop, keep the pole butt and supporting boots planted while the white hair and split apron move in the breeze.
+The original comparison shows B between the walking-stick and underarm-brace sketches, with all three grounded on Tideforge Quay.
 
 ![Three standing idle pose options for Hearth, first in isolation and then at match scale on Tideforge Quay](../art/characters/hearth-and-alloy/idle/stances.webp)
 
 ### Alloy’s acrobatics
 
-Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. He emerges from the smoke already coiled around the catch. The weapon identifies the direction of the hit, and his legs and tabard carry the rotation through it. His supporting hand or boot makes the catch location readable throughout a turn.
+Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. At 60 fps his first departure drawing starts on the call, he clears the origin on frame 3, and he reappears empty-handed on frame 11. The thrown grip meets his glove on frame 14. On frame 15 his hips and shoulders are already carrying the weapon into the swing. Frames are counted from zero and describe the prototype artwork. The weapon identifies the direction of the hit, and his legs and tabard carry the rotation through it. His supporting hand or boot makes the catch location readable throughout a turn.
 
 | Use This! | Catch through contact | Finish |
 | --- | --- | --- |
@@ -83,8 +83,8 @@ Alloy’s ninjutsu influence shows in how he arrives, attacks and leaves. He eme
 
 The flips happen at Alloy’s catch location. Daggers can appear behind the target on the opener. A second call rotates on the side where he already stands, including the Daggers → Broadsword sendback. Each weapon keeps one fixed strike arc. Alloy remains vulnerable during the windup and active frames of the flip. A clean opening hit can branch into the second call. Finishing on a clean hit triggers **Back to the Shadows**, while a blocked attack exposes his recovery.
 
-![Seven registered drawings for each weapon, aligned on the same floor line from catch through discard](../art/characters/hearth-and-alloy/acrobatics/studies.webp)
+![Eight registered drawings for each weapon, aligned on the same floor line from catch through discard](../art/characters/hearth-and-alloy/acrobatics/studies.webp)
 
 The motion study plays each swing and discard at full and half speed, then follows the Daggers → Broadsword string on Tideforge Quay. Watch the dagger during the broadsword delivery. It stays in the same plank until Alloy comes back. The counts beside Hearth’s rack update at each handoff. The exposure lengths are for art review.
 
-Run the native prototype from the repository root with `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd`. Append `-- --returns-only` to start at the two-weapon sequence. [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
+Run `bash scripts/godot.sh --script ../scripts/review-alloy-acrobatics.gd -- --live` to try a call on the pitch. Press **1** for Daggers, **2** for Scythe, **3** for Hatchet or **4** for Broadsword. A second key after contact chains from Alloy’s current position. The viewer also accepts `--area 0` through `--area 8`. Use `--returns-only` for the recorded two-weapon outing or omit the options for the full study. [Tideforge smoke call at 60 fps](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4) · [60 fps motion and retrieval study](../exports/Project-G-Alloy-Acrobatics.mp4) · [Pose registration and preview timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)

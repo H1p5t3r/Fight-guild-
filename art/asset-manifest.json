@@ -873,11 +873,11 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/tideforge.webp",
-      "bytes": 519770,
-      "sha256": "227f088d7891506b19acb4aeb424b771c5400a8f5758e9272457237489d0fe1a",
+      "bytes": 301822,
+      "sha256": "f2819faee218ca2e83984547715a52d2618e5c085b140dc27179e55e6e1d993f",
       "dimensions": [
-        1600,
-        1190
+        1440,
+        937
       ]
     },
     {
@@ -972,8 +972,8 @@
     },
     {
       "path": "art/characters/hearth-and-alloy/acrobatics/studies.webp",
-      "bytes": 189036,
-      "sha256": "926ce9652ee79188879dfe36991f34128c80e0ec293d339103bc602c3675424b",
+      "bytes": 185160,
+      "sha256": "b544ce05b018cc7b7a7fefb553604787c0224e451d7df57a567b05fcd89a104b",
       "dimensions": [
         1736,
         1164
@@ -981,8 +981,8 @@
     },
     {
       "path": "exports/Project-G-Alloy-Acrobatics.mp4",
-      "bytes": 3100249,
-      "sha256": "6593dfce9793981bb88dfeb2ebbbd61a7ae5cb541d03a91e9189ff68749789f5"
+      "bytes": 2772116,
+      "sha256": "93392e5bd40df251dae3cef140625e8123fbbe0baa8a883771596b07fbbbb68a"
     },
     {
       "path": "art/characters/hearth-and-alloy/idle/walking-stick.png",
@@ -1019,6 +1019,83 @@
         1584,
         1106
       ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/perch.webp",
+      "bytes": 937528,
+      "sha256": "1fd09fc1b2b0017032a10221c0a138c3178396ea2ddb59f0f03f355f0fd1c00d",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/perch-passing.webp",
+      "bytes": 202308,
+      "sha256": "4b14afc05fc119040613b41c000a8c37680a258fb384d40d45d9b3e0ef272d17",
+      "dimensions": [
+        543,
+        724
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/intercept.webp",
+      "bytes": 1019668,
+      "sha256": "4612c8829bb0abca555dbc9b69afbcad65bc7e3cde65e2888e3a2a4db2deb483",
+      "dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/carry-catch.webp",
+      "bytes": 934206,
+      "sha256": "3c3d5c5620e789569c5f4d0372a07706a8eb3f39fcd7e1d3abebb040a01dda93",
+      "dimensions": [
+        1340,
+        1254
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/acrobatics/smoke-call.webp",
+      "bytes": 601076,
+      "sha256": "c5478126c4e215a0fedd012741c01c9367b34c046faa8340c384796439541b7d",
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/stacked-empty.webp",
+      "bytes": 1042614,
+      "sha256": "c45ff95fa6626990be4a9c6b3bea719cec32dd7401464cdbd0563adebaf9c77b",
+      "dimensions": [
+        1016,
+        1454
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/stacked-call.webp",
+      "bytes": 1118240,
+      "sha256": "cf4c461ca53bfddef93c2d58322fcfb2493db1613aa19101d21124a3cbfe0e4d",
+      "dimensions": [
+        1340,
+        1454
+      ]
+    },
+    {
+      "path": "art/characters/hearth-and-alloy/idle/rack-slots.webp",
+      "bytes": 129258,
+      "sha256": "c9de639805b1ddfe8153d706b23b66b947e3ddadc9b9c58a6eb3eedbb0537f22",
+      "dimensions": [
+        640,
+        768
+      ]
+    },
+    {
+      "path": "exports/Project-G-Hearth-Alloy-Smoke-Call.mp4",
+      "bytes": 1465096,
+      "sha256": "dbcbe92cf3341e8eb7672690a76349f56658342734da6fa4ff7047468e6c55c2"
     }
   ]
 }

@@ -3,7 +3,7 @@ extends SceneTree
 const Study := preload("alloy-retrieval-study.gd")
 const ART := "res://../art/characters/hearth-and-alloy"
 const ORDER := ["daggers", "scythe", "hatchet", "broadsword"]
-const LABELS := ["Catch", "Takeoff", "Turn", "Contact", "Follow-through", "Land", "Discard"]
+const LABELS := ["Catch", "Carry", "Takeoff", "Turn", "Contact", "Follow-through", "Land", "Discard"]
 const CREAM := Color("#f1ede4")
 const INK := Color("#25252a")
 const ASH := Color("#5b5858")
@@ -17,6 +17,11 @@ const BETWEEN := 10
 
 var data: Dictionary
 var pair: Dictionary
+var idle: Dictionary
+var standby: Dictionary
+var area := Study.AREA
+var live := false
+var live_sample := {}
 var study: Study
 var attacks := {}
 var film: Array[Dictionary] = []
@@ -37,27 +42,34 @@ func _initialize() -> void:
 func start() -> void:
 	var folder := ProjectSettings.globalize_path(ART).simplify_path()
 	data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("acrobatics/motion.json")))
-	pair = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("poses.json"))).sheets
+	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("poses.json")))
+	pair = poses.sheets
+	idle = poses.hearth_idle
+	standby = poses.standby
+	for key: Dictionary in idle.slots.values() + [idle.empty, idle.release]:
+		register(key, key.file)
+	for key: Dictionary in data.perch.values() + data.intercept.values() + data.smoke:
+		register(key, "acrobatics/" + key.file)
 	for id: String in ORDER:
 		for key: Dictionary in data.actions[id].keys:
 			register(key, "acrobatics/" + key.file)
 		register(data.weapons[id], "acrobatics/" + data.weapons[id].file)
 	for key: Dictionary in data.retrieval.values():
 		register(key, "acrobatics/" + key.file)
-	for sheet: Dictionary in pair.values():
-		for who in ["hearth", "alloy"]:
-			var key: Dictionary = sheet[who]
-			register(key, key.get("file", sheet.file))
+	register(pair.guard.hearth, pair.guard.hearth.file)
 
-	study = Study.new(data)
+	var args := OS.get_cmdline_user_args()
+	var i := args.find("--area")
+	if i >= 0 and args.size() > i + 1:
+		area = clampi(args[i+1].to_int(), 0, ArenaStage.PITCHES.size()*CombatModel.AREAS_PER_PITCH-1)
+	study = Study.new(data, area)
 	for id: String in ORDER:
 		attacks[id] = study.attack_samples(id)
 	film = study.filming()
 	if film.is_empty():
 		quit(1)
 		return
-	var args := OS.get_cmdline_user_args()
-	var i := args.find("--sheet")
+	i = args.find("--sheet")
 	if i >= 0:
 		if args.size() <= i + 1:
 			push_error("Supply an output path after --sheet")
@@ -83,18 +95,22 @@ func start() -> void:
 	surface.size = STAGE_SIZE
 	vp.add_child(surface)
 	camera = ArenaStage.camera({"players":[{"x":36600}, {"x":62300}]}, STAGE_SIZE)
-	surface.draw.connect(func(): ArenaStage.draw(surface, false, Study.AREA, camera.center, camera.zoom, camera.lift))
+	surface.draw.connect(func(): ArenaStage.draw(surface, false, area, camera.center, camera.zoom, camera.lift))
 	await process_frame
 	await RenderingServer.frame_post_draw
 	stage_texture = ImageTexture.create_from_image(vp.get_texture().get_image())
 	vp.queue_free()
 
 	once = args.has("--once")
-	first = ORDER.size() if args.has("--returns-only") else 0
+	live = args.has("--live")
+	first = ORDER.size() if live or args.has("--returns-only") else 0
 	chapter = first
 	root.content_scale_size = VIDEO_SIZE
 	root.size = VIDEO_SIZE
 	make_canvas(root, VIDEO_SIZE, draw_movie)
+	if live:
+		live_sample = study.next_frame()
+		root.window_input.connect(live_input)
 	physics_frame.connect(advance)
 
 func _finalize() -> void:
@@ -123,8 +139,18 @@ func make_canvas(parent: Viewport, extent: Vector2i, paint: Callable) -> void:
 	parent.add_child(canvas)
 	canvas.draw.connect(paint)
 
+func live_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index := int(event.keycode) - KEY_1
+		if index >= 0 and index < ORDER.size():
+			study.use_this(ORDER[index], study.foe_x)
+
 func advance() -> void:
 	tick += 1
+	if live:
+		live_sample = study.next_frame()
+		canvas.queue_redraw()
+		return
 	var length: int = film.size() if chapter == ORDER.size() else LEAD + 3 * attacks[ORDER[chapter]].size() + BETWEEN
 	if tick >= length:
 		tick = 0
@@ -161,7 +187,7 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF) -> voi
 	var uv := PackedVector2Array()
 	for pixel: Vector2 in corners:
 		var offset := Study.signed_vector((pixel-pivot).rotated(p.angle), p.facing)
-		points.append(anchor + offset * units / float(key.pixels_per_world_unit))
+		points.append(anchor + offset * (units * float(p.get("size", 1))) / float(key.pixels_per_world_unit))
 		uv.append((texture.region.position+pixel) / texture.atlas.get_size())
 	var visible := PackedVector2Array()
 	var mapped := PackedVector2Array()
@@ -197,7 +223,7 @@ func thumbnail(id: String, i: int, pin: Vector2, units: float) -> void:
 func draw_movie() -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, VIDEO_SIZE), CREAM)
 	if chapter == ORDER.size():
-		draw_return(film[tick])
+		draw_return(live_sample if live else film[tick])
 		return
 	var id: String = ORDER[chapter]
 	var samples: Array = attacks[id]
@@ -231,74 +257,142 @@ func draw_sheet() -> void:
 	words("Use This!   /   Four weapon studies", Vector2(1225, 95), 32, ASH)
 	canvas.draw_line(Vector2(46, 137), Vector2(1690, 137), INK, 2)
 	const X := 271
-	const W := 202
+	const W := 177
 	for i in LABELS.size():
-		words(LABELS[i], Vector2(X+i*W, 188), 27, RUST if i == 3 else ASH, true, W, HORIZONTAL_ALIGNMENT_CENTER)
+		words(LABELS[i], Vector2(X+i*W, 188), 27, RUST if i == LABELS.find("Contact") else ASH, true, W, HORIZONTAL_ALIGNMENT_CENTER)
 	for row in ORDER.size():
 		var id: String = ORDER[row]
 		var top := 205+row*231
 		canvas.draw_rect(Rect2(46, top, 1644, 222), Color("#e7e2d8") if row%2 == 0 else Color("#ece8de"))
-		canvas.draw_rect(Rect2(X+3*W+3, top, W-6, 222), Color("#e4d4c8"))
+		canvas.draw_rect(Rect2(X+LABELS.find("Contact")*W+3, top, W-6, 222), Color("#e4d4c8"))
 		words(id.capitalize(), Vector2(68, top+99), 41, INK, true)
 		words(data.actions[id].motion, Vector2(69, top+133), 25, RUST)
 		var y := top+193.0
 		canvas.draw_line(Vector2(X, y), Vector2(1681, y), Color("#bbafa1"), 1)
 		for i in LABELS.size():
-			thumbnail(id, i, Vector2(X+(i+0.48)*W, y), 0.94)
+			thumbnail(id, i, Vector2(X+(i+0.48)*W, y), 0.85)
 
-func draw_return(s: Dictionary) -> void:
-	words("PROJECT G   /   BLACKSMITHS GUILD", Vector2(38, 54), 24, RUST, true)
-	words("Tideforge Quay", Vector2(1020, 53), 24, ASH, false, 222, HORIZONTAL_ALIGNMENT_RIGHT)
-	canvas.draw_texture(stage_texture, Vector2(0, STAGE_Y))
-	var units := STAGE_SIZE.x * float(camera.zoom) / 1000.0
-	var zero := Vector2(STAGE_SIZE.x*(0.5-float(camera.center)*float(camera.zoom)), STAGE_Y+ArenaStage.floor_line(STAGE_SIZE))
-	var hearth := zero + Vector2(Study.HEARTH_X, 0)*units
-	var foe := zero + Vector2(s.foe_x, 0)*units
-	var root_pos := zero + Vector2(s.x, 0)*units
-	if s.rear and s.pose == "guard":
-		root_pos.y -= 15.0*units
-	var h_pose := "guard" if s.daggers == 2 else ("daggers" if s.broadsword == 1 else "broadsword")
-	for mark: Vector2 in [hearth, foe, root_pos]:
-		canvas.draw_set_transform(mark, 0, Vector2(39, 3.7)*units)
-		canvas.draw_circle(Vector2.ZERO, 1, Color("#191d275e"), true, -1, true)
-	canvas.draw_set_transform(Vector2.ZERO)
-	# The opposing guard uses the same idle and reaction art as the match.
+func hearth_actor(s: Dictionary, at: Vector2, units: float) -> void:
+	var stock: Dictionary = s.stock
+	if not s.cast and stock.daggers == 2 and stock.scythe + stock.hatchet + stock.broadsword == 3:
+		actor(pair.guard.hearth, at, units)
+		return
+	actor(idle.release if s.cast else idle.empty, at, units)
+	for id: String in idle.slots:
+		var present: bool
+		match id:
+			"dagger_a": present = stock.daggers == 2
+			"dagger_b": present = stock.daggers >= 1
+			_: present = stock[id] != 0
+		if present:
+			actor(idle.slots[id], at, units)
+
+func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float) -> void:
+	var age: int = fx.age
+	var depth := float(seat.units) if fx.plane == "seat" else units
+	var anchor: Vector2 = seat.at + Vector2(0, -19)*depth if fx.plane == "seat" else zero+Vector2(fx.x, -60)*units
+	var cell: int
+	var opacity: float
+	match fx.kind:
+		"in":
+			cell = 1 if age == 0 else (2 if age < 5 else 3)
+			opacity = 0.76 * clampf(1.0-float(age)/12.0, 0, 1)
+		"trail":
+			cell = 2 if age < 3 else 3
+			opacity = 0.58 * clampf(1.0-float(age)/11.0, 0, 1)
+		_:
+			cell = 0 if age < 2 else (1 if age < 6 else (2 if age < 10 else 3))
+			opacity = clampf((16-age)/7.0, 0, 1)
+	if opacity > 0:
+		var tint := Color(standby.ink) if fx.plane == "seat" else Color.WHITE
+		tint.a = opacity
+		var expansion := 0.92 + minf(age, 11)*0.025
+		actor(data.smoke[cell], anchor - Vector2.DOWN*maxi(age-5, 0)*depth, depth*expansion, int(fx.direction), 0, tint)
+
+func draw_foe(s: Dictionary, at: Vector2, units: float) -> void:
 	if s.reaction < 0:
 		PoseTransitions.idle(enemy, 0, "stand", tick, units, -1)
 	else:
 		CombatReactions.apply_frame(enemy, 0, "chest", s.reaction, units, -1)
-	canvas.draw_set_transform(foe, 0, enemy.scale)
+	canvas.draw_set_transform(at, 0, enemy.scale)
 	canvas.draw_texture_rect(enemy.texture, Rect2(enemy.offset, enemy.texture.get_size()), false)
 	canvas.draw_set_transform(Vector2.ZERO)
 
-	if not s.rear:
-		actor(pair[h_pose].hearth, hearth, units)
-	if s.puff >= 0:
-		var center := zero + Vector2(s.puff_x, -62)*units
-		for i in 7:
-			var angle := i*TAU/7.0+0.55
-			var radius: float = (7.0+s.puff*2.2)*units
-			var blot := Color("#68707a" if i%2 == 0 else "#474852")
-			blot.a = maxf(0, (1.0-s.puff/11.0)*0.70)
-			canvas.draw_circle(center+Vector2(cos(angle), sin(angle))*radius, (5+i%3+s.puff*0.4)*units, blot, true, -1, true)
-	if s.carried != "":
-		var held_tip := study.hand(s.pose, s.face) + study.grip_to_tip(s.carried, s.carry_angle, s.face)
-		weapon({"id":s.carried, "point":held_tip, "facing":s.face, "angle":s.carry_angle, "planted":false}, root_pos, units)
-	if s.attack != "":
-		actor(data.actions[s.attack].keys[s.frame.index], root_pos, units, s.face, s.frame.phase)
-	elif s.pose == "guard":
-		actor(pair.guard.alloy, root_pos, units, s.face, 0, Color("#bfccd2"))
+func show_perch(s: Dictionary, seat: Dictionary) -> void:
+	var tint := Color(standby.ink)
+	if s.plane == "seat":
+		var pos: Vector2 = seat.at
+		canvas.draw_set_transform(pos, 0, Vector2(16, 1.5)*float(seat.units))
+		canvas.draw_circle(Vector2.ZERO, 1, Color("#19202656"), true, -1, true)
+		canvas.draw_set_transform(Vector2.ZERO)
+		actor(data.perch[s.pose], pos, seat.units, seat.face, 0, tint)
+	for fx: Dictionary in s.smoke:
+		if fx.plane == "seat":
+			smoke_cel(fx, seat, Vector2.ZERO, 0)
+
+func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
+	if s.plane != "pitch":
+		return
+	at += Vector2(s.art_offset)*units
+	if s.intercept != "":
+		actor(data.intercept[s.intercept], at, units, s.face)
+	elif s.attack != "":
+		actor(data.actions[s.attack].keys[s.frame.index], at, units, s.face, s.frame.phase)
 	else:
-		actor(data.retrieval[s.pose], root_pos, units, s.face)
-	if s.rear:
-		actor(pair[h_pose].hearth, hearth, units)
+		for i in s.held_items.size():
+			var id: String = s.held_items[i]
+			var angle: float = s.carry_angle + i * 0.24
+			var tip := study.hand(s.pose, s.face) + study.grip_to_tip(id, angle, s.face)
+			weapon({"id":id, "point":tip, "facing":s.face, "angle":angle, "planted":false}, at, units)
+		actor(data.retrieval[s.pose], at, units, s.face)
+
+func draw_return(s: Dictionary) -> void:
+	canvas.draw_texture(stage_texture, Vector2(0, STAGE_Y))
+	var units := STAGE_SIZE.x * float(camera.zoom) / 1000.0
+	var zero := Vector2(STAGE_SIZE.x*(0.5-camera.center*camera.zoom), STAGE_Y+ArenaStage.floor_line(STAGE_SIZE)+camera.lift)
+	var hearth := zero + Vector2(Study.HEARTH_X, 0)*units
+	var foe := zero + Vector2(s.foe_x, 0)*units
+	var root_pos := zero + Vector2(s.x, 0)*units
+	var perch := Study.perch_projection(standby, area, STAGE_SIZE, camera)
+	perch.at += Vector2(0, STAGE_Y)
+	show_perch(s, perch)
+	var marks: Array[Vector2] = [hearth, foe]
+	if s.plane == "pitch":
+		marks.append(root_pos)
+	for point in marks:
+		canvas.draw_set_transform(point, 0, Vector2(39, 3.7)*units)
+		canvas.draw_circle(Vector2.ZERO, 1, Color("#191d275e"), true, -1, true)
+	canvas.draw_set_transform(Vector2.ZERO)
+	for fx: Dictionary in s.smoke:
+		if fx.plane == "pitch" and fx.kind != "out":
+			smoke_cel(fx, perch, zero, units)
+	draw_foe(s, foe, units)
 	for prop: Dictionary in s.props:
 		weapon(prop, zero, units, zero.y)
+	if s.attack != "" or s.intercept != "":
+		hearth_actor(s, hearth, units)
+		show_alloy(s, root_pos, units)
+	else:
+		show_alloy(s, root_pos, units)
+		hearth_actor(s, hearth, units)
+	for fx: Dictionary in s.smoke:
+		if fx.plane == "pitch" and fx.kind == "out":
+			smoke_cel(fx, perch, zero, units)
 	if not s.throw.is_empty():
 		weapon(s.throw, zero, units)
-
+	# The clouds belong to the arena even when a high perch meets the frame edge.
+	canvas.draw_rect(Rect2(0, 0, VIDEO_SIZE.x, STAGE_Y), CREAM)
+	canvas.draw_rect(Rect2(0, STAGE_Y+STAGE_SIZE.y, VIDEO_SIZE.x, VIDEO_SIZE.y-STAGE_Y-STAGE_SIZE.y), CREAM)
+	words("PROJECT G   /   BLACKSMITHS GUILD", Vector2(38, 54), 24, RUST, true)
+	words(ArenaStage.area_name(area), Vector2(956, 53), 24, ASH, false, 286, HORIZONTAL_ALIGNMENT_RIGHT)
 	words(s.caption, Vector2(38, 604), 39, INK, true)
 	canvas.draw_line(Vector2(38, 625), Vector2(1242, 625), Color("#b2a497"), 1)
-	words("HEARTH’S RACK", Vector2(39, 679), 22, RUST, true)
-	words("Daggers   %d / 2" % s.daggers, Vector2(222, 680), 31, INK, true)
-	words("Broadsword   %d / 1" % s.broadsword, Vector2(467, 680), 31, INK, true)
+	if live:
+		words("USE THIS!", Vector2(39, 679), 22, RUST, true)
+		for i in ORDER.size():
+			var id: String = ORDER[i]
+			words("%d   %s   ×%d" % [i+1, id.capitalize(), s.stock[id]], Vector2(186+258*i, 680), 27, INK, true)
+	else:
+		words("HEARTH’S RACK", Vector2(39, 679), 22, RUST, true)
+		words("Daggers   %d / 2" % s.daggers, Vector2(222, 680), 31, INK, true)
+		words("Broadsword   %d / 1" % s.broadsword, Vector2(467, 680), 31, INK, true)

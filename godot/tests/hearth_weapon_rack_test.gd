@@ -108,6 +108,89 @@ func preview() -> void:
 	check(both and first_delivery and carrying_dagger, "Show both grounded, sword delivered, then dagger carried")
 	check(frames.back().daggers == 2 and frames.back().broadsword == 1, "End fully stocked")
 
+func call_timing(data: Dictionary, id: String, direction: int) -> void:
+	var demo := Study.new(data)
+	var enemy := Study.HEARTH_X + direction*200
+	check(demo.use_this(id, enemy), "Accept the first input for " + id)
+	check(not demo.use_this(id, enemy), "Only one outbound implement")
+	var snapshot: Dictionary = demo.pending.duplicate()
+	var expected := enemy + direction*(Study.TARGET_GAP if id == "daggers" else -Study.TARGET_GAP)
+	demo.foe_x = enemy + direction*80
+	for tick in Study.FLIGHT + 2:
+		var s := demo.next_frame()
+		if tick == 0:
+			check(s.plane == "seat" and s.smoke.size() == 1 and s.smoke[0].plane == "seat" and s.smoke[0].age == 0, "Departure starts at the seated origin on input")
+		if tick >= Study.DEPART and tick < Study.FLIGHT-Study.REVEAL:
+			check(s.plane == "hidden" and s.intercept.is_empty() and s.attack.is_empty(), "No visible actor or pitch shadow in transit")
+		if tick >= Study.FLIGHT-Study.REVEAL and tick < Study.FLIGHT:
+			check(s.intercept == id and s.x == expected and s.plane == "pitch" and s.attack.is_empty(), "Three empty-handed arrival frames at the locked position")
+			check(s.throw.id == id and demo.active == null, "Weapon remains in flight through interception")
+		if tick == Study.FLIGHT:
+			var end := demo.airborne_throw(snapshot, Study.FLIGHT)
+			var pin := demo.socket(id, "catch", s.face)
+			check(s.throw.is_empty() and s.frame.index == 0 and s.attack == id and demo.active.state == Rack.State.HELD, "One weapon on the catch frame")
+			check(Vector2(end.grip).is_equal_approx(Vector2(expected, 0)+Vector2(pin.hand)), "Thrown grip lands exactly in the receiving hand")
+			var cel: Dictionary = data.actions[id].keys[0]
+			var tip := Study.signed_vector((Study.xy(data.weapons[id].catch_tip)-Study.xy(cel.pivot))/float(cel.pixels_per_world_unit), s.face)
+			check(Vector2(end.point).is_equal_approx(Vector2(expected, 0)+tip), "Thrown tip meets the drawn blade on both sides")
+		if tick == Study.FLIGHT+1:
+			check(s.frame.index == data.frame_order.find("carry"), "Weapon already moving on the frame after the catch")
+	var contact: Dictionary = {"daggers":8, "scythe":13, "hatchet":18, "broadsword":22}
+	check(demo.beat(id, "contact") == contact[id], "Preserve the existing contact timing for " + id)
+
+func chain_and_return(data: Dictionary, first_id: String, second_id: String, result: String) -> void:
+	var demo := Study.new(data)
+	check(demo.use_this(first_id, 610, result), "Accept opener")
+	for t in 100:
+		demo.next_frame()
+		if demo.confirmed or demo.phase == "choose":
+			break
+	if result == "whiff":
+		check(not demo.use_this(second_id, 540), "A whiff cannot open another call")
+		return
+	var location := demo.ax
+	var facing := demo.face
+	var spent: Rack.Piece = demo.active
+	check(demo.use_this(second_id, 535, result), "One follow-up on " + result)
+	var delivered := false
+	var last := {}
+	for t in 850:
+		last = demo.next_frame()
+		if t == 0:
+			check(last.smoke.any(func(p: Dictionary) -> bool: return p.kind == "out" and p.age == 0 and p.plane == "pitch" and p.x == location), "The follow-up smoke starts at Alloy")
+		if t == Study.DEPART:
+			check(spent.state == Rack.State.FALLING and last.plane == "hidden", "First implement actually drops on vanishing")
+		if t == Study.FLIGHT-Study.REVEAL or t == Study.FLIGHT:
+			check(last.x == location and last.face == facing, "Follow-up keeps its side, even for Daggers")
+		if t == Study.FLIGHT:
+			check(spent.state == Rack.State.PLANTED and demo.active != spent, "New catch while the spent weapon stays in the ground")
+		if demo.confirmed:
+			check(not demo.use_this("scythe", 530), "No third call before retreat")
+		if t > Study.FLIGHT and demo.calls == 0:
+			delivered = true
+			break
+	check(delivered and last.plane == "seat", "Outing returns to the perch")
+	check(demo.rack.stock(&"daggers") == 2 and demo.rack.stock(first_id) >= 1 and demo.rack.stock(second_id) >= 1, "Inventory replenished only after collection and delivery")
+
+func scene_registration() -> void:
+	var dir := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy").simplify_path()
+	var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("poses.json")))
+	var idle: Dictionary = poses.hearth_idle
+	var chosen: Dictionary = idle.options.filter(func(k: Dictionary) -> bool: return k.choice == idle.selected)[0]
+	check(idle.selected == "B" and poses.sheets.guard.hearth.file == chosen.file, "B is the default prototype guard")
+	for pose: Dictionary in [poses.sheets.guard.hearth, idle.empty, idle.release]:
+		check(pose.pivot == chosen.pivot and pose.pixels_per_world_unit == chosen.pixels_per_world_unit, "Boots and pole stay planted during the throw")
+	for area in 9:
+		var bounds := Vector2(1280,460)
+		var name := ArenaStage.plane_file(area,1).get_file().trim_suffix("-mid.webp")
+		var seat: Array = poses.standby.perches[name]
+		for camera in [{"center":0.33,"zoom":1.32,"lift":0.0},{"center":0.72,"zoom":1.61,"lift":44.0}]:
+			var prop := Study.perch_projection(poses.standby, area, bounds, camera)
+			var rect := ArenaStage.layer_rect(bounds, ArenaStage.PLATE_SIZE, ArenaStage.DEPTHS[1], camera.center, camera.zoom, camera.lift)
+			var pixel: Vector2 = (Vector2(prop.at)-rect.position)/rect.size*ArenaStage.PLATE_SIZE
+			check(pixel.is_equal_approx(Vector2(seat[0],seat[1])), "Seat tracks the painted mid-plane under zoom and pan")
+			check(prop.units < bounds.x*camera.zoom/1000.0*0.68, "Background plane stays well behind combat scale")
+
 func _initialize() -> void:
 	for id in [&"scythe", &"hatchet", &"broadsword", &"daggers"]:
 		one_weapon(id)
@@ -120,5 +203,17 @@ func _initialize() -> void:
 	settle(first)
 	check(second.stock(&"hatchet") == 1 and not second.collect(first_hatchet, 6, FLOOR), "Independent mirror-match inventory")
 	preview()
+	scene_registration()
+	var file := ProjectSettings.globalize_path("res://../art/characters/hearth-and-alloy/acrobatics/motion.json").simplify_path()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	for id: String in data.actions:
+		for face in [-1, 1]:
+			call_timing(data, id, face)
+	for opening: String in data.actions:
+		for followup: String in data.actions:
+			if opening != followup or opening == "daggers":
+				chain_and_return(data, opening, followup, "block")
+	chain_and_return(data, "daggers", "broadsword", "hit")
+	chain_and_return(data, "hatchet", "daggers", "whiff")
 	print("Hearth weapon retrieval: %d failures" % failures)
 	quit(1 if failures else 0)

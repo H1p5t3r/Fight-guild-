@@ -2,9 +2,20 @@
   "status": "Visual development",
   "facing": "right",
   "standby": {
-    "lift_world": 15,
-    "ink_mix": 0.36,
-    "ink_color": "#647280"
+    "layer": 1,
+    "ink": "#bac6d0",
+    "units_per_plate_pixel": 0.9,
+    "perches": {
+      "tideforge": [852, 515, -1],
+      "keystone": [846, 527, -1],
+      "coppermarket": [937, 641, -1],
+      "alchemist": [840, 672, -1],
+      "brewer": [844, 647, -1],
+      "butcher": [778, 613, -1],
+      "fisher": [864, 593, -1],
+      "smith": [940, 581, -1],
+      "mason": [922, 640, -1]
+    }
   },
   "sheets": {
     "guard": {
@@ -16,9 +27,10 @@
         "daggers": 2
       },
       "hearth": {
-        "region": [0, 0, 1040, 887],
-        "pivot": [370, 881],
-        "pixels_per_world_unit": 5.65
+        "file": "idle/stacked-hands.png",
+        "region": [0, 0, 1016, 1454],
+        "pivot": [554, 1435],
+        "pixels_per_world_unit": 8.855
       },
       "alloy": {
         "region": [1040, 0, 734, 887],
@@ -69,7 +81,7 @@
   },
   "alloy_motion": "acrobatics/motion.json",
   "hearth_idle": {
-    "status": "Awaiting pose selection",
+    "status": "Selected",
     "options": [
       {
         "choice": "A",
@@ -110,6 +122,51 @@
           [493, 814]
         ]
       }
-    ]
+    ],
+    "selected": "B",
+    "empty": {
+      "file": "idle/stacked-empty.webp",
+      "region": [0, 0, 1016, 1454],
+      "pivot": [554, 1435],
+      "pixels_per_world_unit": 8.855
+    },
+    "slots": {
+      "scythe": {
+        "file": "idle/rack-slots.webp",
+        "region": [0, 0, 258, 204],
+        "pivot": [406, 1190],
+        "pixels_per_world_unit": 8.855
+      },
+      "broadsword": {
+        "file": "idle/rack-slots.webp",
+        "region": [320, 0, 147, 241],
+        "pivot": [205, 1215],
+        "pixels_per_world_unit": 8.855
+      },
+      "hatchet": {
+        "file": "idle/rack-slots.webp",
+        "region": [0, 256, 173, 155],
+        "pivot": [439, 967],
+        "pixels_per_world_unit": 8.855
+      },
+      "dagger_a": {
+        "file": "idle/rack-slots.webp",
+        "region": [320, 256, 85, 227],
+        "pivot": [416, 787],
+        "pixels_per_world_unit": 8.855
+      },
+      "dagger_b": {
+        "file": "idle/rack-slots.webp",
+        "region": [0, 512, 98, 208],
+        "pivot": [374, 763],
+        "pixels_per_world_unit": 8.855
+      }
+    },
+    "release": {
+      "file": "idle/stacked-call.webp",
+      "region": [0, 0, 1340, 1454],
+      "pivot": [554, 1435],
+      "pixels_per_world_unit": 8.855
+    }
   }
 }
