@@ -1,7 +1,13 @@
 extends RefCounted
 ## Local DLC grounded action clock. Tick one is the first drawing of a move.
 
+const CLOSE_RANGE := 128.0
+# One exposure for the pommel check, then step back and turn over the blade.
+# Retreat begins after the clean pommel endpoint and ends before the steel lands.
+const CLOSE_RETREAT := [-5,-8,-12,-14,-14,-10,-6,-3]
 const MOVES := {
+	"c.S": {"startup":7, "active":2, "recovery":18, "damage":4, "stop":3, "stun":14, "blockstun":13,
+		"second_hit":{"startup":17, "active":3, "damage":6, "stop":4, "stun":21, "blockstun":16}},
 	"5K": {"startup":7, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
 	"2K": {"startup":9, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
 	"f.S": {"startup":10, "active":3, "recovery":18, "damage":11, "stop":4, "stun":18, "clip":"slash", "keys":[0,4,1,2,3]},
@@ -23,24 +29,36 @@ var travel := 0.0
 var direction := 0
 var move := ""
 var tick := 0
-var confirmed := false
+var last_hit := 0
+var far_queued := false
+var confirmed: bool:
+	get: return last_hit > 0
 
 func _init() -> void:
 	var collision: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fighter_collision.json"))
 	anvil_poses = collision.fighters[0].poses
 
+func end_of_strikes(m: Dictionary) -> int:
+	var last: Dictionary = m.get("second_hit",m)
+	return int(last.startup) + int(last.active)
+
 func recovery_complete() -> bool:
 	if move.is_empty(): return false
 	var m: Dictionary = MOVES[move]
-	return tick >= int(m.startup) + int(m.active) + int(m.recovery) - 1
+	return tick >= end_of_strikes(m) + int(m.recovery) - 1
+
+func can_chain(id: String) -> bool:
+	return (move == "f.S" and confirmed and id == "5Hs") or (
+		move == "c.S" and last_hit == 2 and tick > int(MOVES["c.S"].second_hit.startup) and id == "f.S")
 
 func start(id: String) -> bool:
 	if not MOVES.has(id): return false
-	if not move.is_empty() and not recovery_complete() and not (move == "f.S" and confirmed and id == "5Hs"):
+	if not move.is_empty() and not recovery_complete() and not can_chain(id):
 		return false
 	move = id
 	tick = 0
-	confirmed = false
+	last_hit = 0
+	far_queued = false
 	idle_ticks = 0
 	direction = 0
 	return true
@@ -48,7 +66,8 @@ func start(id: String) -> bool:
 func interrupt() -> void:
 	move = ""
 	tick = 0
-	confirmed = false
+	last_hit = 0
+	far_queued = false
 	idle_ticks = 0
 	direction = 0
 	clip = "neutral"
@@ -77,13 +96,45 @@ func step_motion(delta_x: float, crouched: bool) -> void:
 			key = [0,1,0,2][FighterArt.idle_key([22,17,16,35], t)]
 		idle_ticks += 1
 
+func close_exposure(m: Dictionary, end_active: int) -> float:
+	var withdraw := int(m.startup) + int(m.active)
+	if tick < withdraw:
+		clip = "kick"
+		key = 0
+		if tick >= m.startup: key = 6 if tick == m.startup else 1
+	elif tick < m.second_hit.startup:
+		var i := tick - withdraw
+		if i < 2:
+			clip = "kick"
+			key = 2
+		elif i < 5:
+			clip = "retreat"
+			key = i-1
+		else:
+			clip = "heavy"
+			key = 0
+		if i < CLOSE_RETREAT.size(): return float(CLOSE_RETREAT[i])
+	elif tick < end_active + 9:
+		clip = "heavy"
+		if tick < end_active:
+			key = 4 if tick == m.second_hit.startup else 1
+		else:
+			key = 2 if tick < end_active+4 else 3
+	else:
+		clip = "neutral"
+		key = 0
+	return 0.0
+
 func advance_attack() -> float:
+	if far_queued and can_chain("f.S"):
+		start("f.S")
 	var m: Dictionary = MOVES[move]
 	tick += 1
-	var end_active := int(m.startup) + int(m.active)
+	var end_active := end_of_strikes(m)
 	if tick >= end_active + int(m.recovery):
 		interrupt()
 		return 0.0
+	if move == "c.S": return close_exposure(m,end_active)
 	clip = m.clip
 	var keys: Array = m.keys
 	key = keys[0]
@@ -113,10 +164,20 @@ static func rect(edges: Array, x: float, facing: int) -> Rect2:
 	var b := Vector2(x+float(edges[2])*facing, edges[3])
 	return Rect2(a, b-a).abs()
 
-func hits_rival(x: float, rival_x: float, phase: String, pose: int, facing := 1) -> bool:
-	if move.is_empty() or confirmed or not frame().has("strike"): return false
+func strike_number() -> int:
+	if move.is_empty() or not frame().has("strike"): return 0
 	var m: Dictionary = MOVES[move]
-	if tick < m.startup or tick >= int(m.startup) + int(m.active): return false
+	if tick >= m.startup and tick < int(m.startup) + int(m.active): return 1
+	if m.has("second_hit") and tick >= m.second_hit.startup and tick < end_of_strikes(m): return 2
+	return 0
+
+func confirm_contact() -> Dictionary:
+	last_hit = strike_number()
+	var m: Dictionary = MOVES[move]
+	return m.second_hit if last_hit == 2 else m
+
+func hits_rival(x: float, rival_x: float, phase: String, pose: int, facing := 1) -> bool:
+	if strike_number() <= last_hit: return false
 	var strike := rect(frame().strike, x, facing)
 	var sheet := FighterArt.sheet(0, phase)
 	var cel: Dictionary = sheet.frames[pose]

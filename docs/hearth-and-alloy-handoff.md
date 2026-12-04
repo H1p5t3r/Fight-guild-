@@ -1,8 +1,10 @@
 # Hearth & Alloy handoff
 
-Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. Match tuning and Versus integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
+Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy opens the local DLC bout against Anvil. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. Match tuning and Versus integration are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
 
-In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
+In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
+
+At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retreating blade cut. Tap Slash again after either contact to chain Far Slash when the blade connects. [Watch Close Slash into Far Slash](../exports/Project-G-Hearth-Close-Slash.mp4)
 
 ## Current animation pass
 
@@ -10,7 +12,7 @@ In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for 
 
 ## What to carry into the next drawing
 
-- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her polearm at 222 pitch units from pommel to tip in every drawing. Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
+- **The player controls Hearth.** In her selected **B · Stacked Hands** idle, she supports her weight on the polearm planted between her boots. Keep her polearm at 222 pitch units from pommel to tip in every drawing. Far Slash steps 12 units and Heavy Slash lunges 52 at full spacing. One hand leaves the pole to throw from her rack. Her weak close game depends on a gap between her body and the damaging blade of Far Slash and Heavy Slash. [Pose registration and rack slots](../art/characters/hearth-and-alloy/poses.json)
 - **Alloy** is the hooded apprentice with two amber eyes. Both wear forge orange (`#E66F18`). He sits on a distant ledge, smoke-bombs away on input and turns the catch straight into a swing. In the 60 Hz preview he appears empty-handed on frame 11, catches on 14 and carries the weapon into the swing on 15, counting from zero. [Drawings and art timing](../art/characters/hearth-and-alloy/acrobatics/motion.json)
 
 | Use This! | Movement and gameplay intent |

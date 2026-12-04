@@ -121,7 +121,7 @@ func _input(event: InputEvent) -> void:
 	if phase == "fight" and event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		var held: bool = event.axis_value > 0.5
 		if held and not triggers.get(event.axis, false):
-			request_normal("f.S" if event.axis == JOY_AXIS_TRIGGER_LEFT else "5Hs")
+			request_normal("Slash" if event.axis == JOY_AXIS_TRIGGER_LEFT else "5Hs")
 		triggers[event.axis] = held
 		get_viewport().set_input_as_handled()
 		return
@@ -129,7 +129,7 @@ func _input(event: InputEvent) -> void:
 	if phase == "fight":
 		var normal := ""
 		if event is InputEventKey:
-			normal = {KEY_K:"2K" if guard else "5K", KEY_L:"f.S", KEY_I:"5Hs"}.get(event.keycode, "")
+			normal = {KEY_K:"2K" if guard else "5K", KEY_L:"Slash", KEY_I:"5Hs"}.get(event.keycode, "")
 		elif event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A:
 			normal = "2K" if guard else "5K"
 		if not normal.is_empty():
@@ -160,9 +160,14 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func request_normal(id: String) -> void:
+	if id == "Slash":
+		if ground.move == "c.S" and ground.confirmed and not ground.recovery_complete():
+			ground.far_queued = true
+			return
+		id = "c.S" if calls.foe_x - calls.hearth_x <= Ground.CLOSE_RANGE else "f.S"
 	if stop_ticks == 0:
 		ground.start(id)
-	elif ground.confirmed and ground.move == "f.S" and id == "5Hs":
+	elif ground.can_chain(id):
 		buffered = id
 
 func call_weapon(id: String) -> void:
@@ -216,7 +221,13 @@ func fight_tick() -> void:
 			step_hearth(drive * stride)
 		ground.step_motion(calls.hearth_x - previous, guard)
 	else:
-		step_hearth(ground.advance_attack())
+		var before := calls.hearth_x
+		var step := ground.advance_attack()
+		step_hearth(step)
+		if step < 0 and ground.confirmed:
+			# At Hearth's wall the catching opponent absorbs unused recoil.
+			var remainder := calls.hearth_x - before - step
+			calls.foe_x = minf(975, calls.foe_x + remainder)
 	var post_hit := calls.clock - calls.contact_at
 	if normal_stun > 0:
 		normal_stun -= 1
@@ -245,11 +256,10 @@ func fight_tick() -> void:
 	if not ground.move.is_empty():
 		var stance := rival_stance()
 		if ground.hits_rival(calls.hearth_x, calls.foe_x, stance[0], stance[1]):
-			var move_data: Dictionary = Ground.MOVES[ground.move]
+			var move_data := ground.confirm_contact()
 			blocked = stance[0] == "block" and ground.move != "2K"
-			ground.confirmed = true
 			stop_ticks = move_data.stop
-			normal_stun = 7 if blocked else int(move_data.stun)
+			normal_stun = int(move_data.get("blockstun",7)) if blocked else int(move_data.stun)
 			stun_duration = normal_stun
 			recoil = "legs" if ground.move == "2K" else "chest"
 			if not blocked: rival_hp = maxi(0, rival_hp - int(move_data.damage))

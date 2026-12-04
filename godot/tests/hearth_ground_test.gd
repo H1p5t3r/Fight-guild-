@@ -57,8 +57,9 @@ func footwork(bout: Bout) -> void:
 		ticks(bout,move.startup)
 		var expected := 52.0 if id == "5Hs" else (12.0 if id == "f.S" else 0.0)
 		check(is_equal_approx(bout.calls.hearth_x-start,expected), id+" footwork at contact")
-		ticks(bout,move.active+move.recovery)
-		check(is_equal_approx(bout.calls.hearth_x-start,expected), id+" keeps gained ground")
+		ticks(bout,bout.ground.end_of_strikes(move)-int(move.startup)+int(move.recovery))
+		var finish := -72.0 if id == "c.S" else expected
+		check(is_equal_approx(bout.calls.hearth_x-start,finish), id+" keeps gained ground")
 	bout.reset_round(false)
 	bout.attack_age = 0
 	var start := bout.calls.hearth_x
@@ -76,6 +77,7 @@ func footwork(bout: Bout) -> void:
 
 func geometry(g: Ground) -> void:
 	for id: String in Ground.MOVES:
+		if id == "c.S": continue # Two separately tested windows.
 		var m: Dictionary = Ground.MOVES[id]
 		var blade := id in ["f.S","5Hs"]
 		g.interrupt()
@@ -139,6 +141,88 @@ func contact(bout: Bout, id: String, code: Key, distance: int, shield := false) 
 	ticks(bout,1)
 	check(bout.ground.key == m.keys[2], id+" clean contact after hitstop")
 
+func close_geometry(g: Ground) -> void:
+	g.interrupt()
+	g.start("c.S")
+	for t in range(1,38):
+		g.advance_attack()
+		var beat := 1 if t in [7,8] else (2 if t in [17,18,19] else 0)
+		check(g.strike_number() == beat,"c.S active window %d" % t)
+		for face in [-1,1]:
+			var gap := 90 if t < 17 else 170
+			check(g.hits_rival(0,gap*face,"ready",0,face) == (beat > 0), "c.S mirrored contact")
+			check(not g.hits_rival(0,340*face,"ready",0,face), "c.S misses outside polearm")
+		if t in [7,17]:
+			var clean: Dictionary = g.cels[g.clip].frames[1]
+			check(g.frame().strike == clean.strike and g.frame().polearm == clean.polearm
+				and g.frame().pivot == clean.pivot,"c.S smear matches clean contact")
+
+func close_route(bout: Bout, root_x: int, gap: int, shield: bool, queue_on: int) -> void:
+	bout.reset_round(false)
+	bout.calls.hearth_x = root_x
+	bout.calls.foe_x = root_x + gap
+	bout.attack_age = 60 if shield else 0
+	press(bout,KEY_L)
+	check(bout.ground.move == "c.S", "Slash selected up close")
+	var contacts: Array[String] = []
+	for t in 64:
+		var frozen := bout.stop_ticks
+		var stun := bout.normal_stun
+		var before := Vector2(bout.calls.hearth_x,bout.calls.foe_x)
+		ticks(bout,1)
+		if frozen:
+			check(before == Vector2(bout.calls.hearth_x,bout.calls.foe_x),"No recoil during hitstop")
+		elif bout.stop_ticks > 0:
+			contacts.append(bout.ground.move)
+			if contacts.size() > 1: check(stun > 1,"Opponent still stunned at follow-up")
+			if contacts.size() == queue_on: press(bout,KEY_L)
+			if contacts.size() == 3: break
+	check(contacts == ["c.S","c.S","f.S"],"Three contacts at %d, gap %d, guard %s" % [root_x,gap,shield])
+	check(bout.rival_hp == (100 if shield else 79),"Independent damage or guard on all three contacts")
+	check(bout.calls.hearth_x >= 60 and bout.calls.foe_x <= 975, "Route respects both walls")
+	check(is_equal_approx(bout.calls.foe_x-bout.calls.hearth_x,gap+72-12), "Retreat makes far Slash spacing")
+
+func close_cancel_limits(bout: Bout) -> void:
+	bout.reset_round(false)
+	bout.attack_age = 0
+	bout.calls.foe_x = bout.calls.hearth_x + 100
+	press(bout,KEY_L)
+	ticks(bout,7)
+	press(bout,KEY_L)
+	check(bout.ground.far_queued and bout.ground.last_hit == 1,"First contact buffers the follow-up")
+	bout.calls.foe_x += 250
+	ticks(bout,40)
+	check(bout.ground.move.is_empty() and not bout.ground.far_queued and bout.rival_hp == 96,
+		"Missing the return cut drops the queued follow-up")
+	bout.reset_round(false)
+	bout.attack_age = 0
+	bout.calls.foe_x = bout.calls.hearth_x+100
+	press(bout,KEY_L)
+	ticks(bout,54)
+	check(bout.rival_hp == 90 and bout.ground.move.is_empty(),"A single Slash press performs exactly two hits")
+
+func close_inputs(bout: Bout) -> void:
+	bout.reset_round(false)
+	bout.calls.foe_x = bout.calls.hearth_x + Ground.CLOSE_RANGE+1
+	press(bout,KEY_L)
+	check(bout.ground.move == "f.S","Far Slash selected outside proximity threshold")
+	bout.ground.interrupt()
+	bout.calls.foe_x = bout.calls.hearth_x + Ground.CLOSE_RANGE
+	var trigger := InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_LEFT
+	trigger.axis_value = 1.0
+	bout._input(trigger)
+	check(bout.ground.move == "c.S","Left trigger selects close Slash at the boundary")
+	var foe := 800.0
+	bout.calls.hearth_x = 60
+	bout.calls.foe_x = foe
+	bout.attack_age = 0
+	ticks(bout,20)
+	press(bout,KEY_L)
+	ticks(bout,1)
+	check(bout.ground.move == "c.S" and not bout.ground.confirmed and bout.calls.foe_x == foe,
+		"A missed close Slash cannot push Anvil or cancel into far Slash")
+
 func run() -> void:
 	var bout := Bout.new()
 	bout.size = Vector2(1280,720)
@@ -148,6 +232,13 @@ func run() -> void:
 	footwork(bout)
 	geometry(bout.ground)
 	pad_inputs(bout)
+	close_geometry(bout.ground)
+	close_inputs(bout)
+	close_cancel_limits(bout)
+	for gap in range(80,int(Ground.CLOSE_RANGE)+1):
+		for pos in [60,95,330,845]:
+			for shield in [false,true]:
+				close_route(bout,pos,gap,shield,1 if gap%2 else 2)
 	contact(bout,"5K",KEY_K,100)
 	contact(bout,"2K",KEY_K,100,true)
 	contact(bout,"5K",KEY_K,100,true)
@@ -167,8 +258,9 @@ func run() -> void:
 		"Hitstop-buffered Use This releases Hearth and spends one weapon")
 	bout.reset_round(false)
 	bout.attack_age = 0
-	bout.calls.foe_x = bout.calls.hearth_x+82
+	bout.calls.foe_x = bout.calls.hearth_x+150
 	press(bout,KEY_L)
+	bout.calls.foe_x = bout.calls.hearth_x+82
 	ticks(bout,12)
 	press(bout,KEY_1)
 	press(bout,KEY_I)

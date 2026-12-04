@@ -2,22 +2,31 @@
 
 [Start here to continue the DLC work](hearth-and-alloy-handoff.md). The handoff links the design sheet, animation and attack guides, and live prototype.
 
-Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on a ledge in the far background and watches the pitch between calls. Hearth is weak up close. Her polearm gives Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
+Blacksmiths Guild DLC fighter design. The player controls Hearth. Alloy sits on a ledge in the far background and watches the pitch between calls. Hearth is weak up close. Her polearm gives Far Slash and Heavy Slash reach, with a gap in their hitboxes between her body and the striking end. An opponent who gets inside that gap can make a swing miss.
 
 For the entrance, loss and both victory takes, see the [round acting study](hearth-and-alloy-round-acting.md).
 
 ## Playable grounded toolkit
 
-In **Matches → Hearth & Alloy**, use left and right to walk, down to guard, **K** for Kick, **L** for far Slash, and **I** for Heavy Slash. On a pad use the D-pad, **A**, **LT** and **RT** respectively. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
+In **Matches → Hearth & Alloy**, use left and right to walk, down to guard, **K** for Kick, **L** for proximity Slash, and **I** for Heavy Slash. On a pad use the D-pad, **A**, **LT** and **RT** respectively. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
 
 | Normal | Acting and striking surface | Startup / active / recovery |
 | --- | --- | --- |
 | **5K** | Hearth keeps both boots planted, turns the shaft across her hip and drives its blunt ferrule out at waist height. A standing guard can stop this mid. | 7 / 3 / 13 |
 | **2K** | Hold down and press Kick. She bends under the rack, tips the shaft and sends the same ferrule out at shin height. The low catches Anvil’s standing guard. | 9 / 3 / 16 |
+| **c.S** | At 128 pitch units or closer, check with the ferrule, step back and cut with the steel. Both hits are mids. | 7 / 7–8 and 17–19 / 18 |
 | **f.S** | A shallow cut with the steel head. The bare shaft leaves a gap at close range. | 10 / 3 / 18 |
 | **5Hs** | An overhead load opens into the longer diagonal. The steel drops to a second active rectangle on ticks 19–20. | 16 / 5 / 26 |
 
-The first active drawing carries a material-colored smear. The next tick keeps the same boot, grip and endpoint clean. Each normal can hit once and can cancel into a stocked **Use This!** on hit or block. A confirmed f.S also chains into 5Hs. During hitstop the drawing and action clocks hold. A buffered cancel starts when play resumes. A whiff spends the whole recovery.
+The first active drawing carries a material-colored smear. The next tick keeps the same boot, grip and endpoint clean. Each strike can connect once. A confirmed normal can cancel into a stocked **Use This!** on hit or block. A confirmed f.S also chains into 5Hs. During hitstop the drawing and action clocks hold. A buffered cancel starts when play resumes. A whiff spends the whole recovery.
+
+### Close Slash into Far Slash
+
+Press **L / LT** once at close range for both hits. Tap Slash again after either contact to queue Far Slash. It starts after the second contact has shown its clean endpoint. If the blade misses, the queued follow-up expires with recovery. Far Slash still uses its own 12-unit step and steel hitbox.
+
+Hearth loads the pommel through tick 6 and checks the opponent at waist height on 7–8. On 9–16 she pulls the pole across her hip, retreats 72 pitch units onto her rear boot and raises the steel. The return cut lands on 17–19. Each first active exposure uses its material smear, followed by the same clean endpoint. Both hits use the registered 222-unit polearm. If Hearth's wall arrests her retreat after contact, Anvil slides back by the remaining distance over those same ticks. A whiff moves Hearth alone.
+
+The provisional damage is 4 + 6, then 11 for Far Slash. On an early buffer the three hits connect before Anvil can recover. A guarding Anvil can block all three. [Watch the match-speed route, slow replay and corner guard](../exports/Project-G-Hearth-Close-Slash.mp4)
 
 ### Stance and travel
 
@@ -27,7 +36,7 @@ The local bout keeps Hearth facing right. The geometry tests also reflect each a
 
 ## Hearth’s standing polearm normals
 
-First design pass for **standing far Slash (f.S)** and **standing Heavy Slash (5Hs)**. Both are grounded mids. Use f.S as the quicker spacing check and the first candidate for the Daggers → Broadsword pickup. Use 5Hs as the slower, longer-reaching commitment off a confirmed f.S or a deeper sendback. Both leave a close opponent inside the blade. The close-Slash slot is outside this pass.
+First design pass for **standing far Slash (f.S)** and **standing Heavy Slash (5Hs)**. Both are grounded mids. Use f.S as the quicker spacing check and the first candidate for the Daggers → Broadsword pickup. Use 5Hs as the slower, longer-reaching commitment off a confirmed f.S or a deeper sendback. Both leave a close opponent inside the blade. Close Slash supplies the retreating starter at point-blank range.
 
 Use the [forge-orange design sheet](../art/characters/hearth-and-alloy/design-reference.png) and selected [Stacked Hands registration](../art/characters/hearth-and-alloy/poses.json). Start and settle in the stacked grip. Keep Hearth’s head and hair, shoulder plates, loaded-rack silhouette, pole length and hand order consistent across all keys. Paint the torn apron and sleeves with the sheet’s orange ramp. Use the same 222-unit polearm from ferrule to spear point in every pose, including its handoff, cast and round endings. Register the opening step at the boots, transfer weight to the lead leg and rotate the weapon through her hands. Keep the rack attached to the torso and expose only the weapons in stock.
 
