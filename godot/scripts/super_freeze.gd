@@ -7,6 +7,7 @@ const DEFAULT_TICKS := 54
 const PORTRAITS_PATH := "res://assets/ui/super-freeze/portraits.json"
 const TEAR_SHADER = preload("res://assets/ui/super-freeze/screen-tear.gdshader")
 var character := 0
+var accent := Color.WHITE
 var facing := 1
 var elapsed := 0
 var duration := DEFAULT_TICKS
@@ -61,6 +62,7 @@ func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS
 		clear()
 		return
 	character = fighter
+	accent = FighterSelectPortrait.COLORS[fighter]
 	FighterColors.bind(tear_material, fighter, color_choice)
 	facing = -1 if direction < 0 else 1
 	elapsed = tick
@@ -68,6 +70,23 @@ func present(fighter: int, direction: int, tick: int, total: int = DEFAULT_TICKS
 	move_title.text = title.to_upper()
 	move_title.modulate.a = float(composition().alpha)
 	portrait = portrait_for(character, title)
+	visible = true
+	update_material()
+
+func present_art(image: Texture2D, color: Color, direction: int, tick: int, title: String) -> void:
+	if image == null or tick < 0 or tick >= DEFAULT_TICKS:
+		clear()
+		return
+	FighterColors.bind(tear_material,0,0)
+	accent = color
+	portrait = image
+	custom_portrait = true
+	active_record = {"width":1.0,"center_y":.5}
+	facing = direction
+	elapsed = tick
+	duration = DEFAULT_TICKS
+	move_title.text = title.to_upper()
+	move_title.modulate.a = float(composition().alpha)
 	visible = true
 	update_material()
 
@@ -114,7 +133,7 @@ func update_material() -> void:
 	var center_y := float(active_record.get("center_y",0.5)) if custom_portrait else 0.5
 	tear_material.set_shader_parameter("face_box", Vector4((1.0 - width) * 0.5, center_y - height * 0.5, width, height))
 	tear_material.set_shader_parameter("panel_pixels", size.max(Vector2.ONE))
-	tear_material.set_shader_parameter("guild", FighterSelectPortrait.COLORS[character])
+	tear_material.set_shader_parameter("guild", accent)
 	tear_material.set_shader_parameter("direction", facing)
 	tear_material.set_shader_parameter("rip_front", cue.rip_front)
 	tear_material.set_shader_parameter("knit_close", cue.closing)

@@ -1,26 +1,37 @@
 extends RefCounted
 ## Local DLC grounded action clock. Tick one is the first drawing of a move.
 
+const Personal := preload("res://scripts/hearth_personal.gd")
+const ENDER := "236S"
+const SUPER := "236236S"
 const CLOSE_RANGE := 128.0
 # One exposure for the pommel check, then step back and turn over the blade.
 # Retreat begins after the clean pommel endpoint and ends before the steel lands.
 const CLOSE_RETREAT := [-5,-8,-12,-14,-14,-10,-6,-3]
 const MOVES := {
+	"5P":{"startup":7,"active":2,"recovery":12,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
+	"2P":{"startup":8,"active":2,"recovery":13,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
+	"2S":{"startup":19,"active":3,"recovery":25,"damage":9,"stop":4,"stun":52,"blockstun":12,"down":52,"low":true},
+	"2Hs":{"startup":24,"active":3,"recovery":32,"damage":13,"stop":5,"stun":38,"blockstun":11},
+	ENDER:{"startup":22,"active":3,"recovery":35,"damage":18,"stop":6,"stun":66,"blockstun":13,"down":66},
+	SUPER:{"startup":12,"active":3,"recovery":44,"damage":7,"stop":5,"stun":18,"blockstun":13},
 	"c.S": {"startup":11, "active":2, "recovery":18, "damage":4, "stop":3, "stun":20, "blockstun":20,
 		"second_hit":{"startup":26, "active":3, "damage":6, "stop":4, "stun":27, "blockstun":25}},
 	"5K": {"startup":10, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
-	"2K": {"startup":13, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
+	"2K": {"low":true, "startup":13, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
 	"f.S": {"startup":20, "active":3, "recovery":24, "damage":11, "stop":4, "stun":42, "clip":"slash", "keys":[0,1,1,2,3]},
 	"5Hs": {"startup":32, "active":5, "recovery":46, "damage":16, "stop":5, "stun":41, "blockstun":10, "clip":"heavy", "keys":[0,4,1,2,3]},
 }
 # Forward displacement in pitch units on each startup tick. The opening
 # stride transfers her weight before the held load and final push into contact.
 const FOOTWORK := {
+	ENDER:[0,0,0,0,1,2,3,4,5,6,6,6,6,6,5,4,4,3,3,3,3,4],
 	"f.S": [0,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,2,4],
 	"5Hs": [0,0,0,1,2,3,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,3,2,1,0,3,7,12],
 }
 const GUARD_HURT := [[-42,-47,42,0], [-29,-89,23,-43], [-5,-113,22,-83]]
 var cels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_ground.json"))
+var body := Personal.new()
 var anvil_poses: Dictionary
 var clip := "neutral"
 var key := 0
@@ -56,18 +67,50 @@ func recovery_complete() -> bool:
 	return tick >= end_of_strikes(m) + int(m.recovery) - 1
 
 func can_call() -> bool:
-	return move.is_empty() or recovery_complete() or (confirmed and (move != "5Hs" or not last_hit_blocked))
+	if body.air_tick >= 0 or body.down_left > 0: return false
+	return move.is_empty() or recovery_complete() or (confirmed and move not in [SUPER,ENDER] and not blocked_heavy())
+
+func blocked_heavy() -> bool:
+	return move in ["5Hs","2Hs"] and last_hit_blocked
+
+func resolve_button(command: String, low: bool, gap: float) -> String:
+	match command:
+		"Slash":
+			if body.motion([2,3,6,2,3,6],32): return SUPER
+			if body.motion([2,3,6],20): return ENDER
+			if low: return "2S"
+			if move == "c.S" and confirmed and not recovery_complete(): return "follow.S"
+			return "c.S" if gap <= CLOSE_RANGE else "f.S"
+		"Heavy": return "2Hs" if low else "5Hs"
+		"kick": return "2K" if low else "5K"
+		"punch": return "2P" if low else "5P"
+	return command
+
+func surface() -> String:
+	if move in ["5K","2K"] or (move == "c.S" and last_hit == 1): return "blunt"
+	return MOVES[move].get("surface","cut")
 
 func can_chain(id: String) -> bool:
-	return (move == "f.S" and confirmed and id == "5Hs") or (
+	if not confirmed or move == SUPER or blocked_heavy(): return false
+	if id == SUPER: return not last_hit_blocked or move != ENDER
+	if move == ENDER: return false
+	if id == ENDER: return true
+	if move in ["5K","2K"] and id == "2S": return true
+	return (move in ["f.S","2S"] and id in ["5Hs","2Hs"]) or (
 		move == "c.S" and last_hit == 2 and tick > int(MOVES["c.S"].second_hit.startup) and id == "f.S")
 
 func start(id: String) -> bool:
-	if not MOVES.has(id): return false
+	if body.air_tick >= 0 or body.down_left > 0: return false
+	if id == "follow.S":
+		far_queued = move == "c.S" and confirmed
+		return far_queued
+	if not MOVES.has(id) or (id == SUPER and body.meter < Personal.SUPER_COST): return false
 	if not move.is_empty() and not recovery_complete() and not can_chain(id):
 		return false
 	var pole: Array = frame().polearm
 	starting_extended = float(pole[1][0])-float(pole[0][0]) > 130
+	if id in [ENDER,SUPER]: body.directions.clear()
+	if id == SUPER: body.meter -= Personal.SUPER_COST
 	move = id
 	tick = 0
 	last_hit = 0
@@ -95,6 +138,10 @@ func interrupt() -> void:
 func step_motion(delta_x: float, crouched: bool) -> void:
 	trace_from = []
 	motion_clock += 1
+	if body.air_tick >= 0:
+		clip = "thorn"
+		key = cels.thorn.names.jump
+		return
 	var next_direction := signi(roundi(delta_x * 1000.0))
 	if next_direction != direction:
 		travel = 0
@@ -235,10 +282,50 @@ func pommel_exposure(m: Dictionary, end_active: int) -> void:
 			clip = "neutral"
 			key = 0
 
+func personal_pose(sheet: String, name: String) -> void:
+	clip = sheet
+	key = cels[sheet].names[name]
+
+func personal_exposure(m: Dictionary, end_active: int) -> void:
+	var age := tick-end_active
+	if move == ENDER:
+		if tick <= 3 and starting_extended: swing_pose("brake")
+		elif tick <= 5: personal_pose("stride-cut","gather")
+		elif tick <= 12: personal_pose("stride-cut","step")
+		elif tick < m.startup: personal_pose("stride-cut","coil")
+		elif age < 3: personal_pose("stride-cut","cut")
+		elif age < 15: personal_pose("stride-cut","through")
+		elif age < 26: personal_pose("stride-cut","withdraw")
+		else: replant(age-26)
+	elif move == SUPER:
+		if tick <= 3: personal_pose("checks","rise_load")
+		elif tick < m.startup: personal_pose("thorn","brace")
+		elif age < 7: personal_pose("thorn","skewer")
+		elif age < 15: personal_pose("thorn","lift")
+		elif age < 30: personal_pose("thorn","lower")
+		else: replant(age-30)
+	elif move in ["5P","2P"]:
+		if tick < m.startup or age >= 3:
+			if move == "5P": personal_pose("checks","stand")
+			else:
+				clip = "kick"
+				key = 3
+		else: personal_pose("checks","jab" if move == "5P" else "duck_jab")
+	else:
+		var low := move == "2S"
+		if tick <= 4: personal_pose("checks","low_load")
+		elif tick < m.startup: personal_pose("checks","low_load" if low else "rise_load")
+		elif age < 3: personal_pose("checks","low_cut" if low else "rise_cut")
+		elif age < 12:
+			if low: personal_pose("stride-cut","through")
+			else: personal_pose("checks","rise_through")
+		elif age < 19: personal_pose("stride-cut","withdraw")
+		else: replant(age-19)
+
 func advance_attack() -> float:
 	if far_queued and can_chain("f.S"):
 		start("f.S")
-	trace_from = frame().polearm if move in ["c.S","f.S","5Hs"] else []
+	trace_from = frame().polearm if move in ["c.S","f.S","5Hs","2S","2Hs",ENDER,SUPER] else []
 	trace_step = 0.0
 	var m: Dictionary = MOVES[move]
 	tick += 1
@@ -247,16 +334,13 @@ func advance_attack() -> float:
 		interrupt()
 		return 0.0
 	if move == "c.S": return close_exposure(m,end_active)
-	if move == "f.S":
-		far_exposure(m,end_active)
-		var stride: Array = FOOTWORK[move]
-		return float(stride[tick-1]) if tick <= stride.size() else 0.0
-	if move == "5Hs":
-		heavy_exposure(m,end_active)
-		var steps: Array = FOOTWORK[move]
-		return float(steps[tick-1]) if tick <= steps.size() else 0.0
-	pommel_exposure(m,end_active)
-	return 0.0
+	match move:
+		"f.S": far_exposure(m,end_active)
+		"5Hs": heavy_exposure(m,end_active)
+		"5K","2K": pommel_exposure(m,end_active)
+		_: personal_exposure(m,end_active)
+	var steps: Array = FOOTWORK.get(move,[])
+	return float(steps[tick-1]) if tick <= steps.size() else 0.0
 
 func frame() -> Dictionary:
 	return cels[clip].frames[key]

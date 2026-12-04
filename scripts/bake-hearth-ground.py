@@ -9,6 +9,7 @@ from PIL import Image, ImageColor, ImageDraw
 
 from hearth_polearm import EDGES, fit, strike_box, sweep_bands
 import hearth_slash_passes
+import hearth_personal_art
 
 roster = importlib.import_module("bake-character-entrances")
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,4 +151,8 @@ if __name__ == "__main__":
     data = {name: bake(name, *spec) for name, spec in CLIPS.items()}
     data["swing"] = hearth_slash_passes.bake(SOURCE,OUTPUT)
     data["swing"]["smear_bands"] = sweep_bands()
+    data.update(hearth_personal_art.bake_ground(SOURCE,OUTPUT))
+    hearth_personal_art.bake_portrait(SOURCE,OUTPUT)
+    izuna = hearth_personal_art.bake_drop(SOURCE,OUTPUT)
+    (ROOT / "godot/data/hearth_izuna.json").write_text(json.dumps(izuna, indent=2)+"\n")
     (ROOT / "godot/data/hearth_ground.json").write_text(json.dumps(data, indent=2)+"\n")

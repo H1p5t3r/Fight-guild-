@@ -2,17 +2,19 @@
 
 Project G lives in `H1p5t3r/Fight-guild-` on branch `feat/dlc-hearth-and-alloy`. Matches → Hearth & Alloy lets you choose a pitch area and either Anvil (CPU) or a second local Hearth. The live Godot weapon study also covers retrieval and punish windows. Versus has six selectable fighters. The [grounded toolkit](hearth-and-alloy.md#playable-grounded-toolkit) includes standing and crouching pommel Kicks, two-hit retreating close Slash, far Slash, Heavy Slash, a breathing loop, a hand-flex idle break and both walk directions. The first-frame guard test passes for the Daggers → Broadsword pickup. Final balance and integration with the six-fighter Versus roster and rollback are open. [Full kit brief](hearth-and-alloy.md) · [Design sheet](../art/characters/hearth-and-alloy/design-reference.png) · [Eight-second return clip](../exports/Project-G-Hearth-Alloy-Smoke-Call.mp4)
 
-In the DLC bout, use **← / →** to walk, **↓** to guard, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
+In the DLC bout, use **← / →** to walk, **↑** to jump, **↓** to crouch and guard, **J / ↓+J** for Punch, **K / ↓+K** for the pommel strikes, **L** for close or far Slash and **I** for Heavy Slash. A pad uses **A** for Kick and **LT / RT** for the cuts. [Watch the in-game grounded toolkit](../exports/Project-G-Hearth-Grounded-Toolkit.mp4)
 
 At 128 pitch units or closer, **L / LT** gives a pommel check followed by a retreating blade cut. Tap Slash again after either contact to chain Far Slash when the blade connects. The passing drawings track the steel over her shoulder and into the follow-up. [Compare the previous and revised swings in-game](../exports/Project-G-Hearth-Close-Slash.mp4)
 
 ## Current in-game review
 
-The latest reel shows all four spinning throws at match speed, the invincibility colors on both players, and Alloy rolling back after Anvil punishes a blocked Hatchet. The replay shows the roll at one-third speed and compares the same Hatchet pose on hit and block. [Watch the 60 fps Alloy recovery review](../exports/Project-G-Alloy-Recovery.mp4)
+Hearth now has standing and crouching Punch, a low sweep, a rising Heavy, jumps, **236S Long Measure** and **236236S Skyhook Drop** in both local matchups. The super recalls Alloy immediately even from his four-second knockdown and preserves each unstocked weapon for retrieval. Frame data, guard rules and both players’ controls are in the personal move table. [Personal moves](hearth-and-alloy.md#hearths-personal-moves) · [60 fps gameplay](../exports/Project-G-Hearth-Long-Measure-Skyhook.mp4)
+
+The Alloy recovery reel shows all four spinning throws at match speed, the invincibility colors on both players, and Alloy rolling back after Anvil punishes a blocked Hatchet. The replay shows the roll at one-third speed and compares the same Hatchet pose on hit and block. [Watch the 60 fps Alloy recovery review](../exports/Project-G-Alloy-Recovery.mp4)
 
 The fieldwork reel shows the four rebuilt strikes at match speed, a quarter-speed look at the weapon arcs and two independently controlled Alloys at Netmakers’ Landing. The final exchange shows Hearth’s billhook in Far Slash and Heavy Slash. [60 fps gameplay](../exports/Project-G-Alloy-Fieldwork.mp4) · [Weapon and contact sheet](../exports/Project-G-Alloy-Forged-Weapons.webp)
 
-For a mirror, pick **Hearth & Alloy · Player 2**. P1 uses the usual bindings. P2 uses **A / D** to walk, **S** to guard low, **F / G / H** to attack and **R / T / Y / U** for Daggers, Scythe, Hatchet and Broadsword. Hold away for a standing guard. Two connected pads use the same button layout, one per player. P2 wears a blue-green alternate. Each apprentice keeps his own inventory, smoke, exposure windows and delivery. [Mirror bout](../godot/scripts/hearth_mirror_bout.gd)
+For a mirror, pick **Hearth & Alloy · Player 2**. P1 uses the usual bindings. P2 uses **A / D** to walk, **S** to guard low, **V / F / G / H** to attack and **R / T / Y / U** for Daggers, Scythe, Hatchet and Broadsword. Hold away for a standing guard. Two connected pads use the same button layout, one per player. P2 wears a blue-green alternate. Each apprentice keeps his own inventory, smoke, exposure windows and delivery. [Mirror bout](../godot/scripts/hearth_mirror_bout.gd)
 
 The earlier review covers Hearth’s polearm load, Anvil’s blocked Heavy punish and both victory takes. [Polearm and victory reel](../exports/Project-G-Hearth-Alloy-Weapon-Pass.mp4)
 
@@ -36,7 +38,7 @@ At starting gaps of 170, 205 and 236 pitch units, **f.S → Daggers → Broadswo
 
 **Calls.** Hearth cancels normals into **Use This! (Weapon)** on Drive with zero added recovery. Heavy Slash takes 32 frames to start and permits the cancel on hit. On block the defender has a 36–40 frame punish window, depending on the active tick. Alloy acts on his own clock. The opener targets the opponent’s position at input. Hit or block allows one follow-up at Alloy’s location. A whiff ends the chain. After two calls Hearth waits for his retreat. Each weapon keeps a fixed arc. The tested combo is **Hearth normal → Daggers → Broadsword → Hearth normal**, with Broadsword sending the opponent back into polearm range.
 
-**Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. Every confirmed hit drops his load and hard-knocks him down for four seconds (240 ticks). His colors dull immediately on protection. The last 32 ticks take him over his shoulder and back into the retrieval lane. On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
+**Returns.** Every spent weapon sticks in the ground. Alloy retrieves behind both fighters, newest first. Different weapons take separate trips. Two daggers refill together. Running out and pulling a weapon free are safe. On a normal return he is vulnerable from turning home until the rack refills. Back to the Shadows protects the first delivery after a clean hit. Alloy has no HP. A confirmed punish drops his load and hard-knocks him down for four seconds (240 ticks). Skyhook Drop can recall him during this period. His colors dull immediately on protection. The last 32 ticks take him over his shoulder and back into the retrieval lane. On wake-up he resumes collection or can answer **Use This!** with a stocked weapon while his hands are free. [Return rules](hearth-and-alloy.md#returning-weapons) · [Watch the in-game knockdown](../exports/Project-G-Alloy-Hard-Knockdown.mp4)
 
 ## Markdown guides for designing a move
 
@@ -59,6 +61,8 @@ bash scripts/godot.sh --headless --script tests/hearth_bout_test.gd
 bash scripts/godot.sh --script ../scripts/review-alloy-recovery.gd
 bash scripts/godot.sh --script ../scripts/review-alloy-fieldwork.gd
 bash scripts/godot.sh --headless --script tests/hearth_fieldwork_test.gd
+bash scripts/godot.sh --script ../scripts/review-hearth-personal.gd
+bash scripts/godot.sh --headless --script tests/hearth_personal_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_ground_test.gd
 bash scripts/godot.sh --headless --script tests/hearth_weapon_rack_test.gd
 ```

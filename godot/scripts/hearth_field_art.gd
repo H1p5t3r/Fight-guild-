@@ -2,6 +2,7 @@ extends RefCounted
 
 const Study := preload("res://scripts/alloy_controller.gd")
 const Ground := preload("res://scripts/hearth_ground.gd")
+const Capture := preload("res://scripts/hearth_capture.gd")
 const DIRECTORY := "res://assets/fighters/hearth/"
 var canvas: Control
 var study: Study
@@ -14,6 +15,7 @@ enum Ink { BASE, EXPOSED, INVINCIBLE }
 var ink_atlases: Array[Dictionary] = [{}, {}, {}]
 var ink_markers := {}
 var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
+var izuna: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_izuna.json"))
 var acting_sheets := {}
 var acting_rack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting_rack.json"))
 
@@ -264,6 +266,9 @@ func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 	for i in 7:
 		var t := 1.0-exposure + exposure*i/6.0
 		var axis := Vector2.from_angle(angle + turn*t)
+		if g.move == Ground.ENDER and g.tick == Ground.MOVES[Ground.ENDER].startup:
+			# A horizontal rotation foreshortens in the side view at waist level.
+			axis = Vector2(lerpf(cos(angle),cos(angle+turn),t),lerpf(sin(angle),sin(angle+turn),t)-.10*sin(PI*t))
 		var origin := grip.lerp(end_grip,t) - axis*grip_distance
 		slices.append(Transform2D(axis,Vector2(-axis.y,axis.x),origin))
 	canvas.draw_set_transform(at,0,Vector2(facing,1)*units)
@@ -286,6 +291,42 @@ func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 			previous_b = b
 	canvas.draw_set_transform(Vector2.ZERO)
 
+func capture_cel(sheet: Dictionary, page: String, index: int, at: Vector2, units: float, face: int, rotation := 0.0, ink := Ink.BASE) -> void:
+	if not acting_sheets.has(page): acting_sheets[page] = load(DIRECTORY + page + ".webp")
+	var cel: Dictionary = sheet.frames[index]
+	var region := Rect2(Study.xy(cel.region),Vector2(cel.region[2],cel.region[3]))
+	var scale := units/float(sheet.units)
+	canvas.draw_set_transform(at,rotation,Vector2(face,1)*scale)
+	canvas.draw_texture_rect_region(ink_texture(acting_sheets[page],ink),Rect2(-Study.xy(cel.pivot),region.size),region)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+func super_partner(sequence: Capture, zero: Vector2, units: float) -> void:
+	var at: Vector2 = zero+sequence.alloy_point()*units
+	var beat: int = sequence.tick
+	if beat in [18,32,46]:
+		var along := Vector2(.99,-.08)
+		if beat == 32: along = Vector2(-.62,-.78)
+		if beat == 46: along = Vector2(.86,-.5)
+		var normal := Vector2(-along.y,along.x)
+		canvas.draw_set_transform(at,0,Vector2(sequence.side,1)*units)
+		for band: Array in [[-2.5,Color("#392e34a0")],[0.0,Color("#795747af")],[2.0,Color("#a28f79aa")]]:
+			var end := normal*float(band[0])-along*3
+			canvas.draw_colored_polygon(PackedVector2Array([end-along*32-normal*2,end+normal*1.65,end-normal*1.65]),band[1])
+		canvas.draw_set_transform(Vector2.ZERO)
+	capture_cel(izuna,"izuna",sequence.alloy_pose(),at,units,sequence.side,sequence.alloy_rotation(),Ink.INVINCIBLE)
+
+func punch_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
+	var frame := g.frame()
+	if not frame.has("glove") or g.tick != int(Ground.MOVES[g.move].startup): return
+	var wrist := Study.xy(frame.glove[0])
+	var tip := Study.xy(frame.glove[1])
+	canvas.draw_set_transform(at,0,Vector2(face,1)*units)
+	for band: Array in [[0.0,-3.4,Color("#51382980")],[.45,-1.4,Color("#a770469d")],[.85,1.1,Color("#d8a372a6")]]:
+		var start := wrist+Vector2(-18,band[1]+2)
+		var end := wrist.lerp(tip,band[0])+Vector2(0,band[1])
+		canvas.draw_colored_polygon(PackedVector2Array([start,end+Vector2(0,-1.6),end+Vector2(0,2)]),band[2])
+	canvas.draw_set_transform(Vector2.ZERO)
+
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var in_front := ground.strike_number() > 0
 	if not in_front: pole_sweep(ground,at,units,facing)
@@ -302,4 +343,6 @@ func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, 
 	# The eyelet on the original empty rack fixes all five inventory layers.
 	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
 	draw_stock(stock, at + Study.signed_vector(rack_offset, facing)*units, units, facing)
-	if in_front: pole_sweep(ground,at,units,facing)
+	if in_front:
+		pole_sweep(ground,at,units,facing)
+		punch_smear(ground,at,units,facing)

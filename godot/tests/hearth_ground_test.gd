@@ -32,6 +32,9 @@ func polearms(bout: Bout) -> void:
 		for cel: Dictionary in sheet.frames:
 			verify_pole(cel.polearm,cel.pivot,Vector2(cel.region[2],cel.region[3]),sheet.units,clip)
 			if cel.has("strike"):
+				if cel.has("glove"):
+					check(Ground.rect(cel.strike,0,1).has_point(Vector2(cel.glove[1][0],cel.glove[1][1])),"Punch includes the knuckles")
+					continue
 				var end: Array = cel.polearm[0 if clip == "kick" else 1]
 				var edge := Vector2(end[0],end[1])
 				for face in [-1,1]:
@@ -103,10 +106,11 @@ func footwork(bout: Bout) -> void:
 		bout.attack_age = 0
 		var start := bout.calls.hearth_x
 		bout.calls.foe_x = start + 400
+		bout.ground.body.meter = Ground.Personal.METER_MAX
 		bout.ground.start(id)
 		var move: Dictionary = Ground.MOVES[id]
 		ticks(bout,move.startup)
-		var expected := 52.0 if id == "5Hs" else (12.0 if id == "f.S" else 0.0)
+		var expected := float({Ground.ENDER:74,"5Hs":52,"f.S":12}.get(id,0))
 		check(is_equal_approx(bout.calls.hearth_x-start,expected), id+" footwork at contact")
 		ticks(bout,bout.ground.end_of_strikes(move)-int(move.startup)+int(move.recovery))
 		var finish := -72.0 if id == "c.S" else expected
@@ -127,8 +131,7 @@ func footwork(bout: Bout) -> void:
 	check(is_equal_approx(bout.calls.hearth_x,850), "Heavy step respects stage edge")
 
 func geometry(g: Ground) -> void:
-	for id: String in Ground.MOVES:
-		if id == "c.S": continue # Two separately tested windows.
+	for id: String in ["5K","2K","f.S","5Hs"]: # Other windows and the super are covered in hearth_personal_test.
 		var m: Dictionary = Ground.MOVES[id]
 		var blade := id in ["f.S","5Hs"]
 		g.interrupt()

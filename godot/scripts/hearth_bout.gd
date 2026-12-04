@@ -5,6 +5,8 @@ signal finished
 signal main_menu_requested
 const Study := preload("res://scripts/alloy_controller.gd")
 const Ground := preload("res://scripts/hearth_ground.gd")
+const Personal := preload("res://scripts/hearth_personal.gd")
+const Capture := preload("res://scripts/hearth_capture.gd")
 const FieldArt := preload("res://scripts/hearth_field_art.gd")
 const WEAPONS := ["daggers", "scythe", "hatchet", "broadsword"]
 const TAKEOUT_TICKS := 48
@@ -13,6 +15,7 @@ const DOWN_HOLD := 12
 const VICTORY_TICKS := 150
 const WINNER_HOLD := 72
 const CONTACT_SOUNDS := {
+	"body":preload("res://assets/audio/combat-v2/hit_body.wav"),
 	"blunt":preload("res://assets/audio/combat-v2/hit_staff.wav"),
 	"cut":preload("res://assets/audio/combat-v2/hit_cut.wav"),
 	"pierce":preload("res://assets/audio/combat-v2/hit_spear.wav"),
@@ -48,6 +51,15 @@ const CHECK := [52, 62, 76, 99]
 
 var area := AREA
 var ground := Ground.new()
+var rival_body := Personal.new()
+var sequence := Capture.new()
+var flash := SuperFreeze.new()
+var slam_takeout := false
+var flash_left := 0
+var flash_owner := 0
+var axis_x := 0
+var axis_down := false
+var momentum := Label.new()
 var left := false
 var right := false
 var stop_ticks := 0
@@ -135,6 +147,13 @@ func _ready() -> void:
 	inventory.add_theme_constant_override("outline_size", 4)
 	inventory.position = Vector2(52,69)
 	add_child(inventory)
+	momentum.position = Vector2(52,638)
+	momentum.size = Vector2(1176,30)
+	momentum.add_theme_font_override("font",GuildTheme.SEMIBOLD)
+	momentum.add_theme_font_size_override("font_size",20)
+	momentum.add_theme_constant_override("outline_size",4)
+	add_child(momentum)
+	add_child(flash)
 	add_child(round_fade)
 	round_fade.covered.connect(change_scrum)
 	get_window().focus_exited.connect(release_directions)
@@ -150,6 +169,9 @@ func release_directions() -> void:
 	right = false
 	guard = false
 	triggers.clear()
+	axis_x = 0
+	axis_down = false
+	ground.body.clear_input()
 
 func reset_round(entrance: bool, facing := 1) -> void:
 	calls = Study.new(art.data, area)
@@ -176,28 +198,55 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	blocked = false
 	buffered = ""
 	ground.interrupt()
+	ground.body.reset()
+	rival_body.reset()
+	sequence.owner = -1
+	flash_left = 0
+	flash.clear()
+	slam_takeout = false
 	attack_age = -1
 	age = 0
 	phase = "arrival" if entrance else "fight"
 	update_hud()
 
+func walking() -> int:
+	return clampi(int(right)-int(left)+axis_x,-1,1)
+
+func crouching() -> bool:
+	return guard or axis_down
+
+func leave_event(event: InputEvent) -> bool:
+	if phase == "fight" and event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_BACK
+	return event.is_action_pressed("ui_cancel")
+
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if leave_event(event):
 		if phase == "result" and score.finished():
 			main_menu_requested.emit()
 		get_viewport().set_input_as_handled()
 		finished.emit()
 		return
-	if phase == "fight" and event.is_action("ui_left"):
+	if phase == "fight" and event is InputEventJoypadMotion:
+		if event.axis == JOY_AXIS_LEFT_X: axis_x = int(signf(event.axis_value)) if absf(event.axis_value) > .45 else 0
+		if event.axis == JOY_AXIS_LEFT_Y: axis_down = event.axis_value > .45
+	if phase == "fight" and event.is_action("ui_left") and not event is InputEventJoypadMotion:
 		left = event.is_pressed()
-	if phase == "fight" and event.is_action("ui_right"):
+	if phase == "fight" and event.is_action("ui_right") and not event is InputEventJoypadMotion:
 		right = event.is_pressed()
-	if event.is_action("ui_down"):
+	if event.is_action("ui_down") and not event is InputEventJoypadMotion:
 		guard = event.is_pressed()
+	if phase == "fight":
+		ground.body.sample_direction(walking(),crouching(),calls.hearth_face)
+		if sequence.owner >= 0 or flash_left > 0: return
+		if event.is_action_pressed("ui_up") or (event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y and event.axis_value < -.55 and not triggers.get("up",false)):
+			if hearth_stun == 0 and ground.move.is_empty(): ground.body.jump(walking())
+			triggers.up = true
+		elif event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y and event.axis_value > -.35: triggers.up = false
 	if phase == "fight" and event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		var held: bool = event.axis_value > 0.5
 		if held and not triggers.get(event.axis, false):
-			request_normal("Slash" if event.axis == JOY_AXIS_TRIGGER_LEFT else "5Hs")
+			request_normal("Slash" if event.axis == JOY_AXIS_TRIGGER_LEFT else "Heavy")
 		triggers[event.axis] = held
 		get_viewport().set_input_as_handled()
 		return
@@ -205,9 +254,9 @@ func _input(event: InputEvent) -> void:
 	if phase == "fight":
 		var normal := ""
 		if event is InputEventKey:
-			normal = {KEY_K:"2K" if guard else "5K", KEY_L:"Slash", KEY_I:"5Hs"}.get(event.keycode, "")
-		elif event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A:
-			normal = "2K" if guard else "5K"
+			normal = {KEY_J:"punch", KEY_K:"kick", KEY_L:"Slash", KEY_I:"Heavy"}.get(event.keycode, "")
+		elif event is InputEventJoypadButton:
+			normal = {JOY_BUTTON_A:"kick",JOY_BUTTON_B:"punch"}.get(event.button_index,"")
 		if not normal.is_empty():
 			request_normal(normal)
 			get_viewport().set_input_as_handled()
@@ -234,19 +283,36 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func request_normal(id: String) -> void:
-	if hearth_stun > 0: return
-	if id == "Slash":
-		if ground.move == "c.S" and ground.confirmed and not ground.recovery_complete():
-			ground.far_queued = true
-			return
-		id = "c.S" if absf(calls.foe_x - calls.hearth_x) <= Ground.CLOSE_RANGE else "f.S"
-	if stop_ticks == 0:
-		ground.start(id)
+	if hearth_stun > 0 or sequence.owner >= 0 or flash_left > 0: return
+	id = ground.resolve_button(id,crouching(),absf(calls.foe_x-calls.hearth_x))
+	if stop_ticks == 0 or id == "follow.S":
+		begin_move(ground,calls,sample,id,0)
 	elif ground.move.is_empty() or ground.recovery_complete() or ground.can_chain(id):
 		buffered = id
 
+func begin_move(moves: Ground, assist: Study, view: Dictionary, id: String, player: int) -> bool:
+	if not moves.start(id): return false
+	if id == Ground.SUPER:
+		assist.recall_for_super(view)
+		moves.personal_pose("checks","rise_load")
+		flash_owner = player
+		flash_left = SuperFreeze.DEFAULT_TICKS
+		play_foley(preload("res://assets/audio/combat-v2/armor.wav"),-4)
+	return true
+
+func advance_flash(direction: int) -> void:
+	var alternate := flash_owner == 1
+	flash.reduced_motion = reduced_motion
+	flash.present_art(preload("res://assets/fighters/hearth/skyhook-alt.webp") if alternate else preload("res://assets/fighters/hearth/skyhook.webp"),
+		Color("408f99") if alternate else Color("dd732e"),direction,SuperFreeze.DEFAULT_TICKS-flash_left,"Skyhook Drop")
+	flash_left -= 1
+	if flash_left == 0: flash.clear()
+
+func meter_label(points: int) -> String:
+	return "Momentum   %d%%" % roundi(points / 100.0) + ("    •    SUPER READY" if points >= Personal.SUPER_COST else "")
+
 func call_weapon(id: String) -> void:
-	if hearth_stun == 0 and ground.can_call() and calls.use_this(id, calls.foe_x, "live"):
+	if sequence.owner < 0 and flash_left == 0 and hearth_stun == 0 and ground.can_call() and calls.use_this(id, calls.foe_x, "live"):
 		play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"), -10)
 		ground.interrupt()
 
@@ -275,6 +341,13 @@ func _physics_process(_delta: float) -> void:
 	if not impact.is_empty():
 		impact.screen_age += 1
 		if impact.screen_age >= 19: impact.clear()
+	if phase == "fight":
+		ground.body.sample_direction(walking(),crouching(),calls.hearth_face,true)
+	if flash_left > 0:
+		advance_flash(calls.hearth_face)
+		update_hud()
+		queue_redraw()
+		return
 	if phase == "fight" and stop_ticks > 0:
 		stop_ticks -= 1
 		queue_redraw()
@@ -289,6 +362,7 @@ func _physics_process(_delta: float) -> void:
 		"fight":
 			fight_tick()
 		"takeout":
+			settle_final_drop(calls)
 			# Let the finishing swing clear impact on the roster’s one-in-three
 			# clock. The locked result cannot take damage or spend more stock.
 			if age % 3 == 0:
@@ -301,9 +375,9 @@ func _physics_process(_delta: float) -> void:
 				fall_start = calls.foe_x
 		"fall":
 			advance_after_hit()
-			if result_take != "loss" and age <= FALL_TICKS:
+			if result_take != "loss" and not slam_takeout and age <= FALL_TICKS:
 				calls.foe_x = clampf(fall_start + 38.0 * calls.hearth_face * ease(float(age)/FALL_TICKS,0.55),25,975)
-			if age == FALL_TICKS: play_foley(preload("res://assets/audio/combat-v2/land.wav"), -5)
+			if age == FALL_TICKS and not slam_takeout: play_foley(preload("res://assets/audio/combat-v2/land.wav"), -5)
 			if age == FALL_TICKS + DOWN_HOLD:
 				phase = result_take
 				age = 0
@@ -342,7 +416,7 @@ func play_foley(sound: AudioStream, gain_db := -3.0) -> void:
 	voice.play()
 
 func contact_feedback(point: Vector2, surface: String, guarded: bool, face: int, strength: int, arc := "") -> void:
-	impact = {"kind":2 if guarded else 1, "age":0, "screen_age":0, "surface":"blunt" if surface == "shield" else surface, "arc":arc,
+	impact = {"kind":2 if guarded else 1, "age":0, "screen_age":0, "surface":"blunt" if surface in ["body","shield"] else surface, "arc":arc,
 		"character":-1,"move":0,"actor":0,"strength":strength,"facing":face,"point":point}
 	play_foley(CONTACT_SOUNDS["block" if guarded else surface])
 
@@ -366,23 +440,29 @@ func start_block_counter(side: int) -> void:
 	attack_age = 0
 
 func fight_tick() -> void:
+	if sequence.owner >= 0:
+		advance_capture()
+		return
 	var side := 1 if calls.foe_x >= calls.hearth_x else -1
 	calls.hearth_face = side
 	if hearth_stun > 0: hearth_stun -= 1
 	if ground.recovery_complete(): ground.interrupt()
 	if not buffered.is_empty():
 		if Ground.MOVES.has(buffered):
-			ground.start(buffered)
+			begin_move(ground,calls,sample,buffered,0)
 		else:
 			call_weapon(buffered)
 		buffered = ""
+	if flash_left > 0: return
 	if ground.move.is_empty():
-		var drive := int(right) - int(left)
+		var drive := walking()
 		var previous := calls.hearth_x
-		if not guard and hearth_stun == 0:
+		var air_step := ground.body.advance()
+		if ground.body.air_tick >= 0: step_hearth(air_step)
+		elif not crouching() and hearth_stun == 0:
 			var stride := 1.55 if drive * side > 0 else 1.10
 			step_hearth(drive * stride)
-		ground.step_motion((calls.hearth_x - previous) * side, guard)
+		ground.step_motion((calls.hearth_x - previous) * side, crouching())
 	else:
 		var before := calls.hearth_x
 		var step := ground.advance_attack()
@@ -391,7 +471,8 @@ func fight_tick() -> void:
 		var stroke: Dictionary = Ground.MOVES[ground.move]
 		if ground.tick == int(stroke.startup)-1 or (stroke.has("second_hit") and ground.tick == int(stroke.second_hit.startup)-1):
 			var swing: AudioStream = preload("res://assets/audio/combat-v2/swing_cut.wav")
-			if ground.move in ["5K","2K"] or (ground.move == "c.S" and ground.tick < int(stroke.startup)):
+			if ground.move in ["5P","2P"]: swing = preload("res://assets/audio/combat-v2/swing_body.wav")
+			elif ground.move in ["5K","2K"] or (ground.move == "c.S" and ground.tick < int(stroke.startup)):
 				swing = preload("res://assets/audio/combat-v2/swing_staff.wav")
 			play_foley(swing,-9)
 		if step < 0 and ground.confirmed:
@@ -400,9 +481,12 @@ func fight_tick() -> void:
 			calls.foe_x = clampf(calls.foe_x + remainder * side,25,975)
 	calls.rack_offset = Study.xy(ground.frame().rack) - Vector2(-38,-112)
 	if calls.clock - calls.last_throw in range(0,8) and ground.move.is_empty(): calls.rack_offset = Vector2.ZERO
-	if normal_stun > 0:
-		normal_stun -= 1
-	if normal_stun == 0:
+	if calls.phase == "super" and ground.move != Ground.SUPER: calls.finish_super(calls.hearth_x)
+	if normal_stun > 0: normal_stun -= 1
+	if age % 240 == 150 and normal_stun == 0 and counter == Counter.NONE and attack_age not in range(24,46) and absf(calls.hearth_x-calls.foe_x) < 300:
+		if rival_body.jump(-side): attack_age = -1
+	calls.foe_x = clampf(calls.foe_x+rival_body.advance(),25,975)
+	if normal_stun == 0 and rival_body.air_tick < 0 and rival_body.down_left == 0:
 		if pending_counter != Counter.NONE: start_block_counter(side)
 		if attack_age < 0:
 			calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + 94 * side, 1.35)
@@ -413,7 +497,10 @@ func fight_tick() -> void:
 		calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + side*94.0, SHIELD_STEP)
 	var stance := rival_stance()
 	var enemy_face := check_face if counter != Counter.NONE else -side
-	var boxes := ground.rival_hurtboxes(calls.foe_x, stance[0], stance[1], enemy_face)
+	var boxes: Array[Rect2] = []
+	if rival_body.down_left == 0:
+		boxes = ground.rival_hurtboxes(calls.foe_x,stance[0],stance[1],enemy_face)
+		for i in boxes.size(): boxes[i].position.y += rival_body.y
 	sample = calls.next_frame(boxes, stance[0] == "block", stance[0] == "crouch_idle")
 	if sample.attack != "" and calls.clock - 1 - calls.strike_start == calls.beat(sample.attack,"turn"):
 		play_foley(preload("res://assets/audio/combat-v2/swing_cut_2.wav"), -10)
@@ -433,29 +520,37 @@ func fight_tick() -> void:
 		stop_ticks = 3 if event.weapon == "daggers" else 5
 		contact_feedback(event.point, move_data.surface, blocked, sample.face, 1 if event.weapon == "daggers" else 3,
 			{"scythe":"rise","hatchet":"drop"}.get(event.weapon, ""))
+		ground.body.earn(move_data.damage,true,blocked)
 		if not blocked: rival_hp = maxi(0, rival_hp - int(move_data.damage))
 		if rival_hp == 0:
 			end_round(true)
 			return
-	if not ground.move.is_empty() and ground.strike_number() > ground.last_hit:
+	if not ground.move.is_empty() and ground.strike_number() > ground.last_hit and (ground.move != Ground.SUPER or rival_body.air_tick >= 0):
 		var strike := Ground.rect(ground.frame().strike, calls.hearth_x, side)
 		for body in boxes:
 			var overlap := strike.intersection(body)
 			if not overlap.has_area(): continue
-			blocked = stance[0] == "crouch_idle" or (stance[0] == "block" and ground.move != "2K")
+			blocked = stance[0] == "crouch_idle" or (stance[0] == "block" and not Ground.MOVES[ground.move].get("low",false))
 			var move_data := ground.confirm_contact(blocked)
 			low_block = blocked and stance[0] == "crouch_idle"
 			stop_ticks = maxi(stop_ticks, move_data.stop)
 			normal_stun = int(move_data.get("blockstun",7)) if blocked else int(move_data.stun)
 			stun_duration = normal_stun
-			recoil = "legs" if ground.move == "2K" else "chest"
-			var pommel := ground.move in ["5K","2K"] or (ground.move == "c.S" and ground.last_hit == 1)
-			contact_feedback(overlap.get_center(), "blunt" if pommel else "cut", blocked, side, 1 if pommel else 3)
-			if not blocked: rival_hp = maxi(0, rival_hp - int(move_data.damage))
+			recoil = "legs" if move_data.get("low",false) else "chest"
+			var surface := ground.surface()
+			contact_feedback(overlap.get_center(),surface,blocked,side,3 if surface == "cut" else 1)
+			if ground.move != Ground.SUPER: ground.body.earn(move_data.damage,true,blocked)
+			if not blocked and move_data.has("down"):
+				rival_body.knockdown(move_data.down,side)
+				calls.pushed = false
+			if not blocked and ground.move == Ground.SUPER:
+				sequence.start(0,side,overlap.get_center(),art.izuna.anvil.outline)
+				rival_body.air_tick = -1
+			if not blocked: rival_hp = maxi(1 if sequence.owner >= 0 else 0,rival_hp - int(move_data.damage))
 			attack_age = -1
 			counter = Counter.NONE
-			pending_counter = Counter.STEP_TO_HEARTH if blocked and ground.move == "5Hs" else Counter.NONE
-			if rival_hp == 0: end_round(true)
+			pending_counter = Counter.STEP_TO_HEARTH if blocked and ground.move in ["5Hs","2Hs",Ground.ENDER,Ground.SUPER] else Counter.NONE
+			if rival_hp == 0 and sequence.owner < 0: end_round(true)
 			break
 	if phase != "fight": return
 	# Anvil can turn to check a blocked cross-up with his seven-frame jab.
@@ -466,8 +561,9 @@ func fight_tick() -> void:
 		if counter != Counter.STEP_TO_HEARTH and sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and (front < 0 or reach <= front):
 			if calls.confirm_opponent_hit(sample):
 				contact_feedback(Vector2(sample.x,-80), "shield",false,enemy_face,2)
-		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,shield,side):
-			var guarding := guard and ground.move.is_empty()
+		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,Rect2(shield.position-Vector2.DOWN*ground.body.y,shield.size),side):
+			var guarding := (crouching() or walking()*side < 0) and ground.move.is_empty()
+			ground.body.earn(10,false,guarding)
 			hp = maxi(0, hp - (2 if guarding else 10))
 			hearth_guarded = guarding
 			hearth_stun = 9 if guarding else 16
@@ -481,6 +577,57 @@ func fight_tick() -> void:
 		counter = Counter.NONE
 		attack_age = -1
 
+func advance_capture() -> void:
+	sequence.tick += 1
+	calls.rack.step()
+	sample.props = calls.loose(calls.rack)
+	update_capture_pose(ground)
+	var damage := int(Capture.STRIKES.get(sequence.tick,0))
+	if damage:
+		rival_hp = maxi(0 if sequence.tick == Capture.SLAM else 1,rival_hp-damage)
+		capture_impact()
+	if sequence.tick == Capture.SLAM:
+		calls.foe_x = sequence.landing
+		if rival_hp == 0:
+			slam_takeout = true
+			ground.interrupt()
+			sequence.owner = -1
+			rival_body.y = 0
+			end_round(true)
+			return
+	if sequence.tick >= Capture.FINISH:
+		calls.finish_super(sequence.landing)
+		ground.interrupt()
+		rival_body.y = 0
+		rival_body.knockdown(Capture.DOWN-(Capture.FINISH-Capture.SLAM),sequence.side)
+		rival_body.down_length = Capture.DOWN
+		normal_stun = rival_body.down_left
+		stun_duration = normal_stun
+		blocked = false
+		attack_age = -1
+		counter = Counter.NONE
+		sequence.owner = -1
+
+func update_capture_pose(moves: Ground) -> void:
+	moves.trace_from.clear()
+	if sequence.tick < Capture.HANDOFF: moves.personal_pose("thorn","skewer")
+	elif sequence.tick < 68: moves.personal_pose("thorn","lower")
+	else: moves.replant((sequence.tick-68)/2)
+
+func capture_impact() -> void:
+	var slam := sequence.tick == Capture.SLAM
+	contact_feedback(Vector2(sequence.landing,-5) if slam else sequence.victim_point(),"blunt" if slam else "body",false,sequence.side,4 if slam else 2)
+	play_foley(preload("res://assets/audio/combat-v2/heavy.wav") if slam else preload("res://assets/audio/combat-v2/swing_body_2.wav"),-4 if slam else -12)
+	stop_ticks = 7 if slam else 3
+
+func settle_final_drop(assist: Study) -> void:
+	if not slam_takeout or phase != "takeout": return
+	sequence.tick = Capture.SLAM + mini(age/3,12)
+	if age == 36: assist.finish_super(sequence.landing)
+
+func show_final_drop() -> bool:
+	return slam_takeout and phase == "takeout" and age < 36
+
 func end_round(won: bool) -> void:
 	score.record(0 if won else 1)
 	result_take = ("catch" if hp * 2 <= MAX_HP else "turn") if won else "loss"
@@ -492,6 +639,8 @@ func end_round(won: bool) -> void:
 	update_hud()
 
 func update_hud() -> void:
+	momentum.visible = phase == "fight"
+	momentum.text = meter_label(ground.body.meter)
 	bars[0].value = hp
 	bars[1].value = rival_hp
 	inventory.visible = phase != "arrival"
@@ -509,7 +658,8 @@ func update_hud() -> void:
 		if sample.down_age >= 0:
 			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
 			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
-		hint.text = "← →  Walk     ↓  Guard / low Kick     K / A  Kick     L / LT  Slash     I / RT  Heavy     1–4 / X, Y, LB, RB  Call     Esc  Leave"
+		hint.text = "↑ Jump    ↓ Crouch    J K L I / B A LT RT    236S  Long Measure    236236S  Skyhook Drop    1–4  Alloy"
+		if flash_left > 0: caption.text = ""
 	else:
 		caption.text = ""
 		hint.text = ""
@@ -642,6 +792,10 @@ func _draw() -> void:
 		CombatTypography.word(self,word,center,roundi(84*scale_factor),size.x*.8,CombatTypography.PAPER,alpha,-.055,5*scale_factor)
 
 func rival_stance() -> Array:
+	if rival_body.air_tick >= 0:
+		var jump: Dictionary = FighterArt.catalog().fighters[0].attack_animations["17"]
+		var pose: Dictionary = jump.windup[1] if rival_body.air_tick < 25 else jump.recovery.back()
+		return [pose.phase,pose.pose]
 	if normal_stun > 0:
 		if blocked: return ["crouch_idle" if low_block else "block", 0]
 		return ["ready", 0]
@@ -656,7 +810,9 @@ func rival_stance() -> Array:
 func draw_rival(at: Vector2, units: float) -> void:
 	var facing := check_face if counter != Counter.NONE else -calls.hearth_face
 	anvil.position = Vector2.ZERO
-	if phase == "fall" and result_take != "loss" and age < FALL_TICKS:
+	if slam_takeout and phase in ["takeout","fall"]:
+		FighterArt.apply(anvil,0,"knockdown",0,units,facing)
+	elif phase == "fall" and result_take != "loss" and age < FALL_TICKS:
 		var t := float(age) / FALL_TICKS
 		at.y -= 4.0 * t * (1.0-t) * 22 * units
 		FighterArt.apply(anvil,0,"wall_reel",mini(4,1+age/6),units,facing)
@@ -665,6 +821,10 @@ func draw_rival(at: Vector2, units: float) -> void:
 	elif phase in ["loss","result"] and result_take == "loss":
 		RoundVictory.apply(anvil,{"character":0,"facing":facing},0 if rival_hp * 2 > MAX_HP else 1,
 			VICTORY_TICKS if phase == "result" else age,units)
+	elif phase == "fight" and rival_body.down_left > 0:
+		var k := rival_body.fall_pose()
+		if k == 3: FighterArt.apply(anvil,0,"knockdown",0,units,facing)
+		else: FighterArt.apply(anvil,0,"wall_reel",k+1,units,facing)
 	elif phase in ["fight","takeout"] and normal_stun > 0 and not blocked:
 		var recoil_age := age / 3 if phase == "takeout" else stun_duration-normal_stun
 		CombatReactions.apply_frame(anvil, 0, recoil, recoil_age, units, facing)
@@ -682,7 +842,19 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	if sample.plane == "rear": art.draw_retriever(sample, zero, units, lane)
 	for fx: Dictionary in sample.smoke:
 		if fx.plane != "seat": art.smoke_cel(fx, seat, zero, units, lane)
-	draw_rival(rival, units)
+	if sequence.owner >= 0:
+		var focus := zero+sequence.victim_point()*units
+		if sequence.tick >= Capture.SLAM:
+			FighterArt.apply(anvil,0,"knockdown",0,units,-sequence.side)
+			draw_set_transform(zero+Vector2.RIGHT*sequence.landing*units,0,anvil.scale)
+		else:
+			FighterArt.apply(anvil,0,"wall_reel",2,units,-sequence.side)
+			var offset := -Study.xy(art.izuna.anvil.anchor)*Vector2(-sequence.side,1)*units
+			draw_set_transform(focus+offset.rotated(sequence.rotation()),sequence.rotation(),anvil.scale)
+		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
+		draw_set_transform(Vector2.ZERO)
+	else: draw_rival(rival+Vector2.DOWN*rival_body.y*units,units)
+	hearth.y += ground.body.y*units
 	if hearth_stun > 0 and not hearth_guarded:
 		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
 	elif sample.cast and ground.move.is_empty() and ground.direction == 0 and not guard:
@@ -694,6 +866,8 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	var tell := hatchet_tell(sample,calls,zero,units)
 	CombatOverhead.draw_behind(self,tell,units)
 	art.show_alloy(sample, zero + Vector2.RIGHT * calls.ax * units, units)
+	if sequence.owner >= 0 or show_final_drop():
+		art.super_partner(sequence,zero,units)
 	CombatOverhead.draw_front(self,tell,units)
 	if not sample.throw.is_empty(): art.weapon(sample.throw, zero, units)
 

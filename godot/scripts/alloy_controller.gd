@@ -381,6 +381,28 @@ func drop_on_chain() -> void:
 		return
 	discard_held(active)
 
+func recall_for_super(sample: Dictionary) -> void:
+	# Even a punished Alloy answers. Unstocked steel keeps its actual location.
+	smoke(sample.get("plane","seat"), ax, "out", face)
+	release_load(sample)
+	vulnerable = false
+	confirmed = false
+	calls = 0
+	deliveries = 0
+	recovered_empty_handed = false
+	pushed = false
+	outcome = ""
+	hop_to = -1
+	set_phase("super")
+	sample.merge({"plane":"hidden","down_age":-1,"vulnerable":false,"cast":false,"attack":"","entry":"","strike":{}},true)
+
+func finish_super(at: float) -> void:
+	if phase != "super": return
+	ax = clampf(at,25,975)
+	recovered_empty_handed = true
+	smoke("rear",ax,"trail",face)
+	start_pickup()
+
 func shadow_return() -> bool:
 	return deliveries == 0 and outcome == "hit"
 
@@ -603,6 +625,8 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 		if plane == "pitch" and phase == "action":
 			vulnerable = not entry.is_empty() or (active != null and
 				(outcome != "hit" or not resolved))
+	elif phase == "super":
+		plane = "hidden"
 	elif phase == "knockdown":
 		var roll_age := clock-phase_start-ROLL_START
 		plane = down_plane

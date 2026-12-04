@@ -8,7 +8,7 @@ For the entrance, loss and both victory takes, see the [round acting study](hear
 
 ## Playable grounded toolkit
 
-In **Matches → Hearth & Alloy**, use left and right to walk, down to guard, **K** for Kick, **L** for proximity Slash, and **I** for Heavy Slash. On a pad use the D-pad, **A**, **LT** and **RT** respectively. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
+In **Matches → Hearth & Alloy**, use left and right to walk, up to jump, and down to crouch and guard. **J / K / L / I** select Punch, Kick, Slash and Heavy. A pad uses **B / A / LT / RT**. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
 
 | Normal | Acting and striking surface | Startup / active / recovery |
 | --- | --- | --- |
@@ -19,6 +19,27 @@ In **Matches → Hearth & Alloy**, use left and right to walk, down to guard, **
 | **5Hs** | An overhead load opens into the longer diagonal. The steel drops to a second active rectangle on ticks 35–36. | 32 / 5 / 46 |
 
 The first active drawing carries a material-colored smear. The next tick keeps the same boot, grip and endpoint clean. Each strike can connect once. Each normal can cancel into a stocked **Use This!** on hit. The pommel checks and both Slashes can also call on block. A blocked Heavy Slash commits Hearth to the entire recovery. A confirmed f.S also chains into 5Hs. During hitstop the drawing and action clocks hold. A buffered cancel starts when play resumes. A whiff spends the whole recovery.
+
+### Hearth’s personal moves
+
+Hearth can finish a confirmed Far Slash with **Long Measure** or challenge a jump with her first super, **Skyhook Drop**. The names and balance values below are working choices. Frame counts run at 60 Hz. Block advantage is for first-active contact.
+
+| Move | Startup / active / recovery | Damage | On block | Use |
+| --- | --- | --- | --- | --- |
+| 5P | 7 / 2 / 12 | 3 | −6 | A short standing glove check with the other hand on the pole. |
+| 2P | 8 / 2 / 13 | 3 | −7 | A crouching glove check. Either guard height works. |
+| 2S | 19 / 3 / 25 | 9 | −15 | The forward steel sweeps low and gives 52 frames of hard knockdown. The bare shaft has a gap. |
+| 2Hs | 24 / 3 / 32 | 13 | −23 | A rising mid from a crouched load. The steel reaches above her head. A block commits her to recovery. |
+| 236S · Long Measure | 22 / 3 / 35 | 18 | −24 | Hearth advances 74 pitch units into a horizontal mid. A hit gives 66 frames of hard knockdown. |
+| 236236S · Skyhook Drop | 12 / 3 / 44 | 42 total | −33 | Two Momentum segments. The diagonal stab catches a jumping opponent. An air block or grounded opponent leaves a punishable stab. |
+
+Long Measure keeps its 35 recovery frames on a miss. The latest possible block is −22. A player who confirms Far Slash can enter the quarter-circle during hitstop. A defender who blocks close enough can punish with standing Punch before Hearth can guard or call Alloy. The grounded opponent falls, slides and gets up. An incoming weapon cannot score an extra hit during hard knockdown.
+
+Skyhook Drop can start while Alloy is perched, attacking, carrying a weapon or knocked down. Spending the meter recalls him immediately. Outbound, held and carried weapons drop from their current positions. Pieces already planted remain in the field, and Alloy resumes retrieval after the super. A clean stab holds the target on a fixed point through three attacks. The stab deals 7 damage, the three hits deal 5, 5 and 6, and the spinning drop deals 19. A lethal sequence calls Takeout on the slam. Each player has a separate Momentum meter and weapon inventory in a mirror.
+
+Use **↑** to jump and **J / K / L / I** for Punch, Kick, Slash and Heavy. Holding down selects the crouching normal. P2 uses **W** to jump, **S** to crouch and **V / F / G / H** for the four attacks. On pad use the D-pad or left stick, **B / A / LT / RT** and **Back** to leave a fight. **236** is down, down-forward, forward, relative to Hearth’s facing. Repeat it twice then press Slash for the super. Momentum starts at zero and builds on contact. The staged review supplies enough meter for each super.
+
+[Watch the personal kit at match speed](../exports/Project-G-Hearth-Long-Measure-Skyhook.mp4) · [Inputs, frame data and recall regressions](../godot/tests/hearth_personal_test.gd)
 
 ### Close Slash into Far Slash
 
