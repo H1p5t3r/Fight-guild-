@@ -42,6 +42,30 @@ Use **↑** to jump and **J / K / L / I** for Punch, Kick, Slash and Heavy. Hold
 
 [Watch the personal kit at match speed](../exports/Project-G-Hearth-Long-Measure-Skyhook.mp4) · [Inputs, frame data and recall regressions](../godot/tests/hearth_personal_test.gd)
 
+### Short hop, air dash and jumping normals
+
+Hearth plants the billhook, pushes off for four frames and tucks her boots under the rack. An empty hop peaks 84 pitch units above takeoff on frame 21 and lands on frame 38. Holding forward or back at takeoff gives her a shallow traveling hop. The direction of the air dash is a separate choice.
+
+| Air dash | Stationary startup | Startup after a jumping normal hits or is blocked | Travel |
+| --- | ---: | ---: | --- |
+| Forward | 10 frames | 5 frames | 36 pitch units in 5 frames |
+| Back | 8 frames | 4 frames | 24 pitch units in 4 frames |
+
+Press **Space** for P1, **E** for P2 or **L3** on either pad. The button defaults to forward. Hold away for a back air dash, or double-tap either direction. Hearth gets one air dash per jump and can enter it after jump frame 8. Startup arrests her drift. She then draws her knees up and drops back onto the pitch. All four jumping normals can cancel on hit or block in either direction. A whiff keeps its recovery, and touching down during an attack starts its landing recovery.
+
+| Normal | What connects | Startup / active / recovery | Damage | Landing recovery |
+| --- | --- | --- | ---: | ---: |
+| j.P | A compact glove jab at eye level for air-to-air checks | 6 / 3 / 9 | 3 | 3 |
+| j.K | A down-forward boot for close jump-ins | 8 / 4 / 13 | 6 | 3 |
+| j.S | A lateral cut with the billhook head for contesting air space | 13 / 3 / 19 | 9 | 4 |
+| j.Hs | A slower descending axe-head cut that can reach a standing defender | 17 / 3 / 25 | 13 | 6 |
+
+All four are overheads. A grounded defender can stand-block them. Both polearm attacks preserve the gap along the shaft. The first contact drawing carries a material-colored smear, followed by the clean endpoint. The rack and billhook use the same scale through takeoff, strike and landing.
+
+At the top of the hop, the tucked dash puts the lowest boot hurtbox 154–155 units above the pitch. Smoke’s Venom Sabre reaches about 142, Furnace Cleaver about 124 and both Obsidian pillars reach 150. The matchup test runs the native moves through their full lifetimes in both facings. At the tested spacings, a crest dash clears all four, while an empty hop or a dash six frames late gets hit. The two persistent pillars also require enough sideways room to land outside the crystal.
+
+[60 fps gameplay and Smoke spacing comparison](../exports/Project-G-Hearth-Aerial-Kit.mp4) · [Movement controller](../godot/scripts/hearth_air.gd) · [Drawings and registration](../scripts/hearth_air_art.py) · [Matchup regression](../godot/tests/hearth_air_test.gd)
+
 ### Instruction
 
 Enter up to four **Use This!** button presses during the 84-frame freeze (1.4 seconds). Keys **1 / 2 / 3 / 4** select Daggers / Scythe / Hatchet / Broadsword. Player two uses **R / T / Y / U**. Both controllers use **X / Y / LB / RB**. Release and tap again to repeat a call. Four of one kind is legal, including when its weapon is already on the pitch. Leaving slots empty shortens the program. With zero entries Hearth spends the meter and throws an empty bag. Alloy resumes any collection already owed.

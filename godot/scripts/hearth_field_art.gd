@@ -277,8 +277,9 @@ func draw_retriever(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -
 func pole_sweep(g: Ground, at: Vector2, units: float, facing: int) -> void:
 	if g.trace_from.is_empty(): return
 	var end: Array = g.frame().polearm
-	var butt := Study.xy(g.trace_from[0]) - Vector2.RIGHT * g.trace_step
-	var tip := Study.xy(g.trace_from[1]) - Vector2.RIGHT * g.trace_step
+	var root_travel := Vector2(g.trace_step, g.trace_y)
+	var butt := Study.xy(g.trace_from[0]) - root_travel
+	var tip := Study.xy(g.trace_from[1]) - root_travel
 	var end_butt := Study.xy(end[0])
 	var end_tip := Study.xy(end[1])
 	var speed := maxf(tip.distance_to(end_tip),butt.distance_to(end_butt))
@@ -344,14 +345,26 @@ func super_partner(sequence: Capture, zero: Vector2, units: float) -> void:
 		canvas.draw_set_transform(Vector2.ZERO)
 	capture_cel(izuna,"izuna",sequence.alloy_pose(),at,units,sequence.side,sequence.alloy_rotation(),Ink.INVINCIBLE)
 
-func punch_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
+func air_wake(g: Ground, zero: Vector2, units: float) -> void:
+	var body := g.body
+	if body.dash_age < 0: return
+	canvas.draw_set_transform(zero + body.dash_origin * units, 0, Vector2(body.dash_side, 1) * units * .65)
+	DashEffects.draw_wake(canvas, body.dash_age, body.dash_pause)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+func limb_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
 	var frame := g.frame()
-	if not frame.has("glove") or g.tick != int(Ground.MOVES[g.move].startup): return
-	var wrist := Study.xy(frame.glove[0])
-	var tip := Study.xy(frame.glove[1])
+	var limb: Array = frame.get("glove", frame.get("boot", []))
+	if limb.is_empty() or g.tick != int(Ground.MOVES[g.move].startup): return
+	var wrist := Study.xy(limb[0])
+	var tip := Study.xy(limb[1])
+	var glove := frame.has("glove")
+	var trail := Vector2(-18, 2) if glove else Vector2(-23, -16)
+	var colors := [Color("#51382980"),Color("#a770469d"),Color("#d8a372a6")] if glove else [
+		Color("#44352c85"),Color("#76573b9d"),Color("#aaa39ca6")]
 	canvas.draw_set_transform(at,0,Vector2(face,1)*units)
-	for band: Array in [[0.0,-3.4,Color("#51382980")],[.45,-1.4,Color("#a770469d")],[.85,1.1,Color("#d8a372a6")]]:
-		var start := wrist+Vector2(-18,band[1]+2)
+	for band: Array in [[0.0,-3.4,colors[0]],[.45,-1.4,colors[1]],[.85,1.1,colors[2]]]:
+		var start := wrist + trail + Vector2(0, band[1])
 		var end := wrist.lerp(tip,band[0])+Vector2(0,band[1])
 		canvas.draw_colored_polygon(PackedVector2Array([start,end+Vector2(0,-1.6),end+Vector2(0,2)]),band[2])
 	canvas.draw_set_transform(Vector2.ZERO)
@@ -374,4 +387,4 @@ func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, 
 	draw_stock(stock, at + Study.signed_vector(rack_offset, facing)*units, units, facing)
 	if in_front:
 		pole_sweep(ground,at,units,facing)
-		punch_smear(ground,at,units,facing)
+		limb_smear(ground,at,units,facing)

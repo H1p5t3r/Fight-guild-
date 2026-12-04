@@ -32,8 +32,9 @@ func polearms(bout: Bout) -> void:
 		for cel: Dictionary in sheet.frames:
 			verify_pole(cel.polearm,cel.pivot,Vector2(cel.region[2],cel.region[3]),sheet.units,clip)
 			if cel.has("strike"):
-				if cel.has("glove"):
-					check(Ground.rect(cel.strike,0,1).has_point(Vector2(cel.glove[1][0],cel.glove[1][1])),"Punch includes the knuckles")
+				var limb: Array = cel.get("glove", cel.get("boot", []))
+				if not limb.is_empty():
+					check(Ground.rect(cel.strike,0,1).has_point(Vector2(limb[1][0],limb[1][1])), "Strike includes the knuckles or boot")
 					continue
 				var end: Array = cel.polearm[0 if clip == "kick" else 1]
 				var edge := Vector2(end[0],end[1])

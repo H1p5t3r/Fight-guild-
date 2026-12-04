@@ -37,6 +37,8 @@ const ANVIL_REACH := 110.0
 # The raised handoff reaches 247.1 world units. Frame that same height for
 # the entire bout so the weapon stays clear of the HUD without a zoom on attack.
 const FRAME_HEIGHT := 250.0
+# The upright billhook in Jumping Punch reaches 226 units above her flight pivot.
+const AIR_HEADROOM := 228.0
 const STRIDE := [0, 7, 14, 22, 29, 36]
 const FIRST_LINE := 78
 const ANVIL_ENTRY := 162
@@ -255,9 +257,22 @@ func _input(event: InputEvent) -> void:
 		guard = event.is_pressed()
 	if phase == "fight":
 		ground.body.sample_direction(walking(),crouching(),calls.hearth_face)
+		var twice := ground.body.horizontal_tap(walking())
 		if sequence.owner >= 0 or flash_left > 0: return
+		var dash_button: bool = (event is InputEventKey and event.keycode == KEY_SPACE) or (
+			event is InputEventJoypadButton and event.button_index == JOY_BUTTON_LEFT_STICK)
+		if twice or (dash_button and event.is_pressed() and not event.is_echo()):
+			var side := walking() if walking() != 0 else calls.hearth_face
+			if hearth_stun == 0 and ground.can_air_dash():
+				if stop_ticks > 0: buffered = "dash_left" if side < 0 else "dash_right"
+				else: ground.air_dash(side, calls.hearth_face, calls.hearth_x)
+			if dash_button:
+				get_viewport().set_input_as_handled()
+				return
 		if event.is_action_pressed("ui_up") or (event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y and event.axis_value < -.55 and not triggers.get("up",false)):
-			if hearth_stun == 0 and ground.move.is_empty(): ground.body.jump(walking())
+			if hearth_stun == 0 and ground.move.is_empty():
+				if stop_ticks > 0: buffered = "jump"
+				else: ground.body.jump(walking())
 			triggers.up = true
 		elif event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y and event.axis_value > -.35: triggers.up = false
 	if phase == "fight" and event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
@@ -432,14 +447,14 @@ func _physics_process(_delta: float) -> void:
 			# Let the finishing swing clear impact on the roster’s one-in-three
 			# clock. The locked result cannot take damage or spend more stock.
 			if age % 3 == 0:
-				if not ground.move.is_empty():
-					step_hearth(ground.advance_attack() * calls.hearth_face)
+				advance_result_bodies()
 				sample = calls.next_frame()
 			if age == TAKEOUT_TICKS:
 				phase = "fall"
 				age = 0
 				fall_start = calls.foe_x
 		"fall":
+			advance_result_bodies()
 			advance_after_hit()
 			if result_take != "loss" and not slam_takeout and age <= FALL_TICKS:
 				calls.foe_x = clampf(fall_start + 38.0 * calls.hearth_face * ease(float(age)/FALL_TICKS,0.55),25,975)
@@ -463,6 +478,13 @@ func _physics_process(_delta: float) -> void:
 
 func acting_departure() -> int:
 	return {"catch":23, "turn":52, "loss":12}[result_take]
+
+func advance_result_bodies() -> void:
+	var travel := ground.advance_round_end(calls.hearth_face)
+	if not is_zero_approx(travel): step_hearth(travel)
+	update_rack(calls, ground)
+	if rival_body.air_tick >= 0 or rival_body.down_left > 0:
+		calls.foe_x = clampf(calls.foe_x + rival_body.advance(), 25, 975)
 
 func advance_after_hit() -> void:
 	if joined_acting:
@@ -523,39 +545,29 @@ func fight_tick() -> void:
 	if hearth_stun > 0: hearth_stun -= 1
 	if ground.recovery_complete(): ground.interrupt()
 	if not buffered.is_empty():
-		if Ground.MOVES.has(buffered) or buffered == Ground.INSTRUCTION:
+		if buffered == "jump":
+			if hearth_stun == 0 and ground.move.is_empty(): ground.body.jump(walking())
+		elif buffered in ["dash_left", "dash_right"]:
+			if hearth_stun == 0: ground.air_dash(-1 if buffered == "dash_left" else 1, side, calls.hearth_x)
+		elif Ground.MOVES.has(buffered) or buffered == Ground.INSTRUCTION:
 			begin_move(ground,calls,sample,buffered,0)
 		else:
 			call_weapon(buffered)
 		buffered = ""
 	if flash_left > 0: return
-	if ground.move.is_empty():
-		var drive := walking()
-		var previous := calls.hearth_x
-		var air_step := ground.body.advance()
-		if ground.body.air_tick >= 0: step_hearth(air_step)
-		elif not crouching() and hearth_stun == 0:
-			var stride := 1.55 if drive * side > 0 else 1.10
-			step_hearth(drive * stride)
-		ground.step_motion((calls.hearth_x - previous) * side, crouching())
+	var before := calls.hearth_x
+	var distance := ground.advance_fighter(walking(), crouching(), hearth_stun, side)
+	air_foley(ground)
+	step_hearth(distance)
+	var step := (calls.hearth_x - before) * side
+	if ground.move.is_empty(): ground.step_motion(step, crouching())
 	else:
-		var before := calls.hearth_x
-		var step := ground.advance_attack()
-		step_hearth(step * side)
-		ground.trace_step = (calls.hearth_x - before) * side
-		var stroke: Dictionary = Ground.MOVES[ground.move]
-		if ground.tick == int(stroke.startup)-1 or (stroke.has("second_hit") and ground.tick == int(stroke.second_hit.startup)-1):
-			var swing: AudioStream = preload("res://assets/audio/combat-v2/swing_cut.wav")
-			if ground.move in ["5P","2P"]: swing = preload("res://assets/audio/combat-v2/swing_body.wav")
-			elif ground.move in ["5K","2K"] or (ground.move == "c.S" and ground.tick < int(stroke.startup)):
-				swing = preload("res://assets/audio/combat-v2/swing_staff.wav")
-			play_foley(swing,-9)
-		if step < 0 and ground.confirmed:
+		ground.trace_step = step
+		swing_foley(ground)
+		if distance * side < 0 and ground.confirmed and ground.body.air_tick < 0:
 			# At Hearth's wall the catching opponent absorbs unused recoil.
-			var remainder := ground.trace_step - step
-			calls.foe_x = clampf(calls.foe_x + remainder * side,25,975)
-	calls.rack_offset = Study.xy(ground.frame().rack) - Vector2(-38,-112)
-	if calls.clock - calls.last_throw in range(0,8) and ground.move.is_empty(): calls.rack_offset = Vector2.ZERO
+			calls.foe_x = clampf(calls.foe_x + (step - distance * side) * side,25,975)
+	update_rack(calls, ground)
 	if calls.phase == "super" and ground.move != Ground.SUPER: calls.finish_super(calls.hearth_x)
 	if normal_stun > 0: normal_stun -= 1
 	if age % 240 == 150 and normal_stun == 0 and counter == Counter.NONE and attack_age not in range(24,46) and absf(calls.hearth_x-calls.foe_x) < 300:
@@ -605,11 +617,12 @@ func fight_tick() -> void:
 			end_round(true)
 			return
 	if not ground.move.is_empty() and ground.strike_number() > ground.last_hit and (ground.move != Ground.SUPER or rival_body.air_tick >= 0):
-		var strike := Ground.rect(ground.frame().strike, calls.hearth_x, side)
+		var strike := ground.world_strike(calls.hearth_x, side)
 		for body in boxes:
 			var overlap := strike.intersection(body)
 			if not overlap.has_area(): continue
-			blocked = stance[0] == "crouch_idle" or (stance[0] == "block" and not Ground.MOVES[ground.move].get("low",false))
+			var attack: Dictionary = Ground.MOVES[ground.move]
+			blocked = (stance[0] == "crouch_idle" and not attack.get("overhead", false)) or (stance[0] == "block" and not attack.get("low",false))
 			var move_data := ground.confirm_contact(blocked)
 			low_block = blocked and stance[0] == "crouch_idle"
 			stop_ticks = maxi(stop_ticks, move_data.stop)
@@ -640,14 +653,15 @@ func fight_tick() -> void:
 		if counter != Counter.STEP_TO_HEARTH and sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and (front < 0 or reach <= front):
 			if calls.confirm_opponent_hit(sample):
 				contact_feedback(Vector2(sample.x,-80), "shield",false,enemy_face,2)
-		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,Rect2(shield.position-Vector2.DOWN*ground.body.y,shield.size),side):
-			var guarding := (crouching() or walking()*side < 0) and ground.move.is_empty()
+		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,shield,side):
+			var guarding := (walking()*side < 0 or (ground.body.air_tick < 0 and crouching())) and ground.guard_ready()
 			ground.body.earn(10,false,guarding)
 			hp = maxi(0, hp - (2 if guarding else 10))
 			hearth_guarded = guarding
 			hearth_stun = 9 if guarding else 16
 			buffered = ""
 			ground.interrupt()
+			ground.body.interrupt_dash()
 			contact_feedback(Vector2(calls.hearth_x + side*18,-80),"shield",guarding,enemy_face,2)
 		if hp == 0:
 			end_round(false)
@@ -655,6 +669,26 @@ func fight_tick() -> void:
 	if attack_age >= SHIELD_END[counter]:
 		counter = Counter.NONE
 		attack_age = -1
+
+func air_foley(moves: Ground) -> void:
+	if moves.body.dash_age == moves.body.dash_pause + 1:
+		play_foley(preload("res://assets/audio/combat-v2/air_dash.wav"), -10)
+	elif moves.body.air_tick < 0 and moves.body.landing_pose == 4:
+		play_foley(preload("res://assets/audio/combat-v2/land.wav"), -12)
+
+func swing_foley(moves: Ground) -> void:
+	var m: Dictionary = Ground.MOVES[moves.move]
+	if moves.tick != int(m.startup)-1 and (not m.has("second_hit") or moves.tick != int(m.second_hit.startup)-1): return
+	var sound: AudioStream = preload("res://assets/audio/combat-v2/swing_cut.wav")
+	if moves.move in ["j.P", "j.K", "5P", "2P"]: sound = preload("res://assets/audio/combat-v2/swing_body.wav")
+	elif moves.move in ["5K", "2K"] or (moves.move == "c.S" and moves.tick < int(m.startup)):
+		sound = preload("res://assets/audio/combat-v2/swing_staff.wav")
+	play_foley(sound, -10)
+
+func update_rack(assist: Study, moves: Ground) -> void:
+	assist.rack_offset = Study.xy(moves.frame().rack) - Vector2(-38, -112) + Vector2.DOWN * moves.body.y
+	if assist.clock - assist.last_throw in range(8) and moves.move.is_empty() and moves.body.air_tick < 0:
+		assist.rack_offset = Vector2.ZERO
 
 func advance_capture() -> void:
 	sequence.tick += 1
@@ -740,7 +774,7 @@ func update_hud() -> void:
 		if sample.down_age >= 0:
 			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
 			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
-		hint.text = "↑ Jump  ↓ Crouch   J K L I / B A LT RT   1–4 Alloy    236S Long Measure    236236S Skewered!    214214Hs Instruction"
+		hint.text = "↑ Hop   Space / L3 Air dash   J K L I / B A LT RT   1–4 Alloy    236S Long Measure    236236S / 214214Hs Supers"
 		if flash_left > 0: caption.text = ""
 	else:
 		caption.text = ""
@@ -805,10 +839,16 @@ func wrist_check() -> Dictionary:
 		knee = calls.foe_x - side*92.0 - face*68.0
 	return {"x":knee, "face":face}
 
+func camera_actor(x: float, moves: Ground) -> Dictionary:
+	# Use the room already above the grounded rack before widening for a hop.
+	# All drawings at the same height share one scale.
+	var rise := maxf(0, AIR_HEADROOM - FRAME_HEIGHT - moves.body.y) if moves.body.air_tick >= 0 else 0.0
+	return {"x":x*100, "y":rise*100}
+
 func _draw() -> void:
 	if sample.is_empty() or size.x <= 0 or size.y <= 0: return
 	var side := calls.hearth_face
-	var camera := ArenaStage.camera({"players":[{"x":calls.hearth_x * 100},{"x":calls.foe_x * 100}]}, size, reduced_motion, FRAME_HEIGHT)
+	var camera := ArenaStage.camera({"players":[camera_actor(calls.hearth_x, ground),{"x":calls.foe_x * 100}]}, size, reduced_motion, FRAME_HEIGHT)
 	var units := size.x * float(camera.zoom) / 1000.0
 	var zero := Vector2(size.x * (0.5 - camera.center * camera.zoom), ArenaStage.floor_line(size))
 	var hearth := zero + Vector2.RIGHT * calls.hearth_x * units
@@ -845,8 +885,9 @@ func _draw() -> void:
 				art.show_alloy(sample,zero + Vector2.RIGHT*calls.ax*units,units)
 			elif acting_age < departure + 12 and sample.plane != "hidden":
 				art.smoke_cel({"age":acting_age-departure, "x":sample.x, "kind":"out", "direction":sample.face, "plane":sample.plane}, seat, zero, units, lane)
-			draw_rival(rival, units)
+			draw_rival(rival + Vector2.DOWN * rival_body.y * units, units)
 			if phase == "fall":
+				hearth.y += ground.body.y * units
 				if result_take == "loss":
 					art.result_actor("loss", mini(3,key(LOSS,age*2)), hearth, units, side, sample.stock)
 				else:
@@ -938,11 +979,12 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 		draw_set_transform(Vector2.ZERO)
 	else: draw_rival(rival+Vector2.DOWN*rival_body.y*units,units)
 	hearth.y += ground.body.y*units
+	art.air_wake(ground, zero, units)
 	if hearth_stun > 0 and not hearth_guarded:
 		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
 	elif sample.get("instruction_throw",-1) >= 0 and ground.move.is_empty() and (programming or (ground.direction == 0 and ground.body.air_tick < 0 and not crouching())):
 		art.instruction_throw(sample.instruction_throw,sample.stock,hearth,units,calls.hearth_face)
-	elif sample.cast and ground.move.is_empty() and ground.direction == 0 and not guard:
+	elif sample.cast and ground.move.is_empty() and ground.direction == 0 and ground.body.air_tick < 0 and not guard:
 		art.hearth_actor(sample, hearth, units,calls.hearth_face)
 	else:
 		art.ground_actor(ground, sample.stock, hearth, units,calls.hearth_face)

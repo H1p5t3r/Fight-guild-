@@ -2,6 +2,7 @@ extends RefCounted
 ## Local DLC grounded action clock. Tick one is the first drawing of a move.
 
 const Personal := preload("res://scripts/hearth_personal.gd")
+const Air := preload("res://scripts/hearth_air.gd")
 const ENDER := "236S"
 const SUPER := "236236S"
 const INSTRUCTION := "214214Hs"
@@ -10,6 +11,10 @@ const CLOSE_RANGE := 128.0
 # Retreat begins after the clean pommel endpoint and ends before the steel lands.
 const CLOSE_RETREAT := [-5,-8,-12,-14,-14,-10,-6,-3]
 const MOVES := {
+	"j.P":{"startup":6,"active":3,"recovery":9,"damage":3,"stop":3,"stun":12,"blockstun":8,"landing":3,"overhead":true,"surface":"body","clip":"air-checks","load":"jab_load","contact":"jab","brake":"jab_brake"},
+	"j.K":{"startup":8,"active":4,"recovery":13,"damage":6,"stop":3,"stun":15,"blockstun":10,"landing":3,"overhead":true,"surface":"blunt","clip":"air-checks","load":"heel_load","contact":"heel","brake":"heel_brake"},
+	"j.S":{"startup":13,"active":3,"recovery":19,"damage":9,"stop":4,"stun":20,"blockstun":13,"landing":4,"overhead":true,"clip":"air-billhook","load":"slash_load","contact":"slash","brake":"slash_brake"},
+	"j.Hs":{"startup":17,"active":3,"recovery":25,"damage":13,"stop":5,"stun":24,"blockstun":16,"landing":6,"overhead":true,"clip":"air-billhook","load":"heavy_load","contact":"heavy","brake":"heavy_brake"},
 	"5P":{"startup":7,"active":2,"recovery":12,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
 	"2P":{"startup":8,"active":2,"recovery":13,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
 	"2S":{"startup":19,"active":3,"recovery":25,"damage":9,"stop":4,"stun":52,"blockstun":12,"down":52,"low":true},
@@ -32,7 +37,8 @@ const FOOTWORK := {
 }
 const GUARD_HURT := [[-42,-47,42,0], [-29,-89,23,-43], [-5,-113,22,-83]]
 var cels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_ground.json"))
-var body := Personal.new()
+var body := Air.new()
+var jump_buffer := ""
 var anvil_poses: Dictionary
 var clip := "neutral"
 var key := 0
@@ -49,6 +55,7 @@ var far_queued := false
 var starting_extended := false
 var trace_from: Array = []
 var trace_step := 0.0
+var trace_y := 0.0
 var confirmed: bool:
 	get: return last_hit > 0
 
@@ -68,13 +75,15 @@ func recovery_complete() -> bool:
 	return tick >= end_of_strikes(m) + int(m.recovery) - 1
 
 func can_call() -> bool:
-	if body.air_tick >= 0 or body.down_left > 0: return false
+	if body.air_tick >= 0 or body.down_left > 0 or body.landing_lock > 0: return false
 	return move.is_empty() or recovery_complete() or (confirmed and move not in [SUPER,ENDER] and not blocked_heavy())
 
 func blocked_heavy() -> bool:
 	return move in ["5Hs","2Hs"] and last_hit_blocked
 
 func resolve_button(command: String, low: bool, gap: float) -> String:
+	if body.air_tick >= 0:
+		return {"punch":"j.P", "kick":"j.K", "Slash":"j.S", "Heavy":"j.Hs"}.get(command, command)
 	match command:
 		"Slash":
 			if body.motion([2,3,6,2,3,6],32): return SUPER
@@ -94,6 +103,7 @@ func surface() -> String:
 	return MOVES[move].get("surface","cut")
 
 func can_chain(id: String) -> bool:
+	if move.begins_with("j."): return false
 	if not confirmed or move == SUPER or blocked_heavy(): return false
 	if id in [SUPER,INSTRUCTION]: return not last_hit_blocked or move != ENDER
 	if move == ENDER: return false
@@ -103,7 +113,13 @@ func can_chain(id: String) -> bool:
 		move == "c.S" and last_hit == 2 and tick > int(MOVES["c.S"].second_hit.startup) and id == "f.S")
 
 func start(id: String) -> bool:
-	if body.air_tick >= 0 or body.down_left > 0: return false
+	if body.down_left > 0 or body.landing_lock > 0: return false
+	if id.begins_with("j.") != (body.air_tick >= 0): return false
+	if id.begins_with("j.") and MOVES.has(id):
+		if body.dash_age >= 0 and body.dash_age < body.dash_pause: return false
+		if body.air_tick < Air.PREJUMP:
+			jump_buffer = id
+			return true
 	if id == "follow.S":
 		far_queued = move == "c.S" and confirmed
 		return far_queued
@@ -131,6 +147,7 @@ func start(id: String) -> bool:
 	return true
 
 func interrupt() -> void:
+	jump_buffer = ""
 	trace_from = []
 	trace_step = 0
 	move = ""
@@ -144,12 +161,62 @@ func interrupt() -> void:
 	clip = "neutral"
 	key = 0
 
+func can_air_dash() -> bool:
+	return body.air_tick >= Air.DASH_FROM and not body.dash_used and (move.is_empty()
+		or (move.begins_with("j.") and (confirmed or recovery_complete())))
+
+func air_dash(side: int, face: int, x: float) -> bool:
+	if not can_air_dash(): return false
+	body.begin_dash(side, face, x, confirmed and not recovery_complete())
+	interrupt()
+	personal_pose("hop", "tuck")
+	return true
+
+# Tick flight and the attack together. Contact uses the drawing and altitude
+# from this same tick, including the last frame before the boots land.
+func advance_air() -> float:
+	var previous_y := body.y
+	var travel_x := body.advance()
+	trace_y = body.y - previous_y
+	if body.air_tick < 0:
+		if move.begins_with("j."):
+			body.landing_lock = MOVES[move].landing
+			interrupt()
+		return travel_x
+	if body.air_tick > Air.PREJUMP and not jump_buffer.is_empty():
+		var id := jump_buffer
+		jump_buffer = ""
+		start(id)
+	if not move.is_empty(): advance_attack()
+	return travel_x
+
+func guard_ready() -> bool:
+	return move.is_empty() and body.dash_age < 0 and body.landing_lock == 0 and (
+		body.air_tick < 0 or body.air_tick > Air.PREJUMP)
+
+func advance_round_end(face: int) -> float:
+	if move.is_empty() and body.air_tick < 0 and body.down_left == 0 and body.landing_pose == 0: return 0.0
+	var delta := advance_fighter(0, false, 0, face)
+	if move.is_empty(): step_motion(delta * face, false)
+	else: trace_step = delta * face
+	return delta
+
+func advance_fighter(horizontal: int, crouched: bool, stun: int, face: int) -> float:
+	if body.air_tick >= 0: return advance_air()
+	trace_y = 0.0
+	var down := body.down_left > 0
+	var locked := body.landing_lock > 0
+	var travel_x := body.advance()
+	if down or locked: return travel_x
+	if not move.is_empty(): return advance_attack() * face
+	if stun or crouched: return 0.0
+	return horizontal * (1.55 if horizontal * face > 0 else 1.10)
+
 func step_motion(delta_x: float, crouched: bool) -> void:
 	trace_from = []
 	motion_clock += 1
-	if body.air_tick >= 0:
-		clip = "thorn"
-		key = cels.thorn.names.jump
+	if body.air_tick >= 0 or (body.landing_pose > 0 and is_zero_approx(delta_x)):
+		personal_pose("hop", body.hop_pose())
 		return
 	var next_direction := signi(roundi(delta_x * 1000.0))
 	if next_direction != direction:
@@ -334,7 +401,7 @@ func personal_exposure(m: Dictionary, end_active: int) -> void:
 func advance_attack() -> float:
 	if far_queued and can_chain("f.S"):
 		start("f.S")
-	trace_from = frame().polearm if move in ["c.S","f.S","5Hs","2S","2Hs",ENDER,SUPER] else []
+	trace_from = frame().polearm if move in ["c.S","f.S","5Hs","2S","2Hs","j.S","j.Hs",ENDER,SUPER] else []
 	trace_step = 0.0
 	var m: Dictionary = MOVES[move]
 	tick += 1
@@ -343,6 +410,14 @@ func advance_attack() -> float:
 		interrupt()
 		return 0.0
 	if move == "c.S": return close_exposure(m,end_active)
+	if move.begins_with("j."):
+		if move in ["j.S", "j.Hs"] and tick <= 3: personal_pose("hop", body.hop_pose())
+		elif move == "j.Hs" and tick <= 8: personal_pose("air-billhook", "slash_load")
+		elif tick < m.startup: personal_pose(m.clip, m.load)
+		elif tick < end_active: personal_pose(m.clip, m.contact)
+		elif tick < end_active + 5: personal_pose(m.clip, m.brake)
+		else: personal_pose("hop", body.hop_pose())
+		return 0.0
 	match move:
 		"f.S": far_exposure(m,end_active)
 		"5Hs": heavy_exposure(m,end_active)
@@ -374,7 +449,7 @@ func confirm_contact(guarded := false) -> Dictionary:
 
 func hits_rival(x: float, rival_x: float, phase: String, pose: int, facing := 1) -> bool:
 	if strike_number() <= last_hit: return false
-	var strike := rect(frame().strike, x, facing)
+	var strike := world_strike(x, facing)
 	for body in rival_hurtboxes(rival_x, phase, pose, -facing):
 		if strike.intersects(body): return true
 	return false
@@ -390,7 +465,21 @@ func rival_hurtboxes(x: float, phase: String, pose: int, facing: int) -> Array[R
 		boxes.append(rect(edges, x, facing))
 	return boxes
 
-func takes_hit(x: float, strike: Rect2, facing := 1) -> bool:
+func world_strike(x: float, facing: int) -> Rect2:
+	var strike := rect(frame().strike, x, facing)
+	strike.position.y += body.y
+	return strike
+
+func hurtboxes(x: float, facing: int) -> Array[Rect2]:
+	var boxes: Array[Rect2] = []
+	if body.down_left > 0: return boxes
 	for box: Array in frame().get("hurt", GUARD_HURT):
-		if strike.intersects(rect(box, x, facing)): return true
+		var hurt := rect(box, x, facing)
+		hurt.position.y += body.y
+		boxes.append(hurt)
+	return boxes
+
+func takes_hit(x: float, strike: Rect2, facing := 1) -> bool:
+	for hurt in hurtboxes(x, facing):
+		if strike.intersects(hurt): return true
 	return false
