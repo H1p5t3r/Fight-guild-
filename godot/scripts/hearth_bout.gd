@@ -820,7 +820,10 @@ func swing_foley(moves: Ground) -> void:
 
 func update_rack(assist: Study, moves: Ground) -> void:
 	moves.update_throw_hand(assist)
-	assist.rack_offset = Study.xy(moves.frame().rack) - Vector2(-38, -112) + Vector2.DOWN * moves.body.y
+	var frame := moves.frame()
+	var pack := Study.PACK - Vector2(Study.HEARTH_X,0)
+	var socket_from_eye := pack - Study.RACK_EYE
+	assist.rack_offset = Study.xy(frame.rack) + Study.signed_vector(socket_from_eye,int(frame.get("rack_face",1))) - pack + Vector2.DOWN*moves.body.y
 	if assist.clock - assist.last_throw in range(8) and moves.move.is_empty() and moves.body.air_tick < 0:
 		assist.rack_offset = Vector2.ZERO
 
@@ -1073,15 +1076,16 @@ func draw_rival(at: Vector2, units: float) -> void:
 		var t := defense.tick
 		var motion := defense.motion
 		var rotation := 0.0
-		if t < Defense.Throw.LIFT+2:
-			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if t < 7 else 4),units,facing)
+		if motion.at_grip(t):
+			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if t < 22 else 4),units,facing)
 			at.y += defense.height*units
-		elif t < Defense.Throw.FLOOR_TICK-2:
+		elif t < Defense.Throw.FLOOR_TICK-3:
 			var cel := 0
+			if t >= Defense.Throw.LIFT+12: cel = 1
 			if t >= Defense.Throw.FIRST: cel = 2
 			if t >= Defense.Throw.LAST: cel = 3
-			if t >= Defense.Throw.LAST+2: cel = 4
-			if t >= Defense.Throw.FLOOR_TICK-4: cel = 5
+			if t >= Defense.Throw.LAST+9: cel = 4
+			if t >= Defense.Throw.FLOOR_TICK-11: cel = 5
 			# The native reel is drawn head-first on its left; the grounded
 			# sheet is head-first on its right. Carry that side through contact.
 			facing = motion.direction

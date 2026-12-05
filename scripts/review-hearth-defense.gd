@@ -11,7 +11,7 @@ const NOTES := ["Jumping Heavy into Hatchet. Hearth recoils, then jabs while All
 	"Hearth lands with 30 frames of recovery.",
 	"A back air dash covers the distance between the two pitch marks.",
 	"The throw covers the same 24 units and holds her jump height through release."]
-const LENGTHS := [125,104,110,85,86,102,74,93]
+const LENGTHS := [125,Bout.Defense.HOLD+64,Bout.Defense.HOLD+70,85,86,102,74,93]
 const ORDER := [0,6,7,1,2,3,4,5]
 var scene: Bout
 var chapter_index := -1

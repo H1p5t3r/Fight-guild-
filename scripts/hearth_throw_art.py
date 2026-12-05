@@ -8,8 +8,11 @@ from scipy import ndimage
 from hearth_air_art import OUTPUT, ROOT
 from hearth_personal_art import pack
 from hearth_slash_passes import UNITS, paper_matte, register
+from hearth_throw_breakdowns import LOADS, SETTLES, RECEIVER, RECEIVER_CHESTS, RECEIVER_SLIDE, RISES, FALLS, TURN
 
 SOURCE = ROOT / "art/characters/hearth-and-alloy/throws"
+ALLOY_ATLAS_SCALE = 1536 / 900
+ALLOY_WORLD_SCALE = .51
 # Each row pins the floor, the eyelet on the pack, both sides of the grip,
 # the distance from the ferrule to the first fist, and the head rectangle.
 HEARTH = {
@@ -81,34 +84,68 @@ def drawings(path):
     return figures, proof
 
 
+def register_hearth(master, rows, prefix, base=0):
+    figures, proof = drawings(SOURCE / f"{master}.png")
+    poses = []
+    registrations = list(enumerate(rows))
+    if master == "hearth-receiver":
+        pivot, rack, near, far, _, head = rows[-1]
+        registrations.extend((len(rows)-1, (pivot,rack,near,far,station,head)) for station in RECEIVER_SLIDE)
+    for index, (drawing, (pivot,rack,near,far,station,head)) in enumerate(registrations,base):
+        body, offset = figures[drawing]
+        name = prefix + str(index)
+        pins = [np.asarray(pin)-offset for pin in (pivot,rack,near,far)]
+        spec = (name,*pins,station,np.asarray(head)-np.tile(offset,2))
+        name, cel, frame = register(body,spec,proof,proof/.57)
+        if master == "hearth-receiver":
+            frame["chest"] = ((np.asarray(RECEIVER_CHESTS[drawing])-pivot)*.57).round(3).tolist()
+        if prefix == "reverse" and (index in (4,5) or index >= 13):
+            frame["rack_face"] = -1
+        poses.append((name,cel,frame))
+    return poses
+
+
+def register_alloy(master, rows, base):
+    figures, proof = drawings(SOURCE / f"{master}.png")
+    poses = []
+    # Normalize the drawings to the original Alloy sheet's atlas scale.
+    scale = ALLOY_ATLAS_SCALE
+    for i, (pivot, joint, tip, foot) in enumerate(rows):
+        body, offset = figures[i]
+        if not np.isclose(proof,scale):
+            body = body.resize(tuple(round(n*scale/proof) for n in body.size),Image.Resampling.LANCZOS)
+        frame = {"pivot": ((np.asarray(pivot)-offset)*scale).round(3).tolist(),
+                 "sole": round((foot[1]-pivot[1])*ALLOY_WORLD_SCALE,3)}
+        for key, point in (("joint",joint),("tip",tip)):
+            frame[key] = ((np.asarray(point)-pivot)*ALLOY_WORLD_SCALE).round(3).tolist()
+        poses.append((str(base+i),body,frame))
+    return poses
+
+
 def bake():
     ground = {}
     partner = {}
     for direction in ("forward", "back"):
-        bodies, proof = drawings(SOURCE / f"hearth-{direction}.png")
-        poses = []
-        for i, (pivot, rack, near, far, station, head) in enumerate(HEARTH[direction]):
-            body, offset = bodies[i]
-            name = ("drive" if direction == "forward" else "reverse") + str(i)
-            pins = [np.asarray(pin)-offset for pin in (pivot,rack,near,far)]
-            spec = (name,*pins,station,np.asarray(head)-np.tile(offset,2))
-            poses.append(register(body,spec,proof,proof/.57))
-        ground[f"throw-{direction}"] = pack(poses,OUTPUT/f"ground-throw-{direction}.webp",UNITS)
+        prefix = "drive" if direction=="forward" else "reverse"
+        master = f"hearth-{direction}"
+        poses = register_hearth(master,HEARTH[direction],prefix)
+        poses += register_hearth(master+"-load",LOADS[direction],prefix,6)
+        poses += register_hearth(master+"-settle",SETTLES[direction],prefix,12)
+        ground[f"throw-{direction}"] = pack(poses,OUTPUT/f"ground-throw-{direction}.webp",UNITS,5)
 
-        bodies, proof = drawings(SOURCE / f"alloy-{direction}.png")
-        poses = []
-        for i, (pivot, joint, tip, foot) in enumerate(ALLOY[direction]):
-            body, offset = bodies[i]
-            frame = {"pivot": ((np.asarray(pivot)-offset)*proof).round(3).tolist(),
-                     "sole": round((foot[1]-pivot[1])*.51,3)}
-            for key, point in (("joint",joint),("tip",tip)):
-                frame[key] = ((np.asarray(point)-pivot)*.51).round(3).tolist()
-            poses.append((str(i),body,frame))
-        partner[direction] = pack(poses,OUTPUT/f"throw-alloy-{direction}.webp",proof/.51)
+        master = f"alloy-{direction}"
+        poses = register_alloy(master,ALLOY[direction],0)
+        poses += register_alloy(master+"-rise",RISES[direction],6)
+        poses += register_alloy(master+"-fall",FALLS[direction],12)
+        if direction == "back":
+            poses += register_alloy(master+"-turn",TURN,18)
+        partner[direction] = pack(poses,OUTPUT/f"throw-alloy-{direction}.webp",ALLOY_ATLAS_SCALE/ALLOY_WORLD_SCALE,5)
+    ground["throw-receiver"] = pack(register_hearth("hearth-receiver",RECEIVER,"caught"),
+                                    OUTPUT/"ground-throw-receiver.webp",UNITS)
     roster = json.loads((OUTPUT.parent/"manifest.json").read_text())
     reel = roster["fighters"][0]["wall_reel"]
     partner["anvil_chests"] = {}
-    for key, point in [(0,(169,151)),(2,(170,177)),(3,(184,192)),(4,(181,173)),(5,(201,218))]:
+    for key, point in [(0,(169,151)),(1,(210,171)),(2,(170,177)),(3,(184,192)),(4,(181,173)),(5,(201,218))]:
         frame = reel["frames"][key]
         scale = 150/frame.get("render_body_height",frame["body_height"])
         partner["anvil_chests"][str(key)] = ((np.asarray(point)-frame["pivot"])*scale).round(3).tolist()

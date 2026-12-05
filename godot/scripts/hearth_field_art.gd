@@ -416,23 +416,25 @@ func registered_cel(clip: String, sheet: Dictionary, key: Dictionary, stock: Dic
 	canvas.draw_texture_rect_region(acting_sheets[page], Rect2(-Study.xy(key.pivot), region.size), region)
 	canvas.draw_set_transform(Vector2.ZERO)
 	# The eyelet on the original empty rack fixes all five inventory layers.
-	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
-	draw_stock(stock, at + Study.signed_vector(rack_offset, facing).rotated(rotation)*units, units, facing,rotation)
+	var rack_face := facing*int(key.get("rack_face",1))
+	var rack_offset := Study.signed_vector(Study.xy(key.rack),facing)-Study.signed_vector(Study.RACK_EYE,rack_face)
+	draw_stock(stock,at+rack_offset.rotated(rotation)*units,units,rack_face,rotation)
 
 func throw_receiver(ground: Ground, stock: Dictionary, zero: Vector2, units: float, motion: Throw, tick: int) -> void:
 	var at := zero+motion.victim(tick)*units
-	if tick < Throw.LIFT+2 or tick >= Throw.FLOOR_TICK-2:
-		var caught := tick < Throw.LIFT+2
-		result_actor("loss",0 if caught else 3,at,units,-motion.side if caught else -motion.direction,stock)
+	if tick >= Throw.FLOOR_TICK-3:
+		var landing_cel := 2 if tick < Throw.FLOOR_TICK+5 else 3
+		result_actor("loss",landing_cel,at,units,-motion.direction,stock)
 		return
+	var sheet: Dictionary = ground.cels["throw-receiver"]
+	if motion.at_grip(tick):
+		var caught := 0 if tick < 27 else 1
+		registered_cel("throw-receiver",sheet,sheet.frames[caught],stock,at,units,-motion.side)
+		return
+	var key := Throw.exposure(Throw.RECEIVER_FLIGHT,tick)
 	var face := -motion.direction
-	var rotation := motion.receiver_turn(tick)
-	var sheet: Dictionary = ground.cels.thorn
-	var lifting := tick < Throw.FIRST
-	var pose: Dictionary = sheet.frames[sheet.names.jump if lifting else sheet.names.tuck]
-	# Local chest sockets are measured from the same pivots as the billhook
-	# and pack. All three layers turn together on the opponent's landing arc.
-	var chest := Vector2(9,-101) if lifting else Vector2(-4,-69)
-	chest.x *= face
+	var rotation := motion.hearth_receiver_turn(tick)
+	var pose: Dictionary = sheet.frames[key]
+	var chest := Study.signed_vector(Study.xy(pose.chest),face)
 	var pivot := zero+(motion.chest(tick)-chest.rotated(rotation))*units
-	registered_cel("thorn",sheet,pose,stock,pivot,units,face,rotation)
+	registered_cel("throw-receiver",sheet,pose,stock,pivot,units,face,rotation)

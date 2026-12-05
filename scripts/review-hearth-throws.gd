@@ -6,7 +6,9 @@ const TITLES := ["Forward throw", "Back throw", "Forward throw replay", "Back th
 const NOTES := ["Hearth lifts. Alloy meets the launch with a knee and a side kick.",
 	"Player two turns the grip over. Alloy cartwheels into a descending kick.",
 	"Half speed","Half speed","Alloy is recovering from a punished Hatchet."]
-const LENGTHS := [106,106,145,145,106]
+const LIVE := Bout.Defense.HOLD+54
+const HALF_SPEED := 2*Bout.Defense.HOLD+56
+const LENGTHS := [LIVE,LIVE,HALF_SPEED,HALF_SPEED,LIVE]
 var scene: Bout
 var chapter := -1
 var tick := 0

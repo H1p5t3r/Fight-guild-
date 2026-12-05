@@ -160,7 +160,6 @@ func advance_pair(game) -> void:
 	tick += 1
 	if tick == Throw.JOIN and throw_assist:
 		motion.joined = throw_assist.join_throw()
-		if motion.joined: game.play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"),-14)
 	var victim := motion.victim(tick)
 	var home := motion.hearth_x(tick)
 	height = victim.y
@@ -172,7 +171,12 @@ func advance_pair(game) -> void:
 		moves.trace_y = 0
 		pose(moves,owner)
 	if motion.joined:
-		if tick in range(Throw.ARRIVE,Throw.LEAVE+1):
+		if tick == Throw.DEPART-12: throw_assist.pose = "prime"
+		if tick == Throw.DEPART-3: throw_assist.pose = "release"
+		if tick == Throw.DEPART:
+			throw_assist.depart_throw()
+			game.play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"),-14)
+		if tick >= Throw.ARRIVE and tick <= Throw.LEAVE:
 			var partner := motion.alloy_root(tick)
 			throw_assist.ax = partner.x
 			throw_assist.face = motion.direction

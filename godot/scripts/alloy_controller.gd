@@ -7,6 +7,7 @@ const Rack := preload("res://scripts/hearth_weapon_rack.gd")
 const AREA := 6
 const HEARTH_X := 366.0
 const PACK := Vector2(335, -128)
+const RACK_EYE := Vector2(-38, -112)
 const RUN := ["run_a", "run_b", "run_c", "run_d"]
 const HELD_BEATS := 26
 var data: Dictionary
@@ -235,15 +236,24 @@ func available_for_throw() -> bool:
 
 func join_throw() -> bool:
 	if not available_for_throw(): return false
-	if hop_to < 0 or clock-hop_start >= 9: smoke("seat",0,"out",face)
+	# Finish a cosmetic perch hop before showing his windup on the ledge.
+	if hop_to >= 0 and clock-hop_start in range(DEPART,9):
+		seat = hop_to
+		smoke("seat",0,"in",face)
 	hop_to = -1
 	candidate = -1
 	dwell = 0
-	set_phase("throw_assist")
+	pose = "glance"
+	set_phase("throw_ready")
 	return true
 
+func depart_throw() -> void:
+	if phase == "throw_ready":
+		smoke("seat",0,"out",face)
+		set_phase("throw_assist")
+
 func end_throw() -> void:
-	if phase != "throw_assist": return
+	if phase not in ["throw_ready","throw_assist"]: return
 	seat = preferred_seat()
 	pose = "rest"
 	face = hearth_face
@@ -676,6 +686,8 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 		if plane == "pitch" and phase == "action":
 			vulnerable = not entry.is_empty() or (active != null and
 				(outcome != "hit" or not resolved))
+	elif phase == "throw_ready":
+		plane = "seat"
 	elif phase in ["super","throw_assist"]:
 		plane = "hidden"
 	elif phase == "knockdown":

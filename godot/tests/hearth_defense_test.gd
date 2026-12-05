@@ -51,8 +51,8 @@ func test_throw(b: Bout, i: int, start: float, face: int, back: bool) -> void:
 	step(b)
 	check(b.defense.owner == i and b.lamps.locked,"Capture locks Burst for both")
 	key(b,KEY_N if i == 0 else KEY_B)
-	step(b,39)
-	check(b.def_hp(1-i) == 100 and b.defense.tick == 39,"Damage waits for release")
+	step(b,159)
+	check(b.def_hp(1-i) == 100 and b.defense.owner == i and b.defense.tick == 159,"Both bodies remain captured through frame 159")
 	step(b)
 	check(b.defense.owner < 0 and b.def_hp(1-i) == 91 and b.def_body(1-i).down_left == 42,"One 9-damage release into knockdown")
 	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*end_side,340),"Exact throw gap at "+str(start))
@@ -96,15 +96,26 @@ func tandem(b: Bout, i: int, back: bool, face: int) -> void:
 	step(b,2)
 	var hearth_keys := {}
 	var alloy_keys := {}
+	var last_hearth := -1
+	var last_change := 0
 	for t in range(1,Bout.Defense.HOLD):
 		step(b)
 		var view: Dictionary = (b as Mirror).teams[i].view if b is Mirror else b.sample
-		hearth_keys[b.def_moves(i).key] = true
+		var pose := b.def_moves(i).key
+		hearth_keys[pose] = true
+		if pose != last_hearth:
+			last_hearth = pose
+			last_change = t
+		check(t-last_change < 20,"Even Hearth's follow-through is broken into drawings")
 		check(b.def_moves(i).trace_from.is_empty() == (t != motion.LIFT),"Billhook smear appears just on the lift")
 		check(b.defense.owner == i and b.def_hp(1-i) == 100,"One throw owns both bodies until release")
 		check(partner.rack.stock("hatchet")==1 and partner.rack.stock("daggers")==2,"Partner throw leaves the rack stocked")
 		if other: check(other.phase=="perch","The other captain's Alloy keeps his perch")
 		if t < motion.JOIN: check(not motion.joined and view.plane == "seat","Both captains can still tech before Alloy departs")
+		if t >= motion.JOIN and t < motion.DEPART:
+			check(motion.joined and view.plane == "seat","Alloy anticipates the launch on his ledge")
+		if t >= motion.DEPART and t < motion.ARRIVE:
+			check(view.plane == "hidden" and motion.alloy_cel(t) < 0,"Travel between the perch and pitch is hidden by smoke")
 		var mark := motion.alloy_cel(t)
 		if mark >= 0:
 			alloy_keys[mark] = true
@@ -112,6 +123,8 @@ func tandem(b: Bout, i: int, back: bool, face: int) -> void:
 			var sheet := motion.partner_sheet()
 			var top: float = motion.alloy_root(t).y - sheet.frames[mark].pivot[1]/sheet.units
 			check(top >= -Bout.FRAME_HEIGHT,"The whole partner clears the HUD at normal combat scale")
+			if t >= motion.FLOOR_TICK:
+				check(absf(motion.alloy_root(t).y+float(sheet.frames[mark].sole)) < .1,"The changing landing drawings share a grounded boot")
 		if t in [motion.FIRST,motion.LAST]:
 			var frame: Dictionary = motion.partner_sheet().frames[mark]
 			var tip := motion.alloy_root(t)+motion.local_point(frame.tip)
@@ -119,10 +132,21 @@ func tandem(b: Bout, i: int, back: bool, face: int) -> void:
 			check(motion.alloy_root(t+1).is_equal_approx(motion.alloy_root(t)) and motion.victim(t+1).is_equal_approx(motion.victim(t)),"Clean drawing holds contact after the limb smear")
 		if t == motion.FLOOR_TICK:
 			check(is_zero_approx(b.defense.height) and is_equal_approx(absf(b.def_x(1-i)-motion.landing),38),"Receiver touches down before skidding to rest")
-	check(hearth_keys.size()==6 and alloy_keys.size()==6,"Six distinct drawings per performer per throw")
+		if b is Mirror and t >= 116 and t < motion.FLOOR_TICK-3:
+			check_falling_billhook(motion,b.def_moves(1-i),t)
+	check(hearth_keys.size()==18 and alloy_keys.size()==(24 if back else 18),"All authored throw drawings play through real inputs")
 	check(partner.available_for_throw(),"Alloy returns to his own perch")
 	step(b)
 	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*motion.direction,340) and b.def_hp(1-i)==91,"Team throw has one payout and the usual gap")
+
+func check_falling_billhook(motion: Bout.Defense.Throw, moves: Ground, t: int) -> void:
+	var cel := Bout.Defense.Throw.exposure(Bout.Defense.Throw.RECEIVER_FLIGHT,t)
+	var frame: Dictionary = moves.cels["throw-receiver"].frames[cel]
+	for end: Array in frame.polearm:
+		var offset := Vector2(end[0]-frame.chest[0],end[1]-frame.chest[1])
+		offset.x *= -motion.direction
+		var y := motion.chest(t).y+offset.rotated(motion.hearth_receiver_turn(t)).y
+		check(y <= 0 and y >= -Bout.FRAME_HEIGHT,"The falling receiver keeps both ends of her billhook inside the pitch")
 
 func solo(m: Mirror, punished: bool) -> void:
 	set_pair(m,0,480,1,86)
@@ -140,10 +164,17 @@ func solo(m: Mirror, punished: bool) -> void:
 	step(m,2)
 	var clock := partner.clock
 	for n in Bout.Defense.HOLD:
+		var stock_before := partner.rack.stock("hatchet")
+		var phase_before := partner.phase
 		step(m)
+		if partner.rack.stock("hatchet") != stock_before:
+			check(phase_before == "offer" and partner.rack.stock("hatchet") == 1,"Only a completed handoff refills the Hatchet during a throw")
+		if n+1 >= 116 and n+1 < Bout.Defense.Throw.FLOOR_TICK-3:
+			check_falling_billhook(m.defense.motion,m.def_moves(1),n+1)
 		check(not m.defense.motion.joined and m.defense.motion.alloy_cel(n)<0,"Solo flight has no assisting double")
 		if punished: check(partner.phase=="knockdown","Throw cannot shorten Alloy's punish")
-	check(partner.clock==clock+Bout.Defense.HOLD and partner.rack.stock("hatchet")==0,"The outstanding weapon and partner clock advance independently")
+	check(partner.clock==clock+Bout.Defense.HOLD,"The outstanding call keeps its independent clock")
+	if punished: check(partner.rack.stock("hatchet")==0,"An offline Alloy cannot refill the rack")
 	check(m.def_hp(1)==91 and is_equal_approx(m.def_x(0)-m.def_x(1),340),"Solo throw preserves damage and side switch")
 
 func retrieval_throw(m: Mirror) -> void:
