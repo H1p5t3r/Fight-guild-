@@ -3,10 +3,12 @@ extends RefCounted
 const Model := preload("res://scripts/combat_model.gd")
 const Ground := preload("res://scripts/hearth_ground.gd")
 const Personal := preload("res://scripts/hearth_personal.gd")
-const HOLD := 40
+const Throw := preload("res://scripts/hearth_throw.gd")
+const Study := preload("res://scripts/alloy_controller.gd")
+const HOLD := Throw.FINISH
 const TECH := 6
 const THROW_REACH := 104.0
-const THROW_GAP := 340.0
+const THROW_GAP := Throw.GAP
 const THROW_DAMAGE := 9
 const THROW_DOWN := 42
 const BLOCK_RECOVERY := 51
@@ -38,13 +40,14 @@ var fighters: Array[Fighter] = [Fighter.new(), Fighter.new()]
 var owner := -1
 var tick := 0
 var side := 1
-var origin := 0.0
-var caught_at := 0.0
 var height := 0.0
-var end_home := 0.0
-var end_target := 0.0
+var motion := Throw.new()
+var throw_assist: Study
 
 func reset(new_match: bool) -> void:
+	if throw_assist: throw_assist.end_throw()
+	throw_assist = null
+	motion.joined = false
 	owner = -1
 	height = 0
 	for i in 2:
@@ -107,6 +110,7 @@ func begin_tick(game) -> void:
 		if f.burst_left == 0: f.charge = mini(Model.BURST_MAX,f.charge+1)
 		if owner == 1-i and f.request == "tech" and tick < TECH:
 			game.def_separate(owner,side,132.0)
+			throw_assist = null
 			owner = -1
 			height = 0.0
 			for slot in fighters:
@@ -143,12 +147,9 @@ func begin_pair(game, i: int) -> void:
 	owner = i
 	tick = 0
 	side = fighters[i].throw_face
-	origin = game.def_x(i)
-	caught_at = game.def_x(1-i)
-	var direction := -side if fighters[i].back else side
-	var minimum := 60.0 if direction > 0 else 60.0 + THROW_GAP
-	end_home = clampf(origin - direction * 28.0,minimum,minimum+880.0-THROW_GAP)
-	end_target = end_home + direction * THROW_GAP
+	motion.start(fighters[i].back,side,game.def_x(i),game.def_x(1-i))
+	var partner: Study = game.def_assist(i)
+	throw_assist = partner if partner and partner.available_for_throw() else null
 	cancel(1-i)
 	game.def_interrupt(1-i)
 	game.def_react(1-i,0,false)
@@ -157,23 +158,47 @@ func begin_pair(game, i: int) -> void:
 
 func advance_pair(game) -> void:
 	tick += 1
-	var at_grip := origin + side * 47
-	var load := smoothstep(0,8,tick)
-	var travel := clampf(float(tick-13)/21.0,0,1)
-	var slide := smoothstep(32,40,tick)
-	var destination_side := signf(end_target-end_home)
-	var contact := end_target - 34 * destination_side
-	var x := lerpf(lerpf(caught_at,at_grip,load),contact,travel)
-	x = lerpf(x,end_target,slide)
-	height = -4*travel*(1-travel)*(102 if fighters[owner].back else 68)
-	game.def_place(owner,lerpf(origin,end_home,smoothstep(9,37,tick)),x,side)
+	if tick == Throw.JOIN and throw_assist:
+		motion.joined = throw_assist.join_throw()
+		if motion.joined: game.play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"),-14)
+	var victim := motion.victim(tick)
+	var home := motion.hearth_x(tick)
+	height = victim.y
+	game.def_place(owner,home,victim.x,side)
+	var moves: Ground = game.def_moves(owner)
+	if moves:
+		moves.trace_from = moves.frame().polearm if tick == Throw.LIFT else []
+		moves.trace_step = (home-motion.hearth_x(tick-1))*side
+		moves.trace_y = 0
+		pose(moves,owner)
+	if motion.joined:
+		if tick in range(Throw.ARRIVE,Throw.LEAVE+1):
+			var partner := motion.alloy_root(tick)
+			throw_assist.ax = partner.x
+			throw_assist.face = motion.direction
+			if tick == Throw.ARRIVE or tick == Throw.LEAVE:
+				throw_assist.smoke("pitch",partner.x,"in" if tick == Throw.ARRIVE else "out",motion.direction,partner.y)
+		if tick == Throw.LEAVE+3: throw_assist.end_throw()
 	game.def_pair_assists()
-	if tick == 33: game.play_foley(preload("res://assets/audio/combat-v2/land.wav"), -4)
+	# A previously airborne weapon can finish its push while both bodies are captured.
+	game.def_place(owner,home,victim.x,side)
+	if tick == Throw.LIFT:
+		game.contact_feedback(motion.contact(tick),"blunt",false,side,0,"rise")
+	elif motion.joined and tick in [Throw.FIRST,Throw.LAST]:
+		var last := tick == Throw.LAST
+		var arc := "rise"
+		if last: arc = "drop" if motion.back else ""
+		game.contact_feedback(motion.contact(tick),"body",false,motion.direction,2 if last else 1,arc)
+	elif motion.joined and tick == Throw.LAST-3:
+		game.play_foley(preload("res://assets/audio/combat-v2/swing_body.wav"),-10)
+	if tick == Throw.FLOOR_TICK: game.play_foley(preload("res://assets/audio/combat-v2/land.wav"), -4)
 	if tick < HOLD: return
 	var i := owner
 	owner = -1
+	throw_assist = null
 	height = 0
-	game.def_place(i,end_home,end_target,int(destination_side))
+	if moves: moves.interrupt()
+	game.def_place(i,motion.home,motion.landing,motion.direction)
 	game.def_body(1-i).knockdown(THROW_DOWN,0)
 	# The receiver has already landed and skidded in the paired animation.
 	game.def_body(1-i).down_length = THROW_DOWN + 16
@@ -235,8 +260,8 @@ func burst_pulse(game, i: int) -> void:
 func pose(moves: Ground, i: int) -> bool:
 	var f := fighters[i]
 	if owner == i or f.throw_age >= 0:
-		var key := 0 if owner < 0 or tick < 8 else (1 if tick < 17 else 2)
-		moves.personal_pose("holds", ("back" if f.back else "front")+str(key))
+		var key := motion.hearth_key(tick) if owner == i else ("reverse0" if f.back else "drive0")
+		moves.personal_pose("throw-back" if f.back else "throw-forward",key)
 		return true
 	if f.burst_left > 0:
 		var pose_id := 0 if f.burst_age <= 2 else (1 if f.burst_age <= 5 else 2)

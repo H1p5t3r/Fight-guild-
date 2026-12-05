@@ -196,6 +196,7 @@ func high(p: MirrorFighter) -> bool:
 	return not low(p) and movement(p)*p.assist.hearth_face < 0
 
 func def_moves(i: int) -> Ground: return teams[i].moves
+func def_assist(i: int) -> Study: return teams[i].assist
 func def_body(i: int) -> Personal: return teams[i].moves.body
 func def_x(i: int) -> float: return teams[i].assist.hearth_x
 func def_hp(i: int) -> int: return teams[i].health
@@ -565,8 +566,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 			home.y += p.moves.body.y*units
 			pressure_ring(canvas,i,home,units,face,false)
 			if defense.owner == 1-i:
-				home.y += defense.height * units
-				art.throw_receiver(p.moves,s.stock,home,units,face,defense.tick)
+				art.throw_receiver(p.moves,s.stock,zero,units,defense.motion,defense.tick)
 			elif sequence.owner == 1-i:
 				if sequence.tick >= Capture.SLAM:
 					art.result_actor("loss",3,zero+Vector2.RIGHT*sequence.landing*units,units,face,s.stock)
@@ -588,7 +588,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 					art.acting_cel("turn",4+key(CHECK,tick),knee,units,face)
 			elif phase == "fight" and p.moves.body.down_left > 0:
 				art.result_actor("loss",p.moves.body.fall_pose(),home,units,face,s.stock)
-			elif p.moves.clip in ["burst","holds"]:
+			elif p.moves.clip in ["burst","throw-forward","throw-back"]:
 				art.ground_actor(p.moves,s.stock,home,units,face)
 			elif p.stun > 0 and not p.guarded:
 				art.result_actor("loss",0,home,units,face,s.stock)
@@ -606,6 +606,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 				var tell := hatchet_tell(s,p.assist,zero,units)
 				CombatOverhead.draw_behind(canvas,tell,units)
 				art.show_alloy(s,at,units)
+				if defense.owner == i: art.throw_partner(defense.motion,defense.tick,zero,units)
 				if sequence.owner == i or (show_final_drop() and score.last_winner == i):
 					art.super_partner(sequence,zero,units)
 				CombatOverhead.draw_front(canvas,tell,units)

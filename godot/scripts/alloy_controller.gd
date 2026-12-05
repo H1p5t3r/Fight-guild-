@@ -227,8 +227,28 @@ func set_phase(value: String) -> void:
 	phase = value
 	phase_start = clock
 
-func smoke(plane: String, x: float, style: String, direction: int) -> void:
-	clouds.append({"seat":seat, "plane":plane, "x":x, "kind":style, "direction":direction, "start":clock})
+func smoke(plane: String, x: float, style: String, direction: int, y := -60.0) -> void:
+	clouds.append({"seat":seat, "plane":plane, "x":x, "y":y, "kind":style, "direction":direction, "start":clock})
+
+func available_for_throw() -> bool:
+	return phase == "perch" and pending.is_empty() and instruction.state.is_empty()
+
+func join_throw() -> bool:
+	if not available_for_throw(): return false
+	if hop_to < 0 or clock-hop_start >= 9: smoke("seat",0,"out",face)
+	hop_to = -1
+	candidate = -1
+	dwell = 0
+	set_phase("throw_assist")
+	return true
+
+func end_throw() -> void:
+	if phase != "throw_assist": return
+	seat = preferred_seat()
+	pose = "rest"
+	face = hearth_face
+	smoke("seat",0,"in",face)
+	set_phase("perch")
 
 func pack_position() -> Vector2:
 	return Vector2(hearth_x, 0) + signed_vector(PACK - Vector2(HEARTH_X, 0) + rack_offset, hearth_face)
@@ -656,7 +676,7 @@ func next_frame(hurt: Array[Rect2] = [], high_guard := false, low_guard := false
 		if plane == "pitch" and phase == "action":
 			vulnerable = not entry.is_empty() or (active != null and
 				(outcome != "hit" or not resolved))
-	elif phase == "super":
+	elif phase in ["super","throw_assist"]:
 		plane = "hidden"
 	elif phase == "knockdown":
 		var roll_age := clock-phase_start-ROLL_START

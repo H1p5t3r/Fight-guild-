@@ -67,11 +67,14 @@ func test_tech(m: Mirror) -> void:
 		chord(m,1,1)
 		step(m)
 		check((m.defense.owner == 0) == late,"Six-frame throw tech window")
-		if not late: check(m.def_hp(1) == 100 and not m.lamps.locked,"Tech clears lock without damage")
+		if not late:
+			check(m.def_hp(1) == 100 and not m.lamps.locked,"Tech clears lock without damage")
+			check(m.def_assist(0).available_for_throw() and not m.defense.motion.joined,"A tech never recruits Alloy")
 	set_pair(m,0,420,1,200)
 	chord(m,0,1)
 	step(m,5)
 	check(m.defense.owner < 0 and m.defense.fighters[0].recovery > 0 and m.def_hp(1)==100,"Whiffed throw is punishable")
+	check(m.def_assist(0).available_for_throw() and not m.defense.motion.joined,"Alloy stays seated on a whiff")
 	set_pair(m,0,420,1,86)
 	key(m,KEY_W)
 	chord(m,0,1)
@@ -83,6 +86,81 @@ func test_tech(m: Mirror) -> void:
 	chord(m,0,1)
 	step(m,5)
 	check(m.defense.owner < 0,"Throw cannot grab through blockstun")
+
+func tandem(b: Bout, i: int, back: bool, face: int) -> void:
+	set_pair(b,i,500,face,84)
+	var partner := b.def_assist(i)
+	var other := b.def_assist(1-i)
+	var motion := b.defense.motion
+	chord(b,i,-face if back else face)
+	step(b,2)
+	var hearth_keys := {}
+	var alloy_keys := {}
+	for t in range(1,Bout.Defense.HOLD):
+		step(b)
+		var view: Dictionary = (b as Mirror).teams[i].view if b is Mirror else b.sample
+		hearth_keys[b.def_moves(i).key] = true
+		check(b.def_moves(i).trace_from.is_empty() == (t != motion.LIFT),"Billhook smear appears just on the lift")
+		check(b.defense.owner == i and b.def_hp(1-i) == 100,"One throw owns both bodies until release")
+		check(partner.rack.stock("hatchet")==1 and partner.rack.stock("daggers")==2,"Partner throw leaves the rack stocked")
+		if other: check(other.phase=="perch","The other captain's Alloy keeps his perch")
+		if t < motion.JOIN: check(not motion.joined and view.plane == "seat","Both captains can still tech before Alloy departs")
+		var mark := motion.alloy_cel(t)
+		if mark >= 0:
+			alloy_keys[mark] = true
+			check(view.plane == "hidden" and not view.vulnerable and is_equal_approx(partner.ax,motion.alloy_root(t).x),"Only the registered throw cel is visible for the assisting Alloy")
+			var sheet := motion.partner_sheet()
+			var top: float = motion.alloy_root(t).y - sheet.frames[mark].pivot[1]/sheet.units
+			check(top >= -Bout.FRAME_HEIGHT,"The whole partner clears the HUD at normal combat scale")
+		if t in [motion.FIRST,motion.LAST]:
+			var frame: Dictionary = motion.partner_sheet().frames[mark]
+			var tip := motion.alloy_root(t)+motion.local_point(frame.tip)
+			check(tip.distance_to(b.impact.point) < .05 and tip.distance_to(motion.chest(t)) < 18,"The impact is on both the drawn limb and the receiver")
+			check(motion.alloy_root(t+1).is_equal_approx(motion.alloy_root(t)) and motion.victim(t+1).is_equal_approx(motion.victim(t)),"Clean drawing holds contact after the limb smear")
+		if t == motion.FLOOR_TICK:
+			check(is_zero_approx(b.defense.height) and is_equal_approx(absf(b.def_x(1-i)-motion.landing),38),"Receiver touches down before skidding to rest")
+	check(hearth_keys.size()==6 and alloy_keys.size()==6,"Six distinct drawings per performer per throw")
+	check(partner.available_for_throw(),"Alloy returns to his own perch")
+	step(b)
+	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*motion.direction,340) and b.def_hp(1-i)==91,"Team throw has one payout and the usual gap")
+
+func solo(m: Mirror, punished: bool) -> void:
+	set_pair(m,0,480,1,86)
+	var partner := m.def_assist(0)
+	check(partner.use_this("hatchet",partner.foe_x,"block"),"Issue a real Hatchet before the throw")
+	if punished:
+		var intercepted := false
+		for n in 110:
+			var view := partner.next_frame()
+			if view.vulnerable and partner.confirm_opponent_hit(view):
+				intercepted = true
+				break
+		check(intercepted,"Spent Hatchet can be intercepted")
+	chord(m,0,-1)
+	step(m,2)
+	var clock := partner.clock
+	for n in Bout.Defense.HOLD:
+		step(m)
+		check(not m.defense.motion.joined and m.defense.motion.alloy_cel(n)<0,"Solo flight has no assisting double")
+		if punished: check(partner.phase=="knockdown","Throw cannot shorten Alloy's punish")
+	check(partner.clock==clock+Bout.Defense.HOLD and partner.rack.stock("hatchet")==0,"The outstanding weapon and partner clock advance independently")
+	check(m.def_hp(1)==91 and is_equal_approx(m.def_x(0)-m.def_x(1),340),"Solo throw preserves damage and side switch")
+
+func retrieval_throw(m: Mirror) -> void:
+	set_pair(m,1,510,-1,86)
+	var partner := m.def_assist(1)
+	partner.use_this("hatchet",240,"hit")
+	for n in 160:
+		partner.next_frame()
+		if partner.phase == "approach": break
+	check(partner.phase == "approach" and partner.rack.stock("hatchet")==0,"Alloy is already running for the dropped Hatchet")
+	chord(m,1,-1)
+	step(m,2+Bout.Defense.HOLD)
+	check(not m.defense.motion.joined and m.def_hp(0)==91,"A pickup never gets interrupted by a throw")
+	for n in 240:
+		if partner.rack.stock("hatchet")==1: break
+		partner.next_frame()
+	check(partner.rack.stock("hatchet")==1,"The outstanding weapon makes its original return trip")
 
 func test_burst(m: Mirror, i: int, air: bool, block: bool, blue: bool) -> void:
 	var face := 1 if i == 0 else -1
@@ -243,6 +321,7 @@ func run() -> void:
 		for face in [-1,1]:
 			for back: bool in [false,true]:
 				for x in [500.0, (65.0 if face>0 else 935.0),(850.0 if face>0 else 150.0)]: test_throw(m,i,x,face,back)
+				tandem(m,i,back,face)
 			for id in 4:
 				for block: bool in [false,true]: test_air_call(m,i,face,id,block)
 			test_air_call(m,i,face,3,false,true)
@@ -250,6 +329,9 @@ func run() -> void:
 			for blocked: bool in [false,true]:
 				for blue: bool in [false,true]: test_burst(m,i,airborne,blocked,blue)
 	test_tech(m)
+	solo(m,false)
+	solo(m,true)
+	retrieval_throw(m)
 	locks_and_meter(m)
 	lethal(m,0)
 	lethal(m,1)
@@ -260,7 +342,9 @@ func run() -> void:
 	b.size = Vector2(1280,720)
 	b.set_physics_process(false)
 	for face in [-1,1]:
-		for back: bool in [false,true]: test_throw(b,0,500,face,back)
+		for back: bool in [false,true]:
+			test_throw(b,0,500,face,back)
+			tandem(b,0,back,face)
 	raw_calls(b)
 	lethal(b,0)
 	b.free()

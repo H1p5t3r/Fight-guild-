@@ -3,6 +3,7 @@ extends RefCounted
 const Study := preload("res://scripts/alloy_controller.gd")
 const Ground := preload("res://scripts/hearth_ground.gd")
 const Capture := preload("res://scripts/hearth_capture.gd")
+const Throw := preload("res://scripts/hearth_throw.gd")
 const DIRECTORY := "res://assets/fighters/hearth/"
 var canvas: Control
 var study: Study
@@ -164,7 +165,7 @@ func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1, rotat
 func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, lane := Vector2.ZERO) -> void:
 	var age: int = fx.age
 	var depth := float(seat.units) if fx.plane == "seat" else units
-	var anchor: Vector2 = seat.at + Vector2(0, -19)*depth if fx.plane == "seat" else zero+Vector2(fx.x, -60)*units
+	var anchor: Vector2 = seat.at + Vector2(0, -19)*depth if fx.plane == "seat" else zero+Vector2(fx.x,fx.get("y",-60))*units
 	if fx.plane == "rear":
 		depth = units * Study.REAR_SCALE
 		anchor = zero + Vector2(fx.x, 0)*units + lane + Vector2.UP*60.0*depth
@@ -345,6 +346,34 @@ func super_partner(sequence: Capture, zero: Vector2, units: float) -> void:
 		canvas.draw_set_transform(Vector2.ZERO)
 	capture_cel(izuna,"izuna",sequence.alloy_pose(),at,units,sequence.side,sequence.alloy_rotation(),Ink.INVINCIBLE)
 
+func throw_partner(motion: Throw, tick: int, zero: Vector2, units: float) -> void:
+	var index := motion.alloy_cel(tick)
+	if index < 0: return
+	var sheet := motion.partner_sheet()
+	var root := motion.alloy_root(tick)
+	var page := "throw-alloy-back" if motion.back else "throw-alloy-forward"
+	capture_cel(sheet,page,index,zero+root*units,units,motion.direction,0,Ink.INVINCIBLE)
+	if tick not in [Throw.FIRST,Throw.LAST]: return
+	var old: Dictionary = sheet.frames[motion.alloy_cel(tick-1)]
+	var cel: Dictionary = sheet.frames[index]
+	var previous := motion.alloy_root(tick-1)
+	var knee := root+motion.local_point(cel.joint)
+	var foot := root+motion.local_point(cel.tip)
+	var old_knee := previous+motion.local_point(old.joint)
+	var old_foot := previous+motion.local_point(old.tip)
+	var edge := (foot-knee).normalized().orthogonal()
+	canvas.draw_set_transform(zero,0,Vector2.ONE*units)
+	# Cloth at the joint, leather on the wrap and steel at the boot. Trace
+	# only the moving limb, then expose the same clean contact on tick +1.
+	for band: Array in [[.08,2.7,Color("#46352f92")],[.54,2.3,Color("#82614b9b")],[.91,1.7,Color("#ac9f8eac")]]:
+		var fraction: float = band[0]
+		var end := knee.lerp(foot,fraction)
+		var trail := (old_knee.lerp(old_foot,fraction)-end).limit_length(36)
+		if absf(trail.cross(edge)) > .01:
+			var span: Vector2 = edge*float(band[1])
+			canvas.draw_colored_polygon(PackedVector2Array([end+trail,end+span,end-span]),band[2])
+	canvas.draw_set_transform(Vector2.ZERO)
+
 func air_wake(g: Ground, zero: Vector2, units: float) -> void:
 	var body := g.body
 	if body.dash_age < 0: return
@@ -370,7 +399,7 @@ func limb_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
-	var in_front := ground.strike_number() > 0
+	var in_front := ground.strike_number() > 0 or (ground.clip.begins_with("throw-") and not ground.trace_from.is_empty())
 	if not in_front: pole_sweep(ground,at,units,facing)
 	registered_cel(ground.clip,ground.cels[ground.clip],ground.frame(),stock,at,units,facing)
 	if in_front:
@@ -390,13 +419,20 @@ func registered_cel(clip: String, sheet: Dictionary, key: Dictionary, stock: Dic
 	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
 	draw_stock(stock, at + Study.signed_vector(rack_offset, facing).rotated(rotation)*units, units, facing,rotation)
 
-func throw_receiver(ground: Ground, stock: Dictionary, at: Vector2, units: float, face: int, tick: int) -> void:
-	if tick < 9 or tick >= 32:
-		result_actor("loss",0 if tick < 9 else 3,at,units,face,stock)
+func throw_receiver(ground: Ground, stock: Dictionary, zero: Vector2, units: float, motion: Throw, tick: int) -> void:
+	var at := zero+motion.victim(tick)*units
+	if tick < Throw.LIFT+2 or tick >= Throw.FLOOR_TICK-2:
+		var caught := tick < Throw.LIFT+2
+		result_actor("loss",0 if caught else 3,at,units,-motion.side if caught else -motion.direction,stock)
 		return
-	var turn := smoothstep(11,32,tick)
-	var rotation := -face * 1.03 * turn
-	var chest := Vector2(-10*face,-80)
-	var pivot := at + (Vector2(chest.x,lerpf(-80,-36,turn))-chest.rotated(rotation))*units
+	var face := -motion.direction
+	var rotation := motion.receiver_turn(tick)
 	var sheet: Dictionary = ground.cels.thorn
-	registered_cel("thorn",sheet,sheet.frames[sheet.names.tuck],stock,pivot,units,face,rotation)
+	var lifting := tick < Throw.FIRST
+	var pose: Dictionary = sheet.frames[sheet.names.jump if lifting else sheet.names.tuck]
+	# Local chest sockets are measured from the same pivots as the billhook
+	# and pack. All three layers turn together on the opponent's landing arc.
+	var chest := Vector2(9,-101) if lifting else Vector2(-4,-69)
+	chest.x *= face
+	var pivot := zero+(motion.chest(tick)-chest.rotated(rotation))*units
+	registered_cel("thorn",sheet,pose,stock,pivot,units,face,rotation)

@@ -149,11 +149,15 @@ def bake(clip, scale, roots, sockets):
 
 if __name__ == "__main__":
     import hearth_air_art
+    import hearth_defense_art
+    import hearth_throw_art
     data = {name: bake(name, *spec) for name, spec in CLIPS.items()}
     data["swing"] = hearth_slash_passes.bake(SOURCE,OUTPUT)
     data["swing"]["smear_bands"] = sweep_bands()
     data.update(hearth_personal_art.bake_ground(SOURCE,OUTPUT))
     data.update(hearth_air_art.bake())
+    data.update(hearth_defense_art.defense_clips())
+    data.update(hearth_throw_art.bake())
     hearth_personal_art.bake_portrait(SOURCE,OUTPUT)
     izuna = hearth_personal_art.bake_drop(SOURCE,OUTPUT)
     (ROOT / "godot/data/hearth_izuna.json").write_text(json.dumps(izuna, indent=2)+"\n")

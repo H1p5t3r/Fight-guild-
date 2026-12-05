@@ -72,10 +72,12 @@ Airborne Hearth can throw any stocked **Use This!** weapon from a free hop or ca
 
 | Ground throw | Input | Release |
 | --- | --- | --- |
-| Forward | Toward + Punch and Kick together | Hearth braces the shaft and sends the opponent forward. |
-| Back | Away + Punch and Kick together | Hearth turns under the grip and throws the opponent past her back, switching sides. |
+| Forward | Toward + Punch and Kick together | Hearth steps in, braces the shaft and hops into the lift. Alloy meets the launch with a knee, chambers his leg and side-kicks the opponent down the pitch. |
+| Back | Away + Punch and Kick together | Hearth turns under the grip and throws across her back. Alloy follows the reversal with a cartwheel kick and a descending heel. |
 
 Both throws start in 2 frames, reach 104 pitch units, and allow a defender to tech during the first 6 frames of the 40-frame hold. Release deals 9 of 100 health and leaves a 42-frame knockdown. The captains finish **340 pitch units apart**. At a wall Hearth takes the unused displacement. P1 uses **J+K**, P2 uses **V+F**, and pad uses **B+A** with the selected direction.
+
+A perched Alloy can join once the tech window closes. Hearth lifts on hold frame 12. Alloy makes contact on frames 18 and 25, then lands and smokes back to his perch. The opponent hits the ground on frame 33 and skids 38 units. If Alloy is on a weapon call, retrieving steel or recovering from a punish when the throw connects, Hearth completes the throw herself. The two versions share damage, knockdown and final spacing. [60 fps throw review](../exports/Project-G-Hearth-Alloy-Throws.mp4) · [Choreography and contact marks](../godot/scripts/hearth_throw.gd) · [Sprite registration](../scripts/hearth_throw_art.py)
 
 With a full **BURST!** gauge, press **N** for P1, **B** for P2 or **R3** on pad. Keyboard also accepts Drive (**O** for P1 or **Q** for P2) plus any normal. Hearth draws her arms in around the pack and releases a pressure ring on frame 8. A clean neutral Gold Burst fills Momentum. A Blue Burst escapes hitstun or blockstun. A blocked ground Burst is **−45**. A blocked air Burst leaves **30 frames of grounded recovery after touchdown**. Supers and grabs lock both gauges. Charge carries between rounds and refills for a rematch.
 

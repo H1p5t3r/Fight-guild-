@@ -21,9 +21,12 @@ BURST = [
 ]
 CHESTS = dict(zip((row[0] for row in BURST),[(149,111),(159,128),(164,137),(143,98),(128,87),(149,116)]))
 
+def defense_clips():
+    return bake(source=ROOT / "art/characters/hearth-and-alloy/ground",
+                groups=[("holds", HOLDS), ("burst", BURST)], centers=CHESTS)
+
 if __name__ == "__main__":
     path = ROOT / "godot/data/hearth_ground.json"
     data = json.loads(path.read_text())
-    data.update(bake(source=ROOT / "art/characters/hearth-and-alloy/ground",
-                     groups=[("holds", HOLDS), ("burst", BURST)], centers=CHESTS))
+    data.update(defense_clips())
     path.write_text(json.dumps(data, indent=2) + "\n")

@@ -431,6 +431,7 @@ func defense_button(event: InputEvent) -> String:
 	return ""
 
 func def_moves(i: int) -> Ground: return ground if i == 0 else null
+func def_assist(i: int) -> Study: return calls if i == 0 else null
 func def_body(i: int) -> Personal: return ground.body if i == 0 else rival_body
 func def_x(i: int) -> float: return calls.hearth_x if i == 0 else calls.foe_x
 func def_hp(i: int) -> int: return hp if i == 0 else rival_hp
@@ -504,7 +505,6 @@ func fight_frame() -> void:
 	def_cpu_decision()
 	defense.begin_tick(self)
 	if defense.owner >= 0:
-		defense.pose(def_moves(defense.owner),defense.owner)
 		defense.advance_pair(self)
 	else:
 		fight_tick()
@@ -1070,12 +1070,29 @@ func draw_rival(at: Vector2, units: float) -> void:
 	var facing := check_face if counter != Counter.NONE else -calls.hearth_face
 	anvil.position = Vector2.ZERO
 	if defense.owner == 0:
-		at.y += defense.height * units
-		if defense.tick < 16:
-			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if defense.tick < 7 else 4),units,facing)
-		elif defense.tick < 33: FighterArt.apply(anvil,0,"wall_reel",2,units,facing)
-		else: FighterArt.apply(anvil,0,"knockdown",0,units,facing)
-		draw_set_transform(at,0,anvil.scale)
+		var t := defense.tick
+		var motion := defense.motion
+		var rotation := 0.0
+		if t < Defense.Throw.LIFT+2:
+			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if t < 7 else 4),units,facing)
+			at.y += defense.height*units
+		elif t < Defense.Throw.FLOOR_TICK-2:
+			var cel := 0
+			if t >= Defense.Throw.FIRST: cel = 2
+			if t >= Defense.Throw.LAST: cel = 3
+			if t >= Defense.Throw.LAST+2: cel = 4
+			if t >= Defense.Throw.FLOOR_TICK-4: cel = 5
+			# The native reel is drawn head-first on its left; the grounded
+			# sheet is head-first on its right. Carry that side through contact.
+			facing = motion.direction
+			FighterArt.apply(anvil,0,"wall_reel",cel,units,facing)
+			rotation = motion.receiver_turn(t)*.32
+			var chest := Study.signed_vector(Study.xy(Defense.Throw.sheets.anvil_chests[str(cel)]),facing)
+			at += (motion.chest(t)-Vector2(def_x(1),0)-chest.rotated(rotation))*units
+		else:
+			FighterArt.apply(anvil,0,"knockdown",0,units,-motion.direction)
+			at.y += defense.height*units
+		draw_set_transform(at,rotation,anvil.scale)
 		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
 		draw_set_transform(Vector2.ZERO)
 		return
@@ -1139,7 +1156,7 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	hearth.y += ground.body.y*units
 	art.air_wake(ground, zero, units)
 	pressure_ring(self,0,hearth,units,calls.hearth_face,false)
-	if ground.clip in ["burst","holds"]:
+	if ground.clip in ["burst","throw-forward","throw-back"]:
 		art.ground_actor(ground,sample.stock,hearth,units,calls.hearth_face)
 	elif hearth_stun > 0 and not hearth_guarded:
 		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
@@ -1155,6 +1172,7 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	var tell := hatchet_tell(sample,calls,zero,units)
 	CombatOverhead.draw_behind(self,tell,units)
 	art.show_alloy(sample, zero + Vector2.RIGHT * calls.ax * units, units)
+	if defense.owner == 0: art.throw_partner(defense.motion,defense.tick,zero,units)
 	if sequence.owner >= 0 or show_final_drop():
 		art.super_partner(sequence,zero,units)
 	CombatOverhead.draw_front(self,tell,units)
