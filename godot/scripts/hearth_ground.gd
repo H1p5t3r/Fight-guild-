@@ -3,6 +3,8 @@ extends RefCounted
 
 const Personal := preload("res://scripts/hearth_personal.gd")
 const Air := preload("res://scripts/hearth_air.gd")
+const Alloy := preload("res://scripts/alloy_controller.gd")
+const AIR_THROW_KEYS := ["gather","pass","release","release"]
 const ENDER := "236S"
 const SUPER := "236236S"
 const INSTRUCTION := "214214Hs"
@@ -56,6 +58,8 @@ var starting_extended := false
 var trace_from: Array = []
 var trace_step := 0.0
 var trace_y := 0.0
+var air_throw_tick := -1
+var air_throw_face := 1
 var confirmed: bool:
 	get: return last_hit > 0
 
@@ -75,8 +79,31 @@ func recovery_complete() -> bool:
 	return tick >= end_of_strikes(m) + int(m.recovery) - 1
 
 func can_call() -> bool:
-	if body.air_tick >= 0 or body.down_left > 0 or body.landing_lock > 0: return false
+	if body.down_left > 0 or body.landing_lock > 0 or air_throw_locked(): return false
+	if body.air_tick >= 0:
+		if body.air_tick <= Air.PREJUMP or (body.dash_age >= 0 and body.dash_age < body.dash_pause): return false
+		return move.is_empty() or recovery_complete() or (move.begins_with("j.") and confirmed)
 	return move.is_empty() or recovery_complete() or (confirmed and move not in [SUPER,ENDER] and not blocked_heavy())
+
+func air_throw_locked() -> bool:
+	return air_throw_tick >= 0 and air_throw_tick < Alloy.THROW_RELEASE
+
+func call_alloy(assist: Alloy, weapon: String) -> bool:
+	if not can_call(): return false
+	if not assist.use_this(weapon, assist.foe_x, "live"): return false
+	interrupt()
+	if body.air_tick >= 0:
+		air_throw_face = assist.hearth_face
+		air_throw_tick = 0
+		assist.pending.air_hand = assist.pack_position()
+		personal_pose("air-call", AIR_THROW_KEYS[0])
+	return true
+
+func update_throw_hand(assist: Alloy) -> void:
+	if air_throw_tick <= 0 or clip != "air-call" or not assist.pending.has("air_hand"): return
+	if assist.clock - int(assist.pending.age_zero) >= Alloy.THROW_RELEASE: return
+	var palm := Alloy.xy(frame().throw_grip)
+	assist.pending.air_hand = Vector2(assist.hearth_x + palm.x * air_throw_face, body.y + palm.y)
 
 func blocked_heavy() -> bool:
 	return move in ["5Hs","2Hs"] and last_hit_blocked
@@ -113,7 +140,7 @@ func can_chain(id: String) -> bool:
 		move == "c.S" and last_hit == 2 and tick > int(MOVES["c.S"].second_hit.startup) and id == "f.S")
 
 func start(id: String) -> bool:
-	if body.down_left > 0 or body.landing_lock > 0: return false
+	if body.down_left > 0 or body.landing_lock > 0 or air_throw_locked(): return false
 	if id.begins_with("j.") != (body.air_tick >= 0): return false
 	if id.begins_with("j.") and MOVES.has(id):
 		if body.dash_age >= 0 and body.dash_age < body.dash_pause: return false
@@ -147,6 +174,7 @@ func start(id: String) -> bool:
 	return true
 
 func interrupt() -> void:
+	air_throw_tick = -1
 	jump_buffer = ""
 	trace_from = []
 	trace_step = 0
@@ -162,7 +190,7 @@ func interrupt() -> void:
 	key = 0
 
 func can_air_dash() -> bool:
-	return body.air_tick >= Air.DASH_FROM and not body.dash_used and (move.is_empty()
+	return not air_throw_locked() and body.air_tick >= Air.DASH_FROM and not body.dash_used and (move.is_empty()
 		or (move.begins_with("j.") and (confirmed or recovery_complete())))
 
 func air_dash(side: int, face: int, x: float) -> bool:
@@ -175,6 +203,11 @@ func air_dash(side: int, face: int, x: float) -> bool:
 # Tick flight and the attack together. Contact uses the drawing and altitude
 # from this same tick, including the last frame before the boots land.
 func advance_air() -> float:
+	if air_throw_locked():
+		air_throw_tick += 1
+		trace_y = 0
+		return -air_throw_face * Air.BACK_DISTANCE / Alloy.THROW_RELEASE
+	air_throw_tick = -1
 	var previous_y := body.y
 	var travel_x := body.advance()
 	trace_y = body.y - previous_y
@@ -191,7 +224,7 @@ func advance_air() -> float:
 	return travel_x
 
 func guard_ready() -> bool:
-	return move.is_empty() and body.dash_age < 0 and body.landing_lock == 0 and (
+	return air_throw_tick < 0 and move.is_empty() and body.dash_age < 0 and body.landing_lock == 0 and (
 		body.air_tick < 0 or body.air_tick > Air.PREJUMP)
 
 func advance_round_end(face: int) -> float:
@@ -215,6 +248,9 @@ func advance_fighter(horizontal: int, crouched: bool, stun: int, face: int) -> f
 func step_motion(delta_x: float, crouched: bool) -> void:
 	trace_from = []
 	motion_clock += 1
+	if air_throw_tick > 0:
+		personal_pose("air-call", AIR_THROW_KEYS[air_throw_tick-1])
+		return
 	if body.air_tick >= 0 or (body.landing_pose > 0 and is_zero_approx(delta_x)):
 		personal_pose("hop", body.hop_pose())
 		return

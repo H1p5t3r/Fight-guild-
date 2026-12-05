@@ -138,6 +138,28 @@
         "../acrobatics/daggers.png"
       ],
       "prompt": "Wide horizontal 3:1 fighting game super cut-in illustration, a single close two-character composition from these exact character sprite model sheets. Match engraved bold ink shapes, cel shading, cream, black, bronze and forge orange. Hearth is the primary large face just RIGHT of center, an elderly female smith with strong lined nose and cheek, white hair, deep brown worn hood, focused eyes looking diagonally up to screen RIGHT, thick small square steel pauldron. Both hands on one diagonal wooden haft entering the bottom edge, no blades or extra hands near her face. Behind her over the LEFT shoulder use one smaller dark silhouette of the hooded ninja Alloy from second reference, cream high steel collar and exactly two gold eye-glints in a black void, his orange scarf fluttering. Dramatic solid foreground silhouettes, quiet warm off-white background mostly with restrained expressive brush ink strokes, tonal separation of faces. No type, no letters, no text, no symbols, no logos, no border, no UI. Key faces visible across the MIDDLE horizontal band of the overall composition to fit a short wide camera aperture. Screen print paper grain, exact costume matches."
+    },
+    "holds": {
+      "file": "holds.png",
+      "sha256": "824370adc8f41aa7ae433d050cf42a7eea032164fb41370bfd5403c6d3bab087",
+      "references": [
+        "checks.png"
+      ],
+      "reference_sha256": [
+        "42babe7ed4e35dd87b273626ea28af32f1170e9e5b3885c03947d1f29ebd0787"
+      ],
+      "prompt": "Create a clean 3-column two-row production animation sheet, six separate full-body NON-overlapping cels of the SAME Hearth as this color master. Exactly match her hunched aging proportions, white face-framing hair, tan hood with worn small steel pauldrons, empty backpack frame, rusty burnt-orange fabric and charcoal trousers. All cels one size, consistent baseline, actor facing RIGHT in strict side view. Each tile fully fits the actor with margin. Flat pure white background suitable for matting, full-color precisely inked game animation, no labels, symbols, shadows on floor or motion paths. Her hand nearest camera holds a single short straight brown dowel marker only, later replaced by finished billhook in engine. Other arm acts freely. No other fighter, full polearm, additional rods, copies, or props. Focus readable anatomical hands, timing silhouettes and weight on feet. Grounded leverage throws. Top row beats: 1 open forward hand grips an imaginary opponent's sleeve near chest height, planted wide. 2 pull sleeve close and lower left shoulder, hips well back. 3 arms extend driving imaginary opponent away to right as she braces the staff, sleeves snap. Bottom row: 4 looking RIGHT draws opponent in towards front hip with open hand; 5 torque / pivot low over the planted handle with elbow sweeping over shoulder; 6 torso twists back toward LEFT while feet still broadly point right, open hand follows through to LEFT after tossing opponent over her back. Stable silhouettes at every endpoint. No opponent drawn."
+    },
+    "burst": {
+      "file": "burst.png",
+      "sha256": "1b6ed5fc9876c6a37e08e6f72cbaca49f84b2bfa6fcadb98c740f9d88ef26496",
+      "references": [
+        "checks.png"
+      ],
+      "reference_sha256": [
+        "42babe7ed4e35dd87b273626ea28af32f1170e9e5b3885c03947d1f29ebd0787"
+      ],
+      "prompt": "Create a clean 3-column two-row production animation sheet, six separate full-body NON-overlapping cels of the SAME Hearth as this color master. Exactly match her hunched aging proportions, white face-framing hair, tan hood with worn small steel pauldrons, empty backpack frame, rusty burnt-orange fabric and charcoal trousers. All cels one size, consistent baseline, actor facing RIGHT in strict side view. Each tile fully fits the actor with margin. Flat pure white background suitable for matting, full-color precisely inked game animation, no labels, symbols, shadows on floor or motion paths. Her hand nearest camera holds a single short straight brown dowel marker only, later replaced by finished billhook in engine. Other arm acts freely. No other fighter, full polearm, additional rods, copies, or props. Focus readable anatomical hands, timing silhouettes and weight on feet. Blacksmith defensive Burst: 1 knees bend and hood dips, one free arm curling inward over her heavy pack harness as she prepares; 2 tighter deep crouch elbows crossed in front of hood; 3 tightest full-body protective shell around the rack and harness, readable hunched old woman behind guarded hand. 4 explosively opens full chest throws free hand outward and opens fingers clear, boots and torso stable; 5 open-arm held expansion, hair and orange cloth kick outward; 6 braces and returns weight to grounded cane under hip exhausted. No rings, sparks or effects as those draw in game centered on her."
     }
   }
 }

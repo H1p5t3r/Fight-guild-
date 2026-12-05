@@ -4,10 +4,10 @@ const BACK := 0
 const CAPTAIN := 1
 const PARTNER := 2
 const KEYS := [
-	{KEY_LEFT:"left",KEY_RIGHT:"right",KEY_DOWN:"guard",KEY_UP:"jump",KEY_SPACE:"dash",KEY_J:"punch",KEY_K:"kick",KEY_L:"Slash",KEY_I:"Heavy",KEY_1:"daggers",KEY_2:"scythe",KEY_3:"hatchet",KEY_4:"broadsword"},
-	{KEY_A:"left",KEY_D:"right",KEY_S:"guard",KEY_W:"jump",KEY_E:"dash",KEY_V:"punch",KEY_F:"kick",KEY_G:"Slash",KEY_H:"Heavy",KEY_R:"daggers",KEY_T:"scythe",KEY_Y:"hatchet",KEY_U:"broadsword"}]
+	{KEY_LEFT:"left",KEY_RIGHT:"right",KEY_DOWN:"guard",KEY_UP:"jump",KEY_SPACE:"dash",KEY_J:"punch",KEY_K:"kick",KEY_L:"Slash",KEY_I:"Heavy",KEY_O:"drive",KEY_N:"burst",KEY_1:"daggers",KEY_2:"scythe",KEY_3:"hatchet",KEY_4:"broadsword"},
+	{KEY_A:"left",KEY_D:"right",KEY_S:"guard",KEY_W:"jump",KEY_E:"dash",KEY_V:"punch",KEY_F:"kick",KEY_G:"Slash",KEY_H:"Heavy",KEY_Q:"drive",KEY_B:"burst",KEY_R:"daggers",KEY_T:"scythe",KEY_Y:"hatchet",KEY_U:"broadsword"}]
 const PAD := {JOY_BUTTON_DPAD_LEFT:"left",JOY_BUTTON_DPAD_RIGHT:"right",JOY_BUTTON_DPAD_DOWN:"guard",JOY_BUTTON_DPAD_UP:"jump",JOY_BUTTON_B:"punch",JOY_BUTTON_A:"kick",
-	JOY_BUTTON_X:"daggers",JOY_BUTTON_Y:"scythe",JOY_BUTTON_LEFT_SHOULDER:"hatchet",JOY_BUTTON_RIGHT_SHOULDER:"broadsword",JOY_BUTTON_LEFT_STICK:"dash"}
+	JOY_BUTTON_X:"daggers",JOY_BUTTON_Y:"scythe",JOY_BUTTON_LEFT_SHOULDER:"hatchet",JOY_BUTTON_RIGHT_SHOULDER:"broadsword",JOY_BUTTON_LEFT_STICK:"dash",JOY_BUTTON_RIGHT_STICK:"burst"}
 
 class MirrorFighter:
 	var moves := Ground.new()
@@ -66,6 +66,7 @@ func refresh_pads() -> void:
 	pads.assign(Input.get_connected_joypads())
 
 func reset_round(entrance: bool, facing := 1) -> void:
+	defense.reset(entrance)
 	for i in 2:
 		var p := teams[i]
 		p.moves.interrupt()
@@ -91,12 +92,16 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	sequence.owner = -1
 	reset_flash()
 	slam_takeout = false
+	thrown_loser = -1
 	phase = "arrival" if entrance else "fight"
 	age = 0
 	update_hud()
 	redraw_match()
 
 func release_directions() -> void:
+	for f in defense.fighters:
+		f.pressed.clear()
+		f.request = ""
 	program_pressed.clear()
 	for p in teams:
 		p.held.clear()
@@ -152,6 +157,11 @@ func _input(e: InputEvent) -> void:
 		enter_program(owner,command,pressed,e.is_echo(),e is InputEventJoypadButton)
 		get_viewport().set_input_as_handled()
 		return
+	var chord := defense.chord(owner,command,pressed,movement(p)*p.assist.hearth_face)
+	if not chord.is_empty(): defense.request(owner,chord,self)
+	if not chord.is_empty() or command in ["drive","burst"]:
+		get_viewport().set_input_as_handled()
+		return
 	if command in ["left","right","guard"]:
 		p.held[command] = pressed
 		direction_changed(p)
@@ -185,8 +195,65 @@ func movement(p: MirrorFighter) -> int:
 func high(p: MirrorFighter) -> bool:
 	return not low(p) and movement(p)*p.assist.hearth_face < 0
 
+func def_moves(i: int) -> Ground: return teams[i].moves
+func def_body(i: int) -> Personal: return teams[i].moves.body
+func def_x(i: int) -> float: return teams[i].assist.hearth_x
+func def_hp(i: int) -> int: return teams[i].health
+func def_stun(i: int) -> int: return teams[i].stun
+
+func def_super_lock() -> bool:
+	if sequence.owner >= 0 or flash_left > 0: return true
+	for p in teams:
+		if p.moves.move == Ground.SUPER or not p.assist.instruction.state.is_empty(): return true
+	return false
+
+func def_neutral(i: int) -> bool:
+	var moves := teams[i].moves
+	return (moves.guard_ready() or moves.air_throw_tick == Study.THROW_RELEASE) and moves.body.down_left == 0
+
+func def_guard(i: int) -> bool:
+	var p := teams[i]
+	return can_guard(p) and (high(p) or (low(p) and p.moves.body.air_tick < 0) or p.guarded and p.stun > 0)
+
+func def_react(i: int, duration: int, guarding: bool) -> void:
+	teams[i].stun = duration
+	teams[i].guarded = guarding
+
+func def_interrupt(i: int) -> void:
+	var p := teams[i]
+	p.buffer = ""
+	p.moves.interrupt()
+	p.moves.body.interrupt_dash()
+
+func def_place(i: int, home: float, target: float, face: int) -> void:
+	var p := teams[i].assist
+	var other := teams[1-i].assist
+	p.hearth_x = home
+	other.foe_x = home
+	p.foe_x = target
+	other.hearth_x = target
+	p.hearth_face = face
+	other.hearth_face = -face
+
+func def_pair_assists() -> void:
+	for p in teams:
+		update_rack(p.assist,p.moves)
+		p.view = p.assist.next_frame()
+		partner_foley(p.assist,p.view)
+	sample = teams[0].view
+
+func def_throw_damage(i: int, damage: int) -> void:
+	def_body(i).earn(damage,true,false)
+	def_body(1-i).earn(damage,false,false)
+	teams[1-i].health = maxi(0,teams[1-i].health-damage)
+	if teams[1-i].health == 0: thrown_loser = 1-i
+	check_mirror_result()
+
+func def_cpu_decision() -> void:
+	pass
+
 func issue(p: MirrorFighter, command: String) -> void:
-	if p.stun > 0 or p.moves.body.down_left > 0 or sequence.owner >= 0 or flash_left > 0: return
+	if defense.locked(teams.find(p)) or p.stun > 0 or p.moves.body.down_left > 0 or sequence.owner >= 0 or flash_left > 0: return
 	if command in ["dash_left", "dash_right"]:
 		p.moves.air_dash(-1 if command == "dash_left" else 1, p.assist.hearth_face, p.assist.hearth_x)
 		return
@@ -194,8 +261,7 @@ func issue(p: MirrorFighter, command: String) -> void:
 		if p.moves.move.is_empty(): p.moves.body.jump(movement(p))
 		return
 	if command in WEAPONS:
-		if p.moves.can_call() and p.assist.use_this(command,p.assist.foe_x,"live"):
-			p.moves.interrupt()
+		if p.moves.call_alloy(p.assist,command):
 			play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"),-10)
 		return
 	command = p.moves.resolve_button(command,low(p),absf(p.assist.foe_x-p.assist.hearth_x))
@@ -206,11 +272,12 @@ func advance_body(p: MirrorFighter) -> float:
 	if p.stun > 0: p.stun -= 1
 	if p.moves.recovery_complete(): p.moves.interrupt()
 	if p.assist.phase == "super" and p.moves.move != Ground.SUPER: p.assist.finish_super(sim.hearth_x)
-	var delta := p.moves.advance_fighter(movement(p), low(p), p.stun, sim.hearth_face)
+	var delta := p.moves.advance_fighter(0 if defense.locked(teams.find(p)) else movement(p), low(p), p.stun, sim.hearth_face)
 	air_foley(p.moves)
 	return clampf(sim.hearth_x+delta,40,960)
 
 func boxes_of(p: MirrorFighter) -> Array[Rect2]:
+	if defense.fighters[teams.find(p)].invulnerable(): return []
 	return p.moves.hurtboxes(p.assist.hearth_x, p.assist.hearth_face)
 
 func separate_positions(xs: Array[float]) -> void:
@@ -224,7 +291,7 @@ func separate_positions(xs: Array[float]) -> void:
 	xs[1-left_id] = near+gap
 
 func can_guard(p: MirrorFighter) -> bool:
-	return p.moves.body.down_left == 0 and p.moves.guard_ready() and (p.stun == 0 or p.guarded)
+	return not defense.locked(teams.find(p)) and p.moves.body.down_left == 0 and p.moves.guard_ready() and (p.stun == 0 or p.guarded)
 
 func fight_tick() -> void:
 	if sequence.owner >= 0:
@@ -276,6 +343,7 @@ func fight_tick() -> void:
 			continue
 		var data: Dictionary = event.data
 		var block := bool(event.block)
+		defense.cancel(1-int(event.owner))
 		if not block:
 			var reserve := 1 if ((event.get("skewer",false) and not trade) or event.get("last",false)) and other.health > 0 else 0
 			other.health = maxi(reserve,other.health-int(data.damage))
@@ -399,7 +467,7 @@ func _physics_process(_delta: float) -> void:
 	match phase:
 		"arrival":
 			if age >= 75: start_fighting()
-		"fight": fight_tick()
+		"fight": fight_frame()
 		"takeout","fall","victory":
 			if slam_takeout: settle_final_drop(teams[score.last_winner].assist)
 			if phase != "takeout" or age%3 == 0:
@@ -439,6 +507,7 @@ func rack_label(p: MirrorFighter) -> String:
 
 func update_hud() -> void:
 	if bars.is_empty() or teams[0].view.is_empty(): return
+	update_lamps()
 	for i in 2: bars[i].value = teams[i].health
 	momentum.visible = phase == "fight"
 	momentum.text = "P1   "+meter_label(teams[0].moves.body.meter)+"        P2   "+meter_label(teams[1].moves.body.meter)
@@ -451,7 +520,7 @@ func update_hud() -> void:
 		hint.text = "Enter / A   Start scrum"
 	elif phase == "fight":
 		if age < 50: caption.text = MatchCeremony.round_call(score.next_number())
-		hint.text = "P1  Arrows · J K L I · 1–4 · Space dash     P2  WASD · V F G H · R T Y U · E dash     Pad  L3 dash"
+		hint.text = "P1  Arrows · J K L I · 1–4 · N Burst     P2  WASD · V F G H · R T Y U · B Burst     Throw   ←/→ + P+K"
 		if flash_left > 0: caption.text = ""
 	elif phase == "result":
 		hint.text = "Scrums  %d – %d" % [score.wins[0],score.wins[1]]
@@ -494,14 +563,18 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 		CAPTAIN:
 			if phase == "fight": art.air_wake(p.moves, zero, units)
 			home.y += p.moves.body.y*units
-			if sequence.owner == 1-i:
+			pressure_ring(canvas,i,home,units,face,false)
+			if defense.owner == 1-i:
+				home.y += defense.height * units
+				art.throw_receiver(p.moves,s.stock,home,units,face,defense.tick)
+			elif sequence.owner == 1-i:
 				if sequence.tick >= Capture.SLAM:
 					art.result_actor("loss",3,zero+Vector2.RIGHT*sequence.landing*units,units,face,s.stock)
 				else:
 					var loose := sequence.loose_pole()
 					art.capture_cel(art.izuna.pole,"izuna-pole",0,zero+loose.origin*units,units,1,loose.get_rotation())
 					art.capture_cel(art.izuna.receiver,"izuna-receiver",0,zero+sequence.victim_point()*units,units,face,sequence.rotation())
-			elif slam_takeout and phase in ["takeout","fall"] and score.last_winner != i:
+			elif (slam_takeout or thrown_loser == i) and phase in ["takeout","fall"] and score.last_winner != i:
 				art.result_actor("loss",3,home,units,face,s.stock)
 			elif phase in ["fall","victory","result"] and score.last_winner!=i:
 				var fall_key := mini(3,key(LOSS,age*2)) if phase=="fall" else 3
@@ -515,6 +588,8 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 					art.acting_cel("turn",4+key(CHECK,tick),knee,units,face)
 			elif phase == "fight" and p.moves.body.down_left > 0:
 				art.result_actor("loss",p.moves.body.fall_pose(),home,units,face,s.stock)
+			elif p.moves.clip in ["burst","holds"]:
+				art.ground_actor(p.moves,s.stock,home,units,face)
 			elif p.stun > 0 and not p.guarded:
 				art.result_actor("loss",0,home,units,face,s.stock)
 			elif s.get("instruction_throw",-1)>=0 and p.moves.move.is_empty() and ((programming and flash_owner==i) or (p.moves.direction==0 and p.moves.body.air_tick<0 and not low(p))):
@@ -522,6 +597,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 			elif s.cast and p.moves.move.is_empty() and p.moves.direction==0 and p.moves.body.air_tick < 0:
 				art.hearth_actor(s,home,units,face)
 			else: art.ground_actor(p.moves,s.stock,home,units,face)
+			pressure_ring(canvas,i,home,units,face,true)
 		PARTNER:
 			for prop: Dictionary in s.props:
 				art.weapon(prop,zero+Vector2(lane.x*float(prop.rear_parallax),0),units,zero.y)

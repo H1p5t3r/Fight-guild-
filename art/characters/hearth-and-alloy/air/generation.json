@@ -1,6 +1,6 @@
 {
   "tool": "ImageGen",
-  "units": "Same scale across the four sheets. Original white-paper masters.",
+  "units": "All air sheets share the same proof scale. Original white-paper masters.",
   "images": [
     {
       "file": "hop.png",
@@ -38,6 +38,14 @@
         "art/characters/hearth-and-alloy/air/air-checks.png"
       ],
       "sha256": "e90b11289849f9420e87b3da00548bc12ea083acef5b4714ddebda0c15f511ec"
+    },
+    {
+      "file": "air-call.png",
+      "prompt": "Use the supplied production sprite sheet as the model lock and repaint it as three new key poses of Hearth tossing a weapon in mid-hop. Same exact compact mature silver-haired hooded woman, orange torn apron, segmented plate on the near shoulder, brown tied hood and heavy boots, wood and brass empty weapon rack on her back. The same clean dark ink, colored highlights, side-view game sprite painting, same facial features and proportions in every tile. White paper background. Uniform 3 columns x 2 rows on a 3:2 landscape canvas; the top row is the action, the bottom row is a second artist's take on the identical three poses. Isolated whole bodies with white gutters, similar height in all six cells, facing SCREEN RIGHT, knees tucked, boots off ground, hips and torso at a common level. The nearer (screen-left, segmented-armor) arm always holds a very SHORT straight wrapped dowel vertically at the hip, near hand roughly level with the belt. Keep that support grip and hand clearly separate from the throwing hand; the game artist attaches the billhook later. The farther arm is orange-sleeved with a brown glove. Column 1: farther hand reaches up next to the back/top of the hood to pull a weapon from the top of the rack; the shoulder rolls back; only one hand at the rack. Column 2: elbow drives forward, far hand has come out in front of the face at shoulder height, fingers just starting to open, weight tucked. Column 3: palm visibly open toward the opponent, far arm fully extended forward and slightly upward in a clean throwing follow-through. Keep two arms and two legs visible at all times, unchanging head scale, no extra hands. No actual thrown implement or long weapon anywhere, no shadows on the ground, no lettering, no grids, no swooshes, no effects. Very important that the open hand comes from the FAR sleeve only and armor hand never releases the dowel. Crisp readable fighting-game cels, slightly forward head, holding her weight, never a superhero pose.",
+      "references": [
+        "art/characters/hearth-and-alloy/air/air-checks.png"
+      ],
+      "sha256": "48df0e91229e1c96ace8180b3430e9a263f792bddd530aa001b34b00729a20bd"
     }
   ]
 }

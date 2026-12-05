@@ -66,6 +66,21 @@ At the top of the hop, the tucked dash puts the lowest boot hurtbox 154–155 un
 
 [60 fps gameplay and Smoke spacing comparison](../exports/Project-G-Hearth-Aerial-Kit.mp4) · [Movement controller](../godot/scripts/hearth_air.gd) · [Drawings and registration](../scripts/hearth_air_art.py) · [Matchup regression](../godot/tests/hearth_air_test.gd)
 
+### Aerial weapon calls, throws and Burst
+
+Airborne Hearth can throw any stocked **Use This!** weapon from a free hop or cancel j.P, j.K, j.S or j.Hs on hit or block. On a whiff, her normal must recover first. During the four live frames from reach to release she holds her height and travels **24 pitch units backward**, six per frame, the same distance and travel speed as her back air dash. The wall limits this travel. On the fifth frame she can attack, guard or spend an available air dash while Alloy goes for the catch. The throw preserves her current air-dash charge. Hitstop pauses the throw and recoil together. The first call still snapshots the opponent’s location and a chained call aims at Alloy.
+
+| Ground throw | Input | Release |
+| --- | --- | --- |
+| Forward | Toward + Punch and Kick together | Hearth braces the shaft and sends the opponent forward. |
+| Back | Away + Punch and Kick together | Hearth turns under the grip and throws the opponent past her back, switching sides. |
+
+Both throws start in 2 frames, reach 104 pitch units, and allow a defender to tech during the first 6 frames of the 40-frame hold. Release deals 9 of 100 health and leaves a 42-frame knockdown. The captains finish **340 pitch units apart**. At a wall Hearth takes the unused displacement. P1 uses **J+K**, P2 uses **V+F**, and pad uses **B+A** with the selected direction.
+
+With a full **BURST!** gauge, press **N** for P1, **B** for P2 or **R3** on pad. Keyboard also accepts Drive (**O** for P1 or **Q** for P2) plus any normal. Hearth draws her arms in around the pack and releases a pressure ring on frame 8. A clean neutral Gold Burst fills Momentum. A Blue Burst escapes hitstun or blockstun. A blocked ground Burst is **−45**. A blocked air Burst leaves **30 frames of grounded recovery after touchdown**. Supers and grabs lock both gauges. Charge carries between rounds and refills for a rematch.
+
+[60 fps gameplay review](../exports/Project-G-Hearth-Keepaway.mp4) · [Gameplay and meter tests](../godot/tests/hearth_defense_test.gd)
+
 ### Instruction
 
 Enter up to four **Use This!** button presses during the 84-frame freeze (1.4 seconds). Keys **1 / 2 / 3 / 4** select Daggers / Scythe / Hatchet / Broadsword. Player two uses **R / T / Y / U**. Both controllers use **X / Y / LB / RB**. Release and tap again to repeat a call. Four of one kind is legal, including when its weapon is already on the pitch. Leaving slots empty shortens the program. With zero entries Hearth spends the meter and throws an empty bag. Alloy resumes any collection already owed.

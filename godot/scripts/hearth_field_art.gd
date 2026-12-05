@@ -107,11 +107,11 @@ func register_frames(value: Variant) -> void:
 		else:
 			for entry: Variant in value.values(): register_frames(entry)
 
-func actor(key: Dictionary, origin: Vector2, units: float, facing := 1, phase := 0.0, color := Color.WHITE, ink := Ink.BASE) -> void:
+func actor(key: Dictionary, origin: Vector2, units: float, facing := 1, phase := 0.0, color := Color.WHITE, ink := Ink.BASE, rotation := 0.0) -> void:
 	var texture: AtlasTexture = atlases[key.atlas_id]
 	var scale := units / float(key.pixels_per_world_unit)
 	origin.y -= float(key.get("travel_up", 0)) * phase * units
-	canvas.draw_set_transform(origin, 0, Vector2(facing, 1)*scale)
+	canvas.draw_set_transform(origin, rotation, Vector2(facing, 1)*scale)
 	canvas.draw_texture_rect_region(ink_texture(texture.atlas, ink), Rect2(-Study.xy(key.pivot), texture.region.size), texture.region, color)
 	canvas.draw_set_transform(Vector2.ZERO)
 
@@ -156,10 +156,10 @@ func hearth_actor(s: Dictionary, at: Vector2, units: float, facing := 1) -> void
 	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units, facing)
 	draw_stock(stock, at, units, facing)
 
-func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
+func draw_stock(stock: Dictionary, at: Vector2, units: float, facing := 1, rotation := 0.0) -> void:
 	for id: String in idle.slots:
 		if stocked(stock,id):
-			actor(idle.slots[id], at, units, facing)
+			actor(idle.slots[id], at, units, facing, 0, Color.WHITE, Ink.BASE, rotation)
 
 func smoke_cel(fx: Dictionary, seat: Dictionary, zero: Vector2, units: float, lane := Vector2.ZERO) -> void:
 	var age: int = fx.age
@@ -372,19 +372,31 @@ func limb_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var in_front := ground.strike_number() > 0
 	if not in_front: pole_sweep(ground,at,units,facing)
-	var clip: String = ground.clip
+	registered_cel(ground.clip,ground.cels[ground.clip],ground.frame(),stock,at,units,facing)
+	if in_front:
+		pole_sweep(ground,at,units,facing)
+		limb_smear(ground,at,units,facing)
+
+func registered_cel(clip: String, sheet: Dictionary, key: Dictionary, stock: Dictionary, at: Vector2, units: float, facing: int, rotation := 0.0) -> void:
 	var page := "ground-" + clip
 	if not acting_sheets.has(page):
 		acting_sheets[page] = load(DIRECTORY + page + ".webp")
-	var key: Dictionary = ground.frame()
 	var region := Rect2(Study.xy(key.region), Vector2(key.region[2],key.region[3]))
-	var scale := units / float(ground.cels[clip].units)
-	canvas.draw_set_transform(at, 0, Vector2(facing, 1)*scale)
+	var scale := units / float(sheet.units)
+	canvas.draw_set_transform(at, rotation, Vector2(facing, 1)*scale)
 	canvas.draw_texture_rect_region(acting_sheets[page], Rect2(-Study.xy(key.pivot), region.size), region)
 	canvas.draw_set_transform(Vector2.ZERO)
 	# The eyelet on the original empty rack fixes all five inventory layers.
 	var rack_offset := Study.xy(key.rack) - Vector2(-38, -112)
-	draw_stock(stock, at + Study.signed_vector(rack_offset, facing)*units, units, facing)
-	if in_front:
-		pole_sweep(ground,at,units,facing)
-		limb_smear(ground,at,units,facing)
+	draw_stock(stock, at + Study.signed_vector(rack_offset, facing).rotated(rotation)*units, units, facing,rotation)
+
+func throw_receiver(ground: Ground, stock: Dictionary, at: Vector2, units: float, face: int, tick: int) -> void:
+	if tick < 9 or tick >= 32:
+		result_actor("loss",0 if tick < 9 else 3,at,units,face,stock)
+		return
+	var turn := smoothstep(11,32,tick)
+	var rotation := -face * 1.03 * turn
+	var chest := Vector2(-10*face,-80)
+	var pivot := at + (Vector2(chest.x,lerpf(-80,-36,turn))-chest.rotated(rotation))*units
+	var sheet: Dictionary = ground.cels.thorn
+	registered_cel("thorn",sheet,sheet.frames[sheet.names.tuck],stock,pivot,units,face,rotation)

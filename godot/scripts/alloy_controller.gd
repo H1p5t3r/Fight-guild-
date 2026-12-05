@@ -339,7 +339,8 @@ func socket(id: String, key_name: String, direction: int) -> Dictionary:
 
 func airborne_throw(call: Dictionary, age: int) -> Dictionary:
 	var start := Vector2(call.origin,0) + signed_vector(RELEASE_HAND,call.throw_face)
-	if age < THROW_RELEASE: start = Vector2(call.pack).lerp(start,float(age)/THROW_RELEASE)
+	if call.has("air_hand"): start = call.air_hand
+	elif age < THROW_RELEASE: start = Vector2(call.pack).lerp(start,float(age)/THROW_RELEASE)
 	var t := clampf(float(age-THROW_RELEASE)/(FLIGHT-THROW_RELEASE),0,1)
 	return spinning_throw(call.piece.kind,call.face,call.throw_face,start,call.x,t,68)
 

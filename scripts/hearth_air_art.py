@@ -43,9 +43,18 @@ BILLHOOK = [
     ("heavy_brake","air-billhook",5,(122,279),(154,69),(165,163),(214,200),113,[(163,85,193,121),(106,97,175,160),(65,161,129,237),(111,164,177,257)]),
 ]
 
-def bake(source=SOURCE, output=OUTPUT):
+AIR_CALL = [
+    ("gather","air-call",0,(138,278),(146,46),(136,137),(144,115),72,[(169,61,200,105),(94,77,168,157),(75,150,203,254)]),
+    ("pass","air-call",1,(135,278),(145,46),(132,137),(141,115),72,[(168,60,197,105),(87,76,167,158),(172,74,233,125),(66,148,197,254)]),
+    ("release","air-call",2,(144,278),(147,46),(135,137),(144,115),72,[(170,60,200,104),(90,76,174,157),(171,74,264,125),(75,148,209,254)]),
+]
+THROW_GRIP = {"gather":(127,66), "pass":(232,83), "release":(256,83)}
+
+def bake(source=SOURCE, output=OUTPUT, groups=None, centers=None):
     clips = {}
-    for clip, poses in [("hop", HOP), ("air-checks", CHECKS), ("air-billhook", BILLHOOK)]:
+    if groups is None:
+        groups = [("hop", HOP), ("air-checks", CHECKS), ("air-billhook", BILLHOOK), ("air-call", AIR_CALL)]
+    for clip, poses in groups:
         frames = []
         for name, master, tile, pivot, socket, rear, front, station, boxes in poses:
             with Image.open(source / (master + ".png")) as page:
@@ -58,6 +67,10 @@ def bake(source=SOURCE, output=OUTPUT):
             def point(coords):
                 return np.round((np.asarray(coords) - pivot) * WORLD_PER_PIXEL, 3).tolist()
             frame["hurt"] = [point(rect[:2]) + point(rect[2:]) for rect in boxes]
+            if name in THROW_GRIP:
+                frame["throw_grip"] = point(THROW_GRIP[name])
+            if centers and name in centers:
+                frame["chest"] = point(centers[name])
             if name in ["slash", "heavy"]:
                 frame["strike"] = np.round(strike_box(*np.asarray(frame["polearm"]), 1, False), 3).tolist()
             if name in ["jab", "heel"]:

@@ -7,6 +7,8 @@ const DASH_FROM := PREJUMP + 4
 const DASH_LIFT := 35.0
 const FORWARD_PAUSE := 10
 const BACK_PAUSE := 8
+const BACK_DISTANCE := 24.0
+const BACK_TRAVEL_TICKS := 4
 
 var dash_used := false
 var dash_age := -1
@@ -71,8 +73,8 @@ func begin_dash(side: int, face: int, x: float, cancel: bool) -> void:
 	forward_dash = side == face
 	dash_pause = FORWARD_PAUSE if forward_dash else BACK_PAUSE
 	if cancel: dash_pause = ceili(dash_pause * .5)
-	dash_frames = 5 if forward_dash else 4
-	dash_distance = 36.0 if forward_dash else 24.0
+	dash_frames = 5 if forward_dash else BACK_TRAVEL_TICKS
+	dash_distance = 36.0 if forward_dash else BACK_DISTANCE
 	dash_origin = Vector2(x, y)
 	falling = false
 	drift = 0.0

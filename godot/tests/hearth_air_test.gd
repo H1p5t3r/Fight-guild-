@@ -151,7 +151,7 @@ func commitments(m: Mirror) -> void:
 	key(m, KEY_SPACE)
 	check(p.moves.move == "j.Hs" and not p.moves.body.dash_used, "A missed billhook cannot cancel")
 	key(m, KEY_1)
-	check(p.assist.rack.stock("daggers") == 2, "Hearth keeps her ground-only weapon calls")
+	check(p.assist.rack.stock("daggers") == 2, "A whiffed jumping Heavy cannot cancel into Use This!")
 	while p.moves.body.air_tick >= 0: step(m)
 	check(p.moves.move.is_empty() and p.moves.body.landing_lock == 6, "Touchdown ends the attack on the floor")
 	for i in 6:

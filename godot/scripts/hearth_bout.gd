@@ -8,6 +8,7 @@ const Ground := preload("res://scripts/hearth_ground.gd")
 const Personal := preload("res://scripts/hearth_personal.gd")
 const Capture := preload("res://scripts/hearth_capture.gd")
 const FieldArt := preload("res://scripts/hearth_field_art.gd")
+const Defense := preload("res://scripts/hearth_defense.gd")
 # Face landmarks in the unmirrored paintings, ordered from left to right.
 # Instruction shows Hearth giving the signal. Skewered! leads with Alloy.
 const INSTRUCTION_FACES: Array[Rect2] = [Rect2(.25, .115, .112, .285), Rect2(.802, .125, .069, .230)]
@@ -61,6 +62,7 @@ var rival_body := Personal.new()
 var sequence := Capture.new()
 var flash := SuperFreeze.new()
 var slam_takeout := false
+var thrown_loser := -1
 var flash_left := 0
 var flash_owner := 0
 var flash_assist: Study
@@ -111,6 +113,8 @@ var caption := Label.new()
 var hint := Label.new()
 var inventory := Label.new()
 var bars: Array[ProgressBar] = []
+var defense := Defense.new()
+var lamps := BurstScoreboard.new()
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -165,6 +169,10 @@ func _ready() -> void:
 	momentum.add_theme_font_size_override("font_size",20)
 	momentum.add_theme_constant_override("outline_size",4)
 	add_child(momentum)
+	lamps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lamps.position = Vector2(0,-48)
+	lamps.size = Vector2(1280,100)
+	add_child(lamps)
 	add_child(flash)
 	flash.add_child(strip)
 	add_child(round_fade)
@@ -178,6 +186,9 @@ func _exit_tree() -> void:
 		voice.stream = null
 
 func release_directions() -> void:
+	for f in defense.fighters:
+		f.pressed.clear()
+		f.request = ""
 	left = false
 	right = false
 	guard = false
@@ -188,6 +199,7 @@ func release_directions() -> void:
 	ground.body.clear_input()
 
 func reset_round(entrance: bool, facing := 1) -> void:
+	defense.reset(entrance)
 	calls = Study.new(art.data, area)
 	art.study = calls
 	calls.hearth_face = facing
@@ -217,6 +229,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	sequence.owner = -1
 	reset_flash()
 	slam_takeout = false
+	thrown_loser = -1
 	attack_age = -1
 	age = 0
 	phase = "arrival" if entrance else "fight"
@@ -258,6 +271,14 @@ func _input(event: InputEvent) -> void:
 	if phase == "fight":
 		ground.body.sample_direction(walking(),crouching(),calls.hearth_face)
 		var twice := ground.body.horizontal_tap(walking())
+		var button := defense_button(event)
+		if not button.is_empty() and not event.is_echo():
+			var chord := defense.chord(0,button,event.is_pressed(),walking()*calls.hearth_face)
+			if not chord.is_empty(): defense.request(0,chord,self)
+			if not chord.is_empty() or button in ["burst","drive"]:
+				get_viewport().set_input_as_handled()
+				return
+		if defense.locked(0): return
 		if sequence.owner >= 0 or flash_left > 0: return
 		var dash_button: bool = (event is InputEventKey and event.keycode == KEY_SPACE) or (
 			event is InputEventJoypadButton and event.button_index == JOY_BUTTON_LEFT_STICK)
@@ -339,7 +360,7 @@ func enter_program(owner: int, kind: String, pressed: bool, echo: bool, gamepad:
 		strip.present(flash_assist.instruction.program,owner,program_pad,float(flash_left)/Study.Instruction.FREEZE)
 
 func request_normal(id: String) -> void:
-	if hearth_stun > 0 or sequence.owner >= 0 or flash_left > 0: return
+	if hearth_stun > 0 or sequence.owner >= 0 or flash_left > 0 or defense.locked(0): return
 	id = ground.resolve_button(id,crouching(),absf(calls.foe_x-calls.hearth_x))
 	if stop_ticks == 0 or id == "follow.S":
 		begin_move(ground,calls,sample,id,0)
@@ -347,7 +368,7 @@ func request_normal(id: String) -> void:
 		buffered = id
 
 func begin_move(moves: Ground, assist: Study, view: Dictionary, id: String, player: int) -> bool:
-	if flash_left > 0: return false
+	if flash_left > 0 or defense.locked(player): return false
 	if id == Ground.INSTRUCTION and not assist.instruction.can_start(assist.phase): return false
 	if not moves.start(id): return false
 	if id == Ground.INSTRUCTION:
@@ -393,15 +414,123 @@ func meter_label(points: int) -> String:
 	return "Momentum   %d%%" % roundi(points / 100.0) + ("    •    SUPER READY" if points >= Personal.SUPER_COST else "")
 
 func call_weapon(id: String) -> void:
-	if sequence.owner < 0 and flash_left == 0 and hearth_stun == 0 and ground.can_call() and calls.use_this(id, calls.foe_x, "live"):
+	if sequence.owner < 0 and flash_left == 0 and hearth_stun == 0 and not defense.locked(0) and ground.call_alloy(calls,id):
 		play_foley(preload("res://assets/entrances/pitch/smoke-in.wav"), -10)
-		ground.interrupt()
 
 func start_fighting() -> void:
 	phase = "fight"
 	age = 0
 	update_hud()
 	queue_redraw()
+
+func defense_button(event: InputEvent) -> String:
+	if event is InputEventKey:
+		return {KEY_J:"punch",KEY_K:"kick",KEY_L:"Slash",KEY_I:"Heavy",KEY_O:"drive",KEY_N:"burst"}.get(event.keycode,"")
+	if event is InputEventJoypadButton:
+		return {JOY_BUTTON_A:"kick",JOY_BUTTON_B:"punch",JOY_BUTTON_RIGHT_STICK:"burst"}.get(event.button_index,"")
+	return ""
+
+func def_moves(i: int) -> Ground: return ground if i == 0 else null
+func def_body(i: int) -> Personal: return ground.body if i == 0 else rival_body
+func def_x(i: int) -> float: return calls.hearth_x if i == 0 else calls.foe_x
+func def_hp(i: int) -> int: return hp if i == 0 else rival_hp
+func def_stun(i: int) -> int: return hearth_stun if i == 0 else normal_stun
+
+func def_super_lock() -> bool:
+	return sequence.owner >= 0 or flash_left > 0 or ground.move == Ground.SUPER or not calls.instruction.state.is_empty()
+
+func def_neutral(i: int) -> bool:
+	if i == 0: return (ground.guard_ready() or ground.air_throw_tick == Study.THROW_RELEASE) and ground.body.down_left == 0
+	return rival_body.down_left == 0 and (attack_age < 0 or attack_age >= 60)
+
+func def_guard(i: int) -> bool:
+	if defense.locked(i): return false
+	if i == 0: return def_neutral(i) and (hearth_stun == 0 or hearth_guarded) and (walking()*calls.hearth_face < 0 or crouching() or hearth_guarded and hearth_stun > 0)
+	return (normal_stun == 0 or blocked) and rival_stance()[0] in ["block","crouch_idle"]
+
+func def_react(i: int, duration: int, guarding: bool) -> void:
+	if i == 0:
+		hearth_stun = duration
+		hearth_guarded = guarding
+	else:
+		normal_stun = duration
+		stun_duration = duration
+		blocked = guarding
+		low_block = false
+		recoil = "chest"
+
+func def_interrupt(i: int) -> void:
+	if i == 0:
+		buffered = ""
+		ground.interrupt()
+		ground.body.interrupt_dash()
+	else:
+		attack_age = -1
+		counter = Counter.NONE
+		pending_counter = Counter.NONE
+
+func def_place(i: int, home: float, target: float, face: int) -> void:
+	calls.hearth_x = home if i == 0 else target
+	calls.foe_x = target if i == 0 else home
+	calls.hearth_face = face if i == 0 else -face
+
+func def_separate(i: int, direction: int, gap: float) -> void:
+	var distance := minf(gap,880)
+	var near := clampf(def_x(i) if direction > 0 else def_x(i)-distance,60,940-distance)
+	def_place(i,near if direction > 0 else near+distance,near+distance if direction > 0 else near,direction)
+
+func def_pair_assists() -> void:
+	update_rack(calls,ground)
+	sample = calls.next_frame()
+	partner_foley(calls,sample)
+
+func def_throw_damage(i: int, damage: int) -> void:
+	def_body(i).earn(damage,true,false)
+	def_body(1-i).earn(damage,false,false)
+	if i == 0: rival_hp = maxi(0,rival_hp-damage)
+	else: hp = maxi(0,hp-damage)
+	if rival_hp == 0 or hp == 0:
+		thrown_loser = 1-i
+		end_round(rival_hp == 0)
+
+func def_cpu_decision() -> void:
+	# Anvil saves his defensive Burst for sustained pressure late in a scrum.
+	if rival_hp <= 30 and normal_stun >= 20 and not blocked and attack_age < 0 and age % 19 == 0:
+		defense.request(1,"burst",self)
+
+func fight_frame() -> void:
+	var health_before := [def_hp(0),def_hp(1)]
+	var was_air := [def_body(0).air_tick >= 0,def_body(1).air_tick >= 0]
+	def_cpu_decision()
+	defense.begin_tick(self)
+	if defense.owner >= 0:
+		defense.pose(def_moves(defense.owner),defense.owner)
+		defense.advance_pair(self)
+	else:
+		fight_tick()
+		if phase == "fight" and sequence.owner < 0 and flash_left == 0:
+			defense.finish_tick(self,was_air)
+	for i in 2:
+		var moves := def_moves(i)
+		if moves and phase == "fight": defense.pose(moves,i)
+		var f := defense.fighters[i]
+		f.charge = mini(CombatModel.BURST_MAX,f.charge + 20 * maxi(0,int(health_before[i])-def_hp(i)))
+
+func update_lamps() -> void:
+	lamps.visible = phase == "fight"
+	if lamps.visible:
+		lamps.present({"players":[{"burstCharge":defense.fighters[0].charge},{"burstCharge":defense.fighters[1].charge}],
+			"burstLocked":def_super_lock() or defense.grab_lock()})
+
+func pressure_ring(canvas: Control, i: int, at: Vector2, units: float, face: int, front: bool) -> void:
+	var f := defense.fighters[i]
+	if f.burst_left <= 0: return
+	var center := Vector2(0,-81)
+	var g := def_moves(i)
+	if g and g.clip == "burst": center = Study.xy(g.frame().chest)
+	var cue := {"character":0,"kind":2 if f.gold else 1,"tick":f.burst_age,"facing":face,
+		"center":at+Study.signed_vector(center,face)*units}
+	CombatBurst.draw_rings(canvas,[cue],units,front,reduced_motion)
 
 func close_scrum() -> void:
 	if round_fade.phase != "clear": return
@@ -441,7 +570,7 @@ func _physics_process(_delta: float) -> void:
 			if age == POMMEL_KNOCK: play_foley(preload("res://assets/audio/victories/tap.wav"))
 			if age >= ENTRANCE_END: start_fighting()
 		"fight":
-			fight_tick()
+			fight_frame()
 		"takeout":
 			settle_final_drop(calls)
 			# Let the finishing swing clear impact on the roster’s one-in-three
@@ -456,9 +585,9 @@ func _physics_process(_delta: float) -> void:
 		"fall":
 			advance_result_bodies()
 			advance_after_hit()
-			if result_take != "loss" and not slam_takeout and age <= FALL_TICKS:
+			if result_take != "loss" and not slam_takeout and thrown_loser < 0 and age <= FALL_TICKS:
 				calls.foe_x = clampf(fall_start + 38.0 * calls.hearth_face * ease(float(age)/FALL_TICKS,0.55),25,975)
-			if age == FALL_TICKS and not slam_takeout: play_foley(preload("res://assets/audio/combat-v2/land.wav"), -5)
+			if age == FALL_TICKS and not slam_takeout and thrown_loser < 0: play_foley(preload("res://assets/audio/combat-v2/land.wav"), -5)
 			if age == FALL_TICKS + DOWN_HOLD:
 				phase = result_take
 				age = 0
@@ -556,7 +685,7 @@ func fight_tick() -> void:
 		buffered = ""
 	if flash_left > 0: return
 	var before := calls.hearth_x
-	var distance := ground.advance_fighter(walking(), crouching(), hearth_stun, side)
+	var distance := ground.advance_fighter(0 if defense.locked(0) else walking(), crouching(), hearth_stun, side)
 	air_foley(ground)
 	step_hearth(distance)
 	var step := (calls.hearth_x - before) * side
@@ -573,7 +702,7 @@ func fight_tick() -> void:
 	if age % 240 == 150 and normal_stun == 0 and counter == Counter.NONE and attack_age not in range(24,46) and absf(calls.hearth_x-calls.foe_x) < 300:
 		if rival_body.jump(-side): attack_age = -1
 	calls.foe_x = clampf(calls.foe_x+rival_body.advance(),25,975)
-	if normal_stun == 0 and rival_body.air_tick < 0 and rival_body.down_left == 0:
+	if normal_stun == 0 and rival_body.air_tick < 0 and rival_body.down_left == 0 and not defense.locked(1):
 		if pending_counter != Counter.NONE: start_block_counter(side)
 		if attack_age < 0:
 			calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + 94 * side, 1.35)
@@ -585,7 +714,7 @@ func fight_tick() -> void:
 	var stance := rival_stance()
 	var enemy_face := check_face if counter != Counter.NONE else -side
 	var boxes: Array[Rect2] = []
-	if rival_body.down_left == 0:
+	if rival_body.down_left == 0 and not defense.fighters[1].invulnerable():
 		boxes = ground.rival_hurtboxes(calls.foe_x,stance[0],stance[1],enemy_face)
 		for i in boxes.size(): boxes[i].position.y += rival_body.y
 	sample = calls.next_frame(boxes, stance[0] == "block", stance[0] == "crouch_idle")
@@ -596,6 +725,7 @@ func fight_tick() -> void:
 		var event: Dictionary = sample.strike
 		var move_data := Study.Instruction.strike_data(event,Study.STRIKES[event.weapon])
 		blocked = event.result == "block"
+		defense.cancel(1)
 		low_block = blocked and stance[0] == "crouch_idle"
 		normal_stun = int(move_data.guard if blocked else move_data.stun)
 		stun_duration = normal_stun
@@ -623,6 +753,7 @@ func fight_tick() -> void:
 			if not overlap.has_area(): continue
 			var attack: Dictionary = Ground.MOVES[ground.move]
 			blocked = (stance[0] == "crouch_idle" and not attack.get("overhead", false)) or (stance[0] == "block" and not attack.get("low",false))
+			defense.cancel(1)
 			var move_data := ground.confirm_contact(blocked)
 			low_block = blocked and stance[0] == "crouch_idle"
 			stop_ticks = maxi(stop_ticks, move_data.stop)
@@ -653,8 +784,9 @@ func fight_tick() -> void:
 		if counter != Counter.STEP_TO_HEARTH and sample.vulnerable and reach >= 0 and reach <= ANVIL_REACH and (front < 0 or reach <= front):
 			if calls.confirm_opponent_hit(sample):
 				contact_feedback(Vector2(sample.x,-80), "shield",false,enemy_face,2)
-		elif front >= 0 and front <= ANVIL_REACH and ground.takes_hit(calls.hearth_x,shield,side):
-			var guarding := (walking()*side < 0 or (ground.body.air_tick < 0 and crouching())) and ground.guard_ready()
+		elif front >= 0 and front <= ANVIL_REACH and not defense.fighters[0].invulnerable() and ground.takes_hit(calls.hearth_x,shield,side):
+			var guarding := not defense.locked(0) and (walking()*side < 0 or (ground.body.air_tick < 0 and crouching())) and ground.guard_ready()
+			defense.cancel(0)
 			ground.body.earn(10,false,guarding)
 			hp = maxi(0, hp - (2 if guarding else 10))
 			hearth_guarded = guarding
@@ -671,6 +803,7 @@ func fight_tick() -> void:
 		attack_age = -1
 
 func air_foley(moves: Ground) -> void:
+	if moves.air_throw_tick >= 0: return
 	if moves.body.dash_age == moves.body.dash_pause + 1:
 		play_foley(preload("res://assets/audio/combat-v2/air_dash.wav"), -10)
 	elif moves.body.air_tick < 0 and moves.body.landing_pose == 4:
@@ -686,6 +819,7 @@ func swing_foley(moves: Ground) -> void:
 	play_foley(sound, -10)
 
 func update_rack(assist: Study, moves: Ground) -> void:
+	moves.update_throw_hand(assist)
 	assist.rack_offset = Study.xy(moves.frame().rack) - Vector2(-38, -112) + Vector2.DOWN * moves.body.y
 	if assist.clock - assist.last_throw in range(8) and moves.move.is_empty() and moves.body.air_tick < 0:
 		assist.rack_offset = Vector2.ZERO
@@ -753,6 +887,7 @@ func end_round(won: bool) -> void:
 	update_hud()
 
 func update_hud() -> void:
+	update_lamps()
 	momentum.visible = phase == "fight"
 	momentum.text = meter_label(ground.body.meter)
 	bars[0].value = hp
@@ -774,7 +909,7 @@ func update_hud() -> void:
 		if sample.down_age >= 0:
 			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
 			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
-		hint.text = "↑ Hop   Space / L3 Air dash   J K L I / B A LT RT   1–4 Alloy    236S Long Measure    236236S / 214214Hs Supers"
+		hint.text = "↑ Hop   Space / L3 Dash   J K L I Normals   1–4 Alloy   ←/→ + J+K Throw   N / R3 Burst"
 		if flash_left > 0: caption.text = ""
 	else:
 		caption.text = ""
@@ -915,6 +1050,7 @@ func _draw() -> void:
 		CombatTypography.word(self,word,center,roundi(84*scale_factor),size.x*.8,CombatTypography.PAPER,alpha,-.055,5*scale_factor)
 
 func rival_stance() -> Array:
+	if defense.locked(1): return ["ready",0]
 	if rival_body.air_tick >= 0:
 		var jump: Dictionary = FighterArt.catalog().fighters[0].attack_animations["17"]
 		var pose: Dictionary = jump.windup[1] if rival_body.air_tick < 25 else jump.recovery.back()
@@ -933,7 +1069,29 @@ func rival_stance() -> Array:
 func draw_rival(at: Vector2, units: float) -> void:
 	var facing := check_face if counter != Counter.NONE else -calls.hearth_face
 	anvil.position = Vector2.ZERO
-	if slam_takeout and phase in ["takeout","fall"]:
+	if defense.owner == 0:
+		at.y += defense.height * units
+		if defense.tick < 16:
+			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if defense.tick < 7 else 4),units,facing)
+		elif defense.tick < 33: FighterArt.apply(anvil,0,"wall_reel",2,units,facing)
+		else: FighterArt.apply(anvil,0,"knockdown",0,units,facing)
+		draw_set_transform(at,0,anvil.scale)
+		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var b := defense.fighters[1]
+	if b.burst_left > 0 and phase == "fight":
+		CombatBurst.warm(0)
+		anvil.position = at
+		var cue := CombatBurst.present(anvil,{"character":0,"age":b.burst_age,"burstTime":b.burst_left,"burstAirBlocked":b.air_blocked,"burstKind":2 if b.gold else 1,"facing":facing},units)
+		CombatBurst.draw_rings(self,[cue],units,false,reduced_motion)
+		draw_set_transform(at,0,anvil.scale)
+		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
+		draw_set_transform(Vector2.ZERO)
+		CombatBurst.draw_rings(self,[cue],units,true,reduced_motion)
+		anvil.position = Vector2.ZERO
+		return
+	if (slam_takeout or thrown_loser == 1) and phase in ["takeout","fall"]:
 		FighterArt.apply(anvil,0,"knockdown",0,units,facing)
 	elif phase == "fall" and result_take != "loss" and age < FALL_TICKS:
 		var t := float(age) / FALL_TICKS
@@ -980,7 +1138,10 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	else: draw_rival(rival+Vector2.DOWN*rival_body.y*units,units)
 	hearth.y += ground.body.y*units
 	art.air_wake(ground, zero, units)
-	if hearth_stun > 0 and not hearth_guarded:
+	pressure_ring(self,0,hearth,units,calls.hearth_face,false)
+	if ground.clip in ["burst","holds"]:
+		art.ground_actor(ground,sample.stock,hearth,units,calls.hearth_face)
+	elif hearth_stun > 0 and not hearth_guarded:
 		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
 	elif sample.get("instruction_throw",-1) >= 0 and ground.move.is_empty() and (programming or (ground.direction == 0 and ground.body.air_tick < 0 and not crouching())):
 		art.instruction_throw(sample.instruction_throw,sample.stock,hearth,units,calls.hearth_face)
@@ -988,6 +1149,7 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 		art.hearth_actor(sample, hearth, units,calls.hearth_face)
 	else:
 		art.ground_actor(ground, sample.stock, hearth, units,calls.hearth_face)
+	pressure_ring(self,0,hearth,units,calls.hearth_face,true)
 	for prop: Dictionary in sample.props:
 		art.weapon(prop, zero + Vector2(lane.x * float(prop.rear_parallax), 0), units, zero.y)
 	var tell := hatchet_tell(sample,calls,zero,units)
