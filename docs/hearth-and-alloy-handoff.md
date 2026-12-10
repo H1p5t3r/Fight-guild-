@@ -44,13 +44,13 @@ The fieldwork suite checkpoints Alloy on every tick of Daggers → Broadsword an
 
 ## Verify a change
 
-Run these commands from the repository root after building the native extension. The loop exercises the local bout, weapon retrieval, strikes, supers, air movement, throws, Burst and super cutaways. The regular Godot test runner includes all nine suites. Each suite prints its failure count. Check the output for Godot script errors as well.
+Run these commands from the repository root after building the native extension. The loop exercises the local bout, weapon retrieval, strikes, supers, air movement, throws, Burst and super cutaways. The regular Godot test runner includes all nine original suites and the online mirror test. Each suite prints its failure count. Check the output for Godot script errors as well.
 
 ```sh
 (
   set -e
   bash scripts/godot.sh --headless --editor --import
-  for suite in bout weapon_rack fieldwork ground personal instruction air defense cutaway; do
+  for suite in bout weapon_rack fieldwork ground personal instruction air defense cutaway peer; do
     bash scripts/godot.sh --headless --script "res://tests/hearth_${suite}_test.gd"
   done
 )

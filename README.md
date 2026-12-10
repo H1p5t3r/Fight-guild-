@@ -27,7 +27,7 @@ Use `bash scripts/godot.sh --editor` to edit the project. The play guide covers 
 
 ## Characters and production
 
-This branch adds **Versus → Hearth & Alloy**. Choose Anvil (CPU) or another local Hearth, then select a pitch area and choose **Fight**. The ordinary Versus selector contains the original six fighters. [Hearth and Alloy handoff](docs/hearth-and-alloy-handoff.md)
+This branch adds **Versus → Hearth & Alloy**. Choose CPU Anvil, Fillet or Smoke, a local Hearth mirror, or **Host online** / **Join online** for a rollback mirror. Pick a pitch area and choose **Fight**. The ordinary Versus selector contains the original six fighters. [Hearth and Alloy handoff](docs/hearth-and-alloy-handoff.md)
 
 Use the documentation index for fighter kits, combat rules, animation standards and source references. The media catalogue collects gameplay recordings and art reviews. [Documentation](docs/README.md) · [Downloads and review media](exports/README.md) · [Open work](docs/backlog.md)
 

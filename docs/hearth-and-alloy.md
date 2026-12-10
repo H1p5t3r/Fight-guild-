@@ -8,7 +8,7 @@ For the entrance, loss and both victory takes, see the [round acting study](hear
 
 ## Playable grounded toolkit
 
-In **Versus → Hearth & Alloy**, use left and right to walk, up to jump, and down to crouch and guard. **J / K / L / I** select Punch, Kick, Slash and Heavy. A pad uses **B / A / LT / RT**. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
+In **Versus → Hearth & Alloy**, use left and right to walk, up to jump, and down to crouch and guard. **J / K / L / I** select Punch, Kick, Slash and Heavy. A pad uses **B / A / LT / RT**. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick. Damage in these move descriptions and tables is given in percentage points. One point takes 10 HP from a 1,000-HP life bar.
 
 | Normal | Acting and striking surface | Startup / active / recovery |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Airborne Hearth can throw any stocked **Use This!** weapon from a free hop or ca
 | Forward | Toward + Punch and Kick together | Hearth steps in, braces the shaft and hops into the lift. Alloy meets the launch with a knee, chambers his leg and side-kicks the opponent down the pitch. |
 | Back | Away + Punch and Kick together | Hearth turns under the grip and throws across her back. Alloy follows the reversal with a cartwheel kick and a descending heel. |
 
-Both throws start in 2 frames and reach 104 pitch units. A connected throw lasts **160 frames from capture to release**, or 2⅔ seconds at 60 fps. The defender can tech during the first 6 frames. Release deals 9 of 100 health and gives the opponent 42 frames of knockdown. The captains finish **340 pitch units apart**. At a wall Hearth takes the unused displacement. P1 uses **J+K**, P2 uses **V+F**, and pad uses **B+A** with the selected direction.
+Both throws start in 2 frames and reach 104 pitch units. A connected throw lasts **160 frames from capture to release**, or 2⅔ seconds at 60 fps. The defender can tech during the first 6 frames. Release deals 90 HP (9%) and gives the opponent 42 frames of knockdown. The captains finish **340 pitch units apart**. At a wall Hearth takes the unused displacement. P1 uses **J+K**, P2 uses **V+F**, and pad uses **B+A** with the selected direction.
 
 A perched Alloy prepares after the tech window closes and leaves in smoke on frame 42. Hearth lifts on 48. Alloy strikes on 72 and 104. The opponent lands on 132 and skids 38 units as Alloy returns to his perch on 146. If Alloy is busy or down at capture, Hearth carries the opponent through the lift and throws them herself. Alloy’s weapon and recovery clocks keep running. A weapon goes back into stock when he hands it over. [60 fps throw review](../exports/Project-G-Hearth-Alloy-Throws.mp4) · [Choreography and contact marks](../godot/scripts/hearth_throw.gd) · [Sprite registration](../scripts/hearth_throw_art.py)
 
@@ -171,7 +171,7 @@ The call input is tick zero. The table gives the first active tick measured from
 | Hatchet | A descending overhead that opens crouching guard. | 42 | 4 | 24 | 24 | −12 |
 | Broadsword | A slow, wide mid for frame traps and the sendback. | 44 | 4 | 27 | 35 | +4 |
 
-Each active tick checks the same weapon-specific arc against Anvil’s current body regions. Stepping out can make a locked throw miss. Stepping in on the last active tick can still take the hit. A blocked attack opens one follow-up opportunity. When Hearth lets the blocked opener finish, Anvil’s seven-frame response punishes Daggers and Hatchet. [Collision and timing](../godot/scripts/alloy_controller.gd) · [Block and late-contact tests](../godot/tests/hearth_bout_test.gd)
+Each active tick checks the same weapon-specific arc against the opponent’s current body regions. Stepping out can make a locked throw miss. Stepping in on the last active tick can still take the hit. A blocked attack opens one follow-up opportunity. When Hearth lets the blocked opener finish, Anvil’s seven-frame response punishes Daggers and Hatchet. [Collision and timing](../godot/scripts/alloy_controller.gd) · [Block and late-contact tests](../godot/tests/hearth_bout_test.gd)
 
 ## Daggers into Broadsword
 

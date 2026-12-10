@@ -210,6 +210,38 @@ func verify_timing_feedback() -> void:
 	game.dummy.select(0)
 	game.reset_round()
 
+func verify_dlc_versus() -> void:
+	var previous: String = game.screen
+	game.show_screen("matches",true)
+	var before := failures
+	for id in [5,2,1]:
+		game.menus.versus_poster.choices[2].pressed.emit()
+		var popup: Window
+		for child in game.get_children():
+			if child is Window and child.title == "Project G · Hearth & Alloy": popup=child
+		if popup==null:
+			check(false,"DLC Versus setup missing from export")
+			break
+		var select = popup.get_child(0)
+		select.opponent.select(select.opponent.get_item_index(id))
+		select.play.pressed.emit()
+		var bout = popup.get_child(0)
+		bout.effects_gain=0
+		bout.set_physics_process(false)
+		bout.start_fighting()
+		if id==1:
+			bout.apply_command(1,"daggers",true)
+			bout._physics_process(0)
+			check(bout.teams[1].assist.rack.stock("daggers")==1,"Packaged P2 dagger rack")
+		else:
+			bout.call_weapon("daggers")
+			for tick in 85: bout._physics_process(0)
+			check(bout.rival_character==id and bout.bars[0].max_value==1000,"Packaged native opponent and full health scale")
+		bout.finished.emit()
+		await tree.process_frame
+	game.show_screen(previous,true)
+	print("DLC Versus export: ",failures-before," failures")
+
 func run(runtime: SceneTree, existing: Control = null) -> void:
 	tree = runtime
 	game = existing
@@ -424,6 +456,7 @@ func run(runtime: SceneTree, existing: Control = null) -> void:
 		key(KEY_J, true)
 		ticks(game.model.move(0, 0).startup)
 		key(KEY_J, false)
+	await verify_dlc_versus()
 	if args.has("--review"):
 		game.show_sprite_review(3 if args.has("--block-review") else 0)
 		check(game.has_open_dialog(), "Sprite review did not open")
