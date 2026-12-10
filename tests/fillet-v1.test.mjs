@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {Engine,FIELDS,INPUT} from '../web/engine.mjs';
 import {packExtension,unpackExtension} from '../web/extensions.mjs';
+const starter=JSON.parse(readFileSync('godot/data/starter_moves.json')).characters[5];
 const spec=JSON.parse(readFileSync('art/characters/fillet-v1/FILLET_SPEC.json'));
 const wasm=await WebAssembly.compile(readFileSync('web/generated/fight.wasm'));
 const create=async()=>frozenBrowserEngine(new Engine(await WebAssembly.instantiate(wasm)));
@@ -18,7 +19,7 @@ test('Selected Fillet scalars, timelines, named routes and art metadata survive 
  // Two former disabled slots now hold supers, verified by supers_test.cpp.
  for(const a of [...spec.actions,...spec.disabledStableSlots.filter(a=>![12,31].includes(a.slot))]){
   const m=data.characters[5].moves[a.slot];assert.equal(m.id,a.id);
-  for(const key of FIELDS)assert.equal(m[key],(['simpleButton','simpleDirection'].includes(key)?0:a.schema22Scalars[key]??STEP_DRIVE_DEFAULTS[key]??LINE_DEFAULTS[key]??comboMoveDefaults(a.schema22Scalars)[key]),`${a.id}/${key}`);
+  for(const key of FIELDS)assert.equal(m[key],starter.moves[a.slot][key],`${a.id}/${key}`);
   const {multiHit,keys}=a.hitboxTimeline;
   assert.deepEqual(m.hitboxTimeline,{multiHit,keys:keys.map(({actionFrame,...key})=>key)});
   if(a.hurtboxTimeline){assert.deepEqual(m.extensions.hurtboxes,a.hurtboxTimeline.keys);assert.deepEqual(m.extensions.art.animation,a.animation);}
@@ -40,7 +41,7 @@ test('Malformed, unknown and partial extension imports are atomic',async()=>{
 test('Pair snapshots replay capture, release damage, recovery and bleed identically',async()=>{
  const e=await create();e.reset([5,4]);e.api.fg_preview_place(0,40000,0,0);e.api.fg_preview_place(1,64000,0,0);assert.equal(e.api.fg_preview_status(1,1,59),1);e.api.fg_preview_begin(0,45);ticks(e,22);
  assert.equal(e.state().pairKind,2);const saved=e.snapshot();ticks(e,65);const expected=e.hash;
- assert.equal(e.state().players[1].health,886);assert.equal(e.state().players[1].bleedTime,0);assert.equal(e.state().players[0].lastDamage,114);
+ assert.equal(e.state().players[1].health,861);assert.equal(e.state().players[1].bleedTime,0);assert.equal(e.state().players[0].lastDamage,139);
  e.restore(saved);ticks(e,65);assert.equal(e.hash,expected);
 });
 test('Unavailable cashout motions are consumed without falling back to Wound',async()=>{

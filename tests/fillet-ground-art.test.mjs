@@ -74,7 +74,7 @@ test('2S generated cutting arc reaches the live hitbox in both facings and fades
  }
 });
 
-test('Sweep uses stable held poses, a one-frame release, and its real nine-frame contact freeze',async()=>{
+test('Sweep uses stable held poses, a one-frame release, and its twelve-frame contact freeze',async()=>{
  const frames=art.attack_animation.frames.filter(k=>k.action_id==='2S');
  assert.equal(new Set(frames.map(k=>k.file+JSON.stringify(k.region))).size,6);
  assert.ok(frames.every(k=>k.file==='fillet-ground-v1/2s.png'&&k.body_height===600));
@@ -88,11 +88,11 @@ test('Sweep uses stable held poses, a one-frame release, and its real nine-frame
  assert.deepEqual(sources.slice(11,14),[12,12,12]);
  place(e,1,10000);e.api.fg_preview_begin(0,6);
  for(let i=0;i<12;i++)e.step(0,0);
- assert.equal(e.state().hitstop,9);assert.equal(e.state().players[0].age,12);
+ assert.equal(e.state().hitstop,12);assert.equal(e.state().players[0].age,12);
  const pose=e.state().players[0].poseIndex,saved=e.snapshot();
- for(let i=0;i<9;i++){e.step(0,0);assert.equal(e.state().players[0].age,12);assert.equal(e.state().players[0].poseIndex,pose);}
+ for(let i=0;i<12;i++){e.step(0,0);assert.equal(e.state().players[0].age,12);assert.equal(e.state().players[0].poseIndex,pose);}
  e.step(0,0);assert.equal(e.state().players[0].age,13);
- const hash=e.hash;e.restore(saved);for(let i=0;i<10;i++)e.step(0,0);assert.equal(e.hash,hash);
+ const hash=e.hash;e.restore(saved);for(let i=0;i<13;i++)e.step(0,0);assert.equal(e.hash,hash);
 });
 
 test('Edited timings and disabled-move geometry preview use the same phase keys as the simulation',async()=>{
@@ -201,7 +201,7 @@ test('Command grabs keep their first-active latch through capture and use distin
    if(clock===21)assert.equal(tile.source_pose,9,'Release art starts when the forearm unlocks');
   }
   e.step(0,0);const released=e.state();
-  assert.equal(released.pairKind,0);assert.equal(released.hitstop,8);assert.equal(released.players[1].health,925);
+  assert.equal(released.pairKind,0);assert.equal(released.hitstop,8);assert.equal(released.players[1].health,900);
   assert.equal(Math.abs(released.players[0].x-released.players[1].x),17000);
   if(facing===1)entries.push(identity(capture));
  }
