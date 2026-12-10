@@ -1,6 +1,7 @@
 extends Control
 
 signal chosen(area: int, mirror: bool, rival_character: int)
+signal network_chosen(area: int, host: bool, address: String, port: int)
 signal finished
 var venue := OptionButton.new()
 var opponent := OptionButton.new()
@@ -25,7 +26,25 @@ func _ready() -> void:
 	opponent.add_item("Hearth & Alloy  ·  Player 2")
 	opponent.add_item("Fillet  ·  CPU",5)
 	opponent.add_item("Smoke  ·  CPU",2)
+	opponent.add_item("Hearth mirror  ·  Host online",10)
+	opponent.add_item("Hearth mirror  ·  Join online",11)
 	stack.add_child(opponent)
+	var address := LineEdit.new()
+	address.placeholder_text = "Host IP or hostname"
+	address.text = "127.0.0.1"
+	stack.add_child(address)
+	var port := SpinBox.new()
+	port.prefix = "UDP port"
+	port.min_value = 1
+	port.max_value = 65535
+	port.value = 7042
+	stack.add_child(port)
+	address.hide()
+	port.hide()
+	opponent.item_selected.connect(func(_item):
+		address.visible = opponent.get_selected_id() == 11
+		port.visible = opponent.get_selected_id() >= 10)
+
 	label(stack,"Pitch",20)
 	for i in ArenaStage.PITCHES.size()*CombatModel.AREAS_PER_PITCH:
 		venue.add_item(ArenaStage.area_name(i),i)
@@ -38,7 +57,11 @@ func _ready() -> void:
 	play.size_flags_horizontal = SIZE_EXPAND_FILL
 	actions.add_child(play)
 	GuildTheme.apply(play)
-	play.pressed.connect(func(): chosen.emit(venue.get_selected_id(),opponent.selected==1,opponent.get_selected_id()))
+	play.pressed.connect(func():
+		var id := opponent.get_selected_id()
+		if id >= 10:
+			network_chosen.emit(venue.get_selected_id(),id==10,address.text.strip_edges(),int(port.value))
+		else: chosen.emit(venue.get_selected_id(),opponent.selected==1,id))
 	var back := Button.new()
 	back.text = "Back"
 	actions.add_child(back)

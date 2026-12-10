@@ -65,9 +65,12 @@ func begin(simulation: CombatModel, host: bool, address: String, port: int, char
 	error = ""
 	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
 	peer.peer_connected.connect(_connected)
-	peer.peer_disconnected.connect(func(_id: int): fail("Opponent disconnected. Host or join a new match."))
+	peer.peer_disconnected.connect(on_disconnected.bind(peer), CONNECT_DEFERRED)
 	status_changed.emit("Hosting on UDP %d · waiting for an opponent" % port if host else "Connecting to %s:%d" % [address, port])
 	return OK
+
+func on_disconnected(_id: int,source: ENetMultiplayerPeer) -> void:
+	if peer == source: fail("Opponent disconnected. Host or join a new match.")
 
 func close() -> void:
 	if peer != null:
@@ -107,7 +110,7 @@ func _connected(id: int) -> void:
 	if opponent != 0:
 		return
 	opponent = id
-	send({"type": "hello", "protocol": PROTOCOL, "fingerprint": model.fingerprint(), "character": local_character, "color": local_color})
+	send({"type": "hello", "protocol": PROTOCOL, "fingerprint": rules_fingerprint(), "character": local_character, "color": local_color})
 
 func send(message: Dictionary) -> void:
 	if peer != null and opponent != 0:
@@ -160,10 +163,10 @@ func handle_message(message: Dictionary) -> void:
 			return
 	match message.get("type", ""):
 		"hello":
-			if hello_received or phase != "connecting" or message.get("protocol") != PROTOCOL or message.get("fingerprint") != model.fingerprint():
+			if hello_received or phase != "connecting" or message.get("protocol") != PROTOCOL or message.get("fingerprint") != rules_fingerprint():
 				fail("Build or move data differs. Import the same move set or restore defaults on both clients.")
 				return
-			if not CombatModel.valid_integer(message.get("character")) or int(message.character) not in range(CombatModel.CHARACTERS.size()):
+			if not CombatModel.valid_integer(message.get("character")) or not accepts_character(int(message.character)):
 				fail("Invalid fighter selection.")
 				return
 			if not valid_color(message.get("color")):
@@ -198,7 +201,7 @@ func handle_message(message: Dictionary) -> void:
 			if not CombatModel.valid_integer(take) or int(take) not in [0, 1]:
 				fail("Invalid introduction variant.")
 				return
-			if not CombatModel.valid_integer(message.get("pitch")) or int(message.pitch) not in range(ArenaStage.PITCHES.size()):
+			if not CombatModel.valid_integer(message.get("pitch")) or not accepts_pitch(int(message.pitch)):
 				fail("Invalid match pitch.")
 				return
 			match_pitch = int(message.pitch)
@@ -261,7 +264,7 @@ func handle_message(message: Dictionary) -> void:
 				return
 			var frame := int(message.frame)
 			var hash_value := int(message.hash)
-			if frame < maxi(0, model.frame() - 240) or frame > model.frame() + 120 or hash_value < 0 or hash_value > 0xffffffff or message.hash != hash_value:
+			if frame < maxi(0, session.model.frame() - 240) or frame > session.model.frame() + 120 or hash_value < 0 or hash_value > 0xffffffff or message.hash != hash_value:
 				fail("State-check message outside the allowed range.")
 				return
 			hashes[frame] = hash_value
@@ -291,6 +294,14 @@ func try_rematch() -> void:
 	send({"type": "rematch_start"})
 	prepare_match(match_characters, RoundStart.REMATCH)
 
+func rules_fingerprint() -> String: return model.fingerprint()
+func accepts_character(id: int) -> bool: return id in range(CombatModel.CHARACTERS.size())
+func accepts_pitch(id: int) -> bool: return id in range(ArenaStage.PITCHES.size())
+func round_model() -> RollbackSession.Simulation: return model
+func reset_simulation(characters: Array,kind: RoundStart) -> void:
+	result_probe.load_data(model.data())
+	model.reset(characters, [false, false], kind == RoundStart.NEXT_SCRUM, match_pitch)
+
 func prepare_match(characters: Array, kind: RoundStart = RoundStart.FIRST) -> void:
 	if kind == RoundStart.FIRST:
 		score.reset()
@@ -307,8 +318,7 @@ func prepare_match(characters: Array, kind: RoundStart = RoundStart.FIRST) -> vo
 	verified_through = -1
 	waiting_ticks = 0
 	remote_winner = -1
-	result_probe.load_data(model.data())
-	model.reset(characters, [false, false], kind == RoundStart.NEXT_SCRUM, match_pitch)
+	reset_simulation(characters,kind)
 	if kind == RoundStart.REMATCH:
 		start_match(true)
 		return
@@ -390,7 +400,7 @@ func start_match(instant_rematch := false) -> void:
 	remote_winner = -1
 	phase = "live"
 	phase_elapsed = 0.0
-	session = RollbackSession.new(model)
+	session = RollbackSession.new(round_model())
 	for frame in 2:
 		for p in 2:
 			session.submit(p, frame, 0)
@@ -399,7 +409,7 @@ func start_match(instant_rematch := false) -> void:
 func tick(input: int) -> bool:
 	if phase != "live" or session == null:
 		return false
-	var frame := model.frame() + 2
+	var frame := session.model.frame() + 2
 	if session.actual.get(frame, [-1, -1])[player] == -1:
 		if not session.submit(player, frame, input):
 			fail(session.error)
@@ -410,7 +420,7 @@ func tick(input: int) -> bool:
 	if waiting_ticks > 600:
 		fail("Peer stopped sending input. Start a new match.")
 		return false
-	var confirmed_frame := mini(mini(session.confirmed[0], session.confirmed[1]), model.frame() - 1)
+	var confirmed_frame := mini(mini(session.confirmed[0], session.confirmed[1]), session.model.frame() - 1)
 	var checkpoint := int(floor(confirmed_frame / 60.0)) * 60
 	if checkpoint >= 0 and checkpoint > last_sent_hash:
 		var hash_value := session.confirmed_hash(checkpoint)

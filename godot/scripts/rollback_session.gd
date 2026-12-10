@@ -1,7 +1,9 @@
 class_name RollbackSession
 extends RefCounted
 
-var model: CombatModel
+const Simulation := preload("res://scripts/rollback_simulation.gd")
+
+var model: Simulation
 var actual := {}
 var records := {}
 var confirmed := [-1, -1]
@@ -13,7 +15,7 @@ var replayed := 0
 var largest := 0
 var error := ""
 
-func _init(simulation: CombatModel) -> void:
+func _init(simulation: Simulation) -> void:
 	model = simulation
 	if model.frame() != 0:
 		error = "Rollback must start at frame zero."
@@ -21,7 +23,7 @@ func _init(simulation: CombatModel) -> void:
 func submit(player: int, frame: int, input: int) -> bool:
 	if not error.is_empty():
 		return false
-	if player < 0 or player > 1 or frame < 0 or frame > model.frame() + 120 or input < 0 or input > CombatModel.INPUT_MASK:
+	if player < 0 or player > 1 or frame < 0 or frame > model.frame() + 120 or input < 0 or input > model.input_mask():
 		error = "Invalid remote input."
 		return false
 	if frame < maxi(0, model.frame() - history_size):
@@ -37,11 +39,13 @@ func submit(player: int, frame: int, input: int) -> bool:
 		confirmed[player] += 1
 	if records.has(frame) and records[frame].inputs[player] != input:
 		var end := model.frame()
-		if not model.core.restore(records[frame].before):
+		if not model.rollback_restore(records[frame].before):
 			error = "Invalid rollback snapshot."
 			return false
+		model.set_resimulating(true)
 		for _frame in range(frame, end):
 			simulate()
+		model.set_resimulating(false)
 		rollbacks += 1
 		replayed += end - frame
 		largest = maxi(largest, end - frame)
@@ -52,7 +56,7 @@ func simulate() -> void:
 	var previous: Array = records.get(frame - 1, {"inputs": base_inputs}).inputs
 	var values: Array = actual.get(frame, [-1, -1])
 	var inputs := [values[0] if values[0] >= 0 else previous[0], values[1] if values[1] >= 0 else previous[1]]
-	var before := model.core.snapshot()
+	var before: Variant = model.rollback_save()
 	model.step(inputs[0], inputs[1])
 	records[frame] = {"before": before, "inputs": inputs, "hash": model.state_hash()}
 

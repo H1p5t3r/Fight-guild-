@@ -1,5 +1,5 @@
 class_name CombatModel
-extends RefCounted
+extends "res://scripts/rollback_simulation.gd"
 
 const CHARACTERS := ["Anvil", "Hammer", "Smoke", "Tapper", "Shark", "Fillet"]
 const DATA_VERSION := 27
@@ -110,6 +110,10 @@ func step(a: int, b: int, training: bool = false) -> void:
 
 func frame() -> int:
 	return core.read_value(-1, 0)
+
+func input_mask() -> int: return INPUT_MASK
+func rollback_save() -> Variant: return core.snapshot()
+func rollback_restore(saved: Variant) -> bool: return core.restore(saved)
 
 func state_hash() -> int:
 	return core.checksum()

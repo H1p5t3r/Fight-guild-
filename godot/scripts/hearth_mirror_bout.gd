@@ -25,6 +25,7 @@ var layers: Array[Control] = []
 var rack_two := Label.new()
 var celebration := ""
 var pads: Array[int] = []
+var online: NativePeer
 
 func _ready() -> void:
 	super._ready()
@@ -113,6 +114,12 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		finished.emit()
 		return
+	if online != null:
+		if e.is_action_pressed("ui_accept") and online.phase == "result":
+			online.request_rematch()
+		else: online.call("read_input",e)
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("ui_accept") and phase in ["arrival","result"]:
 		if phase == "arrival": start_fighting()
 		else: close_scrum()
@@ -152,15 +159,17 @@ func _input(e: InputEvent) -> void:
 			if bool(teams[owner].held.get(command,false)) == pressed: return
 			teams[owner].held[command] = pressed
 	if owner < 0 or command.is_empty(): return
+	apply_command(owner,command,pressed,e is InputEventJoypadButton)
+	get_viewport().set_input_as_handled()
+
+func apply_command(owner: int,command: String,pressed: bool,gamepad := false) -> void:
 	var p := teams[owner]
 	if flash_left > 0 and command in WEAPONS:
-		enter_program(owner,command,pressed,e.is_echo(),e is InputEventJoypadButton)
-		get_viewport().set_input_as_handled()
+		enter_program(owner,command,pressed,false,gamepad)
 		return
 	var chord := defense.chord(owner,command,pressed,movement(p)*p.assist.hearth_face)
 	if not chord.is_empty(): defense.request(owner,chord,self)
 	if not chord.is_empty() or command in ["drive","burst"]:
-		get_viewport().set_input_as_handled()
 		return
 	if command in ["left","right","guard"]:
 		p.held[command] = pressed
@@ -171,7 +180,6 @@ func _input(e: InputEvent) -> void:
 		command = p.moves.resolve_button(command,low(p),absf(p.assist.foe_x-p.assist.hearth_x))
 		if stop_ticks > 0 and command != "follow.S": p.buffer = command
 		else: issue(p,command)
-	get_viewport().set_input_as_handled()
 
 func sample_team(p: MirrorFighter, advance := false) -> void:
 	p.moves.body.sample_direction(movement(p),low(p),p.assist.hearth_face,advance)
@@ -493,6 +501,9 @@ func _physics_process(_delta: float) -> void:
 			if age >= WINNER_HOLD and not score.finished(): close_scrum()
 	update_hud()
 	redraw_match()
+
+func close_scrum() -> void:
+	if online == null: super.close_scrum()
 
 func rack_label(p: MirrorFighter) -> String:
 	var slots := PackedStringArray()

@@ -802,7 +802,7 @@ func preferred_seat() -> int:
 	var aim := mid + 74.0 * hearth_face if bank < 0 else lerpf(mid, hearth_x, .7)
 	var camera := ArenaStage.camera({"players":[{"x":hearth_x*100},{"x":foe_x*100}]}, PERCH_BOUNDS,false,250)
 	var screen_x := PERCH_BOUNDS.x * (.5 + (aim/1000.0-float(camera.center))*float(camera.zoom))
-	var rect := ArenaStage.layer_rect(PERCH_BOUNDS,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[1],camera.center,camera.zoom,camera.lift)
+	var rect := ArenaStage.layer_rect(PERCH_BOUNDS,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[1],camera.center,camera.zoom,camera.get("lift",0.0))
 	var target := (clampf(screen_x,190,PERCH_BOUNDS.x-190)-rect.position.x)*ArenaStage.PLATE_SIZE.x/rect.size.x
 	# The stands pan more slowly than the foreground. Use pitch position as
 	# well as camera framing so a fight travelling along a rail passes seats.
@@ -855,7 +855,7 @@ func track_perch() -> void:
 static func perch_projection(config: Dictionary, area: int, bounds: Vector2, camera: Dictionary, slot := 0) -> Dictionary:
 	var plate := ArenaStage.plane_file(area,int(config.layer)).get_file().trim_suffix("-mid.webp")
 	var pins: Array = config.perches[plate]
-	var rect := ArenaStage.layer_rect(bounds,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[int(config.layer)],camera.center,camera.zoom,camera.lift)
+	var rect := ArenaStage.layer_rect(bounds,ArenaStage.PLATE_SIZE,ArenaStage.DEPTHS[int(config.layer)],camera.center,camera.zoom,camera.get("lift",0.0))
 	var scale := rect.size.x/ArenaStage.PLATE_SIZE.x
 	var offsets := PackedVector2Array()
 	for pin: Array in pins: offsets.append(xy(pin)*scale)

@@ -7,7 +7,7 @@
 
 ## Hearth and Alloy DLC
 
-- **Integrate the pair with the shared roster and rollback.** The DLC branch currently has a dedicated Godot bout against CPU Anvil, Fillet or Smoke, or another local Hearth. Both modes use 1,000 HP. Mixed bouts use the shared kit’s exact damage and chip values for Fillet and Smoke. An integration test should save and replay an in-flight weapon call, a punish and a rack delivery with two independent Alloys. [DLC handoff](hearth-and-alloy-handoff.md) · [Shared combat architecture](combat-architecture.md)
+- **Integrate the pair with the shared roster and rollback.** The DLC branch currently has a dedicated Godot bout against CPU Anvil, Fillet or Smoke, or another Hearth locally or online. Both modes use 1,000 HP. Mixed bouts use the shared kit’s exact damage and chip values for Fillet and Smoke. DLC tests now replay a delayed input with two independent Alloys and verify matching hashes across two connected peers through a set and rematch. Human-controlled mixed roster matchups and integration with the shared fighter picker are open. [DLC handoff](hearth-and-alloy-handoff.md) · [Shared combat architecture](combat-architecture.md)
 
 ## Balance and practice
 

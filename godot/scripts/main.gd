@@ -705,6 +705,13 @@ func open_hearth_bout(setup := false) -> void:
 		window.add_child(select)
 		select.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		select.finished.connect(leave)
+		select.network_chosen.connect(func(area: int, host: bool, address: String, port: int):
+			window.remove_child(select)
+			select.queue_free()
+			var bout = start_hearth_bout(window,leave,area,true)
+			var network := preload("res://scripts/hearth_peer.gd").new()
+			bout.add_child(network)
+			network.connect_bout(bout,host,address,port))
 		select.chosen.connect(func(area: int, mirror: bool, rival_character: int):
 			window.remove_child(select)
 			select.queue_free()
@@ -712,7 +719,7 @@ func open_hearth_bout(setup := false) -> void:
 	else: start_hearth_bout(window,leave,6,false)
 	window.popup(Rect2i(Vector2i.ZERO, Vector2i(get_viewport().get_visible_rect().size)))
 
-func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool,rival_character := 0) -> void:
+func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool,rival_character := 0) -> Control:
 	const Bout = preload("res://scripts/hearth_bout.gd")
 	var bout: Bout
 	if mirror: bout = preload("res://scripts/hearth_mirror_bout.gd").new()
@@ -727,6 +734,7 @@ func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool,riv
 	bout.finished.connect(leave)
 	window.add_child(bout)
 	bout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return bout
 
 func open_combo_trials() -> void:
 	if connection.active or has_open_dialog(): return

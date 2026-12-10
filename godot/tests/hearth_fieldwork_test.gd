@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Checkpoint := preload("res://scripts/hearth_checkpoint.gd")
+
 const Study := preload("res://scripts/alloy_controller.gd")
 const Bout := preload("res://scripts/hearth_mirror_bout.gd")
 const Setup := preload("res://scripts/hearth_bout_setup.gd")
@@ -123,6 +125,20 @@ func mirror_match() -> void:
 	event(bout,KEY_R)
 	check(p.assist.rack.stock("hatchet")==0 and q.assist.rack.stock("hatchet")==1,"P1 owns only its hatchet")
 	check(p.assist.rack.stock("daggers")==2 and q.assist.rack.stock("daggers")==1,"P2 owns only its dagger")
+	# Correct a delayed P2 input after both weapons have left their racks.
+	for t in 17: bout._physics_process(0)
+	var before := Checkpoint.save(bout)
+	event(bout,KEY_D)
+	for t in 12: bout._physics_process(0)
+	var correct := Checkpoint.save(bout)
+	Checkpoint.restore(bout,before)
+	for t in 12: bout._physics_process(0)
+	check(Checkpoint.save(bout)!=correct,"Neutral prediction differs from P2 moving")
+	Checkpoint.restore(bout,before)
+	event(bout,KEY_D)
+	for t in 12: bout._physics_process(0)
+	check(Checkpoint.save(bout)==correct,"Late P2 movement corrects both in-flight weapons and both fighters")
+	Checkpoint.restore(bout,before)
 	var spent := [false,false]
 	for t in 480:
 		bout._physics_process(0)
@@ -306,6 +322,16 @@ func roster_bouts() -> void:
 			bout.score.reset_match()
 			bout.reset_round(false,face)
 			check(bout.rival_character==character and bout.rival.character==character,"Selected rival uses its native kit")
+			# Restore the CPU core, its hit bookkeeping and Hearth's assist together.
+			var start := Checkpoint.save(bout)
+			bout.call_weapon("daggers")
+			for t in 180: bout._physics_process(0)
+			var expected := Checkpoint.save(bout)
+			Checkpoint.restore(bout,start)
+			bout.call_weapon("daggers")
+			for t in 180: bout._physics_process(0)
+			check(Checkpoint.save(bout)==expected,"Mixed replay including native attack, punish or projectile")
+			Checkpoint.restore(bout,start)
 			if character==5:
 				bout.call_weapon("daggers")
 				for tick in 110:
