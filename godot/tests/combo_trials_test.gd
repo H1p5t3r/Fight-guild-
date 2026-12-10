@@ -150,7 +150,9 @@ func run() -> void:
 	window.choose_fighter(3)
 	window.begin(false)
 	window.focused = true
-	while window.session.clock < 0: window._physics_process(1.0 / 60)
+	for tick in ComboTrialSession.COUNT_IN:
+		window._physics_process(1.0 / 60)
+	check(window.session.clock == 0, "The trial window must finish its count-in")
 	var last := 0
 	for raw_value in window.session.inputs:
 		for bit in 9:
