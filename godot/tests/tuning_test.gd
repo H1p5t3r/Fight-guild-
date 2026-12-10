@@ -56,6 +56,7 @@ func run() -> void:
 	for delay in [1, 8, 12]:
 		check(RollbackSession.trial(defaults, delay, 4, 1200).get("pass", false), "Tuning snapshot state diverged under rollback")
 	var app = load("res://scripts/main.gd").new()
+	app.fighter_music.enabled = false
 	root.add_child(app)
 	await process_frame
 	app.activity = "development"
