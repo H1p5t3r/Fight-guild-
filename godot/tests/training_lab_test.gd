@@ -80,5 +80,7 @@ func run() -> void:
 		"Training clock ran or the dummy did not recover")
 	app.queue_free()
 	await process_frame
+	# The mixer releases its final gameplay sound on its own thread.
+	await create_timer(0.2).timeout
 	print("Training recording, timeline and replay: ", failures, " failures")
 	quit(int(failures != 0))
