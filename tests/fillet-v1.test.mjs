@@ -20,8 +20,8 @@ test('Selected Fillet scalars, timelines, named routes and art metadata survive 
  for(const a of [...spec.actions,...spec.disabledStableSlots.filter(a=>![12,31].includes(a.slot))]){
   const m=data.characters[5].moves[a.slot];assert.equal(m.id,a.id);
   for(const key of FIELDS)assert.equal(m[key],starter.moves[a.slot][key],`${a.id}/${key}`);
-  const {multiHit,keys}=a.hitboxTimeline;
-  assert.deepEqual(m.hitboxTimeline,{multiHit,keys:keys.map(({actionFrame,...key})=>key)});
+  const {multiHit,keys}=starter.moves[a.slot].hitboxTimeline;
+  assert.deepEqual(m.hitboxTimeline,{multiHit,keys:keys.map(({actionFrame,...key})=>key)},a.id);
   if(a.hurtboxTimeline){assert.deepEqual(m.extensions.hurtboxes,a.hurtboxTimeline.keys);assert.deepEqual(m.extensions.art.animation,a.animation);}
  }
  e.loadData(data);assert.deepEqual(e.data(),data);
