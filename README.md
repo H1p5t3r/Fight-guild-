@@ -8,6 +8,7 @@ Project G is a 60 fps, 1v1 fighting game set on a Guild Ball pitch. Anvil, Hamme
 
 ## Play or edit
 
+- **Download the game.** Open a successful PC build and download the artifact for your operating system. [Windows and Linux instructions](docs/play-native.md)
 - **Windows source checkout.** Download the source for the branch you want. Extract it, import `godot/project.godot` in 64-bit Godot **4.6.3** and press **F5**. The checkout includes both Windows combat DLLs. [Setup and troubleshooting](docs/play-native.md)
 - **Local match.** Choose **Versus → Local Versus**, assign the devices and select fighters together. Each player picks a color. In a mirror the two colors must differ. Choose the pitch and music, then **Let’s Fight**. [Controls and side selection](docs/input-controls.md) · [Menus and rematches](docs/menu-flow.md)
 - **Practice and tuning.** Choose **Training** for dummy behavior, recording and frame stepping, **Combo Trials** for guided routes, or **Combat Lab** to edit moves and inspect sprites. [Training frame lab](docs/training-lab.md) · [Combo trials](docs/combo-trials.md) · [Move Workshop](docs/move-workshop.md)

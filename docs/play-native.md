@@ -2,7 +2,7 @@
 
 **Windows source checkout.** On GitHub, choose the branch, open **Code → Download ZIP**, and extract the repository. In 64-bit **Godot 4.6.3**, import `godot/project.godot` and press **F5**. The source includes both Windows combat DLLs. Linux requires a local build of the native extension. [Build and export on Linux](#build-and-export-on-linux)
 
-**Packaged game.** If you have an exported PC ZIP, extract the whole folder. On Windows run `ProjectG.exe`. On Linux run `ProjectG.x86_64` and restore its executable bit with `chmod +x ProjectG.x86_64` if needed. Keep the `.pck` and native library beside the executable. See the backlog for the current availability of downloadable builds. [PC build status](backlog.md#pc-build-and-verification)
+**Packaged game.** Sign in to GitHub, open a successful build for your branch, and scroll to **Artifacts**. Download **ProjectG-Windows** or **ProjectG-Linux**. Older runs bundle both in **ProjectG-native-PC**. Extract the artifact and the platform ZIP inside. Run `ProjectG.exe` or `ProjectG.x86_64` with the PCK and native library beside it. On Linux, use `chmod +x ProjectG.x86_64` if the executable bit was lost. [Main builds](https://github.com/H1p5t3r/Fight-guild-/actions/workflows/combat.yml?query=branch%3Amain) · [Hearth and Alloy builds](https://github.com/H1p5t3r/Fight-guild-/actions/workflows/combat.yml?query=branch%3Afeat%2Fdlc-hearth-and-alloy)
 
 ## Windows: “Could not resolve external class member core”
 

@@ -65,12 +65,14 @@ func begin(simulation: CombatModel, host: bool, address: String, port: int, char
 	error = ""
 	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
 	peer.peer_connected.connect(_connected)
-	peer.peer_disconnected.connect(on_disconnected.bind(peer), CONNECT_DEFERRED)
+	peer.peer_disconnected.connect(on_disconnected.bind(peer.get_instance_id()), CONNECT_DEFERRED)
 	status_changed.emit("Hosting on UDP %d · waiting for an opponent" % port if host else "Connecting to %s:%d" % [address, port])
 	return OK
 
-func on_disconnected(_id: int,source: ENetMultiplayerPeer) -> void:
-	if peer == source: fail("Opponent disconnected. Host or join a new match.")
+func on_disconnected(_id: int,source_id: int) -> void:
+	# ENet must finish polling before its connection can be destroyed.
+	if peer != null and peer.get_instance_id() == source_id:
+		fail("Opponent disconnected. Host or join a new match.")
 
 func close() -> void:
 	if peer != null:

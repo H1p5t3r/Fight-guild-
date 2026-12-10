@@ -16,8 +16,11 @@ with tempfile.TemporaryDirectory(prefix='fight-guild-export-') as cwd:
         archive.extractall(cwd)
     executable = Path(cwd) / 'ProjectG' / ('ProjectG.exe' if os.name == 'nt' else 'ProjectG.x86_64')
     executable.chmod(0o755)
-    result = subprocess.run([str(executable), '--headless', '--', '--test', '--verify-build', '--review', '--block-review'], cwd=cwd, env=environment,
-                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=240)
-print(result.stdout, end='')
-assert result.returncode == 0 and 'ERROR:' not in result.stdout and 'Godot menu flows: 0 failures' in result.stdout and 'Godot playable scene: 0 failures' in result.stdout, 'Packaged gameplay smoke test failed'
+    log = Path(cwd) / 'boot.log'
+    result = subprocess.run([str(executable), '--headless', '--log-file', str(log), '--', '--test', '--verify-build', '--review', '--block-review'], cwd=cwd, env=environment,
+                            text=True, encoding='utf-8', errors='replace', stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=240)
+    # The Windows GUI release may write Godot output to the log only.
+    output = result.stdout + (log.read_text(encoding='utf-8', errors='replace') if log.is_file() else '')
+print(output, end='')
+assert result.returncode == 0 and 'ERROR:' not in output and 'Godot menu flows: 0 failures' in output and 'Godot playable scene: 0 failures' in output, 'Packaged gameplay smoke test failed'
 print(f'PASS exported {platform} game, menu flows, connection recovery, Momentum/FD, six fighters and guard-break sprite review')

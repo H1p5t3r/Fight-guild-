@@ -2,7 +2,7 @@
 
 ## PC build and verification
 
-- **Restore a verified PC download.** The Windows repair ZIP has been repackaged and verified against source. Check that the native Linux and Windows game packages launch from a clean directory. [Main build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47339131551) · [DLC build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47518461120) · [Windows package verifier](../scripts/windows-core.py)
+- **PC builds.** GitHub Actions exports the Windows and Linux game, launches the Linux package with a clean profile and boots the Windows package on a Windows runner. The editable Godot project is also available. [Main builds](https://github.com/H1p5t3r/Fight-guild-/actions/workflows/combat.yml?query=branch%3Amain) · [Hearth and Alloy builds](https://github.com/H1p5t3r/Fight-guild-/actions/workflows/combat.yml?query=branch%3Afeat%2Fdlc-hearth-and-alloy) · [Download instructions](play-native.md)
 - **Test the player setup on hardware.** On Windows, assign two physical pads, pick fighters and colors simultaneously, disconnect and reconnect one pad, and finish a rematch. For online play, take two matching builds through host, join, a complete set and mutual rematch across separate networks. [Controller coverage](input-controls.md#verification-and-boundaries) · [Online setup](play-native.md#direct-online-prototype)
 
 ## Hearth and Alloy DLC
