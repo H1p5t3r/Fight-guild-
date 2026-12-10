@@ -15,6 +15,7 @@ var atlases := {}
 enum Ink { BASE, EXPOSED, INVINCIBLE }
 var ink_atlases: Array[Dictionary] = [{}, {}, {}]
 var ink_markers := {}
+var reactions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_reactions.json"))
 var acting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_acting.json"))
 var izuna: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hearth_izuna.json"))
 var acting_sheets := {}
@@ -397,6 +398,11 @@ func limb_smear(g: Ground, at: Vector2, units: float, face: int) -> void:
 		var end := wrist.lerp(tip,band[0])+Vector2(0,band[1])
 		canvas.draw_colored_polygon(PackedVector2Array([start,end+Vector2(0,-1.6),end+Vector2(0,2)]),band[2])
 	canvas.draw_set_transform(Vector2.ZERO)
+
+func hit_reaction(ground: Ground, stun_left: int, stock: Dictionary, at: Vector2, units: float, facing: int) -> void:
+	var clip := "hit-low" if ground.reaction_low else "hit-standing"
+	var sheet: Dictionary = reactions[clip]
+	registered_cel(clip,sheet,sheet.frames[ground.reaction_frame(stun_left)],stock,at,units,facing)
 
 func ground_actor(ground: Ground, stock: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var in_front := ground.strike_number() > 0 or (ground.clip.begins_with("throw-") and not ground.trace_from.is_empty())

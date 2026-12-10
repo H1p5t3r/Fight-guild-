@@ -166,10 +166,10 @@ const TARGET_GAP := 76.0
 # The crescent sweeps upwards; the hatchet cuts diagonally down. Each uses
 # the same registered arc on an opener, a chain and either side of the pitch.
 const STRIKES := {
-	"daggers": {"arc":[Rect2(54,-66,29,12)], "damage":16, "stun":50, "guard":8, "recovery":30, "surface":"pierce"},
-	"scythe": {"arc":[Rect2(41,-151,25,21),Rect2(48,-173,28,26),Rect2(37,-185,44,18)], "damage":21, "stun":23, "guard":14, "recovery":8, "surface":"cut"},
-	"hatchet": {"arc":[Rect2(45,-129,20,24),Rect2(56,-117,24,24)], "damage":24, "stun":24, "guard":15, "recovery":16, "surface":"cut"},
-	"broadsword": {"arc":[Rect2(29,-66,66,16)], "damage":27, "stun":35, "guard":18, "recovery":4, "surface":"cut"},
+	"daggers": {"block_push":2,"arc":[Rect2(54,-66,29,12)], "damage":16, "stun":50, "guard":8, "recovery":30, "surface":"pierce"},
+	"scythe": {"block_push":7,"arc":[Rect2(41,-151,25,21),Rect2(48,-173,28,26),Rect2(37,-185,44,18)], "damage":21, "stun":23, "guard":14, "recovery":8, "surface":"cut"},
+	"hatchet": {"block_push":4,"arc":[Rect2(45,-129,20,24),Rect2(56,-117,24,24)], "damage":24, "stun":24, "guard":15, "recovery":16, "surface":"cut"},
+	"broadsword": {"block_push":10,"arc":[Rect2(29,-66,66,16)], "damage":27, "stun":35, "guard":18, "recovery":4, "surface":"cut"},
 }
 const OPPONENT := 623.0
 const RELEASE_HAND := Vector2(72, -88)

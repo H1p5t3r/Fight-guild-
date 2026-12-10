@@ -143,10 +143,62 @@ static void faultless(Simulation& s) {
     }
     std::printf("Faultless spacing: %d comparisons, %d failures\n",fd_checks,fd_failures);
 }
+// Stationary low guard isolates contact travel from walking backward. Check
+// both the end of repeated pressure and a real five-frame punish afterward.
+static bool guard_sequence(Simulation& s,bool corner,bool punish,int source=5,int target=5,int slot=-1) {
+    s.reset(source,target,0,0);
+    auto& attacker=s.world.players[0];
+    auto& defender=s.world.players[1];
+    const auto ab=s.box(0,PushBox),db=s.box(1,PushBox);
+    const int aw=(ab.right-ab.left)/2,bw=(db.right-db.left)/2;
+    defender.x=corner?100000-bw:50000;
+    attacker.x=defender.x-aw-bw;
+    attacker.facing=1;
+    defender.facing=-1;
+    int attacks=0,blocks=0,last_block=-1;
+    bool answered=false;
+    for(int tick=0;tick<300;++tick) {
+        int strike=0,guard=punish?0:Down|Right;
+        if(!s.world.hitstop&&attacker.move<0&&(!punish||!attacks)&&!(attacker.raw&(P|Hs))) {
+            if(slot>=0) {
+                if(!s.preview_begin(0,slot))return false;
+            } else strike=punish?Hs:Down|P;
+            ++attacks;
+        }
+        if(punish&&attacker.move>=0) {
+            const auto& move=s.moves[source][attacker.move];
+            if(attacker.age>=move.v[Startup]-2&&attacker.age<=move.v[Startup]+move.v[Active])guard=Right;
+        }
+        if(punish&&blocks&&!s.world.hitstop&&defender.stun<=1&&!answered) {
+            guard=P;
+            answered=true;
+        }
+        s.step(strike,guard);
+        if(attacker.contact_count&&defender.guarding&&attacker.attack_serial!=last_block) {
+            ++blocks;
+            last_block=attacker.attack_serial;
+        }
+        if(punish&&defender.event==PunishHit)return true;
+    }
+    return !punish&&blocks>1&&blocks<=5&&attacks>blocks+2;
+}
+
 int main(int argc,char** argv) {
     auto s=std::make_unique<Simulation>();s->defaults();
     if(argc!=3||!load(*s,argv[1])){std::fprintf(stderr,"Usage: spacing-audit configuration.bin results.csv\n");return 1;}
     basic_routes(*s);faultless(*s);
+    for(bool corner:{false,true})for(bool punish:{false,true}) {
+        if(!guard_sequence(*s,corner,punish)) {
+            std::fprintf(stderr,"Fillet guard spacing failed: corner %d, punish %d\n",corner,punish);
+            return 1;
+        }
+    }
+    // These two swings sit on a defender's reach boundary at point blank.
+    if(!guard_sequence(*s,false,true,1,5,FAR_SLASH)||!guard_sequence(*s,false,true,3,3,38)) {
+        std::fputs("Hammer far Slash or Tapper stance Heavy escaped its jab punish\n",stderr);
+        return 1;
+    }
+    std::puts("Fillet repeated low checks and blocked heavy jab punish: midscreen and corner passed");
     if(std::string(argv[2])=="--checks-only")return route_failures||fd_failures?1:0;
     FILE* out=std::fopen(argv[2],"w");if(!out)return 1;
     std::fprintf(out,"character,target,move,posture,gap,corner,side,player,hits,damage,peak,bounces,overlap,recovered,splat\n");

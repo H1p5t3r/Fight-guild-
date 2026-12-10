@@ -80,6 +80,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 		p.health = MAX_HP
 		p.stun = 0
 		p.guarded = false
+		p.moves.start_reaction(0,false)
 		p.buffer = ""
 		p.joined = false
 		p.held.clear()
@@ -227,6 +228,7 @@ func def_guard(i: int) -> bool:
 func def_react(i: int, duration: int, guarding: bool) -> void:
 	teams[i].stun = duration
 	teams[i].guarded = guarding
+	if not guarding and duration>0: teams[i].moves.start_reaction(duration,low(teams[i]))
 
 func def_interrupt(i: int) -> void:
 	var p := teams[i]
@@ -288,6 +290,8 @@ func advance_body(p: MirrorFighter) -> float:
 func boxes_of(p: MirrorFighter) -> Array[Rect2]:
 	if defense.fighters[teams.find(p)].invulnerable(): return []
 	return p.moves.hurtboxes(p.assist.hearth_x, p.assist.hearth_face)
+
+func wall_margin(_player: int) -> float: return 40.0
 
 func separate_positions(xs: Array[float]) -> void:
 	var gap := 80.0
@@ -358,6 +362,8 @@ func fight_tick() -> void:
 			other.health = maxi(reserve,other.health-int(data.damage)*HP_PER_POINT)
 		other.stun = maxi(other.stun,int(data.get("guard",data.get("blockstun",7)) if block else data.stun))
 		other.guarded = block
+		if block: guard_push(int(event.owner),event.get("assist_face",p.assist.hearth_face),data.block_push,event.has("assist_face"))
+		else: other.moves.start_reaction(other.stun,low(other))
 		if not event.get("super",false): p.moves.body.earn(data.damage,true,block)
 		other.moves.body.earn(data.damage,false,block)
 		if not block and data.has("down"):
@@ -393,7 +399,7 @@ func collect_hits(i: int,hits: Array[Dictionary]) -> void:
 	if not event.is_empty():
 		var data := Study.Instruction.strike_data(event,Study.STRIKES[event.weapon])
 		hits.append({"owner":i,"block":event.result=="block","point":event.point,"data":data,"surface":data.surface,
-			"super":event.get("instruction",false),"last":event.get("last",false),
+			"super":event.get("instruction",false),"last":event.get("last",false),"assist_face":int(p.view.face),
 			"arc":"drop" if event.get("finisher",false) else {"hatchet":"drop","scythe":"rise"}.get(event.weapon,""),"stop":3 if event.weapon=="daggers" else 5})
 	if p.moves.strike_number() <= p.moves.last_hit: return
 	var strike := p.moves.world_strike(p.assist.hearth_x, p.assist.hearth_face)
@@ -596,7 +602,7 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 			elif p.moves.clip in ["burst","throw-forward","throw-back"]:
 				art.ground_actor(p.moves,s.stock,home,units,face)
 			elif p.stun > 0 and not p.guarded:
-				art.result_actor("loss",0,home,units,face,s.stock)
+				art.hit_reaction(p.moves,p.stun,s.stock,home,units,face)
 			elif s.get("instruction_throw",-1)>=0 and p.moves.move.is_empty() and ((programming and flash_owner==i) or (p.moves.direction==0 and p.moves.body.air_tick<0 and not low(p))):
 				art.instruction_throw(s.instruction_throw,s.stock,home,units,face)
 			elif s.cast and p.moves.move.is_empty() and p.moves.direction==0 and p.moves.body.air_tick < 0:

@@ -21,7 +21,7 @@ func connect_bout(scene: Mirror,host: bool,address: String,port: int) -> Error:
 			pad_buttons=0
 			pad_axes=0)
 	bout.set_physics_process(false)
-	for file: String in ["hearth_ground","hearth_throw","hearth_pair","hearth_izuna","hearth_acting","hearth_acting_rack","hearth_instruction_art"]:
+	for file: String in ["hearth_ground","hearth_throw","hearth_pair","hearth_izuna","hearth_acting","hearth_acting_rack","hearth_reactions","hearth_instruction_art"]:
 		var path := "res://data/"+file+".json"
 		rules += FileAccess.get_sha256(path)
 	rules = rules.sha256_text()

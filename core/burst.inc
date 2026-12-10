@@ -79,7 +79,7 @@ void Simulation::burst_pulse(int p) {
     target.stun = blocking ? BURST_BLOCKSTUN : 28;
     target.guarding = blocking;
     target.block_reaction = blocking ? StableBlock : NoBlock;
-    target.burst_push = side * (blocking ? 400 : 21000);
+    target.burst_push = side * (blocking ? 500 : 21000);
     if(blocking) {
         f.burst_air_blocked = f.y > 0;
         if(f.burst_air_blocked) {

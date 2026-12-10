@@ -100,18 +100,18 @@ func resolve_rival_attack(side: int,_enemy_face: int) -> void:
 	if normal_stun > 0 or defense.locked(1): interrupted = true
 	if not interrupted and int(rival.move)>=0:
 		for box in native_boxes(2):
-			resolve_contact(box,int(rival.move),"m%d" % int(rival.attackSerial),side)
+			resolve_contact(box,int(rival.move),"m%d" % int(rival.attackSerial),side,int(rival.facing))
 	var live := {}
 	if int(rival.move)>=0: live["m%d" % int(rival.attackSerial)] = true
 	for q: Dictionary in shots:
 		var id := "p%d/%d" % [roster.frame()-int(q.age),int(q.move)]
 		live[id] = true
 		var box := Rect2((float(q.x)-q.width*.5)*.01,-(float(q.y)+q.height*.5)*.01,q.width*.01,q.height*.01)
-		resolve_contact(box,int(q.move),id,side)
+		resolve_contact(box,int(q.move),id,side,int(q.facing),true)
 	for id in contacts.keys():
 		if not live.has(id): contacts.erase(id)
 
-func resolve_contact(box: Rect2,slot: int,id: String,side: int) -> void:
+func resolve_contact(box: Rect2,slot: int,id: String,side: int,attack_face: int,detached := false) -> void:
 	if phase!="fight" or contacts.has(id): return
 	if sample.vulnerable:
 		var body := Study.hurtbox(sample)
@@ -131,8 +131,8 @@ func resolve_contact(box: Rect2,slot: int,id: String,side: int) -> void:
 	defense.cancel(0)
 	ground.body.earn(roundi(float(move.damage)/HP_PER_POINT),false,blocked_hit)
 	hp = maxi(0,hp-damage)
-	hearth_guarded = blocked_hit
-	hearth_stun = int(move.blockstun if blocked_hit else move.hitstun)
+	def_react(0,int(move.blockstun if blocked_hit else move.hitstun),blocked_hit)
+	if blocked_hit: guard_push(1,attack_face,float(move.blockPushback)*.01,detached)
 	stop_ticks = int(move.hitstop)
 	buffered = ""
 	ground.interrupt()

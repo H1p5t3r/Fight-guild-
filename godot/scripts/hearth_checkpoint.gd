@@ -8,7 +8,7 @@ const SOLO := ["hp","rival_hp","axis_x","axis_down","left","right","normal_stun"
 	"hearth_stun","hearth_guarded","pending_counter","counter","check_face","joined_acting","buffered",
 	"triggers","recoil","stun_duration","guard","attack_age","sample"]
 const FIGHTER := ["view","health","stun","guarded","held","buffer","joined"]
-const MOVES := ["jump_buffer","clip","key","idle_ticks","break_tick","motion_clock","travel","direction",
+const MOVES := ["reaction_length","reaction_low","jump_buffer","clip","key","idle_ticks","break_tick","motion_clock","travel","direction",
 	"move","tick","last_hit","last_hit_blocked","far_queued","starting_extended","trace_from","trace_step",
 	"trace_y","air_throw_tick","air_throw_face"]
 const BODY := ["meter","y","air_tick","drift","down_left","down_length","down_from_y","down_face","input_tick","directions"]

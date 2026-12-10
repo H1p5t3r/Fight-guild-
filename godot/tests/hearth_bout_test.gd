@@ -55,7 +55,8 @@ func alloy_knockdown(bout: Bout) -> void:
 	check(bout.calls.phase == "approach", "Getting up does not restock the dropped scythe")
 	press(bout, KEY_3)
 	check(bout.calls.phase == "action" and bout.calls.rack.stock("hatchet") == 0, "Use This accepts a stocked weapon on wake-up")
-	for t in 700:
+	# The defender can check another return trip during this exchange.
+	for t in 1100:
 		bout._physics_process(0)
 		if bout.calls.phase == "perch": break
 	check(bout.calls.phase == "perch" and bout.sample.stock.scythe == 1 and bout.sample.stock.hatchet == 1, "Complete both deliveries after a wake-up call")

@@ -253,7 +253,7 @@ func burst_pulse(game, i: int) -> void:
 	cancel(other)
 	game.def_interrupt(other)
 	game.def_react(other,BLOCKSTUN if blocked else 28,blocked)
-	fighters[other].push = direction * (4.0 if blocked else 210.0)
+	fighters[other].push = direction * (5.0 if blocked else 210.0)
 	if blocked:
 		f.air_blocked = game.def_body(i).air_tick >= 0
 		f.burst_left = Model.BURST_AIR_LANDING+1 if f.air_blocked else BLOCK_RECOVERY

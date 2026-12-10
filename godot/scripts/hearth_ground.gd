@@ -13,22 +13,22 @@ const CLOSE_RANGE := 128.0
 # Retreat begins after the clean pommel endpoint and ends before the steel lands.
 const CLOSE_RETREAT := [-5,-8,-12,-14,-14,-10,-6,-3]
 const MOVES := {
-	"j.P":{"startup":6,"active":3,"recovery":9,"damage":3,"stop":3,"stun":12,"blockstun":8,"landing":3,"overhead":true,"surface":"body","clip":"air-checks","load":"jab_load","contact":"jab","brake":"jab_brake"},
-	"j.K":{"startup":8,"active":4,"recovery":13,"damage":6,"stop":3,"stun":15,"blockstun":10,"landing":3,"overhead":true,"surface":"blunt","clip":"air-checks","load":"heel_load","contact":"heel","brake":"heel_brake"},
-	"j.S":{"startup":13,"active":3,"recovery":19,"damage":9,"stop":4,"stun":20,"blockstun":13,"landing":4,"overhead":true,"clip":"air-billhook","load":"slash_load","contact":"slash","brake":"slash_brake"},
-	"j.Hs":{"startup":17,"active":3,"recovery":25,"damage":13,"stop":5,"stun":24,"blockstun":16,"landing":6,"overhead":true,"clip":"air-billhook","load":"heavy_load","contact":"heavy","brake":"heavy_brake"},
-	"5P":{"startup":7,"active":2,"recovery":12,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
-	"2P":{"startup":8,"active":2,"recovery":13,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
-	"2S":{"startup":19,"active":3,"recovery":25,"damage":9,"stop":4,"stun":52,"blockstun":12,"down":52,"low":true},
-	"2Hs":{"startup":24,"active":3,"recovery":32,"damage":13,"stop":5,"stun":38,"blockstun":11},
-	ENDER:{"startup":22,"active":3,"recovery":35,"damage":18,"stop":6,"stun":66,"blockstun":13,"down":66},
-	SUPER:{"startup":12,"active":3,"recovery":44,"damage":7,"stop":5,"stun":18,"blockstun":13},
-	"c.S": {"startup":11, "active":2, "recovery":18, "damage":4, "stop":3, "stun":20, "blockstun":20,
-		"second_hit":{"startup":26, "active":3, "damage":6, "stop":4, "stun":27, "blockstun":25}},
-	"5K": {"startup":10, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
-	"2K": {"low":true, "startup":13, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
-	"f.S": {"startup":20, "active":3, "recovery":24, "damage":11, "stop":4, "stun":42, "clip":"slash", "keys":[0,1,1,2,3]},
-	"5Hs": {"startup":32, "active":5, "recovery":46, "damage":16, "stop":5, "stun":41, "blockstun":10, "clip":"heavy", "keys":[0,4,1,2,3]},
+	"j.P":{"block_push":7,"startup":6,"active":3,"recovery":9,"damage":3,"stop":3,"stun":12,"blockstun":8,"landing":3,"overhead":true,"surface":"body","clip":"air-checks","load":"jab_load","contact":"jab","brake":"jab_brake"},
+	"j.K":{"block_push":8,"startup":8,"active":4,"recovery":13,"damage":6,"stop":3,"stun":15,"blockstun":10,"landing":3,"overhead":true,"surface":"blunt","clip":"air-checks","load":"heel_load","contact":"heel","brake":"heel_brake"},
+	"j.S":{"block_push":10,"startup":13,"active":3,"recovery":19,"damage":9,"stop":4,"stun":20,"blockstun":13,"landing":4,"overhead":true,"clip":"air-billhook","load":"slash_load","contact":"slash","brake":"slash_brake"},
+	"j.Hs":{"block_push":8,"startup":17,"active":3,"recovery":25,"damage":13,"stop":5,"stun":24,"blockstun":16,"landing":6,"overhead":true,"clip":"air-billhook","load":"heavy_load","contact":"heavy","brake":"heavy_brake"},
+	"5P":{"block_push":7,"startup":7,"active":2,"recovery":12,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
+	"2P":{"block_push":7,"startup":8,"active":2,"recovery":13,"damage":3,"stop":3,"stun":10,"blockstun":7,"surface":"body"},
+	"2S":{"block_push":7,"startup":19,"active":3,"recovery":25,"damage":9,"stop":4,"stun":52,"blockstun":12,"down":52,"low":true},
+	"2Hs":{"block_push":3,"startup":24,"active":3,"recovery":32,"damage":13,"stop":5,"stun":38,"blockstun":11},
+	ENDER:{"block_push":3,"startup":22,"active":3,"recovery":35,"damage":18,"stop":6,"stun":66,"blockstun":13,"down":66},
+	SUPER:{"block_push":2,"startup":12,"active":3,"recovery":44,"damage":7,"stop":5,"stun":18,"blockstun":13},
+	"c.S": {"block_push":5,"startup":11, "active":2, "recovery":18, "damage":4, "stop":3, "stun":20, "blockstun":20,
+		"second_hit":{"block_push":5,"startup":26, "active":3, "damage":6, "stop":4, "stun":27, "blockstun":25}},
+	"5K": {"block_push":8,"startup":10, "active":3, "recovery":13, "damage":7, "stop":3, "stun":11, "clip":"kick", "keys":[0,6,1,2,2]},
+	"2K": {"block_push":7,"low":true, "startup":13, "active":3, "recovery":16, "damage":6, "stop":3, "stun":13, "clip":"kick", "keys":[3,7,4,5,5]},
+	"f.S": {"block_push":10,"startup":20, "active":3, "recovery":24, "damage":11, "stop":4, "stun":42, "clip":"slash", "keys":[0,1,1,2,3]},
+	"5Hs": {"block_push":3,"startup":32, "active":5, "recovery":46, "damage":16, "stop":5, "stun":41, "blockstun":10, "clip":"heavy", "keys":[0,4,1,2,3]},
 }
 # Forward displacement in pitch units on each startup tick. The opening
 # stride transfers her weight before the held load and final push into contact.
@@ -49,6 +49,8 @@ var break_tick := -1
 var motion_clock := 0
 var travel := 0.0
 var direction := 0
+var reaction_length := 0
+var reaction_low := false
 var move := ""
 var tick := 0
 var last_hit := 0
@@ -104,6 +106,16 @@ func update_throw_hand(assist: Alloy) -> void:
 	if assist.clock - int(assist.pending.age_zero) >= Alloy.THROW_RELEASE: return
 	var palm := Alloy.xy(frame().throw_grip)
 	assist.pending.air_hand = Vector2(assist.hearth_x + palm.x * air_throw_face, body.y + palm.y)
+
+func start_reaction(duration: int, crouched: bool) -> void:
+	reaction_length = duration
+	reaction_low = duration > 0 and body.air_tick < 0 and (crouched or move in ["2P","2K","2S","2Hs"])
+
+func reaction_frame(stun_left: int) -> int:
+	var elapsed := maxi(0,reaction_length-stun_left)
+	if elapsed < mini(3,maxi(1,reaction_length/3)): return 0
+	if stun_left > mini(6,maxi(1,reaction_length/3)): return 1
+	return 2
 
 func blocked_heavy() -> bool:
 	return move in ["5Hs","2Hs"] and last_hit_blocked

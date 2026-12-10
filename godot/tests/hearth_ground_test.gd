@@ -18,6 +18,29 @@ func press(bout: Bout, code: Key, down := true) -> void:
 func ticks(bout: Bout, count: int) -> void:
 	for i in count: bout._physics_process(0)
 
+func hit_reactions(bout: Bout) -> void:
+	var g := bout.ground
+	for low in [false,true]:
+		g.start_reaction(18,low)
+		check(g.reaction_low == low,"Hearth holds the struck posture through hitstun")
+		var clip := "hit-low" if low else "hit-standing"
+		var sheet: Dictionary = bout.art.reactions[clip]
+		check(sheet.units == g.cels.neutral.units and sheet.frames.size()==3,"Hit cels share the guard drawing scale")
+		check([g.reaction_frame(18),g.reaction_frame(12),g.reaction_frame(1)] == [0,1,2],"Impact, recoil and replant in order")
+		var texture: Texture2D = load(bout.art.DIRECTORY+"ground-"+clip+".webp")
+		var image := texture.get_image()
+		for frame: Dictionary in sheet.frames:
+			var r: Array = frame.region
+			var foot := int(r[1]+frame.pivot[1])
+			var last_ink := -1
+			for y in range(r[1]+r[3]-1,foot-5,-1):
+				for x in range(r[0],r[0]+r[2]):
+					if image.get_pixel(x,y).a > .5:
+						last_ink = y
+						break
+				if last_ink >= 0: break
+			check(absi(last_ink-foot)<=2,"Rear boot stays registered to the floor")
+
 func verify_pole(marks: Array, pivot: Array, size_px: Vector2, scale: float, label: String) -> void:
 	var butt := Vector2(marks[0][0], marks[0][1])
 	var tip := Vector2(marks[1][0], marks[1][1])
@@ -287,7 +310,7 @@ func close_route(bout: Bout, root_x: int, gap: int, shield: bool, queue_on: int)
 	check(contacts == ["c.S","c.S","f.S"],"Three contacts at %d, gap %d, guard %s" % [root_x,gap,shield])
 	check(bout.rival_hp == (1000 if shield else 790),"Independent damage or guard on all three contacts")
 	check(bout.calls.hearth_x >= 60 and bout.calls.foe_x <= 975, "Route respects both walls")
-	check(is_equal_approx(bout.calls.foe_x-bout.calls.hearth_x,gap+72-12), "Retreat makes far Slash spacing")
+	check(is_equal_approx(bout.calls.foe_x-bout.calls.hearth_x,gap+72-12+(20 if shield else 0)), "Retreat makes far Slash spacing")
 
 func close_cancel_limits(bout: Bout) -> void:
 	bout.reset_round(false)
@@ -394,6 +417,7 @@ func run() -> void:
 	framing(bout)
 	footwork(bout)
 	geometry(bout.ground)
+	hit_reactions(bout)
 	pad_inputs(bout)
 	close_geometry(bout.ground)
 	swing_continuity(bout.ground)

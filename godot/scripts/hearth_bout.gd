@@ -218,6 +218,7 @@ func reset_round(entrance: bool, facing := 1) -> void:
 	stop_ticks = 0
 	hearth_stun = 0
 	hearth_guarded = false
+	ground.start_reaction(0,false)
 	low_block = false
 	pending_counter = Counter.NONE
 	counter = Counter.NONE
@@ -457,6 +458,7 @@ func def_react(i: int, duration: int, guarding: bool) -> void:
 	if i == 0:
 		hearth_stun = duration
 		hearth_guarded = guarding
+		if not guarding and duration>0: ground.start_reaction(duration,crouching())
 	else:
 		normal_stun = duration
 		stun_duration = duration
@@ -483,6 +485,25 @@ func def_separate(i: int, direction: int, gap: float) -> void:
 	var distance := minf(gap,880)
 	var near := clampf(def_x(i) if direction > 0 else def_x(i)-distance,60,940-distance)
 	def_place(i,near if direction > 0 else near+distance,near+distance if direction > 0 else near,direction)
+
+func wall_margin(player: int) -> float:
+	return 60.0 if player == 0 else 25.0
+
+# Local combat uses pitch units (the roster core uses hundredths). Direct
+# contacts spend any travel lost at the wall on recoil for the attacker.
+func guard_push(owner: int, direction: int, distance: float, detached := false) -> void:
+	var home := def_x(owner)
+	var before := def_x(1-owner)
+	var side := 1 if before >= home else -1
+	var margin := wall_margin(1-owner)
+	var target := clampf(before+direction*distance,margin,1000-margin)
+	if (target-home)*side < 80:
+		target = home+80*side
+	if not detached:
+		var unused := maxf(0.0,distance-(target-before)*direction)
+		margin = wall_margin(owner)
+		home = clampf(home-direction*unused,margin,1000-margin)
+	def_place(owner,home,target,side)
 
 func def_pair_assists() -> void:
 	update_rack(calls,ground)
@@ -718,6 +739,7 @@ func fight_tick() -> void:
 		var event: Dictionary = sample.strike
 		var move_data := Study.Instruction.strike_data(event,Study.STRIKES[event.weapon])
 		blocked = event.result == "block"
+		if blocked: guard_push(0,sample.face,move_data.block_push,true)
 		defense.cancel(1)
 		low_block = blocked and stance[0] == "crouch_idle"
 		normal_stun = int(move_data.guard if blocked else move_data.stun)
@@ -748,6 +770,7 @@ func fight_tick() -> void:
 			blocked = (stance[0] == "crouch_idle" and not attack.get("overhead", false)) or (stance[0] == "block" and not attack.get("low",false))
 			defense.cancel(1)
 			var move_data := ground.confirm_contact(blocked)
+			if blocked: guard_push(0,side,move_data.block_push)
 			low_block = blocked and stance[0] == "crouch_idle"
 			stop_ticks = maxi(stop_ticks, move_data.stop)
 			normal_stun = int(move_data.get("blockstun",7)) if blocked else int(move_data.stun)
@@ -802,8 +825,8 @@ func resolve_rival_attack(side: int,enemy_face: int) -> void:
 			defense.cancel(0)
 			ground.body.earn(10,false,guarding)
 			hp = maxi(0, hp - (2 if guarding else 10)*HP_PER_POINT)
-			hearth_guarded = guarding
-			hearth_stun = 9 if guarding else 16
+			def_react(0,9 if guarding else 16,guarding)
+			if guarding: guard_push(1,enemy_face,9)
 			buffered = ""
 			ground.interrupt()
 			ground.body.interrupt_dash()
@@ -1179,7 +1202,7 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	if ground.clip in ["burst","throw-forward","throw-back"]:
 		art.ground_actor(ground,sample.stock,hearth,units,calls.hearth_face)
 	elif hearth_stun > 0 and not hearth_guarded:
-		art.result_actor("loss", 1 if hearth_stun in range(5,13) else 0, hearth, units, calls.hearth_face, sample.stock)
+		art.hit_reaction(ground,hearth_stun,sample.stock,hearth,units,calls.hearth_face)
 	elif sample.get("instruction_throw",-1) >= 0 and ground.move.is_empty() and (programming or (ground.direction == 0 and ground.body.air_tick < 0 and not crouching())):
 		art.instruction_throw(sample.instruction_throw,sample.stock,hearth,units,calls.hearth_face)
 	elif sample.cast and ground.move.is_empty() and ground.direction == 0 and ground.body.air_tick < 0 and not guard:

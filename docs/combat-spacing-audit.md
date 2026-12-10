@@ -94,3 +94,9 @@ The full audit writes individual outcomes to
 and FD checks. `tests/combo_endings_test.cpp` is included in the normal native
 test script. The move-editor website remains frozen; this workflow does not
 build or publish it.
+
+## Block pressure
+
+The December 10 tuning increases travel on ordinary blocks. Pressure tools get more room per contact. Moves with long recovery get smaller increases so a defender who blocks at point blank can still reach. Hammer’s far Slash was already at 38 pitch units. Its new 38.04-unit value preserves Fillet’s jab punish. Tapper’s stance Heavy uses 11.5 units to preserve the mirror jab punish.
+
+The native audit holds stationary crouch block against Fillet’s repeated 2P and checks that the string runs out of reach. It also plays the defender’s jab against blocked heavies at the wall and midscreen. Hearth bouts use the live roster values for incoming attacks and separate distances for her polearm and each of Alloy’s weapons.
