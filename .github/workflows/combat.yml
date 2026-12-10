@@ -60,6 +60,20 @@ jobs:
             build/ProjectG-Linux.zip
             build/ProjectG-Godot-project.zip
           if-no-files-found: error
+  windows-launch:
+    needs: validate-and-package
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tests/exported_game.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ProjectG-native-PC
+          path: build
+      - name: Launch the exported Windows game with clean player data
+        run: python tests/exported_game.py
   portable-core-regression:
     runs-on: ubuntu-24.04
     env:
