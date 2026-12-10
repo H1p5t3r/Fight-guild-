@@ -21,7 +21,10 @@ cases = [
     (["--headless", "--script", "tests/pause_tableau_test.gd", "--", "--test"], "Frozen pause presentation: 0 failures"),
     (["--headless", "--script", "tests/super_freeze_test.gd", "--", "--test"], "Super freeze presentation: 0 failures"),
     (["--headless", "--script", "tests/hammer_test.gd"], "0 failures"),
-    (["--headless", "--script", "tests/hearth_weapon_rack_test.gd"], "Hearth weapon retrieval: 0 failures"),
+    *[
+        (["--headless", "--script", f"tests/hearth_{suite}_test.gd"], "0 failures")
+        for suite in ("weapon_rack", "bout", "ground", "personal", "fieldwork", "instruction", "air", "defense", "cutaway")
+    ],
     (["--headless", "--script", "tests/hammer_mobility_test.gd", "--", "--test"], "Hammer mobility: 0 failures"),
     (["--headless", "--script", "tests/fillet_v1_test.gd"], "0 failures"),
     (["--headless", "--fixed-fps", "60", "--script", "tests/fillet_shark_specials_review.gd"], "Fillet and Shark kit presentation: 0 failures"),
