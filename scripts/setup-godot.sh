@@ -15,4 +15,4 @@ if [[ "$(git -C "$fight_tools/godot-cpp" rev-parse HEAD)" != "$fight_bindings_co
   exit 1
 fi
 bash scripts/build-godot.sh
-bash scripts/test-godot.sh
+if [[ "${1:-}" != --build-only ]]; then bash scripts/test-godot.sh; fi

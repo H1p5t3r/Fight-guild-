@@ -56,4 +56,6 @@ with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.write(root / path, 'ProjectG-Godot/' + path)
 packages.append(output)
 for file in packages:
-    print(file.name, file.stat().st_size, 'bytes', hashlib.sha256(file.read_bytes()).hexdigest())
+    with file.open('rb') as stream:
+        checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+    print(file.name, file.stat().st_size, 'bytes', checksum)
