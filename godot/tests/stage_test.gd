@@ -72,6 +72,8 @@ func run() -> void:
 		for side in [1, -1]:
 			check_route(model, pitch, side, bounds)
 	await check_picker()
+	# The dummy audio mixer retires the last rematch theme asynchronously.
+	await create_timer(0.2).timeout
 	print("Three guild pitches, six playable ends, parallax and rollback: ", failures, " failures")
 	quit(int(failures != 0))
 

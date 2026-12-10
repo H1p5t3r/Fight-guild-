@@ -7,8 +7,7 @@
 
 ## Hearth and Alloy DLC
 
-- **Integrate the pair with the shared roster and rollback.** The DLC branch currently has a dedicated Godot bout against Anvil or another Hearth. Each DLC captain has 100 HP. The six-fighter game uses 1,000 HP, so damage needs an explicit conversion when the pair joins the shared core. An integration test should save and replay an in-flight weapon call, a punish and a rack delivery with two independent Alloys. [DLC handoff](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/docs/hearth-and-alloy-handoff.md) · [Shared combat architecture](combat-architecture.md)
-- **Put the existing DLC checks in the regular test run.** The DLC Godot runner lists the weapon-rack test. The separate bout, ground, personal moves, fieldwork, Instruction, air, defense and cutaway suites have their own entry points. Run these in branch CI so a change to a throw, super or weapon return gets tested alongside inventory. [DLC runner](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/tests/run_godot_tests.py) · [DLC test directory](https://github.com/H1p5t3r/Fight-guild-/tree/feat/dlc-hearth-and-alloy/godot/tests)
+- **Integrate the pair with the shared roster and rollback.** The DLC Versus branch now supports CPU Anvil, Fillet and Smoke plus local Hearth mirrors on the shared 1,000-HP scale. All nine original DLC suites run in CI. The remaining roster work includes human-controlled mixed matchups and selecting Hearth in the shared fighter picker. [DLC handoff](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/docs/hearth-and-alloy-handoff.md) · [Shared combat architecture](combat-architecture.md)
 
 ## Balance and practice
 
