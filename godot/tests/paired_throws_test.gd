@@ -89,7 +89,8 @@ func exercise(attacker: int, victim: int, slot: int, owner: int, facing: int, mi
 		if tech or (attacker == 5 and slot == 13):
 			check(cue.is_empty(), "Tech or Wound manufactured a damaging reaction: " + label)
 		render_checked()
-		if damaging_pair and released and int(receiver.pairRecovery) > 0:
+		# A corner cashout gives the receiver to the wall-break flight animation.
+		if damaging_pair and released and int(receiver.pairRecovery) > 0 and state.wallBreakTime == 0:
 			var sprite := arena.sprites[1 - owner] as Sprite2D
 			var expected_frame := CombatReactions.frame_for(victim, "chest", int(cue.age))
 			var expected_path: String = (CombatReactions.DIRECTORY + str(expected_frame.file)).simplify_path()
