@@ -32,7 +32,7 @@ Start with the complete Fillet–Shark match to see the current game from the op
 | Win screens | [Instant rematch and a split set](Project-G-Win-Screens.mp4) | [All six native victory screens](screenshots/menus/Project-G-Win-Screens.jpg) |
 | Menus and controls | [Menu tour](FightGuild-Ink-Menu-Tour.mp4) | [Screenshots](screenshots/menus/) |
 
-For the Windows editor, use the two DLLs in the source checkout. The separate repair ZIP failed the December 10 consistency check. [Windows setup](../docs/play-native.md#windows-could-not-resolve-external-class-member-core) · [Build status](../docs/backlog.md#pc-build-and-verification)
+For the Windows editor, use the two DLLs in the source checkout. The repair ZIP includes both source-matched DLLs. [Windows setup](../docs/play-native.md#windows-could-not-resolve-external-class-member-core) · [Build status](../docs/backlog.md#pc-build-and-verification)
 
 ## Earlier recordings
 

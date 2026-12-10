@@ -11,7 +11,7 @@ This can happen when Godot cannot load the native `FightCore` class. Close the e
 - `bin/libfight_core.windows.template_debug.x86_64.dll` serves the editor and F5.
 - `bin/libfight_core.windows.template_release.x86_64.dll` serves release exports.
 
-Use the tracked copies in `godot/bin`. In the December 10 check, those DLLs matched the source and the separate repair ZIP was stale. Reopen the project and inspect the first GDExtension error in **Output** if loading still fails. [Tracked Windows libraries](../godot/bin/) · [Package verifier](../scripts/windows-core.py)
+Use the tracked copies in `godot/bin`. The [Windows repair ZIP](../exports/FightGuild-Windows-Core.zip) contains the matching debug and release DLLs. Reopen the project and inspect the first GDExtension error in **Output** if loading still fails. [Tracked Windows libraries](../godot/bin/) · [Package verifier](../scripts/windows-core.py)
 
 ## Choose a mode
 

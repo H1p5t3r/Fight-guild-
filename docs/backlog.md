@@ -2,7 +2,7 @@
 
 ## PC build and verification
 
-- **Restore a verified PC download.** At the December 10 review, the Windows DLLs tracked in `godot/bin` passed the source check, but the debug and release DLLs in the repair ZIP both differed from them. The native packaging and portable-core jobs also failed on the last gameplay commits on both branches. Rebuild the repair ZIP, diagnose each failing job and launch the resulting Windows and Linux packages from a clean directory. [Main build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47339131551) · [DLC build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47518461120) · [Windows package verifier](../scripts/windows-core.py)
+- **Restore a verified PC download.** The Windows repair ZIP has been repackaged and verified against source. Check that the native Linux and Windows game packages launch from a clean directory. [Main build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47339131551) · [DLC build](https://github.com/H1p5t3r/Fight-guild-/actions/runs/47518461120) · [Windows package verifier](../scripts/windows-core.py)
 - **Test the player setup on hardware.** On Windows, assign two physical pads, pick fighters and colors simultaneously, disconnect and reconnect one pad, and finish a rematch. For online play, take two matching builds through host, join, a complete set and mutual rematch across separate networks. [Controller coverage](input-controls.md#verification-and-boundaries) · [Online setup](play-native.md#direct-online-prototype)
 
 ## Hearth and Alloy DLC

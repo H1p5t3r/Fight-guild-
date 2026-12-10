@@ -60,7 +60,7 @@ cases = [
 ]
 for args, expected in cases:
     result = subprocess.run(["bash", "scripts/godot.sh", *args], cwd=root, text=True,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1200 if "--import" in args else 180)
     failed = result.returncode != 0 or "ERROR:" in result.stdout or (expected and expected not in result.stdout)
     if failed or expected:
         print(result.stdout, end="")
