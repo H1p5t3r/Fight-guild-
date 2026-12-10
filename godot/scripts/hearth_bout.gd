@@ -56,6 +56,7 @@ const CATCH := [0, 14, 23, 32, 41, 56, 72, 90]
 const TURN := [0, 14, 26, 44]
 const CHECK := [52, 62, 76, 99]
 
+var rival_character := 0
 var area := AREA
 var ground := Ground.new()
 var rival_body := Personal.new()
@@ -145,7 +146,7 @@ func _ready() -> void:
 		add_child(nameplate)
 		nameplate.position = Vector2(bar.position.x, 15)
 		nameplate.add_theme_constant_override("outline_size", 4)
-		nameplate.text = "Hearth" if side == 0 else "Anvil"
+		nameplate.text = "Hearth" if side == 0 else CombatModel.CHARACTERS[rival_character]
 		nameplate.add_theme_font_override("font", GuildTheme.SEMIBOLD)
 		nameplate.add_theme_font_size_override("font_size", 26)
 	caption.add_theme_constant_override("outline_size", 5)
@@ -699,23 +700,12 @@ func fight_tick() -> void:
 	update_rack(calls, ground)
 	if calls.phase == "super" and ground.move != Ground.SUPER: calls.finish_super(calls.hearth_x)
 	if normal_stun > 0: normal_stun -= 1
-	if age % 240 == 150 and normal_stun == 0 and counter == Counter.NONE and attack_age not in range(24,46) and absf(calls.hearth_x-calls.foe_x) < 300:
-		if rival_body.jump(-side): attack_age = -1
-	calls.foe_x = clampf(calls.foe_x+rival_body.advance(),25,975)
-	if normal_stun == 0 and rival_body.air_tick < 0 and rival_body.down_left == 0 and not defense.locked(1):
-		if pending_counter != Counter.NONE: start_block_counter(side)
-		if attack_age < 0:
-			calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + 94 * side, 1.35)
-			if absf(calls.foe_x - calls.hearth_x) <= 95: attack_age = 0
-		else:
-			attack_age += 1
-	if counter == Counter.STEP_TO_HEARTH and attack_age > 0 and attack_age <= SHIELD_STEP_TICKS:
-		calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + side*94.0, SHIELD_STEP)
+	advance_rival(side)
 	var stance := rival_stance()
 	var enemy_face := check_face if counter != Counter.NONE else -side
 	var boxes: Array[Rect2] = []
 	if rival_body.down_left == 0 and not defense.fighters[1].invulnerable():
-		boxes = ground.rival_hurtboxes(calls.foe_x,stance[0],stance[1],enemy_face)
+		boxes = rival_boxes(stance,enemy_face)
 		for i in boxes.size(): boxes[i].position.y += rival_body.y
 	sample = calls.next_frame(boxes, stance[0] == "block", stance[0] == "crouch_idle")
 	partner_foley(calls,sample)
@@ -776,6 +766,26 @@ func fight_tick() -> void:
 			if rival_hp == 0 and sequence.owner < 0: end_round(true)
 			break
 	if phase != "fight": return
+	resolve_rival_attack(side,enemy_face)
+
+func advance_rival(side: int) -> void:
+	if age % 240 == 150 and normal_stun == 0 and counter == Counter.NONE and attack_age not in range(24,46) and absf(calls.hearth_x-calls.foe_x) < 300:
+		if rival_body.jump(-side): attack_age = -1
+	calls.foe_x = clampf(calls.foe_x+rival_body.advance(),25,975)
+	if normal_stun == 0 and rival_body.air_tick < 0 and rival_body.down_left == 0 and not defense.locked(1):
+		if pending_counter != Counter.NONE: start_block_counter(side)
+		if attack_age < 0:
+			calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + 94 * side, 1.35)
+			if absf(calls.foe_x - calls.hearth_x) <= 95: attack_age = 0
+		else:
+			attack_age += 1
+	if counter == Counter.STEP_TO_HEARTH and attack_age > 0 and attack_age <= SHIELD_STEP_TICKS:
+		calls.foe_x = move_toward(calls.foe_x, calls.hearth_x + side*94.0, SHIELD_STEP)
+
+func rival_boxes(stance: Array, facing: int) -> Array[Rect2]:
+	return ground.rival_hurtboxes(calls.foe_x,stance[0],stance[1],facing)
+
+func resolve_rival_attack(side: int,enemy_face: int) -> void:
 	# Anvil can turn to check a blocked cross-up with his seven-frame jab.
 	if attack_age == SHIELD_CONTACT[counter]:
 		var reach := (float(sample.x) - calls.foe_x) * enemy_face
@@ -1048,7 +1058,7 @@ func _draw() -> void:
 		var scale_factor := minf(size.x/1280.0,size.y/720.0)
 		var center := size * Vector2(.5,.30)
 		var alpha := 1.0-smoothstep(TAKEOUT_TICKS-9,TAKEOUT_TICKS,age) if phase == "takeout" else 1.0
-		var word := "Takeout!" if phase == "takeout" else ("Anvil wins!" if result_take == "loss" else "Hearth wins!")
+		var word: String = "Takeout!" if phase == "takeout" else (CombatModel.CHARACTERS[rival_character] + " wins!" if result_take == "loss" else "Hearth wins!")
 		CombatTypography.rule(self,center+Vector2.DOWN*52*scale_factor,320*scale_factor,CombatTypography.COUNTER,alpha)
 		CombatTypography.word(self,word,center,roundi(84*scale_factor),size.x*.8,CombatTypography.PAPER,alpha,-.055,5*scale_factor)
 
@@ -1069,15 +1079,18 @@ func rival_stance() -> Array:
 	if attack_age < 0: return ["walk", (age / 9) % FighterArt.sheet(0,"walk").frames.size()]
 	return ["idle", 0]
 
+func rival_facing() -> int:
+	return check_face if counter != Counter.NONE else -calls.hearth_face
+
 func draw_rival(at: Vector2, units: float) -> void:
-	var facing := check_face if counter != Counter.NONE else -calls.hearth_face
+	var facing := rival_facing()
 	anvil.position = Vector2.ZERO
 	if defense.owner == 0:
 		var t := defense.tick
 		var motion := defense.motion
 		var rotation := 0.0
 		if motion.at_grip(t):
-			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(0,3 if t < 22 else 4),units,facing)
+			CombatGrabs.apply_frame(anvil,CombatGrabs.frame_for(rival_character,3 if t < 22 else 4),units,facing)
 			at.y += defense.height*units
 		elif t < Defense.Throw.FLOOR_TICK-3:
 			var cel := 0
@@ -1089,12 +1102,12 @@ func draw_rival(at: Vector2, units: float) -> void:
 			# The native reel is drawn head-first on its left; the grounded
 			# sheet is head-first on its right. Carry that side through contact.
 			facing = motion.direction
-			FighterArt.apply(anvil,0,"wall_reel",cel,units,facing)
+			FighterArt.apply(anvil,rival_character,"wall_reel",cel,units,facing)
 			rotation = motion.receiver_turn(t)*.32
 			var chest := Study.signed_vector(Study.xy(Defense.Throw.sheets.anvil_chests[str(cel)]),facing)
 			at += (motion.chest(t)-Vector2(def_x(1),0)-chest.rotated(rotation))*units
 		else:
-			FighterArt.apply(anvil,0,"knockdown",0,units,-motion.direction)
+			FighterArt.apply(anvil,rival_character,"knockdown",0,units,-motion.direction)
 			at.y += defense.height*units
 		draw_set_transform(at,rotation,anvil.scale)
 		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
@@ -1102,9 +1115,9 @@ func draw_rival(at: Vector2, units: float) -> void:
 		return
 	var b := defense.fighters[1]
 	if b.burst_left > 0 and phase == "fight":
-		CombatBurst.warm(0)
+		CombatBurst.warm(rival_character)
 		anvil.position = at
-		var cue := CombatBurst.present(anvil,{"character":0,"age":b.burst_age,"burstTime":b.burst_left,"burstAirBlocked":b.air_blocked,"burstKind":2 if b.gold else 1,"facing":facing},units)
+		var cue := CombatBurst.present(anvil,{"character":rival_character,"age":b.burst_age,"burstTime":b.burst_left,"burstAirBlocked":b.air_blocked,"burstKind":2 if b.gold else 1,"facing":facing},units)
 		CombatBurst.draw_rings(self,[cue],units,false,reduced_motion)
 		draw_set_transform(at,0,anvil.scale)
 		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)
@@ -1113,28 +1126,28 @@ func draw_rival(at: Vector2, units: float) -> void:
 		anvil.position = Vector2.ZERO
 		return
 	if (slam_takeout or thrown_loser == 1) and phase in ["takeout","fall"]:
-		FighterArt.apply(anvil,0,"knockdown",0,units,facing)
+		FighterArt.apply(anvil,rival_character,"knockdown",0,units,facing)
 	elif phase == "fall" and result_take != "loss" and age < FALL_TICKS:
 		var t := float(age) / FALL_TICKS
 		at.y -= 4.0 * t * (1.0-t) * 22 * units
-		FighterArt.apply(anvil,0,"wall_reel",mini(4,1+age/6),units,facing)
+		FighterArt.apply(anvil,rival_character,"wall_reel",mini(4,1+age/6),units,facing)
 	elif phase in ["fall","turn","catch","loss","result"] and result_take != "loss":
-		FighterArt.apply(anvil, 0, "knockdown", 0, units, facing)
+		FighterArt.apply(anvil, rival_character, "knockdown", 0, units, facing)
 	elif phase in ["loss","result"] and result_take == "loss":
-		RoundVictory.apply(anvil,{"character":0,"facing":facing},0 if rival_hp * 2 > MAX_HP else 1,
+		RoundVictory.apply(anvil,{"character":rival_character,"facing":facing},0 if rival_hp * 2 > MAX_HP else 1,
 			VICTORY_TICKS if phase == "result" else age,units)
 	elif phase == "fight" and rival_body.down_left > 0:
 		var k := rival_body.fall_pose()
-		if k == 3: FighterArt.apply(anvil,0,"knockdown",0,units,facing)
-		else: FighterArt.apply(anvil,0,"wall_reel",k+1,units,facing)
+		if k == 3: FighterArt.apply(anvil,rival_character,"knockdown",0,units,facing)
+		else: FighterArt.apply(anvil,rival_character,"wall_reel",k+1,units,facing)
 	elif phase in ["fight","takeout"] and normal_stun > 0 and not blocked:
 		var recoil_age := age / 3 if phase == "takeout" else stun_duration-normal_stun
-		CombatReactions.apply_frame(anvil, 0, recoil, recoil_age, units, facing)
+		CombatReactions.apply_frame(anvil, rival_character, recoil, recoil_age, units, facing)
 	elif phase in ["fight","takeout"]:
 		var stance := rival_stance()
-		FighterArt.apply(anvil, 0, stance[0], stance[1], units, facing)
+		FighterArt.apply(anvil, rival_character, stance[0], stance[1], units, facing)
 	else:
-		PoseTransitions.idle(anvil, 0, "stand", age, units, facing)
+		PoseTransitions.idle(anvil, rival_character, "stand", age, units, facing)
 	draw_set_transform(at + anvil.position, 0, anvil.scale)
 	draw_texture_rect(anvil.texture, Rect2(anvil.offset, anvil.texture.get_size()), false)
 	draw_set_transform(Vector2.ZERO)
@@ -1148,10 +1161,10 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 	if sequence.owner >= 0:
 		var focus := zero+sequence.victim_point()*units
 		if sequence.tick >= Capture.SLAM:
-			FighterArt.apply(anvil,0,"knockdown",0,units,-sequence.side)
+			FighterArt.apply(anvil,rival_character,"knockdown",0,units,-sequence.side)
 			draw_set_transform(zero+Vector2.RIGHT*sequence.landing*units,0,anvil.scale)
 		else:
-			FighterArt.apply(anvil,0,"wall_reel",2,units,-sequence.side)
+			FighterArt.apply(anvil,rival_character,"wall_reel",2,units,-sequence.side)
 			var offset := -Study.xy(art.izuna.anvil.anchor)*Vector2(-sequence.side,1)*units
 			draw_set_transform(focus+offset.rotated(sequence.rotation()),sequence.rotation(),anvil.scale)
 		draw_texture_rect(anvil.texture,Rect2(anvil.offset,anvil.texture.get_size()),false)

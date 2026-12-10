@@ -1,6 +1,6 @@
 extends Control
 
-signal chosen(area: int, mirror: bool)
+signal chosen(area: int, mirror: bool, rival_character: int)
 signal finished
 var venue := OptionButton.new()
 var opponent := OptionButton.new()
@@ -23,6 +23,8 @@ func _ready() -> void:
 	label(stack,"Opponent",20)
 	opponent.add_item("Anvil  ·  CPU")
 	opponent.add_item("Hearth & Alloy  ·  Player 2")
+	opponent.add_item("Fillet  ·  CPU",5)
+	opponent.add_item("Smoke  ·  CPU",2)
 	stack.add_child(opponent)
 	label(stack,"Pitch",20)
 	for i in ArenaStage.PITCHES.size()*CombatModel.AREAS_PER_PITCH:
@@ -36,7 +38,7 @@ func _ready() -> void:
 	play.size_flags_horizontal = SIZE_EXPAND_FILL
 	actions.add_child(play)
 	GuildTheme.apply(play)
-	play.pressed.connect(func(): chosen.emit(venue.get_selected_id(),opponent.selected==1))
+	play.pressed.connect(func(): chosen.emit(venue.get_selected_id(),opponent.selected==1,opponent.get_selected_id()))
 	var back := Button.new()
 	back.text = "Back"
 	actions.add_child(back)

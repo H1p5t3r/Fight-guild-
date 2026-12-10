@@ -918,3 +918,12 @@ func restore_checkpoint(checkpoint: Dictionary) -> void:
 	for field in saved.instruction: instruction.set(field,saved.instruction[field])
 	instruction.pieces_for_calls.clear()
 	for slot in saved.slots: instruction.pieces_for_calls.append(rack.pieces[slot])
+
+static func hurtbox(view: Dictionary) -> Rect2:
+	var foot := Vector2(float(view.x),0)
+	var scale := 1.0
+	if view.plane == "rear":
+		var projection := return_projection(view,Vector2.ZERO,1.0,Vector2(0,REAR_Y))
+		foot = projection.at
+		scale = projection.units
+	return Rect2(foot+Vector2(-22,-116)*scale,Vector2(44,105)*scale)

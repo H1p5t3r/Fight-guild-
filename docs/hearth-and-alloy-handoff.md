@@ -4,7 +4,7 @@ Hearth is the playable Blacksmith. Her billhook controls the space beyond the sh
 
 ## Run the current version
 
-Use branch `feat/dlc-hearth-and-alloy`. From the repo root, launch with `bash scripts/godot.sh`, then choose **Versus → Hearth & Alloy → Fight**. Setup offers Anvil (CPU) or a second local Hearth and nine pitch areas. This mode gives each captain 100 HP. The shared six-fighter Versus game uses 1,000 HP. Integration with its fighter selector, matchup roster and rollback is open. [PC setup](play-native.md) · [Bout setup](../godot/scripts/hearth_bout_setup.gd) · [Shared roster](../godot/scripts/combat_model.gd)
+Use branch `feat/dlc-hearth-and-alloy`. From the repo root, launch with `bash scripts/godot.sh`, then choose **Versus → Hearth & Alloy → Fight**. Setup offers CPU Anvil, Fillet and Smoke, a second local Hearth, and nine pitch areas. Fillet closes to jab range and can turn to punish a blocked Daggers call. Smoke walks into range for her Obsidian, Sabre and Cleaver casts. The mixed bouts read the CPU’s melee, projectile and body boxes from the active Workshop build. This mode gives each captain 100 HP. The shared six-fighter Versus game uses 1,000 HP. Integration with its fighter selector, matchup roster and rollback is open. [PC setup](play-native.md) · [Bout setup](../godot/scripts/hearth_bout_setup.gd) · [Shared roster](../godot/scripts/combat_model.gd)
 
 | DLC bout controls | Player 1 | Player 2 in a mirror | Gamepad |
 | --- | --- | --- | --- |

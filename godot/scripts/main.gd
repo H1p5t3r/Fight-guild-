@@ -705,15 +705,21 @@ func open_hearth_bout(setup := false) -> void:
 		window.add_child(select)
 		select.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		select.finished.connect(leave)
-		select.chosen.connect(func(area: int, mirror: bool):
+		select.chosen.connect(func(area: int, mirror: bool, rival_character: int):
 			window.remove_child(select)
 			select.queue_free()
-			start_hearth_bout(window,leave,area,mirror))
+			start_hearth_bout(window,leave,area,mirror,rival_character))
 	else: start_hearth_bout(window,leave,6,false)
 	window.popup(Rect2i(Vector2i.ZERO, Vector2i(get_viewport().get_visible_rect().size)))
 
-func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool) -> void:
-	var bout := preload("res://scripts/hearth_mirror_bout.gd").new() if mirror else preload("res://scripts/hearth_bout.gd").new()
+func start_hearth_bout(window: Window,leave: Callable,area: int,mirror: bool,rival_character := 0) -> void:
+	const Bout = preload("res://scripts/hearth_bout.gd")
+	var bout: Bout
+	if mirror: bout = preload("res://scripts/hearth_mirror_bout.gd").new()
+	elif rival_character in [2,5]:
+		bout = preload("res://scripts/hearth_roster_bout.gd").new()
+		bout.rival_character = rival_character
+	else: bout = preload("res://scripts/hearth_bout.gd").new()
 	bout.area = area
 	bout.effects_gain = combat_audio.volume if combat_audio.enabled else 0.0
 	bout.reduced_motion = motion.reduced

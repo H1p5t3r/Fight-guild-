@@ -89,7 +89,7 @@ func matched_implements() -> void:
 			check(sim.confirm_opponent_hit(s) and s.props.size()==1,"Interrupt the follow-through")
 			check(Vector2(s.props[0].point).distance_to(expected)<.01,"Discard starts on the last visible tip on either side")
 
-func event(bout: Bout, code: Key, pressed := true) -> void:
+func event(bout: Control, code: Key, pressed := true) -> void:
 	var input := InputEventKey.new()
 	input.keycode = code
 	input.pressed = pressed
@@ -209,6 +209,7 @@ func rendered_palettes(bout: Bout) -> void:
 	viewport.free()
 
 func run() -> void:
+	await roster_bouts()
 	fillet_spacing()
 	replay_assist()
 	perches()
@@ -276,3 +277,57 @@ func fillet_spacing() -> void:
 			print("Fillet gap ",gap," facing ",side,": jab ",jab_connected,", far Slash ",slash_connected)
 			check(slash_connected==(gap==205),"Far Slash blade gap, sweet spot and throw reset")
 			check(jab_connected==(gap==80),"Fillet's jab reach against Hearth")
+
+func roster_bouts() -> void:
+	const RosterBout = preload("res://scripts/hearth_roster_bout.gd")
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.fighter_music.enabled = false
+	await process_frame
+	game.menu_action("matches")
+	for character in [2,5]:
+		game.menus.versus_poster.choices[2].pressed.emit()
+		var popup: Window
+		for child in game.get_children():
+			if child is Window and child.get_child_count() and child.get_child(0) is Setup: popup=child
+		if popup==null:
+			check(false,"Open the roster CPU setup from Versus")
+			break
+		var setup: Setup = popup.get_child(0)
+		setup.opponent.select(setup.opponent.get_item_index(character))
+		setup.play.pressed.emit()
+		var bout := popup.get_child(0) as RosterBout
+		if bout==null:
+			check(false,"Load the selected mixed roster bout")
+			break
+		bout.set_physics_process(false)
+		bout.effects_gain = 0
+		for face in [-1,1]:
+			bout.score.reset_match()
+			bout.reset_round(false,face)
+			check(bout.rival_character==character and bout.rival.character==character,"Selected rival uses its native kit")
+			if character==5:
+				bout.call_weapon("daggers")
+				for tick in 110:
+					bout._physics_process(0)
+					if bout.sample.down_age>=0: break
+				check(bout.blocked and bout.sample.down_age>=0,"Fillet turns and jabs Alloy after blocking Daggers")
+			for tick in 2750:
+				bout._physics_process(0)
+				if bout.phase!="fight": break
+			check(bout.hp==0 and bout.score.last_winner==1,"CPU earns a takeout with native attack boxes")
+			bout.score.reset_match()
+			bout.reset_round(false,face)
+			bout.def_place(0,500-100*face,500+100*face,face)
+			bout.rival_hp=1
+			bout.actions=2
+			bout.next_decision=90
+			event(bout,KEY_L)
+			for tick in 65:
+				bout._physics_process(0)
+				if bout.phase!="fight": break
+			check(bout.rival_hp==0 and bout.score.last_winner==0,"Hearth far Slash vs %d face %d, HP %d gap %f" % [character,face,bout.rival_hp,absf(bout.calls.foe_x-bout.calls.hearth_x)])
+		bout.finished.emit()
+		await process_frame
+	game.queue_free()
+	await process_frame

@@ -403,13 +403,7 @@ func collect_hits(i: int,hits: Array[Dictionary]) -> void:
 				"surface":p.moves.surface(),"super":super_move,"skewer":super_move and not guarded})
 			return
 	if not super_move and other.view.vulnerable:
-		var foot := Vector2(float(other.view.x),0)
-		var scale := 1.0
-		if other.view.plane == "rear":
-			var projection := Study.return_projection(other.view,Vector2.ZERO,1.0,Vector2(0,Study.REAR_Y))
-			foot = projection.at
-			scale = projection.units
-		var overlap := strike.intersection(Rect2(foot+Vector2(-22,-116)*scale,Vector2(44,105)*scale))
+		var overlap := strike.intersection(Study.hurtbox(other.view))
 		if overlap.has_area():
 			p.moves.confirm_contact(false)
 			hits.append({"owner":i,"partner":true,"point":overlap.get_center()})
