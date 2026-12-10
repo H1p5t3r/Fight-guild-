@@ -27,7 +27,7 @@ Use `bash scripts/godot.sh --editor` to edit the project. The play guide covers 
 
 ## Characters and production
 
-The six-fighter game lives on `main`. Hearth and Alloy are in development on `feat/dlc-hearth-and-alloy`. Their branch has a local bout against Anvil or a second Hearth. [Hearth and Alloy handoff](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/docs/hearth-and-alloy-handoff.md)
+This branch adds **Versus → Hearth & Alloy**. Choose Anvil (CPU) or another local Hearth, then select a pitch area and choose **Fight**. The ordinary Versus selector contains the original six fighters. [Hearth and Alloy handoff](docs/hearth-and-alloy-handoff.md)
 
 Use the documentation index for fighter kits, combat rules, animation standards and source references. The media catalogue collects gameplay recordings and art reviews. [Documentation](docs/README.md) · [Downloads and review media](exports/README.md) · [Open work](docs/backlog.md)
 

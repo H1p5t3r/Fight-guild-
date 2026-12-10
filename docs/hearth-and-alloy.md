@@ -8,7 +8,7 @@ For the entrance, loss and both victory takes, see the [round acting study](hear
 
 ## Playable grounded toolkit
 
-In **Matches → Hearth & Alloy**, use left and right to walk, up to jump, and down to crouch and guard. **J / K / L / I** select Punch, Kick, Slash and Heavy. A pad uses **B / A / LT / RT**. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
+In **Versus → Hearth & Alloy**, use left and right to walk, up to jump, and down to crouch and guard. **J / K / L / I** select Punch, Kick, Slash and Heavy. A pad uses **B / A / LT / RT**. The four weapon calls retain their existing bindings. All timings below are provisional at 60 Hz. Startup counts the first active tick.
 
 | Normal | Acting and striking surface | Startup / active / recovery |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Hearth can cancel her normals into a Drive special named **Use This! (Weapon)**.
 
 Alloy starts the weapon’s attack as soon as he catches it. Each weapon follows its own fixed arc and hitbox. An opponent who moves out of that arc can make the swing miss.
 
-The call adds zero recovery frames to Hearth. Alloy runs through his own startup, active frames and recovery while Hearth can act. He becomes vulnerable when he appears for the catch. A clean hit gives him Back to the Shadows protection from contact through the first delivery. A block or whiff leaves his attack recovery punishable.
+Ground calls add zero recovery frames to Hearth. Air calls hold her height for four frames and move her back the distance of her back air dash. Alloy runs his own startup, active and recovery clocks. He becomes vulnerable when he appears for the catch. A clean hit gives him Back to the Shadows protection from contact through the first delivery. A block or whiff leaves his attack recovery punishable. [Aerial call timing](#aerial-weapon-calls-throws-and-burst)
 
 | First swing | Follow-up | If Hearth lets the swing finish |
 | --- | --- | --- |

@@ -34,6 +34,20 @@ Start with the complete Fillet–Shark match to see the current game from the op
 
 For the Windows editor, use the two DLLs in the source checkout. The separate repair ZIP failed the December 10 consistency check. [Windows setup](../docs/play-native.md#windows-could-not-resolve-external-class-member-core) · [Build status](../docs/backlog.md#pc-build-and-verification)
 
+## Hearth and Alloy
+
+Open **Versus → Hearth & Alloy** on the DLC branch to play these sequences. [DLC handoff and inputs](../docs/hearth-and-alloy-handoff.md) · [Kit and frame data](../docs/hearth-and-alloy.md)
+
+| Review | Recording |
+| --- | --- |
+| Forward and back throws, solo fallback | [160-frame throws at match speed and half speed](Project-G-Hearth-Alloy-Throws.mp4) |
+| Grounded kit and cancel timing | [Grounded toolkit](Project-G-Hearth-Grounded-Toolkit.mp4) · [Close Slash](Project-G-Hearth-Close-Slash.mp4) · [Polearm and grounded victory pass](Project-G-Hearth-Alloy-Weapon-Pass.mp4) |
+| Jumping, air calls, Burst and spacing | [Aerial normals and Smoke spacing comparison](Project-G-Hearth-Aerial-Kit.mp4) · [Keepaway and Burst review](Project-G-Hearth-Keepaway.mp4) |
+| Hearth’s specials and supers | [Long Measure and Skewered!](Project-G-Hearth-Long-Measure-Skyhook.mp4) · [Instruction](Project-G-Hearth-Instruction.mp4) |
+| Alloy’s attacks and retrieval | [Four strikes, grip and arcs](Project-G-Alloy-Fieldwork.mp4) · [Invincibility and recovery](Project-G-Alloy-Recovery.mp4) · [Hard knockdown](Project-G-Alloy-Hard-Knockdown.mp4) |
+| Match and round acting | [DLC gameplay audit](Project-G-Hearth-Alloy-DLC-Audit.mp4) · [Entrance, loss and both victories](Project-G-Hearth-Alloy-Round-Acting.mp4) |
+| Earlier motion studies | [Acrobatics](Project-G-Alloy-Acrobatics.mp4) · [Smoke and catch](Project-G-Hearth-Alloy-Smoke-Call.mp4) |
+
 ## Earlier recordings
 
 - [First twelve-super showcase](https://github.com/H1p5t3r/Fight-guild-/blob/9bee00d0af6103673a4de7d89918cfb74860557c/exports/FightGuild-Supers-2026-11-25.mp4?raw=true)

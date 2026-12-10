@@ -21,7 +21,7 @@ For the values loaded by the game, follow the file named in the [active Workshop
 | Smoke and Tapper | [Smoke’s clouds and teleports](smoke-design.md) · [Tapper’s stance](tapper-design.md) |
 | Shark and Fillet | [Shark’s line and Reel In](../art/characters/shark-kit-v2/README.md) · [Fillet’s Wound and captures](fillet-v1-implementation.md) · [Carving Arc, bleed and Tidebreak](signature-moves.md#carving-arc-and-tidebreak) |
 | Supers | [Inputs and costs for all six fighters](supers.md) · [Super-freeze presentation](super-freeze-presentation.md) |
-| Hearth and Alloy DLC | [Branch handoff and play instructions](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/docs/hearth-and-alloy-handoff.md) · [DLC kit and frame data](https://github.com/H1p5t3r/Fight-guild-/blob/feat/dlc-hearth-and-alloy/docs/hearth-and-alloy.md) |
+| Hearth and Alloy DLC | [Branch handoff and play instructions](hearth-and-alloy-handoff.md) · [DLC kit and frame data](hearth-and-alloy.md) |
 
 ## Art, sound and engineering
 
