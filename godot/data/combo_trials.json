@@ -1,7 +1,7 @@
 {
-	"fingerprint": "27-a7cb527b-efc181f7",
+	"fingerprint": "27-18e94b9f-d3352110",
 	"fps": 60.0,
-	"kit": "2026-12-02-dempsey/ProjectG-Dempsey-Step.json",
+	"kit": "2026-12-03-scrum-pace/ProjectG-Scrum-Pace.json",
 	"source": "FightGuild-Combo-Routes-2026-11-25.json",
 	"trials": [
 		{
@@ -37,7 +37,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 191.0,
+			"damage": 248,
 			"duration": 171,
 			"hint": "Press at the line, not on impact. 6Hs launches; buffer 236S, then pick up with 2K.",
 			"hits": 7.0,
@@ -241,7 +241,7 @@
 				}
 			],
 			"corner": true,
-			"damage": 195,
+			"damage": 254,
 			"duration": 136,
 			"hint": "Press at the line, not on impact. 6Hs launches; buffer 236S, then pick up with 2K.",
 			"hits": 6,
@@ -418,7 +418,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 221.0,
+			"damage": 289,
 			"duration": 160,
 			"hint": "Hold D through the long note to charge the opener. Buffer each quarter-circle before its button.",
 			"hits": 4.0,
@@ -554,7 +554,7 @@
 				}
 			],
 			"corner": true,
-			"damage": 204.0,
+			"damage": 266,
 			"duration": 151,
 			"hint": "Hold D through the long note to charge the opener. Buffer each quarter-circle before its button.",
 			"hits": 4.0,
@@ -686,7 +686,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 159.0,
+			"damage": 208,
 			"duration": 80,
 			"hint": "6S > c.S > 6S. Wait through recovery before linking the next Slash.",
 			"hits": 3.0,
@@ -786,7 +786,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 215.0,
+			"damage": 279,
 			"duration": 56,
 			"hint": "A short starter: close Slash into far Slash, then crouching Heavy Slash.",
 			"hits": 3.0,
@@ -898,7 +898,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 265.0,
+			"damage": 346,
 			"duration": 98,
 			"hint": "Starts in Dempsey stance, earned by a recorded 5D setup. Release S between the repeated hooks.",
 			"hits": 6.0,
@@ -1817,7 +1817,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 279.0,
+			"damage": 365,
 			"duration": 146,
 			"hint": "Cancel the special into Drive, then 6Hs during the step. The second strike carries dash momentum.",
 			"hits": 4.0,
@@ -1975,7 +1975,7 @@
 				}
 			],
 			"corner": true,
-			"damage": 279,
+			"damage": 365,
 			"duration": 146,
 			"hint": "Cancel the special into Drive, then 6Hs during the step. The second strike carries dash momentum.",
 			"hits": 4,
@@ -2125,7 +2125,7 @@
 				}
 			],
 			"corner": false,
-			"damage": 153.0,
+			"damage": 200,
 			"duration": 89,
 			"hint": "Hold back through 5Hs, then forward + Hs to cancel into the armored charge.",
 			"hits": 2.0,
