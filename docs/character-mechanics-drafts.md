@@ -14,7 +14,9 @@ Provisional pull values: **10f startup / 1f active / 10f recovery**, **18 px/f s
 
 Shark being hit clears his tether. Once the pull is used, **any subsequent attack contacting either fighter on hit or block** consumes it, including projectiles and throws. A whiff does not. An unused tether survives knockdown and blocking. Round resets and wall-break travel clear all statuses. This is separate from `214S / j.214S`’s existing special hook/reel behavior (the air slot ID remains `j.214P` in saved data).
 
-## Fillet — Vein Ripper
+## Archived Fillet — Vein Ripper
+
+The November 17 proposal below predates Wound, Vault and Skim. In the playable kit a bleeding opponent’s ordinary guard stores 50% of a blocked normal’s base damage or 20% for a special. Faultless Defense prevents that addition. See the [current cashout rules](signature-moves.md#carving-arc-and-tidebreak) and [Fillet kit](fillet-v1-implementation.md).
 
 The submitted `5D` remains an **overhead, soft-knockdown ender**, with **20 / 3 / 26**, 45 damage, and −9 on first-active-frame block. Its hit applies bleed and adds **20 grey life multiplied by that hit’s combo damage scale**. Every **30 action frames**, bleed adds **2 grey life**. Other unblocked hits refresh the bleed timer without reapplying the initial amount or resetting the periodic clock.
 

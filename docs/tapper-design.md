@@ -71,7 +71,7 @@ This is a functional translation into Fight Guild, not verified Strive engine pa
 
 ## Editing and preview
 
-Open **Stance & behavior** in Move Workshop or **Drive / stance behavior** in Godot Development. New controls cover required/entered/exited stance, proximity selection, held-input guard and follow-up, startup travel, dive velocity, armor, timed hurt masks/low-crush, crumple, contextual knockdown, bounces, capture duration and finisher art. The [Workshop guide](move-workshop.md#stance--behavior-schema-18) explains each field. All values round-trip in schema-18 JSON.
+Open **Stance & behavior** in Move Workshop or **Drive / stance behavior** in Godot Development. New controls cover required/entered/exited stance, proximity selection, held-input guard and follow-up, startup travel, dive velocity, armor, timed hurt masks/low-crush, crumple, contextual knockdown, bounces, capture duration and finisher art. The [Workshop guide](move-workshop.md#additional-move-behavior-schema-18) explains each field. All values round-trip in schema-18 JSON.
 
 Selecting a stance or contextual action previews it in isolation and says so on screen. Use live play to test the entry route. Choose **Movement & defense → Tapper rolling stance**, **Walk forward**, or **66 / forward macro** to inspect the idle/gait/step. Scrubbing capture shows the capture/finish clock instead of labeling it as windup. Throw/exit actions have no misleading block-advantage summary.
 

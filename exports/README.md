@@ -1,5 +1,7 @@
 # Downloads and review media
 
+Start with the complete Fillet–Shark match to see the current game from the opening menu to the win screen. For setup, use the play guide. [Boot-to-win match](Project-G-Boot-to-Win.mp4) · [Play Project G](../docs/play-native.md)
+
 | Download | Contents |
 | --- | --- |
 | [Character references](character-reference-guides.pdf) | Model sheets for all six fighters |
@@ -13,7 +15,13 @@
 
 | Topic | Watch | Supporting material |
 | --- | --- | --- |
-| Sound mix | [Native menu and fourteen match situations](Project-G-Sound-Mix.mp4) | [Sound design and recording credits](../docs/project-g-sound.md) |
+| Character select | [Simultaneous selection and music](Project-G-Fighter-Select.mp4) | [Color selector](screenshots/menus/Project-G-Color-Select.jpg) · [Menu controls](../docs/menu-flow.md) |
+| Match pace | [Scrum finish and transition](Project-G-Scrum-Pace.mp4) | [Damage and round rules](../docs/combat-rules.md#scrum-damage-and-finishes) |
+| Attack animation | [Roster attack redraws](Project-G-Roster-Attack-Redraws.mp4) | [Animation standard](../docs/attack-animation-standard.md) |
+| Pitches and walls | [Three guild pitches](Project-G-Guild-Pitches.mp4) · [Wall finishers](Project-G-Wall-Finishers.mp4) | [Stage routes](../docs/stage-art.md) |
+| Victories | [All twelve round wins](Project-G-Round-Victories.mp4) | [The win screen and rematch](Project-G-Win-Screens.mp4) |
+| Sound effects | [Library foley in game](Project-G-Library-Foley.mp4) | [Recording credits](../art/audio/foley/README.md) |
+| Earlier sound mix | [Native menu and fourteen match situations](Project-G-Sound-Mix.mp4) | [Sound design and recording credits](../docs/project-g-sound.md) |
 | Pre-fight intro options | [Eighteen timed foley sketches](Project-G-Intro-Sound-Sketches.mp4) | [Six-fighter illustrated selection book](Project-G-Character-Intro-Options.pdf) |
 | Burst | [All six startups, releases and block punishes](Project-G-Burst-Showcase.mp4) | [Frame data](../docs/momentum-defense.md#burst) · [Shark’s guard and Burst drawings](Project-G-Shark-Burst-Frames.jpg) |
 | Supers | [All twelve supers, revision 03](FightGuild-All-Supers-Animated-V3-2026-11-26.mp4) | [Individual reviews, timing and source art](../docs/super-animation-v3.md) |
@@ -24,7 +32,7 @@
 | Win screens | [Instant rematch and a split set](Project-G-Win-Screens.mp4) | [All six native victory screens](screenshots/menus/Project-G-Win-Screens.jpg) |
 | Menus and controls | [Menu tour](FightGuild-Ink-Menu-Tour.mp4) | [Screenshots](screenshots/menus/) |
 
-The [Windows editor repair ZIP](FightGuild-Windows-Core.zip) is for the matching Godot source checkout. The [native play guide](../docs/play-native.md) explains how to run a packaged game.
+For the Windows editor, use the two DLLs in the source checkout. The separate repair ZIP failed the December 10 consistency check. [Windows setup](../docs/play-native.md#windows-could-not-resolve-external-class-member-core) · [Build status](../docs/backlog.md#pc-build-and-verification)
 
 ## Earlier recordings
 

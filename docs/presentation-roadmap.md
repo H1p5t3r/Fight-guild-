@@ -1,19 +1,13 @@
-# Playable-build improvement order
+# November presentation milestones
 
-Work through these in order, finishing and pushing each step to
-`feat/godot-combat-lab` before beginning the next. This records the user's approved
-priority list, not a claim that the later items are implemented.
+This records the November 2026 production order and the state of each review at that time. The current backlog tracks outstanding work. [Open work](backlog.md)
 
 **Website freeze (2026-11-23):** Do not update or publish the move-editor website
 until the user explicitly asks to resume. Continue improvements in the native
 Godot game. Both jobs in `workshop-pages.yml` are paused; preserve these guards.
 Do not treat permission for game/art changes as permission to resume the website.
 
-**Super-freeze presentation (2026-11-25):** A native cut-in renderer and local
-training/development preview are ready, with no super attacks or new meter spend.
-The new face-art direction is awaiting A / Coiled or B / Breakthrough selection;
-existing approved portraits remain the runtime fallback. See
-[integration and review](super-freeze-presentation.md).
+**Super-freeze milestone, November 25.** The first pass previewed the cut-in in Training and Combat Lab. All twelve roster supers now use it during play. [Current cut-in](super-freeze-presentation.md) · [Super inputs and costs](supers.md)
 
 1. **Combat impact feedback — complete (2026-11-23).** Resolved contact events and original
    sound effects now cover weapons, defense, counters, landing and walls in Godot
