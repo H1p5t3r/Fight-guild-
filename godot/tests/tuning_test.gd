@@ -56,8 +56,10 @@ func run() -> void:
 	for delay in [1, 8, 12]:
 		check(RollbackSession.trial(defaults, delay, 4, 1200).get("pass", false), "Tuning snapshot state diverged under rollback")
 	var app = load("res://scripts/main.gd").new()
-	app.fighter_music.enabled = false
 	root.add_child(app)
+	# Editor controls are exercised directly. Keep the gameplay clock stopped.
+	app.set_process(false)
+	app.set_physics_process(false)
 	await process_frame
 	app.activity = "development"
 	app.screen = "play"
@@ -85,9 +87,5 @@ func run() -> void:
 	check(app.fields.hitstop.control.value == 15 and app.fields.blockstun.control.value == 18 and app.fields.counterFreezeFrames.control.value == 31 and app.fields.counterSlowFrames.control.value == 35, "Timing presets did not populate editable fields")
 	app.lock_online(true)
 	check(not app.tuning_fields.throwGraceFrames.control.editable and app.tuning_fields.blockCarryover.control.disabled and not app.jump_fields.prejumpFrames.editable, "Online tuning controls were left editable")
-	app.queue_free()
-	await process_frame
-	# Let the audio mixer release its last theme decoder before test shutdown.
-	await create_timer(0.1).timeout
 	print("Tuning migration, editor, presets and rollback: ", failures, " failures")
-	quit(int(failures != 0))
+	await app.quit_game(int(failures != 0))
