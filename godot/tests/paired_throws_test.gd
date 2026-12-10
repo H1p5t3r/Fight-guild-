@@ -47,6 +47,7 @@ func exercise(attacker: int, victim: int, slot: int, owner: int, facing: int, mi
 	var damage_events := 0
 	var tech_sent := false
 	var held_frames := 0
+	var broke_wall := false
 	var keys := {}
 	var replay_snapshot := PackedByteArray()
 	var replay_frames := 0
@@ -59,6 +60,7 @@ func exercise(attacker: int, victim: int, slot: int, owner: int, facing: int, mi
 			tech_sent = true
 		model.step(input if owner == 1 else 0, input if owner == 0 else 0)
 		var state := model.state()
+		if state.wallBreakTime > 0: broke_wall = true
 		var receiver: Dictionary = state.players[1 - owner]
 		var cue := model.cues.reaction_at(model.frame(), 1 - owner)
 		if int(state.pairKind) > 0 or int(receiver.grabOwner) == owner:
@@ -103,7 +105,8 @@ func exercise(attacker: int, victim: int, slot: int, owner: int, facing: int, mi
 	check(damage_events == (0 if no_damage else 1), "Throw must resolve exactly once: " + label)
 	check(model.cues.reaction_at(model.frame(), 1 - owner).is_empty(), "Reaction leaked past recovery: " + label)
 	if attacker == 5 and not no_damage:
-		check(keys.size() == 3 and held_frames > 0, "Release did not show contact/recoil/hold: " + label)
+		if broke_wall: check(slot in [45, 46], "Only the command grab should break the wall: " + label)
+		else: check(keys.size() == 3 and held_frames > 0, "Release did not show contact/recoil/hold: " + label)
 	if tech:
 		check(tech_sent and model.state().players[1 - owner].health == 1000, "Throw tech caused damage: " + label)
 	# Rewind to the damaging release and replace the predicted future. Both core
