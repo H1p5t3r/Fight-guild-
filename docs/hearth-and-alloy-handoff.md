@@ -29,6 +29,8 @@ Both normal throws take **160 frames from capture to release** at 60 Hz. The def
 
 For a combo regression, use **f.S → Daggers → Broadsword → f.S** against first-frame guard. The live test covers starting gaps of 170, 205 and 236 pitch units in both facings. Those are the cases to preserve when adjusting the blade’s dead zone or the Broadsword sendback. [Live bout test](../godot/tests/hearth_bout_test.gd) · [DLC gameplay recordings](../exports/README.md#hearth-and-alloy)
 
+The fieldwork suite checkpoints Alloy on every tick of Daggers → Broadsword and replays the hit retreat, blocked punish, knockdown and both deliveries. Each restored weapon reference resolves against that Alloy’s rack. The mixed-roster spacing probe uses Fillet’s native jab against Hearth’s actual hurtboxes. At gaps of 80, 205 and 340 units, respectively, only the jab reaches, only far Slash reaches, and both miss. Smoke’s four native casts catch an empty hop and a late air dash in the tested setups. A correctly timed dash clears each cast in both facings. [Fieldwork and spacing checks](../godot/tests/hearth_fieldwork_test.gd) · [Smoke matchup checks](../godot/tests/hearth_air_test.gd)
+
 ## Markdown guides for designing a move
 
 | Task | References |
@@ -40,7 +42,7 @@ For a combo regression, use **f.S → Daggers → Broadsword → f.S** against f
 
 ## Verify a change
 
-Run these commands from the repository root after building the native extension. The loop exercises the local bout, weapon retrieval, strikes, supers, air movement, throws, Burst and super cutaways. Each suite prints its failure count. Check the output for Godot script errors as well.
+Run these commands from the repository root after building the native extension. The loop exercises the local bout, weapon retrieval, strikes, supers, air movement, throws, Burst and super cutaways. The regular Godot test runner includes all nine suites. Each suite prints its failure count. Check the output for Godot script errors as well.
 
 ```sh
 (

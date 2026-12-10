@@ -209,8 +209,70 @@ func rendered_palettes(bout: Bout) -> void:
 	viewport.free()
 
 func run() -> void:
+	fillet_spacing()
+	replay_assist()
 	perches()
 	matched_implements()
 	await mirror_match()
 	print("Alloy fieldwork: %d failures" % failures)
 	quit(1 if failures else 0)
+
+func replay_assist() -> void:
+	for result in ["hit","block"]:
+		var sim := Study.new(motion,6,0)
+		var restored := Study.new(motion,6,0)
+		sim.use_this("daggers",sim.foe_x,result)
+		var punished := false
+		var delivered := false
+		var chained := false
+		for tick in 950:
+			if not chained and sim.confirmed and sim.calls == 1:
+				chained = sim.use_this("broadsword",sim.foe_x,result)
+			var saved := sim.snapshot()
+			restored.restore_checkpoint(saved)
+			var actual := sim.next_frame()
+			var replay := restored.next_frame()
+			if result == "block" and not punished and chained and sim.confirmed and actual.vulnerable:
+				punished = sim.confirm_opponent_hit(actual)
+				restored.confirm_opponent_hit(replay)
+			if actual != replay or sim.snapshot() != restored.snapshot():
+				check(false,"Restored assist diverged on %s frame %d" % [result,tick])
+				break
+			if chained and sim.phase == "perch":
+				delivered = sim.rack.stock("daggers")==2 and sim.rack.stock("broadsword")==1
+				break
+		check(chained and delivered and punished == (result=="block"),"Replay covers both deliveries, hit retreat and block punish")
+
+func fillet_spacing() -> void:
+	var probe := preload("res://tests/hearth_smoke_probe.gd").new()
+	check(probe.load_error.is_empty(),"Load the shipped roster batch for Fillet")
+	for side: int in [-1,1]:
+		for gap: int in [80, 205, 340]:
+			var hx := 500.0 - side*gap*.5
+			var fx := hx + side*gap
+			probe.model.reset([5,0])
+			probe.model.core.preview_place(0,roundi(fx*100),0,0)
+			# Park the native sparring dummy out of the jab. Hearth supplies the real hurtboxes.
+			probe.model.core.preview_place(1,5000 if side>0 else 95000,0,0)
+			probe.model.step(0,0)
+			var moves := Bout.Ground.new()
+			var raw := probe.model.core.boxes(0,0)
+			var slash_connected := false
+			moves.start("f.S")
+			var x := hx
+			for tick in 30:
+				x += moves.advance_fighter(0,false,0,side)
+				if moves.strike_number()==0: continue
+				for i in range(0,raw.size(),4):
+					var hurt := Rect2(raw[i]*.01,-raw[i+3]*.01,(raw[i+2]-raw[i])*.01,(raw[i+3]-raw[i+1])*.01)
+					if moves.world_strike(x,side).intersects(hurt): slash_connected = true
+			moves.interrupt()
+			check(probe.cast(0),"Fillet jab starts")
+			var jab_connected := false
+			for tick in 18:
+				probe.model.step(0,0)
+				for box in probe.attack_boxes():
+					if moves.takes_hit(hx,box,side): jab_connected = true
+			print("Fillet gap ",gap," facing ",side,": jab ",jab_connected,", far Slash ",slash_connected)
+			check(slash_connected==(gap==205),"Far Slash blade gap, sweet spot and throw reset")
+			check(jab_connected==(gap==80),"Fillet's jab reach against Hearth")

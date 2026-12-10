@@ -861,3 +861,60 @@ static func perch_projection(config: Dictionary, area: int, bounds: Vector2, cam
 	for pin: Array in pins: offsets.append(xy(pin)*scale)
 	return {"at":rect.position+offsets[slot], "offsets":offsets, "slot":slot,
 		"units":scale*float(config.units_per_plate_pixel), "face":int(pins[slot][2])}
+
+# A rollback checkpoint stores indices into this owner's fixed loadout. In
+# particular, the two dagger pieces can have different positions and ages.
+const ASSIST_FIELDS := [
+	"field_id", "bank", "seat", "candidate", "dwell", "hop_to", "hop_start", "seat_area",
+	"clock", "phase", "phase_start", "hearth_x", "hearth_face", "rack_offset", "ax", "face",
+	"foe_x", "calls", "strike_start", "outcome", "confirmed", "resolved", "last_throw",
+	"contact_at", "pushed", "from_x", "to_x", "clouds", "pose", "pick_pose", "pickup_started",
+	"dest", "carry_angle", "deliveries", "caption", "vulnerable", "down_plane", "down_contact",
+	"down_x", "roll_end_x", "down_depth", "wake_tick", "recovered_empty_handed"
+]
+const PIECE_FIELDS := ["state","serial","area","facing","release","release_angle","release_scale",
+	"rear_parallax","anchor","fall_ticks","age"]
+const PROGRAM_FIELDS := ["state","program","index","since","bag_from","bag_to","bag_face",
+	"bag_empty_at","launch_clock","side","vault_from","vault_to"]
+
+static func checkpoint_fields(source: Object, fields: Array) -> Dictionary:
+	var values := {}
+	for field in fields:
+		values[field] = source.get(field)
+	return values.duplicate(true)
+
+func saved_grip(grip: Dictionary) -> Dictionary:
+	var values := grip.duplicate()
+	if values.has("piece"): values.piece = rack.pieces.find(grip.piece)
+	return values
+
+func snapshot() -> Dictionary:
+	var saved_pieces := []
+	for piece in rack.pieces:
+		saved_pieces.append(checkpoint_fields(piece, PIECE_FIELDS))
+	var program_slots := []
+	for piece in instruction.pieces_for_calls:
+		program_slots.append(rack.pieces.find(piece))
+	return {"assist":checkpoint_fields(self, ASSIST_FIELDS), "pieces":saved_pieces,
+		"sequence":rack.sequence, "delivery":rack.delivery_order.duplicate(),
+		"active":rack.pieces.find(active), "pick":rack.pieces.find(pick),
+		"pending":saved_grip(pending), "held":saved_grip(last_held),
+		"instruction":checkpoint_fields(instruction, PROGRAM_FIELDS), "slots":program_slots}
+
+func restore_checkpoint(checkpoint: Dictionary) -> void:
+	# Checkpoints are produced by snapshot() in this simulation version.
+	var saved := checkpoint.duplicate(true)
+	for field in saved.assist: set(field,saved.assist[field])
+	rack.sequence = saved.sequence
+	rack.delivery_order.assign(saved.delivery)
+	for i in rack.pieces.size():
+		for field in saved.pieces[i]: rack.pieces[i].set(field,saved.pieces[i][field])
+	active = null if saved.active < 0 else rack.pieces[saved.active]
+	pick = null if saved.pick < 0 else rack.pieces[saved.pick]
+	pending = saved.pending
+	last_held = saved.held
+	for grip: Dictionary in [pending,last_held]:
+		if grip.has("piece"): grip.piece = rack.pieces[grip.piece]
+	for field in saved.instruction: instruction.set(field,saved.instruction[field])
+	instruction.pieces_for_calls.clear()
+	for slot in saved.slots: instruction.pieces_for_calls.append(rack.pieces[slot])
