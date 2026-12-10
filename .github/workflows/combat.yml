@@ -59,11 +59,20 @@ jobs:
         id: pc
         with:
           compression-level: 0
-          name: ProjectG-native-PC
-          path: |
-            build/ProjectG-Windows.zip
-            build/ProjectG-Linux.zip
-            build/ProjectG-Godot-project.zip
+          name: ProjectG-Windows
+          path: build/ProjectG-Windows.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          compression-level: 0
+          name: ProjectG-Linux
+          path: build/ProjectG-Linux.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          compression-level: 0
+          name: ProjectG-Godot-project
+          path: build/ProjectG-Godot-project.zip
           if-no-files-found: error
       - name: Run native combat and presentation regressions
         run: bash scripts/test-godot.sh
@@ -78,7 +87,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
-          name: ProjectG-native-PC
+          name: ProjectG-Windows
           path: build
       - name: Launch the exported Windows game with clean player data
         run: python tests/exported_game.py
