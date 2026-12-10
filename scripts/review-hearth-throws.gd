@@ -96,7 +96,7 @@ func advance() -> void:
 			if scene.defense.motion.joined and scene.defense.tick in [Bout.Defense.Throw.FIRST,Bout.Defense.Throw.LAST]:
 				contacts += 1
 		elif not released and absf(scene.def_x(1)-scene.def_x(0)) >= 339:
-			released = scene.def_hp(0 if back else 1) == 91
+			released = scene.def_hp(0 if back else 1) == 910
 	scene.hint.hide()
 	for title in captions:
 		title.visible = scene.defense.owner < 0 or scene.defense.tick < Bout.Defense.Throw.JOIN

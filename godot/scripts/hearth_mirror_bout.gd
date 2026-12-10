@@ -246,7 +246,7 @@ func def_pair_assists() -> void:
 func def_throw_damage(i: int, damage: int) -> void:
 	def_body(i).earn(damage,true,false)
 	def_body(1-i).earn(damage,false,false)
-	teams[1-i].health = maxi(0,teams[1-i].health-damage)
+	teams[1-i].health = maxi(0,teams[1-i].health-damage*HP_PER_POINT)
 	if teams[1-i].health == 0: thrown_loser = 1-i
 	check_mirror_result()
 
@@ -347,7 +347,7 @@ func fight_tick() -> void:
 		defense.cancel(1-int(event.owner))
 		if not block:
 			var reserve := 1 if ((event.get("skewer",false) and not trade) or event.get("last",false)) and other.health > 0 else 0
-			other.health = maxi(reserve,other.health-int(data.damage))
+			other.health = maxi(reserve,other.health-int(data.damage)*HP_PER_POINT)
 		other.stun = maxi(other.stun,int(data.get("guard",data.get("blockstun",7)) if block else data.stun))
 		other.guarded = block
 		if not event.get("super",false): p.moves.body.earn(data.damage,true,block)
@@ -418,7 +418,7 @@ func advance_capture() -> void:
 	update_capture_pose(attacker.moves)
 	var damage := int(Capture.STRIKES.get(sequence.tick,0))
 	if damage:
-		target.health = maxi(0 if sequence.tick == Capture.SLAM else 1,target.health-damage)
+		target.health = maxi(0 if sequence.tick == Capture.SLAM else 1,target.health-damage*HP_PER_POINT)
 		target.moves.body.earn(damage,false,false)
 		capture_impact()
 	if sequence.tick == Capture.SLAM:

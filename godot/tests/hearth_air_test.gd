@@ -75,7 +75,7 @@ func jumping_heavy_vs_anvil(b: Bout, face: int, block: bool) -> void:
 	key(b, KEY_UP)
 	key(b, KEY_I)
 	step(b, 4 + 17)
-	check(b.ground.confirmed and b.ground.last_hit_blocked == block and b.rival_hp == (100 if block else 87),
+	check(b.ground.confirmed and b.ground.last_hit_blocked == block and b.rival_hp == (1000 if block else 870),
 		"Jumping Heavy connects against Anvil and respects his guard")
 	key(b, KEY_SPACE)
 	step(b, b.stop_ticks + 1)
@@ -94,14 +94,14 @@ func normal(m: Mirror, id: String, owner: int, face: int, block: bool) -> void:
 	var buttons := [KEY_J,KEY_K,KEY_L,KEY_I] if owner==0 else [KEY_V,KEY_F,KEY_G,KEY_H]
 	key(m, buttons[index])
 	step(m, Ground.Air.PREJUMP + int(data.startup)-1)
-	check(p.moves.move == id and p.moves.tick == data.startup-1 and foe.health == 100, id+" buffered from prejump")
+	check(p.moves.move == id and p.moves.tick == data.startup-1 and foe.health == 1000, id+" buffered from prejump")
 	if block:
 		var away := KEY_D if face>0 else KEY_A
 		if owner == 1: away = KEY_RIGHT if face>0 else KEY_LEFT
 		key(m, away)
 	step(m)
 	var label := "%s P%d facing %d block %s" % [id, owner+1, face, block]
-	check(p.moves.confirmed and p.moves.last_hit_blocked == block and foe.health == 100-(0 if block else int(data.damage)), label+" active contact")
+	check(p.moves.confirmed and p.moves.last_hit_blocked == block and foe.health == 1000-(0 if block else int(data.damage)*10), label+" active contact")
 	if not p.moves.confirmed: return
 	var ex := p.moves.frame()
 	var at := p.assist.hearth_x
@@ -240,7 +240,7 @@ func aerial_art(m: Mirror) -> void:
 	key(m, KEY_UP)
 	key(m, KEY_K)
 	step(m, 4 + 8)
-	check(g.confirmed and not g.last_hit_blocked and m.teams[1].health == 94, "Standing-height jump-in beats low guard")
+	check(g.confirmed and not g.last_hit_blocked and m.teams[1].health == 940, "Standing-height jump-in beats low guard")
 
 func run() -> void:
 	var b := Bout.new()

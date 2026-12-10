@@ -129,7 +129,7 @@ func mirror_match() -> void:
 		for i in 2:
 			var player:=bout.teams[i]
 			if player.view.props.size()>0: spent[i]=true
-	check(p.health<100 and q.health<100,"The two independent calls can hit opposite Hearths")
+	check(p.health<1000 and q.health<1000,"The two independent calls can hit opposite Hearths")
 	check(spent.all(func(b): return b) and p.assist.phase=="perch" and q.assist.phase=="perch","Both physical drops are collected again")
 	check(p.view.seat!=q.view.seat and p.assist.rack.stock("hatchet")==1 and q.assist.rack.stock("daggers")==2,"Both return to their own seats and racks")
 	# A real final hit through the player input, then normal round and rematch transitions.

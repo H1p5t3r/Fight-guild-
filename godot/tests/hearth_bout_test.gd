@@ -19,7 +19,7 @@ func press(bout: Bout, key: Key) -> void:
 
 func play_round(bout: Bout, desired: String) -> void:
 	for tick in 3000:
-		if desired != "loss" and (desired == "turn" or bout.hp <= 50):
+		if desired != "loss" and (desired == "turn" or bout.hp <= 500):
 			bout.guard = true
 			if bout.calls.phase == "perch": press(bout, KEY_1)
 			elif bout.calls.confirmed: press(bout, KEY_4)
@@ -96,7 +96,7 @@ func combo_route(bout: Bout, side: int, gap: int) -> void:
 			press(bout,KEY_L)
 			pickup = true
 	check(contacts == ["f.S","daggers","broadsword","f.S"], "Unbroken route at gap %d facing %d: %s" % [gap,side,contacts])
-	check(bout.rival_hp == 35, "Each of four hits deals damage once")
+	check(bout.rival_hp == 350, "Each of four hits deals damage once")
 
 func weapon_defense(bout: Bout, id: String, side: int, low: bool) -> void:
 	bout.reset_round(false,side)
@@ -108,7 +108,7 @@ func weapon_defense(bout: Bout, id: String, side: int, low: bool) -> void:
 		if not bout.sample.strike.is_empty(): break
 	var hit := id == "hatchet" and low
 	check(not bout.sample.strike.is_empty(), "%s must reach its locked target" % id)
-	check(bout.blocked != hit and bout.rival_hp == (76 if hit else 100), "%s resolves guard height" % id)
+	check(bout.blocked != hit and bout.rival_hp == (760 if hit else 1000), "%s resolves guard height" % id)
 	check(bout.sample.vulnerable != hit, "%s distinguishes a blocked catch from a clean hit" % id)
 	if hit: return
 	for t in 55:
@@ -131,7 +131,7 @@ func collision_checks(bout: Bout) -> void:
 	var pinned: float = bout.calls.pending.x
 	bout.calls.foe_x += 260
 	for t in 70: bout._physics_process(0)
-	check(not bout.calls.confirmed and bout.rival_hp == 100 and bout.calls.ax != bout.calls.foe_x, "Walking out of the sampled catch must whiff")
+	check(not bout.calls.confirmed and bout.rival_hp == 1000 and bout.calls.ax != bout.calls.foe_x, "Walking out of the sampled catch must whiff")
 	check(pinned < bout.calls.foe_x and not bout.calls.use_this("daggers",bout.calls.foe_x), "Whiff never opens a second call")
 
 func active_windows(bout: Bout) -> void:
@@ -182,7 +182,7 @@ func round_inventory(bout: Bout) -> void:
 	bout.reset_round(false)
 	bout.calls.foe_x = bout.calls.hearth_x + 170
 	bout.attack_age = 0
-	bout.rival_hp = 43
+	bout.rival_hp = 430
 	press(bout,KEY_1)
 	var sent := false
 	for t in 240:
@@ -262,11 +262,11 @@ func run() -> void:
 	check(bout.score.wins == [0, 0] and bout.phase == "arrival", "Rematch must reset score and replay entrance")
 	press(bout, KEY_ENTER)
 	check(bout.phase == "fight", "Skip must release into play")
-	for hp in [49, 50, 51]:
+	for hp in [499, 500, 501]:
 		bout.reset_round(false)
 		bout.hp = hp
 		bout.end_round(true)
-		check(bout.result_take == ("catch" if hp <= 50 else "turn"), "Wrong take at %d HP" % hp)
+		check(bout.result_take == ("catch" if hp <= 500 else "turn"), "Wrong take at %d HP" % hp)
 	press(bout, KEY_ESCAPE)
 	await process_frame
 	check(not game.has_open_dialog() and game.screen == "matches", "Leaving an unfinished bout returns to Matches")

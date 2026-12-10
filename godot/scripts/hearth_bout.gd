@@ -27,7 +27,9 @@ const CONTACT_SOUNDS := {
 	"shield":preload("res://assets/audio/combat-v2/hit_shield.wav"),
 	"block":preload("res://assets/audio/combat-v2/block.wav"),
 }
-const MAX_HP := 100
+const MAX_HP := 1000
+# The DLC move tables express damage in percentage points of a full life bar.
+const HP_PER_POINT := 10
 const AREA := Study.AREA
 enum Counter { NONE, CHECK_ALLOY, STEP_TO_HEARTH }
 const SHIELD_CONTACT := {Counter.NONE:32, Counter.CHECK_ALLOY:7, Counter.STEP_TO_HEARTH:15}
@@ -133,6 +135,7 @@ func _ready() -> void:
 		var bar := ProgressBar.new()
 		bar.position = Vector2(52 + side * 674, 50)
 		bar.size = Vector2(500, 19)
+		bar.max_value = MAX_HP
 		bar.show_percentage = false
 		var fill := StyleBoxFlat.new()
 		fill.bg_color = Color("ef832e") if side == 0 else Color("d2bd86")
@@ -489,15 +492,15 @@ func def_pair_assists() -> void:
 func def_throw_damage(i: int, damage: int) -> void:
 	def_body(i).earn(damage,true,false)
 	def_body(1-i).earn(damage,false,false)
-	if i == 0: rival_hp = maxi(0,rival_hp-damage)
-	else: hp = maxi(0,hp-damage)
+	if i == 0: rival_hp = maxi(0,rival_hp-damage*HP_PER_POINT)
+	else: hp = maxi(0,hp-damage*HP_PER_POINT)
 	if rival_hp == 0 or hp == 0:
 		thrown_loser = 1-i
 		end_round(rival_hp == 0)
 
 func def_cpu_decision() -> void:
 	# Anvil saves his defensive Burst for sustained pressure late in a scrum.
-	if rival_hp <= 30 and normal_stun >= 20 and not blocked and attack_age < 0 and age % 19 == 0:
+	if rival_hp <= 30*HP_PER_POINT and normal_stun >= 20 and not blocked and attack_age < 0 and age % 19 == 0:
 		defense.request(1,"burst",self)
 
 func fight_frame() -> void:
@@ -515,7 +518,7 @@ func fight_frame() -> void:
 		var moves := def_moves(i)
 		if moves and phase == "fight": defense.pose(moves,i)
 		var f := defense.fighters[i]
-		f.charge = mini(CombatModel.BURST_MAX,f.charge + 20 * maxi(0,int(health_before[i])-def_hp(i)))
+		f.charge = mini(CombatModel.BURST_MAX,f.charge + 2 * maxi(0,int(health_before[i])-def_hp(i)))
 
 func update_lamps() -> void:
 	lamps.visible = phase == "fight"
@@ -729,7 +732,7 @@ func fight_tick() -> void:
 		if not event.get("instruction",false): ground.body.earn(move_data.damage,true,blocked)
 		if not blocked:
 			var reserve := 1 if event.get("last",false) else 0
-			rival_hp = maxi(reserve,rival_hp - int(move_data.damage))
+			rival_hp = maxi(reserve,rival_hp - int(move_data.damage)*HP_PER_POINT)
 			if move_data.has("down"):
 				rival_body.knockdown(move_data.down,sample.face)
 				calls.pushed = false
@@ -759,7 +762,7 @@ func fight_tick() -> void:
 			if not blocked and ground.move == Ground.SUPER:
 				sequence.start(0,side,overlap.get_center(),art.izuna.anvil.outline)
 				rival_body.air_tick = -1
-			if not blocked: rival_hp = maxi(1 if sequence.owner >= 0 else 0,rival_hp - int(move_data.damage))
+			if not blocked: rival_hp = maxi(1 if sequence.owner >= 0 else 0,rival_hp - int(move_data.damage)*HP_PER_POINT)
 			attack_age = -1
 			counter = Counter.NONE
 			pending_counter = Counter.STEP_TO_HEARTH if blocked and ground.move in ["5Hs","2Hs",Ground.ENDER,Ground.SUPER] else Counter.NONE
@@ -798,7 +801,7 @@ func resolve_rival_attack(side: int,enemy_face: int) -> void:
 			var guarding := not defense.locked(0) and (walking()*side < 0 or (ground.body.air_tick < 0 and crouching())) and ground.guard_ready()
 			defense.cancel(0)
 			ground.body.earn(10,false,guarding)
-			hp = maxi(0, hp - (2 if guarding else 10))
+			hp = maxi(0, hp - (2 if guarding else 10)*HP_PER_POINT)
 			hearth_guarded = guarding
 			hearth_stun = 9 if guarding else 16
 			buffered = ""
@@ -844,7 +847,7 @@ func advance_capture() -> void:
 	update_capture_pose(ground)
 	var damage := int(Capture.STRIKES.get(sequence.tick,0))
 	if damage:
-		rival_hp = maxi(0 if sequence.tick == Capture.SLAM else 1,rival_hp-damage)
+		rival_hp = maxi(0 if sequence.tick == Capture.SLAM else 1,rival_hp-damage*HP_PER_POINT)
 		capture_impact()
 	if sequence.tick == Capture.SLAM:
 		calls.foe_x = sequence.landing

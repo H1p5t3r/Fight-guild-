@@ -187,7 +187,7 @@ func contact(bout: Bout, id: String, code: Key, distance: int, shield := false) 
 	ticks(bout, m.startup)
 	var blocked := shield and id != "2K"
 	check(bout.ground.confirmed and bout.blocked == blocked, id+" confirmed and guard resolved")
-	check(bout.rival_hp == (100 if blocked else 100 - int(m.damage)), id+" damage")
+	check(bout.rival_hp == (1000 if blocked else 1000 - int(m.damage)*10), id+" damage")
 	var clock := bout.calls.clock
 	var key := bout.ground.key
 	var x := bout.calls.hearth_x
@@ -285,7 +285,7 @@ func close_route(bout: Bout, root_x: int, gap: int, shield: bool, queue_on: int)
 			if contacts.size() == queue_on: press(bout,KEY_L)
 			if contacts.size() == 3: break
 	check(contacts == ["c.S","c.S","f.S"],"Three contacts at %d, gap %d, guard %s" % [root_x,gap,shield])
-	check(bout.rival_hp == (100 if shield else 79),"Independent damage or guard on all three contacts")
+	check(bout.rival_hp == (1000 if shield else 790),"Independent damage or guard on all three contacts")
 	check(bout.calls.hearth_x >= 60 and bout.calls.foe_x <= 975, "Route respects both walls")
 	check(is_equal_approx(bout.calls.foe_x-bout.calls.hearth_x,gap+72-12), "Retreat makes far Slash spacing")
 
@@ -299,14 +299,14 @@ func close_cancel_limits(bout: Bout) -> void:
 	check(bout.ground.far_queued and bout.ground.last_hit == 1,"First contact buffers the follow-up")
 	bout.calls.foe_x += 250
 	ticks(bout,55)
-	check(bout.ground.move.is_empty() and not bout.ground.far_queued and bout.rival_hp == 96,
+	check(bout.ground.move.is_empty() and not bout.ground.far_queued and bout.rival_hp == 960,
 		"Missing the return cut drops the queued follow-up")
 	bout.reset_round(false)
 	bout.attack_age = 0
 	bout.calls.foe_x = bout.calls.hearth_x+100
 	press(bout,KEY_L)
 	ticks(bout,65)
-	check(bout.rival_hp == 90 and bout.ground.move.is_empty(),"A single Slash press performs exactly two hits")
+	check(bout.rival_hp == 900 and bout.ground.move.is_empty(),"A single Slash press performs exactly two hits")
 
 func close_inputs(bout: Bout) -> void:
 	bout.reset_round(false)
@@ -372,7 +372,7 @@ func heavy_defense(bout: Bout) -> void:
 		var foe_at_block := bout.calls.foe_x
 		bout.guard = true
 		ticks(bout,33)
-		check(bout.hp == Bout.MAX_HP-10 and not bout.hearth_guarded and absf(bout.calls.foe_x-foe_at_block)>25,
+		check(bout.hp == Bout.MAX_HP-100 and not bout.hearth_guarded and absf(bout.calls.foe_x-foe_at_block)>25,
 			"Anvil steps inside and punishes blocked Heavy")
 		bout.reset_round(false,side)
 		bout.calls.foe_x = bout.calls.hearth_x+side*208

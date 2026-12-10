@@ -52,9 +52,9 @@ func test_throw(b: Bout, i: int, start: float, face: int, back: bool) -> void:
 	check(b.defense.owner == i and b.lamps.locked,"Capture locks Burst for both")
 	key(b,KEY_N if i == 0 else KEY_B)
 	step(b,159)
-	check(b.def_hp(1-i) == 100 and b.defense.owner == i and b.defense.tick == 159,"Both bodies remain captured through frame 159")
+	check(b.def_hp(1-i) == 1000 and b.defense.owner == i and b.defense.tick == 159,"Both bodies remain captured through frame 159")
 	step(b)
-	check(b.defense.owner < 0 and b.def_hp(1-i) == 91 and b.def_body(1-i).down_left == 42,"One 9-damage release into knockdown")
+	check(b.defense.owner < 0 and b.def_hp(1-i) == 910 and b.def_body(1-i).down_left == 42,"One 9-damage release into knockdown")
 	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*end_side,340),"Exact throw gap at "+str(start))
 	check(b.def_x(i) >= 60 and b.def_x(i) <= 940 and b.def_x(1-i) >= 60 and b.def_x(1-i) <= 940,"Both fighters on pitch")
 	check(b.defense.fighters[i].charge == CombatModel.BURST_MAX,"Red-X input spent no meter")
@@ -68,12 +68,12 @@ func test_tech(m: Mirror) -> void:
 		step(m)
 		check((m.defense.owner == 0) == late,"Six-frame throw tech window")
 		if not late:
-			check(m.def_hp(1) == 100 and not m.lamps.locked,"Tech clears lock without damage")
+			check(m.def_hp(1) == 1000 and not m.lamps.locked,"Tech clears lock without damage")
 			check(m.def_assist(0).available_for_throw() and not m.defense.motion.joined,"A tech never recruits Alloy")
 	set_pair(m,0,420,1,200)
 	chord(m,0,1)
 	step(m,5)
-	check(m.defense.owner < 0 and m.defense.fighters[0].recovery > 0 and m.def_hp(1)==100,"Whiffed throw is punishable")
+	check(m.defense.owner < 0 and m.defense.fighters[0].recovery > 0 and m.def_hp(1)==1000,"Whiffed throw is punishable")
 	check(m.def_assist(0).available_for_throw() and not m.defense.motion.joined,"Alloy stays seated on a whiff")
 	set_pair(m,0,420,1,86)
 	key(m,KEY_W)
@@ -108,7 +108,7 @@ func tandem(b: Bout, i: int, back: bool, face: int) -> void:
 			last_change = t
 		check(t-last_change < 20,"Even Hearth's follow-through is broken into drawings")
 		check(b.def_moves(i).trace_from.is_empty() == (t != motion.LIFT),"Billhook smear appears just on the lift")
-		check(b.defense.owner == i and b.def_hp(1-i) == 100,"One throw owns both bodies until release")
+		check(b.defense.owner == i and b.def_hp(1-i) == 1000,"One throw owns both bodies until release")
 		check(partner.rack.stock("hatchet")==1 and partner.rack.stock("daggers")==2,"Partner throw leaves the rack stocked")
 		if other: check(other.phase=="perch","The other captain's Alloy keeps his perch")
 		if t < motion.JOIN: check(not motion.joined and view.plane == "seat","Both captains can still tech before Alloy departs")
@@ -137,7 +137,7 @@ func tandem(b: Bout, i: int, back: bool, face: int) -> void:
 	check(hearth_keys.size()==18 and alloy_keys.size()==(24 if back else 18),"All authored throw drawings play through real inputs")
 	check(partner.available_for_throw(),"Alloy returns to his own perch")
 	step(b)
-	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*motion.direction,340) and b.def_hp(1-i)==91,"Team throw has one payout and the usual gap")
+	check(is_equal_approx((b.def_x(1-i)-b.def_x(i))*motion.direction,340) and b.def_hp(1-i)==910,"Team throw has one payout and the usual gap")
 
 func check_falling_billhook(motion: Bout.Defense.Throw, moves: Ground, t: int) -> void:
 	var cel := Bout.Defense.Throw.exposure(Bout.Defense.Throw.RECEIVER_FLIGHT,t)
@@ -175,7 +175,7 @@ func solo(m: Mirror, punished: bool) -> void:
 		if punished: check(partner.phase=="knockdown","Throw cannot shorten Alloy's punish")
 	check(partner.clock==clock+Bout.Defense.HOLD,"The outstanding call keeps its independent clock")
 	if punished: check(partner.rack.stock("hatchet")==0,"An offline Alloy cannot refill the rack")
-	check(m.def_hp(1)==91 and is_equal_approx(m.def_x(0)-m.def_x(1),340),"Solo throw preserves damage and side switch")
+	check(m.def_hp(1)==910 and is_equal_approx(m.def_x(0)-m.def_x(1),340),"Solo throw preserves damage and side switch")
 
 func retrieval_throw(m: Mirror) -> void:
 	set_pair(m,1,510,-1,86)
@@ -187,7 +187,7 @@ func retrieval_throw(m: Mirror) -> void:
 	check(partner.phase == "approach" and partner.rack.stock("hatchet")==0,"Alloy is already running for the dropped Hatchet")
 	chord(m,1,-1)
 	step(m,2+Bout.Defense.HOLD)
-	check(not m.defense.motion.joined and m.def_hp(0)==91,"A pickup never gets interrupted by a throw")
+	check(not m.defense.motion.joined and m.def_hp(0)==910,"A pickup never gets interrupted by a throw")
 	for n in 240:
 		if partner.rack.stock("hatchet")==1: break
 		partner.next_frame()
@@ -210,7 +210,7 @@ func test_burst(m: Mirror, i: int, air: bool, block: bool, blue: bool) -> void:
 	var f := m.defense.fighters[i]
 	check(f.charge == 0 and f.gold != blue and f.burst_age == 7 and m.def_moves(i).clip == "burst","Curl and startup invulnerability")
 	step(m)
-	check(m.def_hp(1-i)==100 and m.stop_ticks==(5 if block else 8),"Burst pulse hits once without damage")
+	check(m.def_hp(1-i)==1000 and m.stop_ticks==(5 if block else 8),"Burst pulse hits once without damage")
 	check((m.def_body(i).meter == 10000) == (not block and not blue),"Only a clean Gold hit fills Momentum")
 	step(m,m.stop_ticks)
 	if block and air:
@@ -324,7 +324,7 @@ func locks_and_meter(m: Mirror) -> void:
 	m.defense.fighters[0].charge = 0
 	key(m,KEY_F)
 	step(m,10)
-	check(m.def_hp(0)==93 and m.defense.fighters[0].charge == 150,"Clean damage also refills the letters")
+	check(m.def_hp(0)==930 and m.defense.fighters[0].charge == 150,"Clean damage also refills the letters")
 	set_pair(m,0,450,1,120)
 	key(m,KEY_N)
 	key(m,KEY_B)
@@ -333,8 +333,8 @@ func locks_and_meter(m: Mirror) -> void:
 
 func lethal(b: Bout, i: int) -> void:
 	set_pair(b,i,500,1,88)
-	if b is Mirror: (b as Mirror).teams[1-i].health = Bout.Defense.THROW_DAMAGE
-	else: b.rival_hp = Bout.Defense.THROW_DAMAGE
+	if b is Mirror: (b as Mirror).teams[1-i].health = Bout.Defense.THROW_DAMAGE*Bout.HP_PER_POINT
+	else: b.rival_hp = Bout.Defense.THROW_DAMAGE*Bout.HP_PER_POINT
 	chord(b,i,-1)
 	step(b,2+Bout.Defense.HOLD)
 	var end_x := b.def_x(1-i)

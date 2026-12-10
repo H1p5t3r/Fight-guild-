@@ -117,7 +117,7 @@ func advance() -> void:
 				press(k,false)
 				press(p,false)
 				press(direction,false)
-			if absf(scene.def_x(0)-scene.def_x(1)) >= 339 and scene.def_hp(1 if chapter==1 else 0)==91: passed = true
+			if absf(scene.def_x(0)-scene.def_x(1)) >= 339 and scene.def_hp(1 if chapter==1 else 0)==910: passed = true
 		3:
 			if tick == 15: press(KEY_F)
 			if not triggered and scene.def_stun(0) > 0:

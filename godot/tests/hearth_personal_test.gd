@@ -45,7 +45,7 @@ func cpu_ender(b: Bout, face: int, gap: int) -> void:
 		if b.normal_stun <= 1 and b.stop_ticks == 0: b.attack_age=65
 		step(b)
 		if b.rival_body.down_left > 0: break
-	check(b.rival_body.down_left==66 and b.rival_hp==71,"True f.S → 236S at "+str([face,gap,b.rival_hp,b.ground.move,b.ground.tick]))
+	check(b.rival_body.down_left==66 and b.rival_hp==710,"True f.S → 236S at "+str([face,gap,b.rival_hp,b.ground.move,b.ground.tick]))
 	if b.rival_body.down_left == 0: return
 	var x := b.calls.foe_x
 	step(b,6+17)
@@ -53,7 +53,7 @@ func cpu_ender(b: Bout, face: int, gap: int) -> void:
 	b.call_weapon("daggers")
 	var remaining := b.rival_body.down_left
 	step(b,remaining-1)
-	check(b.rival_hp==71 and b.rival_body.down_left==1,"No OTG damage or early wake")
+	check(b.rival_hp==710 and b.rival_body.down_left==1,"No OTG damage or early wake")
 	step(b)
 	check(b.rival_body.down_left==0,"Hard knockdown expires on its specified frame")
 
@@ -80,7 +80,7 @@ func partner_ender(b: Bout, face: int) -> void:
 		if count==3 and not pickup and b.calls.clock-b.calls.contact_at>=10:
 			press(b,KEY_L)
 			pickup=true
-	check(count==5 and b.rival_hp==17 and b.rival_body.down_left==66,"Daggers and Broadsword return to Far Slash and Long Measure")
+	check(count==5 and b.rival_hp==170 and b.rival_body.down_left==66,"Daggers and Broadsword return to Far Slash and Long Measure")
 
 func mirror_reset(m: Mirror, gap: float, face: int) -> void:
 	m.reset_round(false,face)
@@ -98,7 +98,7 @@ func mirror_punish(m: Mirror, face: int) -> void:
 	press(m,KEY_D if face>0 else KEY_A)
 	command(m,face,0)
 	step(m,22)
-	check(p.moves.confirmed and p.moves.last_hit_blocked and d.health==100,"Advancing slash blocks high")
+	check(p.moves.confirmed and p.moves.last_hit_blocked and d.health==1000,"Advancing slash blocks high")
 	press(m,KEY_D if face>0 else KEY_A,false)
 	var frozen:=m.stop_ticks
 	step(m,frozen)
@@ -118,7 +118,7 @@ func mirror_punish(m: Mirror, face: int) -> void:
 	press(m,KEY_1)
 	press(m,KEY_V)
 	step(m,8)
-	check(p.health==97 and d.health==100 and p.assist.rack.stock("daggers")==2,"Defender punishes through attempted Alloy call")
+	check(p.health==970 and d.health==1000 and p.assist.rack.stock("daggers")==2,"Defender punishes through attempted Alloy call")
 	mirror_reset(m,445,face)
 	var before:=p.assist.hearth_x
 	command(m,face,0)
@@ -136,7 +136,7 @@ func mirror_punish(m: Mirror, face: int) -> void:
 	check(not p.moves.confirmed,"Far defender clears the blade")
 	press(m,KEY_G)
 	step(m,20)
-	check(p.health==89 and d.moves.confirmed,"Far Slash punishes the whiff before recovery")
+	check(p.health==890 and d.moves.confirmed,"Far Slash punishes the whiff before recovery")
 
 func attacks(m: Mirror) -> void:
 	for row in [["5P",KEY_J,82,false],["2P",KEY_J,82,true],["2S",KEY_L,171,true],["2Hs",KEY_I,146,true]]:
@@ -146,9 +146,9 @@ func attacks(m: Mirror) -> void:
 		var p:=m.teams[0]
 		var data:Dictionary=Ground.MOVES[row[0]]
 		step(m,data.startup-1)
-		check(p.moves.move==row[0] and m.teams[1].health==100,str(row[0])+" starts on its declared button")
+		check(p.moves.move==row[0] and m.teams[1].health==1000,str(row[0])+" starts on its declared button")
 		step(m)
-		check(m.teams[1].health==100-int(data.damage),str(row[0])+" hits on first active frame")
+		check(m.teams[1].health==1000-int(data.damage)*10,str(row[0])+" hits on first active frame")
 		var frame:=p.moves.frame()
 		step(m,m.stop_ticks+1)
 		check(frame==p.moves.frame(),str(row[0])+" clean contact holds the striking endpoint")
@@ -157,7 +157,7 @@ func attacks(m: Mirror) -> void:
 		press(m,KEY_DOWN)
 		press(m,KEY_L)
 		step(m,25)
-		check(m.teams[1].health==100,"Sweep shaft gap")
+		check(m.teams[1].health==1000,"Sweep shaft gap")
 		mirror_reset(m,172,face)
 		press(m,KEY_D if face>0 else KEY_A)
 		press(m,KEY_DOWN)
@@ -196,7 +196,7 @@ func super_case(m: Mirror, owner: int, side: int, outcome: String) -> void:
 	if outcome=="guard":
 		if owner==0: press(m,KEY_D if side>0 else KEY_A)
 		else: press(m,KEY_RIGHT if side>0 else KEY_LEFT)
-	if outcome=="lethal": foe.health=3
+	if outcome=="lethal": foe.health=30
 	var meter_before := p.moves.body.meter
 	command(m,side,owner,true)
 	check(p.moves.move==Ground.SUPER and p.assist.phase=="super" and p.moves.body.meter==meter_before-Personal.SUPER_COST,"Super starts and pays once: "+outcome)
@@ -205,7 +205,7 @@ func super_case(m: Mirror, owner: int, side: int, outcome: String) -> void:
 	check(foe.moves.body.y==air and p.moves.tick==0,"Super freeze holds both clocks")
 	step(m,Ground.MOVES[Ground.SUPER].startup)
 	if outcome in ["ground","guard"]:
-		check(m.sequence.owner<0 and foe.health==100,"Ground miss or air block cannot start the capture: "+outcome)
+		check(m.sequence.owner<0 and foe.health==1000,"Ground miss or air block cannot start the capture: "+outcome)
 		step(m,68)
 		check(p.assist.phase!="super","Alloy returns after an unsuccessful stab")
 		return
@@ -234,7 +234,7 @@ func super_case(m: Mirror, owner: int, side: int, outcome: String) -> void:
 		step(m)
 		check(not m.show_final_drop() and p.assist.phase!="super","Alloy clears the pitch after the hold")
 	else:
-		check(foe.health==previous_health-42 and foe.moves.body.down_left>0 and p.assist.phase!="super","42 damage ends in hard knockdown")
+		check(foe.health==previous_health-420 and foe.moves.body.down_left>0 and p.assist.phase!="super","42 damage ends in hard knockdown")
 	if outcome in ["recall","outbound","held","carrying"]:
 		var weapon: String="broadsword" if outcome=="outbound" else "hatchet"
 		check(p.assist.rack.stock(weapon)==0,"Recall cannot duplicate a weapon")
@@ -294,7 +294,7 @@ func run() -> void:
 		step(b,SuperFreeze.DEFAULT_TICKS+12)
 		check(b.sequence.owner==0,"CPU mode confirms the airborne Anvil")
 		step(b,145)
-		check(b.rival_hp==58 and b.rival_body.down_left>0,"CPU super ends in a real knockdown")
+		check(b.rival_hp==580 and b.rival_body.down_left>0,"CPU super ends in a real knockdown")
 	b.free()
 	var m:=Mirror.new()
 	m.effects_gain=0

@@ -316,7 +316,7 @@ func mirror(m: Mirror) -> void:
 				key(m,KEY_UP if player==0 else KEY_W)
 				jump=p.moves.body.air_tick>=0
 			if other.moves.body.down_left>0: down=true
-		check(jump and down and other.health==43 and p.moves.body.meter==0,"Four real 10-damage swings, 17-damage dive, free Hearth during vault "+str([player,jump,down,other.health]))
+		check(jump and down and other.health==430 and p.moves.body.meter==0,"Four real 10-damage swings, 17-damage dive, free Hearth during vault "+str([player,jump,down,other.health]))
 		check(other.assist.rack.stock("daggers")==2,"Opponent inventory independent")
 
 func defend_between_swings(m: Mirror) -> void:
@@ -344,7 +344,7 @@ func defend_between_swings(m: Mirror) -> void:
 		step(m)
 		if attacker.assist.instruction.state=="strike" and attacker.assist.instruction.index==1: saw_second=true
 		if attacker.assist.instruction.state.is_empty(): break
-	check(saw_second and defender.health==100,"Real jump avoids the next Broadsword")
+	check(saw_second and defender.health==1000,"Real jump avoids the next Broadsword")
 	check(attacker.assist.rack.stock("daggers")==2 and attacker.assist.rack.stock("hatchet")==1 and attacker.assist.rack.stock("scythe")==1,"Four available unused pieces on the attacker's rack")
 
 func overlapping_programs(m: Mirror) -> void:

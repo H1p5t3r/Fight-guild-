@@ -95,7 +95,7 @@ func next() -> void:
 		3:
 			spacing(95)
 			mirror.teams[1].moves.body.meter=Ground.Personal.SUPER_COST
-			mirror.teams[0].health=30
+			mirror.teams[0].health=300
 		4: spacing(82)
 		5: spacing(171)
 		6: spacing(297)
@@ -129,7 +129,7 @@ func advance() -> void:
 				press(KEY_S,false)
 				press(KEY_V)
 				fired=true
-			if mirror.teams[0].health<100: seen=true
+			if mirror.teams[0].health<1000: seen=true
 		2:
 			if tick==8:
 				var reveal:=Bout.Study.FLIGHT-Bout.Study.REVEAL
@@ -141,7 +141,7 @@ func advance() -> void:
 			if v and scene.rival_body.air_tick==5 and not fired:
 				motion(0,true)
 				fired=true
-			if scene.rival_hp==58 and scene.rival_body.down_left>0: seen=true
+			if scene.rival_hp==580 and scene.rival_body.down_left>0: seen=true
 		3:
 			if tick==12: press(KEY_U)
 			if tick==21: press(KEY_UP)
@@ -153,7 +153,7 @@ func advance() -> void:
 				press(KEY_DOWN)
 				press(KEY_J)
 			if tick==83: press(KEY_DOWN,false)
-			if mirror.teams[1].health==94: seen=true
+			if mirror.teams[1].health==940: seen=true
 		5:
 			if tick==10:
 				press(KEY_DOWN)
@@ -161,11 +161,11 @@ func advance() -> void:
 			if tick==97:
 				spacing(146)
 				press(KEY_I)
-			if mirror.teams[1].health==78: seen=true
+			if mirror.teams[1].health==780: seen=true
 		6:
 			if tick==10: motion(0)
 			if tick==35: press(KEY_G)
-			if mirror.teams[0].health==89: seen=true
+			if mirror.teams[0].health==890: seen=true
 	scene._physics_process(1.0/60)
 	tick+=1
 	if tick==int(CHAPTERS[chapter][2]): next()

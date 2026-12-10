@@ -7,7 +7,7 @@ var chapter := -1
 var tick := 0
 var hits := 0
 var tag := Label.new()
-var last_health := 100
+var last_health := 1000
 var pickup := false
 var demonstrated := false
 var weapon_pass := false
@@ -72,12 +72,12 @@ func begin(segment: int) -> void:
 			tag.text = "Heavy Slash  ·  Anvil blocks"
 		7:
 			gap = 180
-			bout.rival_hp = 43
+			bout.rival_hp = 430
 			tag.text = "Victory  ·  above half health"
 		8:
 			gap = 205
-			bout.rival_hp = 11
-			bout.hp = 39
+			bout.rival_hp = 110
+			bout.hp = 390
 			tag.text = "Victory  ·  below half health"
 	bout.calls.foe_x = bout.calls.hearth_x + gap * bout.calls.hearth_face
 	last_health = bout.rival_hp

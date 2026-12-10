@@ -127,9 +127,9 @@ func resolve_contact(box: Rect2,slot: int,id: String,side: int) -> void:
 	if int(move.hitLevel)==1 and not low: blocked_hit=false
 	if int(move.hitLevel)==2 and low: blocked_hit=false
 	contacts[id] = true
-	var damage := roundi(float(move.chipDamage if blocked_hit else move.damage)*.1)
+	var damage := int(move.chipDamage if blocked_hit else move.damage)
 	defense.cancel(0)
-	ground.body.earn(roundi(float(move.damage)*.1),false,blocked_hit)
+	ground.body.earn(roundi(float(move.damage)/HP_PER_POINT),false,blocked_hit)
 	hp = maxi(0,hp-damage)
 	hearth_guarded = blocked_hit
 	hearth_stun = int(move.blockstun if blocked_hit else move.hitstun)
