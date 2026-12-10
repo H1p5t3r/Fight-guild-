@@ -90,6 +90,7 @@ static func drawing(cue: Dictionary) -> Dictionary:
 		elif name=="block": extent=maxf(81,extent*.88)
 		elif name=="counter": extent*=1.20
 		elif name=="guard_break": extent=maxf(119,extent)
+		if name in ["block","faultless","guard_break"]: extent *= 1.4
 		if int(cue.move) == -1 and kind in [1, 2]: extent *= 0.61
 		alpha = .98 if key<2 else .88 if key==2 else .70*float(duration-tick)/4.0
 		if name in ["fire","gas","armor"]:
