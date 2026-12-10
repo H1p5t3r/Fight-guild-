@@ -1,22 +1,17 @@
 # Play Project G in Godot
 
-Extract the whole game ZIP first. On Windows run `ProjectG.exe`; on Linux run `ProjectG.x86_64` (use `chmod +x ProjectG.x86_64` if your unzip tool loses executable permissions). Keep the `.pck` and native library beside the executable. These x86-64 Windows/Linux packages do not require a browser, Node or a separately installed Godot editor.
+**Windows source checkout.** On GitHub, choose the branch, open **Code → Download ZIP**, and extract the repository. In 64-bit **Godot 4.6.3**, import `godot/project.godot` and press **F5**. The source includes both Windows combat DLLs. Linux requires a local build of the native extension. [Build and export on Linux](#build-and-export-on-linux)
 
-For the editable project ZIP or the GitHub source ZIP from `feat/godot-combat-lab`, import `godot/project.godot` into **64-bit Godot 4.6.3**, then press F5. Current source ZIPs include the Windows debug/release combat DLLs. The cloud tests use 4.6.3; a newer editor is not required to fix missing DLLs. The complete repository, including concept references, is at https://github.com/H1p5t3r/Fight-guild-/tree/feat/godot-combat-lab.
+**Packaged game.** If you have an exported PC ZIP, extract the whole folder. On Windows run `ProjectG.exe`. On Linux run `ProjectG.x86_64` and restore its executable bit with `chmod +x ProjectG.x86_64` if needed. Keep the `.pck` and native library beside the executable. See the backlog for the current availability of downloadable builds. [PC build status](backlog.md#pc-build-and-verification)
 
 ## Windows: “Could not resolve external class member core”
 
-This is often a secondary error: `CombatModel` could not load the native `FightCore` class. Source ZIPs made before the Windows-binary delivery fix omitted `godot/bin` because compiled libraries were ignored by Git. Editing the highlighted `model.core.pose_boxes(...)` line does not install that dependency.
+This can happen when Godot cannot load the native `FightCore` class. Close the editor and restore both DLLs from the **same Git revision** as your game. They belong under the folder containing `project.godot`.
 
-1. Close Godot completely. Windows locks DLLs while the editor is open.
-2. Download [FightGuild-Windows-Core.zip](../exports/FightGuild-Windows-Core.zip), or download a fresh source ZIP of the same Git revision.
-3. For the small repair ZIP, extract its contents into the folder containing `project.godot`. In a repository download this is **`godot/`**. Merge the `bin` folder and replace the matching DLLs. Keep your move JSON and saves.
-4. Confirm these exact paths exist relative to `project.godot`:
-   - `bin/libfight_core.windows.template_debug.x86_64.dll` — needed by the editor/F5.
-   - `bin/libfight_core.windows.template_release.x86_64.dll` — needed by release exports.
-5. Reopen `project.godot` and press F5. If it still fails, open **Output** and inspect the **first** GDExtension loading error. That distinguishes an incorrect folder, wrong architecture, blocked DLL or different dependency issue.
+- `bin/libfight_core.windows.template_debug.x86_64.dll` serves the editor and F5.
+- `bin/libfight_core.windows.template_release.x86_64.dll` serves release exports.
 
-Use the repair package with the matching current branch source. Copying an old DLL beside newer scripts can produce a different configuration/API mismatch. The standalone `ProjectG-Windows.zip` is a playable export; its release DLL alone is not sufficient for the Godot editor.
+Use the tracked copies in `godot/bin`. In the December 10 check, those DLLs matched the source and the separate repair ZIP was stale. Reopen the project and inspect the first GDExtension error in **Output** if loading still fails. [Tracked Windows libraries](../godot/bin/) · [Package verifier](../scripts/windows-core.py)
 
 ## Choose a mode
 
@@ -25,13 +20,13 @@ The opening coin toss lands on your featured fight card. Confirm or Back skips t
 - **Versus → Local versus → Choose your side → Fighter select → Let’s fight:** assign a keyboard/controller to each side, then play a first-to-two Scrum match with a win screen, running match record and Instant Rematch.
 - **Versus → Online versus → Fighter select → Connection:** choose only your local fighter, then Host or Join. Both peers connect, prepare their fighters and finish the opening before combat starts.
 - **Training → Fighter select → Start training:** choose your fighter and a dummy, then practice with dummy behavior, starting Momentum, input history, hitboxes, pause, frame step and reset controls. **Record / Replay / Frame lab** capture exchanges and inspect both players; [training guide](training-lab.md).
-- **Development → Fighter select → Open combat lab:** practice controls plus the move editor, sprite review, buffer/Momentum tuning, data import/export and rollback workbench.
+- **Combat Lab → Fighter select → Open combat lab:** practice controls plus the move editor, sprite review, buffer/Momentum tuning, data import/export and rollback workbench.
 
 Choose Anvil, Hammer, Smoke, Tapper, Shark or Fillet. All fighters use motion inputs. The training dummy can stand, guard, crouch guard, run a practice sequence, use Faultless Defense, repeat Hs attacks or attempt reversals after guarding.
 
 **Esc / gamepad Start / Menu** opens the match menu. Offline rounds freeze there; Resume keeps the exact round, Restart scrum restarts the current Scrum while retaining earlier wins, and Change fighters can be canceled without losing the round. Online play continues with neutral input while the menu is open; leaving closes the connection. Applied move edits survive navigation between modes. Save locally to retain them after quitting.
 
-At fighter select, choose Player 1 or Player 2 above the central roster, then use arrows/D-pad or click a portrait. Both players may choose the same fighter. **Motion: Full / Reduced** on the main menu controls menu animation and is saved locally.
+At local fighter select, the two assigned devices move independent cursors. Punch locks a fighter and Kick unlocks that player’s choice. With a mouse, left-click picks for P1 and right-click picks for P2. Each fighter has two colors. Mirror opponents must choose different colors. The music selector defaults to the saved Sound rule. [Fighter select and controls](menu-flow.md)
 
 Matches use **1st Scrum**, **2nd Scrum**, and **Final Down** when tied 1–1. First to two Scrum wins takes the match; draws replay the current Scrum. Win markers sit beside the health bars. Each Scrum resets health, Momentum and the timer.
 
@@ -39,9 +34,9 @@ Matches use **1st Scrum**, **2nd Scrum**, and **Final Down** when tied 1–1. Fi
 
 The twelve takes use individually drawn faces and fixed character scales. The cel start times, foot pivots and prop sounds are in `godot/data/round_victories.json`. To exercise both health branches across the roster, run `bash scripts/godot.sh --headless --script res://tests/round_victory_review.gd -- --test`.
 
-A loading card and two fighter introductions lead into “The stands hunger for legends.” → “Let the guilds give them names.” → the Scrum call → “Break the line!” Press Enter/A or click **Skip intros** to skip the spotlights. The four opening beats still play, and held buttons must be released before attacking. Practice resets remain immediate.
+A loading card and two fighter introductions lead into “The stands hunger for legends.” → “Let the guilds give them names.” → the Scrum call → “Break the line!” Press Enter/A or click **Skip intros** to skip the spotlights. The first Scrum uses all four opening beats. Later Scrums use the numbered call and “Break the line!” Held buttons must be released before attacking. Practice resets remain immediate.
 
-See [menu paths and edge cases](menu-flow.md).
+[Menu paths and edge cases](menu-flow.md)
 
 Open **Sound** from Home or the pause menu for separate **music and effects**
 volume controls. Fighter themes follow Player 1 by default; choose Player 2 or a
@@ -68,9 +63,9 @@ side selection can swap the two keyboard layouts. See [control setup](input-cont
 | Run / dash macro | Space | Numpad 0 | Left shoulder |
 | Faultless Defense (hold away too) | Q | Numpad Enter | Right trigger |
 
-Specials and supers require their motion plus attack button. Directions are relative to facing; buttons also have crouching, forward command-normal and air variants. The former simple-input modifier and shortcuts are removed. Old move files and saved controller mappings still load; the retired modifier key and left trigger are freed for remapping. [Super inputs and roles](supers.md).
+Specials and supers require their motion plus the attack button. Directions are relative to facing. Normals have standing, crouching, command and air variants. Controls can be remapped per player. [Super inputs and roles](supers.md).
 
-Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds through approaching, attacking and defending; FD and supers spend it. Each super costs two segments (66.67%) and triggers the screen-rip freeze. Its three equal HUD sections fill continuously to 100%; the divisions do not alter gain or costs. Select **Start Momentum: 50%** in training to try it immediately. FD prevents chip damage and adds pushback. Empty meter falls back to ordinary guard. Negative Penalty is deferred.
+Hold back + any two of P/K/S/Hs as an alternative FD chord. Momentum builds through approaching, attacking and defending; FD and supers spend it. Each super costs two segments (66.67%) and triggers the screen-rip freeze. Its three equal HUD sections fill continuously to 100%; the divisions do not alter gain or costs. Choose **Start Momentum: 100%** in Training to try a super immediately. FD prevents chip damage and adds pushback. Empty meter falls back to ordinary guard. Negative Penalty is deferred.
 
 Block animations distinguish negative/even attacks, plus-on-block pressure and guard break. Enable **Guard break on block** for a move to test its exposed stance: backdash inputs during the stun are discarded and blockstun grab protection is absent. See [Momentum and defense](momentum-defense.md).
 
@@ -82,18 +77,16 @@ Combos show a large number behind the fighters on the attacker's current side. *
 
 ## Fillet and Shark signatures
 
-Fillet: **236K** knife spiral; **236S > 6S > 2S** rekka or **236S > 2S** to skip the mid stab. Shark: **214S** upward ground hook, **j.214P** downward air hook, then **P** after a successful hit to stab. Press each follow-up anew during the source move; Shark’s stab requires a hit.
-
-**66 or Dash** starts forward movement. Most fighters run while forward or Dash is held; Anvil provisionally steps. Back + Dash goes backward. Run/step speed carries into attacks. In Development, expand **Run, step dash & inertia** to tune the selected fighter, and select **Signature attack** in Sprite review for the new art. [Move timings, routes and settings](signature-moves.md).
+Fillet can cancel a grounded normal into **214S Carving Arc** for a low or an airborne overhead. While the opponent is bleeding, blocked normals build grey health for her Vault and Skim cashouts. Shark’s **236P Tidebreak** sends a wave across the floor. His Drive attaches a line on hit, then **2D Reel In** pulls the opponent. [Moves and frame data](signature-moves.md#carving-arc-and-tidebreak) · [Shark’s Drive](../art/characters/shark-kit-v2/README.md)
 
 ## Iterate
 
-Enter **Development** for move editing and sprite review. Training also offers pause, frame step and hitboxes.
+Enter **Combat Lab** for move editing and sprite review. Training also offers pause, frame step and hitboxes.
 
 - **Pause / +1 frame:** inspect startup, active frames, hitstop and recovery. Generated windup and active images follow simulation timing.
 - **Development workbench:** scroll below the editor controls for the rollback latency check and gatling reference.
 - **Move editor:** choose a fighter/move, adjust values, then Apply & reset. Startup minimums: **2f for grabs, 3f for P normals, 5f for other attacks**. Hitbox back/front, bottom and height control the attack rectangle. Save locally or export/import JSON. Old schema-1–6 saves retain edits and their previous hitbox ranges; Restore default move set loads the new preliminary kits.
-- **Sprite review:** inspect all existing attack, defense and movement poses at the same body scale, with collision and facing toggles. Complete animation sequences are still future work.
+- **Sprite review:** inspect all existing attack, defense and movement poses at the same body scale, with collision and facing toggles. Compare windup, impact and recovery against the [animation standard](attack-animation-standard.md).
 - **Hitboxes:** cyan body hurtboxes, green pushboxes and orange active hitboxes show the actual simulation geometry. Weapons never extend hurtboxes. Walking, dashing and advancing moves respect body spacing; jump-overs require vertical clearance. See [collision rules](collision-rules.md) and [preliminary move stats](move-stats.md).
 
 Saves use Godot's `user://` directory: normally `%APPDATA%/Godot/app_userdata/Project G` on Windows and `~/.local/share/godot/app_userdata/Project G` on Linux. The first launch copies existing controls, move edits, motion preferences and combo-trial progress from the old Fight Guild save folder. The cloud launcher uses writable directories under `FIGHT_TOOLS`. Export move JSON before moving between machines.
@@ -108,10 +101,35 @@ This direct ENet connection uses rollback, two frames of input delay, bounded pr
 
 Linux native rendering, menu routes/back paths, keyboard and simulated-controller navigation, first-to-two matches, draw replay, intro/readiness gates, pause/rematch, connection recovery, all 30 basic buttons, editing, sprite loading, rollback and two independent UDP peers are tested. Windows is cross-compiled/exported; Windows gameplay and physical controllers need hardware playtesting. PS5 requires approved console access and a compatible Godot port provider; no PS5 build is included.
 
-The buffer is an original configurable implementation, not verified Strive parity. Further character mechanics, full move animations, universal overheads and dedicated anti-air rules remain future work. See the source project's `docs/backlog.md` and `docs/sprite-production.md`.
+Input-buffer parity with Strive and physical Windows/controller testing are open. Input and platform follow-ups are recorded in the controls guide and backlog. [Open work](backlog.md) · [Input controls](input-controls.md)
 
 ## Generated arenas
 
 Choose the pitch on fighter select. Keystone Common pairs Masons on the left with Brewers on the right, Coppermarket pairs Butchers with Alchemists, and Tideforge Quay pairs Fishermen with Blacksmiths. A break from midfield takes the fight into the guild district on that side. The host chooses the online pitch. The default wall transition lasts 96 frames at 60 Hz. [Stage art and wall routes](stage-art.md).
 
 Walls fill the entire visible border. Hitstun collisions damage a hidden pool by incoming horizontal speed and stop that speed. The collision after depletion splats; strike the splat to travel. Each side has its own persistent pool, refreshed by a new arena or round. Tune **Wall health** under Development → Combo gravity & walls.
+
+## Build and export on Linux
+
+Install Git, curl, Python 3 with pip, a C++17 compiler and Godot’s Linux runtime libraries. From the repo root, set `FIGHT_TOOLS` to a writable directory outside the checkout. Setup installs Godot 4.6.3, SCons and pinned godot-cpp bindings, builds the Linux debug extension and then runs the checks.
+
+```sh
+export FIGHT_TOOLS="$HOME/.local/share/project-g-tools"
+bash scripts/setup.sh
+bash scripts/godot.sh
+```
+
+Use `bash scripts/godot.sh --editor` for the editor and `bash scripts/test-godot.sh` to rerun the checks. After changing core code, rebuild with `bash scripts/build-godot.sh`. After changing default move data or collision authoring, run `python scripts/generate-combat-data.py` before rebuilding.
+
+To package both PC targets, install MinGW-w64 for Windows cross-compilation, then run the following from the same shell. This produces the Windows, Linux and editable project ZIPs under `build/`. For a Linux-only export, build the Linux release library and pass `Linux` to the export script.
+
+```sh
+bash scripts/install-godot.sh --templates
+bash scripts/build-godot.sh target=template_release
+bash scripts/build-godot.sh platform=windows
+bash scripts/build-godot.sh platform=windows target=template_release
+python scripts/windows-core.py check
+python scripts/windows-core.py package --output exports/FightGuild-Windows-Core.zip
+python scripts/windows-core.py check --archive exports/FightGuild-Windows-Core.zip
+bash scripts/export-godot.sh
+```

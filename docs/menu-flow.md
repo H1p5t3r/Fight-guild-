@@ -1,13 +1,14 @@
 # Match, training and development menus
 
-The native game opens at **Main menu**. Applied move data remains in memory when changing modes; **Save locally** in Development persists it across launches. Backing out of fighter selection discards draft selections and preserves an existing round.
+The native game opens at **Main menu**. Applied move data remains in memory when changing modes; **Save locally** in Combat Lab persists it across launches. Backing out of fighter selection discards draft selections and preserves an existing round.
 
 | Entry | Sequence | Tools and exit paths |
 | --- | --- | --- |
 | Versus / Local versus | Main menu → Versus → Local versus → Side select → Fighter select → Loading → Intros → Opening → Match | Full-width arena; Esc/Start opens Resume, Restart scrum, Change fighters, Main menu. The win screen offers Instant Rematch, Main Menu and Change fighters. |
 | Versus / Online versus | Main menu → Versus → Online versus → Local fighter select → Connection → Host or Join → Loading → Intros → Opening → Match | Opponent chooses their own fighter. Waiting exposes Cancel connection. Connection errors during play return to setup with the explanation and retained selection. A completed scorecard stays visible if the opponent leaves. Back cancels the connection and returns to fighter select, then Versus. |
 | Training | Main menu → Training → Fighter and dummy select → Start training | Dummy behavior, starting Momentum, input history, hitboxes, pause, one-frame step and reset. No move editor. |
-| Development | Main menu → Development → Fighter and dummy select → Open combat lab | Training tools plus move/buffer/Momentum editing, sprite review, import/export/save, unified gatling reference and rollback trial. The lab can also switch to local versus for testing. |
+| Combo Trials | Main menu → Combo Trials | Select a route, watch a demo and practice the inputs. [Trial controls](combo-trials.md) |
+| Combat Lab | Main menu → Combat Lab → Fighter and dummy select → Open combat lab | Training tools plus move/buffer/Momentum editing, sprite review, import/export/save, unified gatling reference and rollback trial. The lab can also switch to local versus for testing. |
 
 Local **Side select** uses left / neutral / right device cards. Each keyboard layout or controller can choose a side independently; both players need an assigned input to continue. Back discards unconfirmed assignments. Local Change fighters returns through the side screen, and Fighter select Back returns there. [Controls and side selection](input-controls.md) covers remapping, hot-plugging and keyboard swaps.
 
@@ -19,9 +20,9 @@ Versus matches are **first to two Scrum wins**. The calls are **1st Scrum**, **2
 
 **Instant Rematch** starts the first Scrum at frame zero with the same fighters and side assignments, fresh combat state and the running record. **Main Menu** ends the set. Confirming a new fighter selection or joining a new connection starts a fresh record. Backing out of selection preserves the set. Restart Scrum keeps earlier Scrum wins.
 
-Match entry loads the two selected fighters. From a fixed pitch view, the first fighter enters and their opening line appears. The second enters and replies. The first answers and both finish together. The music begins on the first on-screen call, “The stands hunger for legends.” The next calls are “Let the guilds give them names,” the current Scrum call, and “Break the line!” Combat starts on the last call. A fresh Enter/A press or **Skip intros** advances to the countdown. Back returns to selection. Later Scrums, including a replay after a draw, go straight from the score to the numbered call and “Break the line!” Returning to the same local matchup alternates its exchange. Training and Development keep their short start and immediate practice reset.
+Match entry loads the two selected fighters. From a fixed pitch view, the first fighter enters and their opening line appears. The second enters and replies. The first answers and both finish together. The music begins on the first on-screen call, “The stands hunger for legends.” The next calls are “Let the guilds give them names,” the current Scrum call, and “Break the line!” Combat starts on the last call. A fresh Enter/A press or **Skip intros** advances to the countdown. Back returns to selection. Later Scrums, including a replay after a draw, go straight from the score to the numbered call and “Break the line!” Returning to the same local matchup alternates its exchange. Training and Combat Lab keep their short start and immediate practice reset.
 
-Each selection has its own simplified-input toggle; motion inputs remain available. Versus starts with zero Momentum regardless of the practice reset setting. Training and Development retain their dummy and starting-meter preferences for the session. Development defaults to visible hitboxes; Training and matches default to sprites without collision overlays.
+Specials and supers use motion inputs in every mode. Versus starts with zero Momentum regardless of the practice reset setting. Training and Combat Lab retain their dummy and starting-meter preferences for the session. Combat Lab defaults to visible hitboxes; Training and matches default to sprites without collision overlays.
 
 Navigation supports mouse, arrows/Tab/Enter, and the controller D-pad/A. Esc/B goes back in menus. Esc/Start opens or closes the in-match menu. Home ignores Back; quitting is an explicit button. Focus moves to an enabled control on every menu entry. A held confirm or movement input must be released before combat accepts input after entry/resume.
 

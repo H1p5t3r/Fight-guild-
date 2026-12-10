@@ -30,25 +30,14 @@ The user explicitly refined Smoke from general setup/space control into an **oki
 
 Proposed loop: earn a knockdown → place clouds → threaten a wake-up mixup through teleport positioning → convert into another setup.
 
-Her neutral and defense, teleport restrictions, cloud activation timing, and defensive counterplay are still to be designed. Avoid treating fullscreen fog or generic keep-away zoning as her core identity.
+Smoke’s implemented cloud placement, teleports, burst timing and defensive counterplay are documented in her [kit guide](smoke-design.md).
 
-## Implementation decisions
+## Playable implementation
 
-Tapper's updated [design specification](tapper-design.md) records the 2026-11-18 decisions: non-stance Leo frame data/utility, specials deferred, free stance gatlings, S self-pressure, Hs overhead, 2D stance exit, and a running tackle/punch command throw. The supplied Leo archive now provides a [verified normal timing/utility map](research/leo-tapper-2026-11-18.md); the normal kit and custom stance are now playable, including confirmed 236D, with editable provisional tuning.
+Project G uses Godot on PC with 2D sprites and a deterministic C++ combat simulation. Versus plays first to two Scrum wins. The five attack buttons are P, K, S, Hs and D. Specials and supers use motion inputs. The game also has a dash macro and remappable controls. Local Training provides practice tools, while Combat Lab exposes the move editor and JSON import/export. [Play guide](play-native.md) · [Combat rules](combat-rules.md) · [Architecture](combat-architecture.md)
 
-- Target platforms: PC and PS5. The current executable prototype runs natively in Godot on PC.
-- Start with 2D sprites; later use 3D models on a 2D gameplay plane.
-- Five attack buttons: P, K, S, Hs, D, plus a dash macro and a simplified-input modifier.
-- Traditional motions are the original control design. Simple input mappings are per move, enabled independently at character select.
-- Unified gatlings and the universal same-button command-normal cancel rule are specified in [combat-rules.md](combat-rules.md).
-- Rollback is an architectural requirement. The initial core includes complete snapshots and is exercised with delayed inputs and a room relay.
-- A move editor inside the playable training interface supports direct tuning and JSON import/export.
+Tapper’s stance and Smoke’s knockdown setups have dedicated kit guides. The original Leo study records the reference used for Tapper’s normals. [Tapper](tapper-design.md) · [Smoke](smoke-design.md) · [Leo reference](research/leo-tapper-2026-11-18.md)
 
 ## Still open
 
-- Final movement tuning, meter, defensive mechanics, round format, damage scaling, and combo restrictions.
-- Exact character moves, resources, matchups, and frame data.
-- Unreal integration, console access, production online infrastructure, and the art/animation pipeline.
-- Final visual approval, orthographic model sheets, and animation specifications.
-
-The current lab uses portable C++ through a Godot GDExtension, with generated 2D sprites for all six fighters. Each has playable basic buttons, windup/active poses and provisional move data. The simulation remains independent of presentation for eventual 3D models on the 2D plane. A repeatable sprite and future-character pipeline is tracked in the backlog.
+Matchup balance, physical controller testing on Windows and wider direct-online playtests remain open. PS5 is a target that requires console access and a suitable Godot port. [Current backlog](backlog.md)

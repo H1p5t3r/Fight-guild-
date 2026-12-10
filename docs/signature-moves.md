@@ -12,7 +12,7 @@ These are playable starting values. Startup minimums are 2f for grabs, 3f for P 
 | Shark | j.214P | Air hook aimed 45° downward | 18 / 8 / 26 | 25 |
 | Shark | P after the matching hook hits | Ground/air short-blade stab | 8 / 5 / 20 | 45 |
 
-Directions are relative to facing. `>` means a new button press during the preceding move; holding S or P never repeats an attack. Fillet can follow up after hit/block contact, or after the active frames finish on whiff, until its authored follow-up window closes (12 frames after the last active frame by default). The full route and the shortcut both end in the same low. Shark's P follow-up requires an unblocked hook hit and the matching ground/air state; block or whiff does not unlock it. Universal same-button command-normal cancels still apply to the new attacks.
+Directions are relative to facing. `>` means a new button press during the preceding move; holding S or P never repeats an attack. Fillet can follow up after hit/block contact, or after the active frames finish on whiff, until its authored follow-up window closes (12 frames after the last active frame by default). The full route and the shortcut both end in the same low. Shark's P follow-up requires an unblocked hook hit and the matching ground/air state; block or whiff does not unlock it. The shared gatlings and explicit move-specific routes determine cancels. [Current gatling chart](combo-decay.md)
 
 Use the listed motion inputs for starters. Follow-up directions remain **6S / 2S** for Fillet and **P** for Shark. The simplified-input modifier and shortcuts have been removed. Development’s Controls guide lists the keyboard/controller bindings.
 

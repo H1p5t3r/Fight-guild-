@@ -28,13 +28,8 @@ Hammer’s **5D Break Step** uses a movement-only Drive panel: automatic/overrid
 
 ## Use it on another PC
 
-1. After the one-time Pages setup below, open
-   **https://h1p5t3r.github.io/Fight-guild-/** in Chrome or Edge. Bookmark that URL
-   for future updates.
-2. For offline use, download **FightGuild-Move-Workshop.zip** from the chat or
-   the **FightGuild-Portable-Editor** GitHub Actions artifact. Extract the entire
-   ZIP, then open `FightGuild-Move-Workshop/index.html`. If downloading an Actions
-   artifact, extract the included editor ZIP as well.
+1. For the browser editor, use the [hosted Workshop](https://h1p5t3r.github.io/Fight-guild-/) or build a local copy. The hosted version reflects its last deployment. Publishing is paused.
+2. For offline use, run `npm run build:workshop` after the developer setup below, or use a previously downloaded `FightGuild-Move-Workshop.zip`. Extract the whole ZIP and open `index.html` beside its `assets` folder. [Developer build and checks](#developer-build-and-checks)
 3. Start with Fillet or Shark, choose a move by numpad notation, then edit its
    timing, hitbox, reactions, cancels or inputs. **Import JSON** opens a current
    game export or a previous workshop download.
@@ -121,17 +116,7 @@ edits the current mechanics; it does not create a new stance or status type.
 
 ## Hosted publishing
 
-The [Publish Move Workshop workflow](../.github/workflows/workshop-pages.yml)
-builds, tests and deploys the editor after changes on `feat/godot-combat-lab`.
-It publishes only `build/move-workshop`, with versioned assets and no backend.
-The hosted data is the committed project draft, never a user's browser save.
-
-One-time repository setup: an owner/admin opens
-[Settings → Pages](https://github.com/H1p5t3r/Fight-guild-/settings/pages), chooses
-**GitHub Actions** under **Build and deployment → Source**, then reruns the
-latest **Publish Move Workshop** workflow if it previously stopped at deployment.
-The standard workflow token can deploy updates, but cannot enable Pages itself.
-The site is live only after that workflow's deployment job succeeds.
+GitHub Pages serves the last deployed browser editor. The build and deploy jobs are both paused in the repository workflow. Changes to the native game or the local Workshop source therefore do not update that site. Use a local build to review current edits. [Publishing workflow](../.github/workflows/workshop-pages.yml)
 
 Before switching from the old downloaded HTML, use **Download JSON** there and
 **Import JSON** on the website. Browser storage is separate for local files and
