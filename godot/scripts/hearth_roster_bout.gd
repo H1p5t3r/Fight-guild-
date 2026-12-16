@@ -9,6 +9,8 @@ var contacts := {}
 var interrupted := false
 var punish_face := 0
 var guarding := false
+var stride_distance := 0.0
+var stride_direction := 0
 var actions := 0
 var next_decision := 0
 
@@ -25,6 +27,8 @@ func reset_round(_entrance: bool, facing := 1) -> void:
 	interrupted = false
 	punish_face = 0
 	guarding = false
+	stride_distance = 0.0
+	stride_direction = 0
 	actions = 0
 	next_decision = 15
 	super.reset_round(false,facing)
@@ -72,7 +76,13 @@ func advance_rival(side: int) -> void:
 	var state := roster.state()
 	rival = state.players[0]
 	shots = state.projectiles
+	var previous_x: float = calls.foe_x
 	if free: calls.foe_x = clampf(float(rival.x)*.01,25,975)
+	var step := calls.foe_x - previous_x
+	var direction := int(signf(step)) * face if raw != 0 else 0
+	if direction != stride_direction: stride_distance = 0.0
+	stride_direction = direction
+	if direction != 0: stride_distance += absf(step)
 	attack_age = int(rival.age) if int(rival.move)>=0 and not interrupted else -1
 	check_face = face
 
@@ -82,7 +92,16 @@ func rival_facing() -> int:
 func rival_stance() -> Array:
 	if normal_stun > 0: return ["block" if blocked else "ready",0]
 	if guarding: return ["block",0]
-	if rival.is_empty() or interrupted: return ["idle",0]
+	if rival.is_empty() or interrupted or int(rival.move) < 0:
+		if stride_direction != 0:
+			var sheet := "walk"
+			if stride_direction < 0 and FighterArt.catalog().fighters[rival_character].has("back_walk"):
+				sheet = "back_walk"
+			var count: int = FighterArt.sheet(rival_character,sheet).frames.size()
+			var step := floori(stride_distance / 12.0)
+			if stride_direction < 0 and sheet == "walk": step = -step
+			return [sheet,posmod(step,count)]
+		return ["idle",0]
 	var pose := FighterArt.attack_pose(roster,rival)
 	return [pose.phase,pose.pose] if not pose.is_empty() else [FighterArt.PHASES[int(rival.posePhase)],int(rival.poseIndex)]
 

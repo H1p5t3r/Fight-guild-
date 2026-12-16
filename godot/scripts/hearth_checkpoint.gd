@@ -18,7 +18,7 @@ const DEFENDER := ["charge","burst_left","burst_age","gold","air_blocked","push"
 	"throw_face","recovery","throw_recovery","protection","request","pressed"]
 const THROW := ["back","joined","side","direction","origin","caught","grip","home","landing"]
 const CAPTURE := ["owner","side","tick","pin","landing","outline","dropped_center","dropped_direction"]
-const CPU := ["rival","shots","contacts","interrupted","punish_face","guarding","actions","next_decision"]
+const CPU := ["rival","shots","contacts","interrupted","punish_face","guarding","stride_distance","stride_direction","actions","next_decision"]
 
 static func fields(source: Object, names: Array) -> Dictionary:
 	return Study.checkpoint_fields(source,names)
@@ -69,6 +69,8 @@ static func restore(bout, checkpoint: Dictionary) -> void:
 		apply_fields(bout.rival_body,saved.rival_body)
 		restore_captain(bout.ground,bout.calls,saved.captains[0])
 		if saved.has("cpu"):
+			bout.stride_distance = 0.0
+			bout.stride_direction = 0
 			bout.roster.core.restore(saved.native)
 			apply_fields(bout,saved.cpu)
 	else:

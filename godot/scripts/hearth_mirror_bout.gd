@@ -22,7 +22,7 @@ class MirrorFighter:
 
 var teams: Array[MirrorFighter] = [MirrorFighter.new(),MirrorFighter.new()]
 var layers: Array[Control] = []
-var rack_two := Label.new()
+var rack_two := RackDisplay.new()
 var celebration := ""
 var pads: Array[int] = []
 var online: NativePeer
@@ -32,10 +32,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Label and child.text in ["Hearth","Anvil"]:
 			child.text = "P1  Hearth" if child.text == "Hearth" else "P2  Hearth"
-	rack_two.position = Vector2(726,69)
-	rack_two.add_theme_font_override("font",GuildTheme.SEMIBOLD)
-	rack_two.add_theme_font_size_override("font_size",17)
-	rack_two.add_theme_constant_override("outline_size",4)
+	rack_two.position = Vector2(726,72)
 	add_child(rack_two)
 	var alternate := art.palette(true)
 	for depth in 3:
@@ -110,6 +107,7 @@ func release_directions() -> void:
 		p.moves.body.clear_input()
 
 func _input(e: InputEvent) -> void:
+	if online == null and controls_event(e,true): return
 	if leave_event(e):
 		if phase == "result" and score.finished(): main_menu_requested.emit()
 		get_viewport().set_input_as_handled()
@@ -455,6 +453,7 @@ func advance_capture() -> void:
 		sequence.owner = -1
 
 func _physics_process(_delta: float) -> void:
+	if controls.visible: return
 	if round_fade.phase != "clear":
 		round_fade._process(1.0/60)
 		return
@@ -511,20 +510,14 @@ func _physics_process(_delta: float) -> void:
 func close_scrum() -> void:
 	if online == null: super.close_scrum()
 
-func rack_label(p: MirrorFighter) -> String:
-	var slots := PackedStringArray()
-	for id: String in WEAPONS: slots.append("%s ×%d" % [id.capitalize(),p.view.stock[id]])
-	var order := p.assist.instruction.status(p.assist.rack)
-	return "    ".join(slots) + ("\n"+order if phase=="fight" and not order.is_empty() else "")
-
 func update_hud() -> void:
 	if bars.is_empty() or teams[0].view.is_empty(): return
 	update_lamps()
 	for i in 2: bars[i].value = teams[i].health
 	momentum.visible = phase == "fight"
 	momentum.text = "P1   "+meter_label(teams[0].moves.body.meter)+"        P2   "+meter_label(teams[1].moves.body.meter)
-	inventory.text = rack_label(teams[0])
-	rack_two.text = rack_label(teams[1])
+	inventory.present(teams[0].assist,teams[0].view,phase=="fight")
+	rack_two.present(teams[1].assist,teams[1].view,phase=="fight")
 	caption.text = ""
 	hint.text = ""
 	if phase == "arrival":
@@ -532,7 +525,6 @@ func update_hud() -> void:
 		hint.text = "Enter / A   Start scrum"
 	elif phase == "fight":
 		if age < 50: caption.text = MatchCeremony.round_call(score.next_number())
-		hint.text = "P1  Arrows · J K L I · 1–4 · N Burst     P2  WASD · V F G H · R T Y U · B Burst     Throw   ←/→ + P+K"
 		if flash_left > 0: caption.text = ""
 	elif phase == "result":
 		hint.text = "Scrums  %d – %d" % [score.wins[0],score.wins[1]]
@@ -622,7 +614,8 @@ func draw_team(canvas: Control,i: int,depth: int) -> void:
 					art.super_partner(sequence,zero,units)
 				CombatOverhead.draw_front(canvas,tell,units)
 				art.instruction_bag(s,zero,units)
-				if not s.throw.is_empty(): art.weapon(s.throw,zero,units)
+				art.landing_dust(s,zero,units,lane)
+				if not s.throw.is_empty(): art.airborne_weapon(s.throw,zero,units)
 	art.canvas = self
 
 func draw_overlay(canvas: Control) -> void:

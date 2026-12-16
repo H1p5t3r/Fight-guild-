@@ -147,7 +147,10 @@ static func draw_plane(canvas: Control, stage: int, layer: int, center: float, z
 	rect.position += offset
 	var tint := Color(0.83, 0.88, 0.93, opacity) if layer < 2 else Color(1, 1, 1, opacity)
 	var top_fade := layer == 1 and rect.position.y > -20.0
-	if not feather and not top_fade:
+	# Let the cool distant plate soften dock rigging through the fighting lane.
+	# Paint-space stops keep the grade attached to the stands during wall travel.
+	var dock := pitch_index(stage) == 2 and layer == 1
+	if not feather and not top_fade and not dock:
 		canvas.draw_texture_rect(source, rect, false, tint)
 		return
 	# Fade the exposed image ends during travel; ordinary play uses the untouched
@@ -156,6 +159,9 @@ static func draw_plane(canvas: Control, stage: int, layer: int, center: float, z
 	var alphas := [0.0, opacity, opacity, 0.0] if feather else [opacity, opacity]
 	var rows := [0.0, 0.06, 1.0] if top_fade else [0.0, 1.0]
 	var row_alphas := [0.0, 1.0, 1.0] if top_fade else [1.0, 1.0]
+	if dock:
+		rows = [0.0,0.06,0.35,0.50,0.72,0.83,1.0]
+		row_alphas = [0.0 if top_fade else 1.0,1.0,1.0,0.80,0.80,1.0,1.0]
 	for i in stops.size() - 1:
 		var a: float = stops[i]
 		var b: float = stops[i + 1]

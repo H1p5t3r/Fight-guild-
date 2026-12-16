@@ -114,7 +114,12 @@ var attack_age := -1
 var score := MatchScore.new()
 var caption := Label.new()
 var hint := Label.new()
-var inventory := Label.new()
+const RackDisplay := preload("res://scripts/hearth_rack_display.gd")
+const CONTROL_GUIDE := "Move  ← →     Guard  ↓     Hop  ↑     Dash  Space / L3\nNormals  J K L I     Use This!  1–4     Throw  ←/→ + J+K     Burst  N / R3"
+const PAD_GUIDE := "Pad     Move  D-pad / stick     Normals  B A LT RT     Use This!  X Y LB RB\nThrow  ←/→ + B+A     Burst  R3"
+const SECOND_GUIDE := "P2     Move  A D     Guard  S     Hop  W     Dash  E\nNormals  V F G H     Use This!  R T Y U     Throw  A/D + V+F     Burst  B"
+var inventory := RackDisplay.new()
+var controls := Label.new()
 var bars: Array[ProgressBar] = []
 var defense := Defense.new()
 var lamps := BurstScoreboard.new()
@@ -162,11 +167,21 @@ func _ready() -> void:
 	add_child(hint)
 	hint.position = Vector2(52, 677)
 	hint.add_theme_font_size_override("font_size", 20)
-	inventory.add_theme_font_override("font", GuildTheme.SEMIBOLD)
-	inventory.add_theme_font_size_override("font_size", 17)
-	inventory.add_theme_constant_override("outline_size", 4)
-	inventory.position = Vector2(52,69)
+	inventory.position = Vector2(52,72)
 	add_child(inventory)
+	controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_font_override("font",GuildTheme.SEMIBOLD)
+	controls.add_theme_font_size_override("font_size",20)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("1b1d20fa")
+	for edge in [SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM,SIDE_LEFT]: panel.set_content_margin(edge,24)
+	controls.add_theme_stylebox_override("normal",panel)
+	controls.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	controls.grow_vertical = Control.GROW_DIRECTION_BOTH
+	controls.z_index = 10
+	controls.hide()
+	add_child(controls)
 	momentum.position = Vector2(52,638)
 	momentum.size = Vector2(1176,30)
 	momentum.add_theme_font_override("font",GuildTheme.SEMIBOLD)
@@ -251,7 +266,24 @@ func leave_event(event: InputEvent) -> bool:
 		return event.pressed and event.button_index == JOY_BUTTON_BACK
 	return event.is_action_pressed("ui_cancel")
 
+func controls_event(event: InputEvent, mirror := false) -> bool:
+	if phase != "fight": return false
+	var toggle: bool = (event is InputEventKey and event.keycode == KEY_F1) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START)
+	if toggle and event.is_pressed() and not event.is_echo():
+		controls.visible = not controls.visible
+		if controls.visible:
+			release_directions()
+			controls.text = "Paused\n\n" + CONTROL_GUIDE + ("\n\n" + SECOND_GUIDE if mirror else "") + "\n\n" + PAD_GUIDE + "\n\nF1 / Start   Resume"
+			controls.reset_size()
+	elif controls.visible and leave_event(event):
+		controls.hide()
+	elif not controls.visible:
+		return false
+	get_viewport().set_input_as_handled()
+	return true
+
 func _input(event: InputEvent) -> void:
+	if controls_event(event): return
 	if leave_event(event):
 		if phase == "result" and score.finished():
 			main_menu_requested.emit()
@@ -570,6 +602,7 @@ func change_scrum() -> void:
 	round_fade.set_process(false)
 
 func _physics_process(_delta: float) -> void:
+	if controls.visible: return
 	if round_fade.phase != "clear":
 		round_fade._process(1.0/60.0)
 		return
@@ -933,10 +966,7 @@ func update_hud() -> void:
 	bars[1].value = rival_hp
 	inventory.visible = phase != "arrival"
 	if inventory.visible:
-		inventory.text = "Rack"
-		for id: String in WEAPONS: inventory.text += "    %s ×%d" % [id.capitalize(), sample.stock[id]]
-		var order := calls.instruction.status(calls.rack)
-		if phase=="fight" and not order.is_empty(): inventory.text += "\n"+order
+		inventory.present(calls,sample,phase=="fight")
 	if phase == "arrival":
 		caption.text = ""
 		if age >= FIRST_LINE and age < ANVIL_ENTRY: caption.text = "Hearth: Give me my pole, lad."
@@ -945,10 +975,7 @@ func update_hud() -> void:
 		hint.text = "Enter / A   Skip entrance"
 	elif phase == "fight":
 		caption.text = MatchCeremony.round_call(score.next_number()) if age < 50 else ""
-		if sample.down_age >= 0:
-			var ticks_left := Study.KNOCKDOWN_TICKS - int(sample.down_age)
-			caption.text = "Alloy down   %.1f s" % (ceilf(ticks_left / 6.0) / 10.0)
-		hint.text = "↑ Hop   Space / L3 Dash   J K L I Normals   1–4 Alloy   ←/→ + J+K Throw   N / R3 Burst"
+		hint.text = ""
 		if flash_left > 0: caption.text = ""
 	else:
 		caption.text = ""
@@ -1171,7 +1198,11 @@ func draw_rival(at: Vector2, units: float) -> void:
 		CombatReactions.apply_frame(anvil, rival_character, recoil, recoil_age, units, facing)
 	elif phase in ["fight","takeout"]:
 		var stance := rival_stance()
-		FighterArt.apply(anvil, rival_character, stance[0], stance[1], units, facing)
+		if stance[0] == "idle":
+			anvil.centered = false
+			PoseTransitions.idle(anvil,rival_character,"stand",age,units,facing)
+		else:
+			FighterArt.apply(anvil, rival_character, stance[0], stance[1], units, facing)
 	else:
 		PoseTransitions.idle(anvil, rival_character, "stand", age, units, facing)
 	draw_set_transform(at + anvil.position, 0, anvil.scale)
@@ -1220,7 +1251,8 @@ func draw_play(hearth: Vector2, rival: Vector2, zero: Vector2, units: float, sea
 		art.super_partner(sequence,zero,units)
 	CombatOverhead.draw_front(self,tell,units)
 	art.instruction_bag(sample,zero,units)
-	if not sample.throw.is_empty(): art.weapon(sample.throw, zero, units)
+	art.landing_dust(sample,zero,units,lane)
+	if not sample.throw.is_empty(): art.airborne_weapon(sample.throw,zero,units)
 
 func hatchet_tell(s: Dictionary,owner: Study,zero: Vector2,units: float) -> Array:
 	var tell: Array = []

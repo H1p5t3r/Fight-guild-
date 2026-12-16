@@ -333,11 +333,31 @@ func roster_bouts() -> void:
 			check(Checkpoint.save(bout)==expected,"Mixed replay including native attack, punish or projectile")
 			Checkpoint.restore(bout,start)
 			if character==5:
+				bout.interrupted = true
+				bout.next_decision = 0
+				var walk_keys := {}
+				for step in 10:
+					bout.advance_rival(face)
+					var stance := bout.rival_stance()
+					if stance[0]=="walk": walk_keys[stance[1]] = true
+				check(walk_keys.size()>1,"Interrupted Fillet advances through registered footfalls")
+				Checkpoint.restore(bout,start)
 				bout.call_weapon("daggers")
 				for tick in 110:
 					bout._physics_process(0)
 					if bout.sample.down_age>=0: break
 				check(bout.blocked and bout.sample.down_age>=0,"Fillet turns and jabs Alloy after blocking Daggers")
+				check(bout.inventory.offline and bout.inventory.counts[0]==1,"Rack shows downtime and the remaining dagger")
+				check(bout.hint.text.is_empty(),"Fight lane stays clear of the controls legend")
+				var pause_key := InputEventKey.new()
+				pause_key.keycode = KEY_F1
+				pause_key.pressed = true
+				var frozen_at: int = bout.calls.clock
+				bout._input(pause_key)
+				bout._physics_process(0)
+				check(bout.controls.visible and bout.calls.clock==frozen_at,"Controls pause a local bout")
+				bout._input(pause_key)
+				check(not bout.controls.visible,"F1 resumes the bout")
 			for tick in 2750:
 				bout._physics_process(0)
 				if bout.phase!="fight": break

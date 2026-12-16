@@ -76,7 +76,9 @@ func result_actor(clip: String, index: int, at: Vector2, units: float, face: int
 func down_cel(s: Dictionary, at: Vector2, units: float, tint := Color.WHITE) -> void:
 	var age: int = s.down_age
 	if age < Study.ROLL_START:
-		acting_cel("alloy-down", 0 if age < 6 else 1, at, units, s.face, tint, Ink.INVINCIBLE)
+		# The palm catches his weight before his back settles onto the pitch.
+		var fall := 0 if age < 4 else 2 if age < 8 else 1
+		acting_cel("alloy-down",fall,at,units,s.face,tint,Ink.INVINCIBLE)
 		return
 	# Gather, tip across the shoulder, plant both palms, step under, push, exit.
 	var roll_age := age - Study.ROLL_START
@@ -153,6 +155,15 @@ func weapon(p: Dictionary, origin: Vector2, units: float, floor_y := INF, tint :
 		canvas.draw_line(foot - Vector2(5.5, -0.2)*units, foot + Vector2(4.2, -0.7)*units, Color("#392f2b"), maxf(1, units), true)
 		canvas.draw_line(foot - Vector2(2.0, 0)*units, foot - Vector2(4.3, 2.8)*units, Color("#c59c73"), maxf(1, units*0.65), true)
 
+func airborne_weapon(prop: Dictionary, origin: Vector2, units: float) -> void:
+	weapon(prop,origin,units)
+	if prop.id != "daggers": return
+	var tip := origin + Vector2(prop.point)*units
+	var grip := origin + Vector2(prop.grip)*units
+	var blade := tip - grip
+	var edge := blade.orthogonal().normalized()*units
+	canvas.draw_line(tip - blade*0.38 + edge,tip,Color("fff0bf"),1.2*units,true)
+
 func hearth_actor(s: Dictionary, at: Vector2, units: float, facing := 1) -> void:
 	var stock: Dictionary = s.stock
 	acting_cel("stacked-polearm", 2 if s.cast else 1, at, units, facing)
@@ -206,6 +217,10 @@ func strike_actor(id: String, frame: Dictionary, at: Vector2, units: float, face
 	var action: Dictionary = data.actions[id]
 	var cel := Study.strike_key(id,action,frame)
 	actor(cel, at+Study.signed_vector(Study.strike_offset(id,frame),face)*units, units, face, frame.phase, Color.WHITE, ink)
+	if id == "daggers" and frame.index == 0 and frame.tick == 0:
+		var edge := at + Study.signed_vector(Study.xy(cel.held_tip),face)*units
+		canvas.draw_line(edge-Vector2(4,0)*units,edge+Vector2(4,0)*units,Color("fff4cd"),1.5*units,true)
+		canvas.draw_line(edge-Vector2(0,6)*units,edge+Vector2(0,6)*units,Color("fff4cd"),units,true)
 	if frame.index == data.frame_order.find("contact") and frame.tick == 0:
 		actor(action.smear, at, units, face, 0, Color.WHITE, ink)
 
@@ -248,6 +263,25 @@ func show_alloy(s: Dictionary, at: Vector2, units: float) -> void:
 		actor(data.intercept[s.intercept], at, units, s.face, 0, Color.WHITE, alloy_ink(s.vulnerable))
 	elif s.attack != "":
 		strike_actor(s.attack, s.frame, at, units, s.face, alloy_ink(s.vulnerable))
+
+# The landing stays on Alloy's plane. Its short dust streaks are composited
+# over the boots so a captain crossing in front cannot hide the whole impact.
+func landing_dust(s: Dictionary, zero: Vector2, units: float, lane: Vector2) -> void:
+	var age := int(s.down_age) - 5
+	if age < 0 or age >= 13: return
+	var at := zero + Vector2.RIGHT*float(s.x)*units
+	if s.plane == "rear":
+		var view := Study.return_projection(s,zero,units,lane)
+		at = view.at
+		units = view.units
+	var t := age / 13.0
+	var advance := 1.0 - (1.0-t)*(1.0-t)
+	for i in 4:
+		var side := -1 if i % 2 == 0 else 1
+		var spread := (9.0+float(i)*2.0+advance*(12.0+i*1.5))*side
+		var lift := (3.0+i)*sin(t*PI)
+		var start := at + Vector2(spread,-lift)*units
+		canvas.draw_line(start,start+Vector2(side*(7.0-4*t),-1.4)*units,Color(0.89,0.78,0.60,0.80*(1.0-t)),maxf(1.0,1.8*units),true)
 
 func shadow(at: Vector2, units: float) -> void:
 	canvas.draw_set_transform(at, 0, Vector2(39, 3.7)*units)

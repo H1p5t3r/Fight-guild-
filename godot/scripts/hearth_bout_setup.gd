@@ -67,6 +67,20 @@ func _ready() -> void:
 	actions.add_child(back)
 	GuildTheme.apply(back,"secondary")
 	back.pressed.connect(func(): finished.emit())
+	var help := Button.new()
+	help.text = "Controls"
+	help.toggle_mode = true
+	actions.add_child(help)
+	GuildTheme.apply(help,"secondary")
+	var guide := Label.new()
+	guide.add_theme_stylebox_override("normal",GuildTheme.warm_panel())
+	guide.position = Vector2(506,136)
+	guide.add_theme_font_size_override("font_size",17)
+	const Bout := preload("res://scripts/hearth_bout.gd")
+	guide.text = Bout.CONTROL_GUIDE + "\n\n" + Bout.SECOND_GUIDE + "\n\n" + Bout.PAD_GUIDE + "\n\nLocal match     F1 / Start   Pause and controls"
+	add_child(guide)
+	guide.hide()
+	help.toggled.connect(guide.set_visible)
 	play.grab_focus()
 
 func label(parent: Control, value: String, font_size: int) -> void:
